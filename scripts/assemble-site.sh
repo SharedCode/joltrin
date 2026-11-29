@@ -11,7 +11,7 @@ cd "$REPO_ROOT"
 SITE="${1:-_site}"
 
 rm -rf "$SITE"
-mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/docs" "$SITE/assets"
+mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
 
 # Technical demo (WASM) lives at the site root: joltrinhq.com/
 cp demo/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/sitemap.xml "$SITE/"
@@ -31,6 +31,8 @@ cp demo-intent/index.html demo-intent/tailwind.css demo-intent/intent.wasm demo-
 cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png about/gerard-louis-recinto.jpg "$SITE/about/"
 # The pilot worksheet lives at joltrinhq.com/pilot/ and shares the About page styles and icons.
 cp pilot/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/pilot/"
+# Agent security page lives at joltrinhq.com/secure-agents/ and shares the About page styles and icons.
+cp secure-agents/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/secure-agents/"
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).
@@ -42,7 +44,7 @@ fail=0
 # Every ./ path a page names must exist. This covers src, href and poster
 # attributes and ./assets/ paths written inside scripts, which is how the demo
 # video is loaded.
-for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html docs/index.html; do
+for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html secure-agents/index.html docs/index.html; do
   dir="$(dirname "$page")"
   refs=$(grep -oE "(src|href|poster)=[\"']\./[^\"'#?]+[\"']|['\"]\./assets/[^\"'#?]+['\"]" "$SITE/$page" \
     | grep -oE '\./[^"'"'"'#?]+' | sed -E 's/^\.\///' | sort -u || true)
