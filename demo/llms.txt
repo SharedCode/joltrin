@@ -1,0 +1,17 @@
+# Joltrin
+
+> Joltrin is an open source (MIT) verification barrier and durable memory for AI agents. It blocks a risky agent step, such as dropping a database, until the steps before it are recorded, and tells the agent what to do first.
+
+## Pages
+
+- [Home](https://joltrinhq.com/): the barrier running in your browser
+- [Agent verification barrier](https://joltrinhq.com/agents/): try the barrier on an agent runbook
+- [Private Intent](https://joltrinhq.com/private-intent/): your rules and signed approvals
+- [Keep secrets and PII away from agents](https://joltrinhq.com/secure-agents/): the Taint Barrier and pgpkit (OpenPGP with ASCII armor)
+- [Pilot worksheet](https://joltrinhq.com/pilot/): turn an observe-mode pilot into a number
+- [Docs](https://joltrinhq.com/docs/)
+- [About](https://joltrinhq.com/about/)
+
+## Source
+
+- [GitHub](https://github.com/SharedCode/joltrin)
