@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./index.html'],
+  content: ['./index.html', '../pilot/index.html', '../secure-agents/index.html'],
   darkMode: 'class',
   theme: {
     extend: {

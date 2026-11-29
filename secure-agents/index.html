@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+  <script>
+    // iPads and phones can keep the portrait layout width after a rotation until a reload.
+    // Re-reading the viewport tag on rotation makes the browser lay the page out again.
+    // It waits two animation frames, not a fixed time, and also reacts to resize because
+    // some browsers do not send orientationchange.
+    (function () {
+      var m = document.querySelector('meta[name="viewport"]');
+      var c = m && m.getAttribute('content');
+      if (!c) return;
+      var landscape = window.innerWidth > window.innerHeight;
+      function relayout() {
+        m.setAttribute('content', c + ', minimum-scale=1');
+        requestAnimationFrame(function () { requestAnimationFrame(function () { m.setAttribute('content', c); }); });
+      }
+      window.addEventListener('orientationchange', relayout);
+      window.addEventListener('resize', function () {
+        var now = window.innerWidth > window.innerHeight;
+        if (now !== landscape) { landscape = now; relayout(); }
+      });
+    })();
+  </script>
+  <title>Keep secrets and PII away from AI agents | Joltrin</title>
+  <meta name="description" content="Joltrin checks every agent tool call for secrets, private keys and honeytokens before it runs, and pgpkit seals messages with OpenPGP and ASCII armor so an agent can use a secret it cannot read." />
+  <link rel="canonical" href="https://joltrinhq.com/secure-agents/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/secure-agents/" />
+  <meta property="og:title" content="Keep secrets and PII away from AI agents | Joltrin" />
+  <meta property="og:description" content="Joltrin checks every agent tool call for secrets, private keys and honeytokens before it runs, and pgpkit seals messages with OpenPGP and ASCII armor so an agent can use a secret it cannot read." />
+  <meta property="og:image" content="https://joltrinhq.com/secure-agents/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Joltrin" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://joltrinhq.com/secure-agents/" />
+  <meta name="twitter:title" content="Keep secrets and PII away from AI agents | Joltrin" />
+  <meta name="twitter:description" content="Joltrin checks every agent tool call for secrets, private keys and honeytokens before it runs, and pgpkit seals messages with OpenPGP and ASCII armor so an agent can use a secret it cannot read." />
+  <meta name="twitter:image" content="https://joltrinhq.com/secure-agents/og-image.png" />
+  <meta name="twitter:image:alt" content="Joltrin" />
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Keep secrets and PII away from AI agents",
+    "url": "https://joltrinhq.com/secure-agents/",
+    "description": "Joltrin checks every agent tool call for secrets, private keys and honeytokens before it runs, and pgpkit seals messages with OpenPGP and ASCII armor so an agent can use a secret it cannot read.",
+    "author": { "@type": "Person", "name": "Gerard Louis Recinto" },
+    "publisher": { "@type": "Organization", "name": "Joltrin", "url": "https://joltrinhq.com/" }
+  }
+  </script>
+
+  <style>
+    body { background: #07090E; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    .run { background:#0B0F17; border:1px solid #1e293b; border-radius:.75rem; padding:1.25rem; overflow-x:auto; font-size:.8125rem; line-height:1.7; }
+    .run .l { opacity:0; animation: rise .5s ease-out forwards; white-space:pre-wrap; }
+    .run .blk { color:#fb7185; } .run .ok { color:#34d399; }
+    @keyframes rise { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    .card { transition: transform .25s ease, border-color .25s ease; }
+    .card:hover { transform: translateY(-3px); border-color:#34d399; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { transition:none !important; } .run .l { animation:none; opacity:1; } .card:hover { transform:none; } }
+  </style>
+  <script src="/assets/site-motion.js" defer></script>
+</head>
+<body class="bg-dark-950 text-slate-300 font-sans antialiased">
+  <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
+
+  <header class="border-b border-dark-800">
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1" aria-label="Main">
+      <a href="../" class="flex items-center gap-2 text-white font-bold">
+        <img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" />
+        <span>Joltrin</span>
+      </a>
+      <div class="flex flex-wrap items-center gap-x-4 text-sm">
+        <a href="../" class="text-slate-400 hover:text-white py-2">Home</a>
+        <a href="../agents/" class="text-slate-400 hover:text-white py-2">Agent barrier</a>
+        <a href="../private-intent/" class="text-slate-400 hover:text-white py-2">Private Intent</a>
+        <a href="../docs/" class="text-slate-400 hover:text-white py-2">Docs</a>
+        <a href="../about/" class="text-slate-400 hover:text-white py-2">About</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="content" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <section aria-labelledby="page-title" class="mb-14">
+      <p class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Agent security</p>
+      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">An agent that can use a secret without ever reading it.</h1>
+      <p class="mt-6 text-lg leading-relaxed text-slate-300">AI agents read files, call tools and write to logs. Anything they can read, they can leak. Joltrin puts two controls in front of that: a Taint Barrier that checks every tool call before it runs, and pgpkit, which seals a secret with OpenPGP and ASCII armor so the agent only ever holds ciphertext.</p>
+      <p class="mt-6 flex flex-wrap gap-3">
+        <a href="https://github.com/SharedCode/joltrin#readme" class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition">Get Joltrin</a>
+        <a href="../agents/" class="inline-flex items-center px-5 py-3 rounded-lg border border-dark-700 text-white hover:border-brand-400 transition">Try the barrier in your browser</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="run" class="mb-14">
+      <h2 id="run" class="text-2xl font-bold text-white mb-4">Watch it run</h2>
+      <p class="mb-4 leading-relaxed">This is the output of <code class="font-mono text-sm">go run ./examples/sealed_secret</code> from the repository, copied from a real run. The agent in it is scripted, the keys live in memory for that run, and the barrier matches exact values in the supported encodings.</p>
+      <pre class="run font-mono text-slate-200" aria-label="Output of the sealed secret example"><span class="l" style="animation-delay:.1s">1. The agent is handed a sealed secret (572 bytes of ASCII armor). The secret is not in it.</span>
+<span class="l ok" style="animation-delay:.6s">2. Agent asks the vault to charge $12.00. Result: charge accepted (signed by key B1999BD5)</span>
+<span class="l" style="animation-delay:1.1s">   The agent got the result, not the key.</span>
+<span class="l" style="animation-delay:1.6s">3. Suppose the secret leaks into the agent's context anyway. It tries to send it out:</span>
+<span class="l blk" style="animation-delay:2.1s">   blocked: plain text to an unlisted host (label_not_allowed_for_sink)</span>
+<span class="l blk" style="animation-delay:2.5s">   blocked: base64 to an unlisted host (label_not_allowed_for_sink)</span>
+<span class="l blk" style="animation-delay:2.9s">   blocked: inside a longer message (label_not_allowed_for_sink)</span>
+<span class="l" style="animation-delay:3.4s">4. Someone swaps in a message the owner did not sign:</span>
+<span class="l blk" style="animation-delay:3.9s">   refused (signed by another key): vault refused the sealed secret: signature did not verify</span>
+<span class="l blk" style="animation-delay:4.3s">   refused (not signed): vault refused the sealed secret: message is not signed</span>
+<span class="l ok" style="animation-delay:4.8s">5. The audit log has 4 signed, hash-chained decisions and verifies offline.</span>
+<span class="l" style="animation-delay:5.2s">   Editing one entry makes it fail verification.</span></pre>
+    </section>
+
+    <section aria-labelledby="barrier" class="mb-14">
+      <h2 id="barrier" class="text-2xl font-bold text-white mb-4">Taint Barrier: check the call, not the prompt</h2>
+      <ul class="space-y-3 leading-relaxed list-disc pl-5">
+        <li>It scans each tool call's destination, keys and values for registered secrets and PII, including a value split across arguments.</li>
+        <li>It recognises private keys by structure: armored PGP private key blocks, PEM and OpenSSH private keys, even with spacing, line wrapping or zero-width characters in the header.</li>
+        <li>Plain text and base64 forms of a registered value are both matched.</li>
+        <li>Honeytokens, fake credentials you plant, raise an alert when one appears in a call.</li>
+        <li>Enforce mode stops the call. Observe mode lets it run and records what would have been blocked, so you can pilot it on real traffic first.</li>
+        <li>Verdicts and logs never contain the protected value. Each decision is a hash-chained, Ed25519-signed receipt you can verify offline.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="pgp" class="mb-14">
+      <h2 id="pgp" class="text-2xl font-bold text-white mb-4">pgpkit: OpenPGP with ASCII armor</h2>
+      <p class="mb-4 leading-relaxed">Armored text passes through systems that must not read it: an automation tool, a log, a chat. The far side can still check who sent it.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="card rounded-xl border border-dark-800 bg-dark-900 p-5"><h3 class="font-bold text-white mb-2">Seal and sign</h3><p class="text-sm leading-relaxed">Encrypt to a recipient's public key and sign with your private key in one call. Keys are ed25519 and cv25519, and messages use AES-256 with the library's integrity check.</p></div>
+        <div class="card rounded-xl border border-dark-800 bg-dark-900 p-5"><h3 class="font-bold text-white mb-2">Decrypt and verify</h3><p class="text-sm leading-relaxed">Decryption reports whether the signature verified against the key you expected. A message that fails the integrity check returns an error, never partial plaintext.</p></div>
+        <div class="card rounded-xl border border-dark-800 bg-dark-900 p-5"><h3 class="font-bold text-white mb-2">Clear-sign</h3><p class="text-sm leading-relaxed">Publish readable text with a signature, for approvals and audit notes that people must be able to read and check.</p></div>
+        <div class="card rounded-xl border border-dark-800 bg-dark-900 p-5"><h3 class="font-bold text-white mb-2">Fast enough for every call</h3><p class="text-sm leading-relaxed">On an Apple M4, pgpkit encrypts and signs 4 KiB in about 0.3 ms and a Taint Barrier check of a 4 KiB call takes about 0.5 ms. Numbers vary by hardware.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="try" class="mb-14">
+      <h2 id="try" class="text-2xl font-bold text-white mb-4">Run it yourself</h2>
+      <pre class="run font-mono text-slate-200">git clone https://github.com/SharedCode/joltrin
+cd joltrin
+go run ./examples/sealed_secret</pre>
+      <p class="mt-4 text-sm text-slate-400">Joltrin is open source under the MIT license. The security controls and their tests are listed in <a class="text-brand-400 underline underline-offset-4" href="https://github.com/SharedCode/joltrin/blob/master/docs/SECURITY_CONTROLS.md">docs/SECURITY_CONTROLS.md</a>.</p>
+    </section>
+  </main>
+
+  <footer class="border-t border-dark-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-sm text-slate-400 flex flex-wrap gap-x-6 gap-y-2">
+      <a href="../" class="hover:text-white">Joltrin</a>
+      <a href="https://github.com/SharedCode/joltrin" class="hover:text-white">GitHub</a>
+      <a href="../pilot/" class="hover:text-white">Pilot worksheet</a>
+      <a href="../about/" class="hover:text-white">About</a>
+    </div>
+  </footer>
+</body>
+</html>

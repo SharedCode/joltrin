@@ -10,6 +10,8 @@ on:
       - 'demo-btree/**'
       - 'demo-intent/**'
       - 'about/**'
+      - 'secure-agents/**'
+      - 'pilot/**'
       - 'intent/**'
       - 'verify/**'
       - 'inmemory/**'
