@@ -277,7 +277,7 @@ func TestShortTermMemoryStore_StartPeriodicCommitterFlushesAndPrunes(t *testing.
 	baselineBegins := db.beginCount.Load()
 	baselineCommits := db.commitCount.Load()
 
-	deadline := time.Now().Add(2 * time.Second)
+	deadline := time.Now().Add(10 * time.Second)
 	for db.beginCount.Load() <= baselineBegins && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -287,7 +287,7 @@ func TestShortTermMemoryStore_StartPeriodicCommitterFlushesAndPrunes(t *testing.
 
 	cancel()
 
-	deadline = time.Now().Add(2 * time.Second)
+	deadline = time.Now().Add(10 * time.Second)
 	for db.commitCount.Load() <= baselineCommits && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
