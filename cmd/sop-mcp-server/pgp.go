@@ -218,9 +218,20 @@ func writeNew(path, data string, mode os.FileMode) error {
 
 // readPassphrase reads a passphrase from a file and drops one trailing newline.
 func readPassphrase(path string) (string, error) {
-	b, err := os.ReadFile(path)
+	f, err := os.Open(path)
 	if err != nil {
 		return "", err
 	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, maxPassphraseFile+1))
+	if err != nil {
+		return "", err
+	}
+	if len(b) > maxPassphraseFile {
+		return "", fmt.Errorf("passphrase file is over %d bytes", maxPassphraseFile)
+	}
 	return strings.TrimSuffix(strings.TrimSuffix(string(b), "\n"), "\r"), nil
 }
+
+// maxPassphraseFile caps how much of a passphrase file is read.
+const maxPassphraseFile = 1024

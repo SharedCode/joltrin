@@ -109,5 +109,10 @@ func TestPGPPassphraseKeys(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "x.key")); err == nil {
 		t.Fatal("a key file was written despite the bad passphrase")
 	}
+	big := filepath.Join(dir, "big")
+	os.WriteFile(big, bytes.Repeat([]byte("a"), 2048), 0o600)
+	if code, _, _ := runPGPCLI([]string{"open", "--key", v + ".key", "--passphrase-file", big}, sealed); code != 1 {
+		t.Fatalf("oversized passphrase file accepted, code %d", code)
+	}
 	_ = raw
 }
