@@ -47,6 +47,7 @@ type config struct {
 	retryLimit  int
 	observeOnly bool
 	taint       *taint.Barrier
+	vault       *Vault
 	// writeMu keeps two requests from writing the lessons file at once. They
 	// share one temporary file name, so overlapping writes could leave the
 	// file truncated or mixed.

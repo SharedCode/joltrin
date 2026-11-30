@@ -181,6 +181,17 @@ sop-mcp-server pgp open --key vault.key secret.asc
 
 Add `--sign owner.key` when sealing and `--verify owner.pub` when opening to refuse a message that did not come from you. The private key file is written with mode 0600 and is not passphrase protected. Sealing hides the text from whoever carries it, not from the process that opens it, so pair it with the Taint Barrier above.
 
+To let an agent use a sealed secret without ever seeing it, turn on the `use_sealed_secret` MCP tool. Put the vault's private key in a 0600 file and describe the calls it may make in a JSON file. The agent passes the armored message and an action name, the vault opens it, makes that fixed HTTPS call with the secret in the header you chose, and returns the status and body with the secret removed:
+
+```bash
+cat > actions.json <<'EOF2'
+{"github_user": {"url": "https://api.github.com/user", "header": "Authorization", "prefix": "Bearer "}}
+EOF2
+SOP_VAULT_KEY=vault.key SOP_VAULT_ACTIONS=actions.json SOP_VAULT_SIGNER=owner.pub sop-mcp-server
+```
+
+The agent cannot change the URL, the method or the header, `SOP_VAULT_SIGNER` refuses any message you did not sign, and requests go through the same private-address block as the other outbound calls. The secret is kept out of the agent's context. It is not hidden from the endpoint you call, and a response that echoes the secret in an encoded form is not caught, so point actions at endpoints you control or trust.
+
 ### Kubernetes admission gate
 
 `sop-k8s-gate` is a validating admission webhook that applies the same barrier to cluster operations. A `DELETE` on a labelled PersistentVolumeClaim is refused by the API server until the runbook's required steps, such as a validated backup, are recorded for the trace named on the object. It runs as a Deployment with cert-manager, takes the same runbook files as the MCP server, and has a `--warn-only` mode to try a policy before it enforces. What it checks and what it leaves to you, including who may record a step, is in [docs/KUBERNETES_GATE.md](docs/KUBERNETES_GATE.md).

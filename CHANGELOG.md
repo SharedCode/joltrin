@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `use_sealed_secret` MCP tool, turned on by `SOP_VAULT_KEY` and `SOP_VAULT_ACTIONS` (and `SOP_VAULT_SIGNER` to require signed messages). An agent passes a PGP-sealed secret and an action name, the vault opens it, makes the action's fixed HTTPS call with the secret in a header, and returns the status and body with the secret removed. The agent never receives the secret or chooses the destination.
+
 - `sop-mcp-server pgp keygen|seal|open|sign|verify`: seal a secret as ASCII-armored OpenPGP so an agent carries ciphertext instead of the secret, open it only where the private key lives, and require a signature from a named key with `--verify`. Private keys are written with mode 0600 and never overwritten. Keys are not passphrase protected, and sealing hides the text from whoever carries it, not from the process that opens it.
 
 - Taint Barrier also catches an OpenSSH private key whose BEGIN line was removed, by the fixed bytes every OpenSSH key body starts with, in base64 (standard and URL alphabets, any alignment, wrapped or percent-encoded). The match is `keyblock:openssh-body`. PGP and PEM bodies have no such marker, so those are still caught by header only.

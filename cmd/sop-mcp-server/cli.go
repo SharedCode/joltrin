@@ -40,6 +40,7 @@ Environment:
   SOP_MCP_TOKEN    bearer token for the http command, at least 16 characters if --addr is not loopback
   SOP_RETRY_LIMIT  after this many blocks of one step in a trace, tell the agent to stop and ask
   SOP_TAINT_POLICY, SOP_TAINT_VALUES  turn on the check_tool_call tool (policy JSON and a 0600 values file); SOP_TAINT_AUDIT appends decisions to a hash-chained file
+  SOP_VAULT_KEY, SOP_VAULT_ACTIONS  turn on the use_sealed_secret tool (0600 PGP private key, JSON of fixed HTTPS actions); SOP_VAULT_SIGNER requires signed messages, SOP_VAULT_PASSPHRASE_FILE unlocks a protected key
   SOP_MODE         "observe" runs and logs steps that would be blocked instead of blocking them (default: enforce)
 
 Exit codes: 0 success, 1 failure, 2 usage error.
