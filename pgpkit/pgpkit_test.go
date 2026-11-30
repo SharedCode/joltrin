@@ -219,3 +219,55 @@ func mustKeyB(b *testing.B) Key {
 	}
 	return k
 }
+
+func TestProtectUnprotect(t *testing.T) {
+	k, err := GenerateKey("vault", "", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Protect(k.Private, "short"); err == nil {
+		t.Fatal("short passphrase accepted")
+	}
+	prot, err := Protect(k.Private, "correct horse battery")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prot == k.Private {
+		t.Fatal("protected key equals the plain key")
+	}
+	if _, err := Protect(prot, "correct horse battery"); err == nil {
+		t.Fatal("protecting an already protected key succeeded")
+	}
+	sealed, err := Encrypt(k.Public, "secret-value", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Decrypt(prot, sealed, ""); err == nil || !strings.Contains(err.Error(), "Unprotect") {
+		t.Fatalf("protected key used directly: %v", err)
+	}
+	if _, err := ClearSign(prot, "x"); err == nil {
+		t.Fatal("protected key signed without a passphrase")
+	}
+	if _, err := Unprotect(prot, "wrong passphrase!!"); err == nil {
+		t.Fatal("wrong passphrase accepted")
+	}
+	plain, err := Unprotect(prot, "correct horse battery")
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := Decrypt(plain, sealed, "")
+	if err != nil || res.Plaintext != "secret-value" {
+		t.Fatalf("decrypt after unprotect: %v %q", err, res.Plaintext)
+	}
+	signed, err := ClearSign(plain, "approve")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := VerifyClearSigned(k.Public, signed); err != nil {
+		t.Fatalf("signature from unprotected key does not verify: %v", err)
+	}
+	same, err := Unprotect(k.Private, "anything")
+	if err != nil || same != k.Private {
+		t.Fatal("an unprotected key should come back unchanged")
+	}
+}

@@ -40,3 +40,27 @@ func TestVaultOptions(t *testing.T) {
 		}
 	}
 }
+
+func TestVaultOptionsPassphrase(t *testing.T) {
+	dir := t.TempDir()
+	pass := filepath.Join(dir, "pass")
+	os.WriteFile(pass, []byte("correct horse battery\n"), 0o600)
+	wrong := filepath.Join(dir, "wrong")
+	os.WriteFile(wrong, []byte("not the passphrase\n"), 0o600)
+	k := filepath.Join(dir, "v")
+	if code, _, e := runPGPCLI([]string{"keygen", "--name", "v", "--passphrase-file", pass, "--out", k}, ""); code != 0 {
+		t.Fatal(e)
+	}
+	actions := filepath.Join(dir, "a.json")
+	os.WriteFile(actions, []byte(`{"p":{"url":"https://api.example/p","header":"X"}}`), 0o600)
+	env := func(m map[string]string) func(string) string { return func(k string) string { return m[k] } }
+	base := map[string]string{"SOP_VAULT_KEY": k + ".key", "SOP_VAULT_ACTIONS": actions, "SOP_VAULT_PASSPHRASE_FILE": pass}
+	opts, err := vaultOptions(env(base))
+	if err != nil || len(opts) != 1 {
+		t.Fatalf("protected key with its passphrase: %v", err)
+	}
+	base["SOP_VAULT_PASSPHRASE_FILE"] = wrong
+	if _, err := vaultOptions(env(base)); err == nil {
+		t.Fatal("wrong passphrase accepted")
+	}
+}

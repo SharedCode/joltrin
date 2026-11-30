@@ -7,12 +7,14 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/sharedcode/joltrin/v5/pgpkit"
 	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 )
 
 // vaultOptions turns SOP_VAULT_KEY and SOP_VAULT_ACTIONS into the
 // use_sealed_secret tool. SOP_VAULT_SIGNER requires every sealed message to be
-// signed by that public key. With none of them set it adds nothing.
+// signed by that public key, and SOP_VAULT_PASSPHRASE_FILE unlocks a
+// passphrase-protected key. With none of them set it adds nothing.
 func vaultOptions(getenv func(string) string) ([]mcpserver.Option, error) {
 	keyPath, actionsPath := getenv("SOP_VAULT_KEY"), getenv("SOP_VAULT_ACTIONS")
 	if keyPath == "" && actionsPath == "" {
@@ -33,6 +35,15 @@ func vaultOptions(getenv func(string) string) ([]mcpserver.Option, error) {
 	key, err := readKey(keyPath)
 	if err != nil {
 		return nil, fmt.Errorf("SOP_VAULT_KEY: %w", err)
+	}
+	if pf := getenv("SOP_VAULT_PASSPHRASE_FILE"); pf != "" {
+		pass, err := readPassphrase(pf)
+		if err != nil {
+			return nil, fmt.Errorf("SOP_VAULT_PASSPHRASE_FILE: %w", err)
+		}
+		if key, err = pgpkit.Unprotect(key, pass); err != nil {
+			return nil, fmt.Errorf("SOP_VAULT_KEY: %w", err)
+		}
 	}
 	data, err := os.ReadFile(actionsPath)
 	if err != nil {
