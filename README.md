@@ -179,7 +179,7 @@ printf %s "$API_KEY" | sop-mcp-server pgp seal --to vault.pub > secret.asc
 sop-mcp-server pgp open --key vault.key secret.asc
 ```
 
-Add `--sign owner.key` when sealing and `--verify owner.pub` when opening to refuse a message that did not come from you. The private key file is written with mode 0600 and is not passphrase protected. Sealing hides the text from whoever carries it, not from the process that opens it, so pair it with the Taint Barrier above.
+Add `--sign owner.key` when sealing and `--verify owner.pub` when opening to refuse a message that did not come from you. The private key file is written with mode 0600. Add `--passphrase-file FILE` (12 characters or more) to `keygen` to encrypt it, and to `open`, `sign` or `seal --sign` to use it; without that flag the key is stored unprotected. Sealing hides the text from whoever carries it, not from the process that opens it, so pair it with the Taint Barrier above.
 
 ### Kubernetes admission gate
 

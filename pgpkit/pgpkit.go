@@ -7,8 +7,8 @@
 // library's integrity check, a message that fails the check returns an error
 // and never partial plaintext, and input is capped at MaxSize.
 //
-// Limits: private keys are not passphrase protected here, there is no key
-// rotation, expiry handling or revocation, and key storage is the caller's job.
+// Limits: GenerateKey returns an unprotected key (use Protect to add a
+// passphrase), there is no key rotation, expiry handling or revocation, and key storage is the caller's job.
 // Encryption hides the text from whoever carries it. It does not protect it
 // from the holder of the private key.
 package pgpkit
@@ -108,10 +108,97 @@ func readPrivate(armored, what string) (openpgp.EntityList, error) {
 			return nil, fmt.Errorf("%s has no private key", what)
 		}
 		if e.PrivateKey.Encrypted {
-			return nil, fmt.Errorf("%s is passphrase protected, which pgpkit does not support", what)
+			return nil, fmt.Errorf("%s is passphrase protected, so call Unprotect first", what)
 		}
 	}
 	return ring, nil
+}
+
+// minPassphrase is the shortest passphrase Protect accepts.
+const minPassphrase = 12
+
+func armorPrivate(ring openpgp.EntityList) (string, error) {
+	var buf bytes.Buffer
+	w, err := armor.Encode(&buf, openpgp.PrivateKeyType, nil)
+	if err != nil {
+		return "", err
+	}
+	for _, e := range ring {
+		if err := e.SerializePrivateWithoutSigning(w, nil); err != nil {
+			return "", err
+		}
+	}
+	if err := w.Close(); err != nil {
+		return "", err
+	}
+	return buf.String(), nil
+}
+
+// Protect encrypts an armored private key with a passphrase (OpenPGP
+// string-to-key, AES-256) and returns the armored result. The passphrase must
+// be at least 12 bytes. The key still works with Decrypt and ClearSign only
+// after Unprotect.
+func Protect(privateKey, passphrase string) (string, error) {
+	if len(passphrase) < minPassphrase {
+		return "", fmt.Errorf("passphrase must be at least %d characters", minPassphrase)
+	}
+	ring, err := readRing(privateKey, "private key")
+	if err != nil {
+		return "", err
+	}
+	for _, e := range ring {
+		if e.PrivateKey == nil {
+			return "", errors.New("private key has no private key")
+		}
+		if e.PrivateKey.Encrypted {
+			return "", errors.New("private key is already passphrase protected")
+		}
+		if err := e.PrivateKey.Encrypt([]byte(passphrase)); err != nil {
+			return "", err
+		}
+		for _, sk := range e.Subkeys {
+			if sk.PrivateKey != nil {
+				if err := sk.PrivateKey.Encrypt([]byte(passphrase)); err != nil {
+					return "", err
+				}
+			}
+		}
+	}
+	return armorPrivate(ring)
+}
+
+// Unprotect decrypts a passphrase-protected armored private key and returns it
+// in the form Decrypt and ClearSign accept. A wrong passphrase is an error. A
+// key that is not protected is returned unchanged.
+func Unprotect(privateKey, passphrase string) (string, error) {
+	ring, err := readRing(privateKey, "private key")
+	if err != nil {
+		return "", err
+	}
+	changed := false
+	for _, e := range ring {
+		if e.PrivateKey == nil {
+			return "", errors.New("private key has no private key")
+		}
+		if e.PrivateKey.Encrypted {
+			if err := e.PrivateKey.Decrypt([]byte(passphrase)); err != nil {
+				return "", errors.New("wrong passphrase for private key")
+			}
+			changed = true
+		}
+		for _, sk := range e.Subkeys {
+			if sk.PrivateKey != nil && sk.PrivateKey.Encrypted {
+				if err := sk.PrivateKey.Decrypt([]byte(passphrase)); err != nil {
+					return "", errors.New("wrong passphrase for private key")
+				}
+				changed = true
+			}
+		}
+	}
+	if !changed {
+		return privateKey, nil
+	}
+	return armorPrivate(ring)
 }
 
 func tooLarge(s string) error {
