@@ -6,18 +6,19 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
 	"github.com/sharedcode/joltrin/v5/pgpkit"
 )
 
 const pgpUsage = `Usage:
-  sop-mcp-server pgp keygen --name NAME [--email EMAIL] --out PREFIX
-                                       write PREFIX.pub (share it) and PREFIX.key (keep it, mode 0600)
-  sop-mcp-server pgp seal --to PUBKEY [--sign PRIVKEY] [FILE]
+  sop-mcp-server pgp keygen --name NAME [--email EMAIL] [--passphrase-file FILE] --out PREFIX
+                                       write PREFIX.pub (share it) and PREFIX.key (keep it, mode 0600; encrypted when --passphrase-file is given)
+  sop-mcp-server pgp seal --to PUBKEY [--sign PRIVKEY] [--passphrase-file FILE] [FILE]
                                        encrypt FILE or stdin to an ASCII-armored message an agent can carry
-  sop-mcp-server pgp open --key PRIVKEY [--verify PUBKEY] [FILE]
+  sop-mcp-server pgp open --key PRIVKEY [--passphrase-file FILE] [--verify PUBKEY] [FILE]
                                        decrypt a sealed message; with --verify, refuse unless it was signed by that key
-  sop-mcp-server pgp sign --key PRIVKEY [FILE]
+  sop-mcp-server pgp sign --key PRIVKEY [--passphrase-file FILE] [FILE]
                                        clear-sign text with ASCII armor
   sop-mcp-server pgp verify --pub PUBKEY [FILE]
                                        check a clear-signed message and print the text
@@ -36,20 +37,24 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 	sub, rest := args[0], args[1:]
 	fs := flag.NewFlagSet("pgp "+sub, flag.ContinueOnError)
 	fs.SetOutput(errw)
-	var name, email, outp, to, sign, key, verify, pub string
+	var name, email, outp, to, sign, key, verify, pub, passFile string
 	switch sub {
 	case "keygen":
 		fs.StringVar(&name, "name", "", "")
 		fs.StringVar(&email, "email", "", "")
 		fs.StringVar(&outp, "out", "", "")
+		fs.StringVar(&passFile, "passphrase-file", "", "")
 	case "seal":
 		fs.StringVar(&to, "to", "", "")
 		fs.StringVar(&sign, "sign", "", "")
+		fs.StringVar(&passFile, "passphrase-file", "", "")
 	case "open":
 		fs.StringVar(&key, "key", "", "")
 		fs.StringVar(&verify, "verify", "", "")
+		fs.StringVar(&passFile, "passphrase-file", "", "")
 	case "sign":
 		fs.StringVar(&key, "key", "", "")
+		fs.StringVar(&passFile, "passphrase-file", "", "")
 	case "verify":
 		fs.StringVar(&pub, "pub", "", "")
 	default:
@@ -71,6 +76,15 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 		k, err := pgpkit.GenerateKey(name, "", email)
 		if err != nil {
 			return fail(err)
+		}
+		if passFile != "" {
+			pass, err := readPassphrase(passFile)
+			if err != nil {
+				return fail(err)
+			}
+			if k.Private, err = pgpkit.Protect(k.Private, pass); err != nil {
+				return fail(err)
+			}
 		}
 		if err := writeNew(outp+".key", k.Private, 0o600); err != nil {
 			return fail(err)
@@ -98,10 +112,28 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 	if err != nil {
 		return fail(err)
 	}
+	if passFile != "" && (sub == "open" || sub == "sign") {
+		pass, err := readPassphrase(passFile)
+		if err != nil {
+			return fail(err)
+		}
+		if primary, err = pgpkit.Unprotect(primary, pass); err != nil {
+			return fail(err)
+		}
+	}
 	second := ""
 	if p := firstNonEmpty(sign, verify); p != "" {
 		if second, err = readKey(p); err != nil {
 			return fail(err)
+		}
+		if sub == "seal" && passFile != "" {
+			pass, err := readPassphrase(passFile)
+			if err != nil {
+				return fail(err)
+			}
+			if second, err = pgpkit.Unprotect(second, pass); err != nil {
+				return fail(err)
+			}
 		}
 	}
 	switch sub {
@@ -182,4 +214,13 @@ func writeNew(path, data string, mode os.FileMode) error {
 		return err
 	}
 	return f.Close()
+}
+
+// readPassphrase reads a passphrase from a file and drops one trailing newline.
+func readPassphrase(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSuffix(strings.TrimSuffix(string(b), "\n"), "\r"), nil
 }

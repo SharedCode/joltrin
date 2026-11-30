@@ -71,3 +71,43 @@ func TestPGPSignVerifyAndUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestPGPPassphraseKeys(t *testing.T) {
+	dir := t.TempDir()
+	pass := filepath.Join(dir, "pass")
+	bad := filepath.Join(dir, "bad")
+	os.WriteFile(pass, []byte("correct horse battery\n"), 0o600)
+	os.WriteFile(bad, []byte("not the passphrase\n"), 0o600)
+	v := filepath.Join(dir, "vault")
+	if code, _, e := runPGPCLI([]string{"keygen", "--name", "t", "--passphrase-file", pass, "--out", v}, ""); code != 0 {
+		t.Fatalf("keygen: %d %s", code, e)
+	}
+	raw, _ := os.ReadFile(v + ".key")
+	_, sealed, _ := runPGPCLI([]string{"seal", "--to", v + ".pub"}, "s3cret")
+	if code, _, _ := runPGPCLI([]string{"open", "--key", v + ".key"}, sealed); code != 1 {
+		t.Fatalf("protected key opened without a passphrase, code %d", code)
+	}
+	if code, _, _ := runPGPCLI([]string{"open", "--key", v + ".key", "--passphrase-file", bad}, sealed); code != 1 {
+		t.Fatalf("wrong passphrase accepted, code %d", code)
+	}
+	code, plain, e := runPGPCLI([]string{"open", "--key", v + ".key", "--passphrase-file", pass}, sealed)
+	if code != 0 || plain != "s3cret" {
+		t.Fatalf("open: %d %q %s", code, plain, e)
+	}
+	code, signed, _ := runPGPCLI([]string{"sign", "--key", v + ".key", "--passphrase-file", pass}, "ok")
+	if code != 0 || !strings.Contains(signed, "SIGNED MESSAGE") {
+		t.Fatalf("sign: %d", code)
+	}
+	if code, _, e := runPGPCLI([]string{"seal", "--to", v + ".pub", "--sign", v + ".key", "--passphrase-file", pass}, "x"); code != 0 {
+		t.Fatalf("seal --sign with protected key: %d %s", code, e)
+	}
+	short := filepath.Join(dir, "short")
+	os.WriteFile(short, []byte("abc\n"), 0o600)
+	if code, _, _ := runPGPCLI([]string{"keygen", "--name", "t", "--passphrase-file", short, "--out", filepath.Join(dir, "x")}, ""); code != 1 {
+		t.Fatalf("short passphrase accepted, code %d", code)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "x.key")); err == nil {
+		t.Fatal("a key file was written despite the bad passphrase")
+	}
+	_ = raw
+}
