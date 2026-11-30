@@ -112,6 +112,12 @@ func main() {
 	}
 	defer closeTaint()
 	opts = append(opts, taintOpts...)
+	vaultOpts, err := vaultOptions(os.Getenv)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
+		os.Exit(1)
+	}
+	opts = append(opts, vaultOpts...)
 
 	mcp := mcpserver.New(store, opts...)
 	if len(os.Args) > 1 && os.Args[1] == "http" {
