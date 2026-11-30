@@ -169,6 +169,18 @@ Then tell your agent: "Use the joltrin tools to run `drop_prod_db` on workflow `
 
 Add `--lessons <folder>` to `setup` and the server remembers what blocked in earlier runs and tells the next agent. Add `--runbooks <file>` and it enforces your own steps and safety rules from a JSON file instead of the example. Both are optional, and the barrier still checks every call. The details are in [Run the server with memory and your own runbooks](docs/AGENT_PROTOCOLS.md#run-the-server-with-memory-and-your-own-runbooks).
 
+### Keep secrets out of the agent's context
+
+Seal a secret so the agent only ever holds an ASCII-armored OpenPGP message, and open it in the one place that holds the private key:
+
+```bash
+sop-mcp-server pgp keygen --name vault --out vault
+printf %s "$API_KEY" | sop-mcp-server pgp seal --to vault.pub > secret.asc
+sop-mcp-server pgp open --key vault.key secret.asc
+```
+
+Add `--sign owner.key` when sealing and `--verify owner.pub` when opening to refuse a message that did not come from you. The private key file is written with mode 0600 and is not passphrase protected. Sealing hides the text from whoever carries it, not from the process that opens it, so pair it with the Taint Barrier above.
+
 ### Kubernetes admission gate
 
 `sop-k8s-gate` is a validating admission webhook that applies the same barrier to cluster operations. A `DELETE` on a labelled PersistentVolumeClaim is refused by the API server until the runbook's required steps, such as a validated backup, are recorded for the trace named on the object. It runs as a Deployment with cert-manager, takes the same runbook files as the MCP server, and has a `--warn-only` mode to try a policy before it enforces. What it checks and what it leaves to you, including who may record a step, is in [docs/KUBERNETES_GATE.md](docs/KUBERNETES_GATE.md).
