@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -22,7 +23,7 @@ func TestPGPSealOpenVerify(t *testing.T) {
 			t.Fatalf("keygen: %d %s", code, e)
 		}
 	}
-	if fi, _ := os.Stat(owner + ".key"); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(owner + ".key"); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 {
 		t.Fatalf("private key mode %v", fi.Mode().Perm())
 	}
 	if code, _, _ := runPGPCLI([]string{"keygen", "--name", "t", "--out", owner}, ""); code != 1 {
