@@ -26,6 +26,8 @@ Usage:
                                        check one agent tool call for labeled data going to a sink the policy does not allow
   sop-mcp-server taint honeytoken [KIND]
                                        print a fake credential to plant in an agent's context
+  sop-mcp-server pgp keygen|seal|open|sign|verify
+                                       seal a secret as ASCII-armored OpenPGP so an agent carries ciphertext, not the secret (run "pgp help")
   sop-mcp-server demo [--json]         watch the barrier block a database drop until a backup is validated
   sop-mcp-server version               print the version
   sop-mcp-server help                  print this text
@@ -93,6 +95,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return runGate(args[1:], out, errw), false
 	case "taint":
 		return runTaint(args[1:], os.Stdin, out, errw), false
+	case "pgp":
+		return runPGP(args[1:], os.Stdin, out, errw), false
 	case "report":
 		return runReport(args[1:], out, errw), false
 	case "demo":
