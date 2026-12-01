@@ -366,9 +366,9 @@ func VerifyClearSigned(publicKey, signed string) (string, error) {
 	return string(blk.Plaintext), nil
 }
 
-// maxSigSize caps a detached signature, which is a few hundred bytes for a
-// normal key.
-const maxSigSize = 64 << 10
+// MaxSigSize is the largest detached signature VerifyDetached accepts, in
+// bytes. A normal signature is a few hundred bytes.
+const MaxSigSize = 64 << 10
 
 // VerifyDetached checks a detached signature, such as the .asc file next to a
 // release download, against publicKey. signed is streamed, so a large file is
@@ -378,7 +378,7 @@ const maxSigSize = 64 << 10
 // and an error if the signature does not match, was made by a key that is not in
 // publicKey, or the signing key is expired or revoked.
 func VerifyDetached(publicKey string, signed io.Reader, signature []byte) (string, error) {
-	if len(signature) == 0 || len(signature) > maxSigSize {
+	if len(signature) == 0 || len(signature) > MaxSigSize {
 		return "", errors.New("signature is empty or too large")
 	}
 	ring, err := readRing(publicKey, "public key")

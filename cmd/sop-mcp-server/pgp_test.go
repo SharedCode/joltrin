@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"github.com/ProtonMail/go-crypto/openpgp"
+	"github.com/sharedcode/joltrin/v5/pgpkit"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -150,6 +151,11 @@ func TestPGPVerifyFile(t *testing.T) {
 	os.WriteFile(bad, []byte(signed), 0o644)
 	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", bad, file}, ""); code != 1 {
 		t.Fatalf("clear-signed text accepted as a detached signature, code %d", code)
+	}
+	huge := filepath.Join(dir, "huge.asc")
+	os.WriteFile(huge, bytes.Repeat([]byte("A"), pgpkit.MaxSigSize*4), 0o644)
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", huge, file}, ""); code != 1 {
+		t.Fatalf("oversize signature should fail, got %d", code)
 	}
 	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", file}, ""); code != 2 {
 		t.Fatalf("missing --sig should be a usage error, got %d", code)

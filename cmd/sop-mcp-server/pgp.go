@@ -109,7 +109,13 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 		if err != nil {
 			return fail(err)
 		}
-		sig, err := os.ReadFile(sigFile)
+		sf, err := os.Open(sigFile)
+		if err != nil {
+			return fail(err)
+		}
+		defer sf.Close()
+		// One byte over the cap, so pgpkit still sees an oversize signature and refuses it.
+		sig, err := io.ReadAll(io.LimitReader(sf, pgpkit.MaxSigSize+1))
 		if err != nil {
 			return fail(err)
 		}
