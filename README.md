@@ -181,6 +181,14 @@ sop-mcp-server pgp open --key vault.key secret.asc
 
 Add `--sign owner.key` when sealing and `--verify owner.pub` when opening to refuse a message that did not come from you. The private key file is written with mode 0600. Add `--passphrase-file FILE` (12 characters or more) to `keygen` to encrypt it, and to `open`, `sign` or `seal --sign` to use it; without that flag the key is stored unprotected. Sealing hides the text from whoever carries it, not from the process that opens it, so pair it with the Taint Barrier above.
 
+To check a download against its PGP signature, give the signer's public key and the `.asc` or `.sig` file that sits next to the download:
+
+```bash
+sop-mcp-server pgp verify-file --pub signer.pub --sig SHA256SUMS.asc SHA256SUMS
+```
+
+It prints `good signature from <fingerprint>` and exits 0, or says the signature did not verify and exits 1. It trusts only the key file you pass, so get that key from the publisher over a channel you already trust, and compare the printed fingerprint with the one they publish. A signature on `SHA256SUMS` covers the files only if you also check their hashes with `sha256sum -c`.
+
 To let an agent use a sealed secret without ever seeing it, turn on the `use_sealed_secret` MCP tool. Put the vault's private key in a 0600 file and describe the calls it may make in a JSON file. The agent passes the armored message and an action name, the vault opens it, makes that fixed HTTPS call with the secret in the header you chose, and returns the status and body with the secret removed:
 
 ```bash

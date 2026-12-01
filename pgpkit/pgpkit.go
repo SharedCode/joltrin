@@ -365,3 +365,37 @@ func VerifyClearSigned(publicKey, signed string) (string, error) {
 	}
 	return string(blk.Plaintext), nil
 }
+
+// MaxSigSize is the largest detached signature VerifyDetached accepts, in
+// bytes. A normal signature is a few hundred bytes.
+const MaxSigSize = 64 << 10
+
+// VerifyDetached checks a detached signature, such as the .asc file next to a
+// release download, against publicKey. signed is streamed, so a large file is
+// not held in memory and MaxSize does not apply to it. signature may be ASCII
+// armored ("-----BEGIN PGP SIGNATURE-----") or the binary form gpg writes for
+// --detach-sign. It returns the fingerprint of the key that made the signature,
+// and an error if the signature does not match, was made by a key that is not in
+// publicKey, or the signing key is expired or revoked.
+func VerifyDetached(publicKey string, signed io.Reader, signature []byte) (string, error) {
+	if len(signature) == 0 || len(signature) > MaxSigSize {
+		return "", errors.New("signature is empty or too large")
+	}
+	ring, err := readRing(publicKey, "public key")
+	if err != nil {
+		return "", err
+	}
+	var sig io.Reader = bytes.NewReader(signature)
+	if bytes.Contains(signature, []byte("-----BEGIN PGP")) {
+		blk, err := armor.Decode(bytes.NewReader(signature))
+		if err != nil || blk.Type != openpgp.SignatureType {
+			return "", errors.New("signature is not an armored PGP signature")
+		}
+		sig = blk.Body
+	}
+	signer, err := openpgp.CheckDetachedSignature(ring, signed, sig, config())
+	if err != nil {
+		return "", errors.New("signature did not verify")
+	}
+	return fingerprint(signer), nil
+}

@@ -22,6 +22,8 @@ const pgpUsage = `Usage:
                                        clear-sign text with ASCII armor
   sop-mcp-server pgp verify --pub PUBKEY [FILE]
                                        check a clear-signed message and print the text
+  sop-mcp-server pgp verify-file --pub PUBKEY --sig SIGFILE FILE
+                                       check a detached signature (the .asc or .sig next to a download) against FILE
 `
 
 // runPGP implements "sop-mcp-server pgp".
@@ -37,7 +39,7 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 	sub, rest := args[0], args[1:]
 	fs := flag.NewFlagSet("pgp "+sub, flag.ContinueOnError)
 	fs.SetOutput(errw)
-	var name, email, outp, to, sign, key, verify, pub, passFile string
+	var name, email, outp, to, sign, key, verify, pub, passFile, sigFile string
 	switch sub {
 	case "keygen":
 		fs.StringVar(&name, "name", "", "")
@@ -57,6 +59,9 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 		fs.StringVar(&passFile, "passphrase-file", "", "")
 	case "verify":
 		fs.StringVar(&pub, "pub", "", "")
+	case "verify-file":
+		fs.StringVar(&pub, "pub", "", "")
+		fs.StringVar(&sigFile, "sig", "", "")
 	default:
 		fmt.Fprint(errw, pgpUsage)
 		return 2
@@ -93,6 +98,37 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 			return fail(err)
 		}
 		fmt.Fprintf(out, "fingerprint %s\nwrote %s.pub and %s.key\n", k.Fingerprint, outp, outp)
+		return 0
+	}
+	if sub == "verify-file" {
+		if pub == "" || sigFile == "" || fs.NArg() != 1 {
+			fmt.Fprint(errw, "sop-mcp-server pgp verify-file: --pub, --sig and a FILE are required\n"+pgpUsage)
+			return 2
+		}
+		pk, err := readKey(pub)
+		if err != nil {
+			return fail(err)
+		}
+		sf, err := os.Open(sigFile)
+		if err != nil {
+			return fail(err)
+		}
+		defer sf.Close()
+		// One byte over the cap, so pgpkit still sees an oversize signature and refuses it.
+		sig, err := io.ReadAll(io.LimitReader(sf, pgpkit.MaxSigSize+1))
+		if err != nil {
+			return fail(err)
+		}
+		f, err := os.Open(fs.Arg(0))
+		if err != nil {
+			return fail(err)
+		}
+		defer f.Close()
+		fp, err := pgpkit.VerifyDetached(pk, f, sig)
+		if err != nil {
+			return fail(err)
+		}
+		fmt.Fprintf(out, "good signature from %s\n", fp)
 		return 0
 	}
 	if fs.NArg() > 1 {

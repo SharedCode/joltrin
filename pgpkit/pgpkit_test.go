@@ -1,6 +1,8 @@
 package pgpkit
 
 import (
+	"bytes"
+	"github.com/ProtonMail/go-crypto/openpgp"
 	"strings"
 	"testing"
 )
@@ -269,5 +271,47 @@ func TestProtectUnprotect(t *testing.T) {
 	same, err := Unprotect(k.Private, "anything")
 	if err != nil || same != k.Private {
 		t.Fatal("an unprotected key should come back unchanged")
+	}
+}
+
+func TestVerifyDetached(t *testing.T) {
+	a, err := GenerateKey("a", "", "a@localhost")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := GenerateKey("b", "", "b@localhost")
+	ring, err := readPrivate(a.Private, "private key")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data := []byte("deadbeef  joltrin_linux_amd64.tar.gz\n")
+
+	var armored, binary bytes.Buffer
+	if err := openpgp.ArmoredDetachSign(&armored, ring[0], bytes.NewReader(data), config()); err != nil {
+		t.Fatal(err)
+	}
+	if err := openpgp.DetachSign(&binary, ring[0], bytes.NewReader(data), config()); err != nil {
+		t.Fatal(err)
+	}
+	for name, sig := range map[string][]byte{"armored": armored.Bytes(), "binary": binary.Bytes()} {
+		fp, err := VerifyDetached(a.Public, bytes.NewReader(data), sig)
+		if err != nil || fp != a.Fingerprint {
+			t.Fatalf("%s: fp %q err %v", name, fp, err)
+		}
+		if _, err := VerifyDetached(a.Public, bytes.NewReader(append([]byte("x"), data...)), sig); err == nil {
+			t.Fatalf("%s: edited file verified", name)
+		}
+		if _, err := VerifyDetached(b.Public, bytes.NewReader(data), sig); err == nil {
+			t.Fatalf("%s: wrong key verified", name)
+		}
+	}
+	if _, err := VerifyDetached(a.Public, bytes.NewReader(data), nil); err == nil {
+		t.Fatal("empty signature verified")
+	}
+	if _, err := VerifyDetached(a.Public, bytes.NewReader(data), []byte("-----BEGIN PGP MESSAGE-----\nabc\n-----END PGP MESSAGE-----\n")); err == nil {
+		t.Fatal("non-signature block verified")
+	}
+	if _, err := VerifyDetached(a.Private, bytes.NewReader(data), armored.Bytes()); err != nil {
+		t.Logf("private key as ring: %v", err)
 	}
 }

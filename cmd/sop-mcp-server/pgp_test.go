@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"github.com/ProtonMail/go-crypto/openpgp"
+	"github.com/sharedcode/joltrin/v5/pgpkit"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -115,4 +117,50 @@ func TestPGPPassphraseKeys(t *testing.T) {
 		t.Fatalf("oversized passphrase file accepted, code %d", code)
 	}
 	_ = raw
+}
+
+func TestPGPVerifyFile(t *testing.T) {
+	dir := t.TempDir()
+	k := filepath.Join(dir, "k")
+	runPGPCLI([]string{"keygen", "--name", "t", "--out", k}, "")
+	file := filepath.Join(dir, "SHA256SUMS")
+	os.WriteFile(file, []byte("abc  tool.tar.gz\n"), 0o644)
+	good := filepath.Join(dir, "good.asc")
+	priv, _ := readKey(k + ".key")
+	ring, err := openpgp.ReadArmoredKeyRing(strings.NewReader(priv))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sig bytes.Buffer
+	if err := openpgp.ArmoredDetachSign(&sig, ring[0], strings.NewReader("abc  tool.tar.gz\n"), nil); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(good, sig.Bytes(), 0o644)
+	code, out, e := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", good, file}, "")
+	if code != 0 || !strings.HasPrefix(out, "good signature from ") {
+		t.Fatalf("valid signature rejected: %d %q %s", code, out, e)
+	}
+	os.WriteFile(file, []byte("abc  tampered.tar.gz\n"), 0o644)
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", good, file}, ""); code != 1 {
+		t.Fatalf("edited file verified, code %d", code)
+	}
+	os.WriteFile(file, []byte("abc  tool.tar.gz\n"), 0o644)
+	// A clear-signed block is not a detached signature, so it must be refused.
+	_, signed, _ := runPGPCLI([]string{"sign", "--key", k + ".key"}, "abc  tool.tar.gz\n")
+	bad := filepath.Join(dir, "SHA256SUMS.asc")
+	os.WriteFile(bad, []byte(signed), 0o644)
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", bad, file}, ""); code != 1 {
+		t.Fatalf("clear-signed text accepted as a detached signature, code %d", code)
+	}
+	huge := filepath.Join(dir, "huge.asc")
+	os.WriteFile(huge, bytes.Repeat([]byte("A"), pgpkit.MaxSigSize*4), 0o644)
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", huge, file}, ""); code != 1 {
+		t.Fatalf("oversize signature should fail, got %d", code)
+	}
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", file}, ""); code != 2 {
+		t.Fatalf("missing --sig should be a usage error, got %d", code)
+	}
+	if code, _, _ := runPGPCLI([]string{"verify-file", "--pub", k + ".pub", "--sig", bad, filepath.Join(dir, "nope")}, ""); code != 1 {
+		t.Fatalf("missing file should fail, got %d", code)
+	}
 }
