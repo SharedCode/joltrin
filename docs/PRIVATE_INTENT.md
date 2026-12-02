@@ -103,6 +103,23 @@ If an agent can reach the database directly, with its own credentials or a shell
 - Rule matching uses `path.Match` globs. There are no attribute expressions, no blast-radius numbers and no time-window conditions yet, so "require stronger verification during a deployment window" and "approval above a blast radius" are not implemented.
 - The browser demo generates keys in the page and plays all three roles. It shows the logic, not a deployment.
 
+## Prove when a receipt existed (optional)
+
+A signature shows who signed a receipt. It does not show when. You can anchor the receipt's hash to Bitcoin with the free [OpenTimestamps](https://opentimestamps.org) client, so nobody can later claim the receipt was made after the fact.
+
+1. On the [Private Intent demo](https://joltrinhq.com/private-intent/), get an ALLOW, open "Check a receipt yourself", load the receipt and press "Download receipt.json". The page shows the SHA-256 of exactly that text.
+2. Stamp and check it:
+
+```
+pip install opentimestamps-client
+ots stamp receipt.json
+ots verify receipt.json.ots
+```
+
+Only the hash is sent to the public calendar servers, never the receipt. In a test run of `ots stamp` and `ots verify` on a sample file, four public calendars answered "Pending confirmation in Bitcoin blockchain". Confirmation takes a few hours. Run `ots upgrade receipt.json.ots` later and verify again.
+
+Limits: a stamp shows the file existed before a Bitcoin block. It does not show who made it, that the action ran, or that the receipt is still unused. I have not waited for a confirmed block, so the confirmed result is not covered here. Joltrin does not submit the stamp. The `ots` client does.
+
 ## Agent swarms: Scope Lock and Claim Check
 
 Fan out many agents on one job ("review these 40 PRs as fast as you can") and two things go wrong. An agent drifts past its task: it edits code, opens other repos or keeps calling tools. And it reports findings that are not true: a missing nil check on a line that is not there.
