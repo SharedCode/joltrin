@@ -388,6 +388,16 @@
             </label>
             <p id="rc-result" role="status" aria-live="polite" class="rounded-2xl bg-[#0b0b0f] px-4 py-3 text-sm text-slate-400">Nothing checked yet.</p>
             <p class="text-xs text-slate-500">The key was made in this page when it loaded. Reset the demo and it changes, so old receipts stop checking out.</p>
+            <div class="rounded-2xl border border-white/10 p-4 space-y-4" id="rc-stamp">
+              <p class="text-sm text-slate-200 font-medium">Optional: prove when it existed</p>
+              <p class="text-sm text-slate-400 leading-relaxed">The signature shows who signed. A free public timestamp on Bitcoin shows the receipt existed before a given block, so nobody can backdate it later. Only the hash goes out, never the receipt. No token, no account, no fee.</p>
+              <p class="text-xs text-slate-500">SHA-256 <span id="rc-hash" class="font-mono text-slate-300 break-all">Load a receipt first.</span></p>
+              <button id="rc-save" type="button" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-sm text-slate-100 transition disabled:opacity-45" disabled>Download receipt.json</button>
+              <pre class="text-xs text-slate-300 bg-[#0b0b0f] rounded-2xl p-4 overflow-x-auto">pip install opentimestamps-client
+ots stamp receipt.json
+ots verify receipt.json.ots</pre>
+              <p class="text-xs text-slate-500">Bitcoin confirmation takes a few hours. Until then verify says pending. Run ots upgrade receipt.json.ots later, then verify again.</p>
+            </div>
           </div>
         </details>
         <details class="list-row py-1" id="dev">
@@ -626,6 +636,26 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
         rcShow(null, 'Loaded. Press Check it.');
       });
       $('rc-check').addEventListener('click', rcCheck);
+      // Hash exactly the text in the box, so the downloaded file has the same SHA-256 that ots will stamp.
+      function rcHash() {
+        var t = $('rc-input').value;
+        $('rc-save').disabled = !t;
+        if (!t || !window.crypto || !crypto.subtle) { $('rc-hash').textContent = t ? 'Not available in this browser. Run shasum -a 256 receipt.json.' : 'Load a receipt first.'; return; }
+        crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (d) {
+          if ($('rc-input').value !== t) return;
+          $('rc-hash').textContent = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        });
+      }
+      $('rc-input').addEventListener('input', rcHash);
+      $('rc-load').addEventListener('click', rcHash);
+      $('rc-save').addEventListener('click', function () {
+        track('intent_receipt_download');
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([$('rc-input').value], { type: 'application/json' }));
+        a.download = 'receipt.json';
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      });
       // After an ALLOW, one click opens the checker with that receipt loaded and already checked.
       $('b-check-receipt').addEventListener('click', function () {
         track('intent_check_this_receipt');
@@ -641,6 +671,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
         o.policy_digest = (o.policy_digest[0] === 'a' ? 'b' : 'a') + o.policy_digest.slice(1);
         $('rc-input').value = JSON.stringify(o, null, 2);
         rcCheck();
+        rcHash();
       });
       function mark(el, on) {
         el.textContent = on ? '✓' : '';
