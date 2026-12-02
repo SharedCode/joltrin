@@ -194,12 +194,12 @@ test.describe('Private Intent walkthrough', () => {
 });
 
 test.describe('Finding Private Intent from the homepage', () => {
-  test('a banner above the header links straight to it', async ({ page }) => {
+  test('one banner above the header leads to Secure agents', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#intent-strip');
+    const strip = page.locator('#secure-agents-btn');
     await expect(strip).toBeVisible();
-    await expect(strip).toHaveAttribute('href', './private-intent/');
-    await expect(strip).toContainText('Private Intent');
+    await expect(strip).toHaveAttribute('href', './secure-agents/');
+    await expect(strip).toContainText('Secure your agents');
   });
 });
 
