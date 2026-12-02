@@ -203,6 +203,13 @@ test.describe('Finding Private Intent from the homepage', () => {
     await expect(strip).toHaveAttribute('href', './secure-agents/');
     await expect(strip).toContainText('Secure your agents');
   });
+
+  test('the banner stays visible while scrolling', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => window.scrollTo(0, 4000));
+    await page.waitForTimeout(300);
+    await expect(page.locator('#secure-agents-btn')).toBeInViewport();
+  });
 });
 
 test.describe('Receipt checker', () => {
