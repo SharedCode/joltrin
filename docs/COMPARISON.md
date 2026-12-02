@@ -27,6 +27,21 @@ Neither part executes the operation for you or confirms it finished. Enforcement
 | Replay protection, expiry, revocation | Private Intent: yes, with in-memory state. Barrier: no | You build it | You build it | You build it | Partly, through workflow design |
 | Maturity | Young project | Widely used, large community | Widely used | Newer, with published formal analysis work | Widely used |
 
+## Runtime guards for coding agents, checked 2026-12-02
+
+These products check an agent's calls as they happen. The columns come from each vendor's own pages, linked below, not from a test run here. "Not stated" means the pages I read do not say, which is not the same as "no".
+
+| | Joltrin | [Microsoft Agent Governance Toolkit](https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit/) | [JFrog Agent Guard](https://jfrog.com/blog/agent-guard-control-ai-assets-before-they-become-shadow-ai/) | [Arcjet agent guards](https://arcjet.com/learn/prevent-irreversible-ai-agent-actions) |
+|---|---|---|---|---|
+| What it checks | Whether the steps a risky call depends on are already recorded | Each MCP tool call against policy before it runs | Which AI assets, MCP servers first, an agent may use, from project allow and deny policies | Each action against policy before it runs, such as blocking DROP and DELETE from a database tool |
+| Policy language | Runbook of steps and required states | YAML, OPA Rego or Cedar | Allow and deny lists from the JFrog AI Catalog | Not stated |
+| Record of decisions | Signed receipts, optional Merkle log | Append-only, hash-chained audit log | Not stated | Every decision recorded |
+| Human approval | Single-use approval bound to the exact action (Private Intent) | Not stated | Not stated | Treated as a hold after a policy allow, resumed from a stored approval record |
+| Requires an earlier step first | Yes, this is the main job | Not stated | Not stated | Not stated |
+| License | MIT | MIT | Not checked | Not checked |
+
+What this means: all three check a call against a rule. Joltrin's rule is about order, so it is a second layer to run next to them, not a replacement. If one of them already covers your rule, use it.
+
 ## Where Joltrin is weaker today
 
 - Policy engines are mature, reviewed and widely deployed. Joltrin is not.
