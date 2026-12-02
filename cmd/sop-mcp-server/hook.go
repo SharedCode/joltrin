@@ -1,0 +1,209 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"regexp"
+	"strings"
+
+	"github.com/sharedcode/joltrin/v5/verify"
+)
+
+const hookUsage = `usage: sop-mcp-server hook [--enforce] [--rules FILE] [--runbooks FILE] [--state-dir DIR]
+
+Runs as a Claude Code PreToolUse hook. It reads the tool call from stdin, and
+when a Bash command matches a rule it asks the barrier before the command runs.
+Commands that match no rule pass straight through.
+
+  default     warn only: a blocked command still runs, and the agent is told why
+  --enforce   a blocked command is refused (exit 2) until its earlier steps ran
+
+--rules FILE     JSON mapping commands to runbook steps (default: built-in rules)
+--runbooks FILE  runbooks to check against (default: the built-in db-maintenance)
+`
+
+// hookRule maps a shell command to one step of a runbook.
+type hookRule struct {
+	Match    string `json:"match"`
+	Workflow string `json:"workflow"`
+	Step     string `json:"step"`
+	// Records marks a prerequisite: it is noted when the barrier allows it, and
+	// never refused, so checking an old backup is not blocked for being early.
+	Records bool `json:"records,omitempty"`
+	re      *regexp.Regexp
+}
+
+type hookRules struct {
+	Rules []hookRule `json:"rules"`
+}
+
+// defaultHookRules covers the built-in db-maintenance runbook: dump before
+// verify before drop. Add your own with --rules.
+const defaultHookRules = `{"rules":[
+ {"match":"\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot","workflow":"db-maintenance","step":"take_backup","records":true},
+ {"match":"\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b","workflow":"db-maintenance","step":"validate_backup","records":true},
+ {"match":"(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b","workflow":"db-maintenance","step":"drop_prod_db"}
+]}`
+
+func loadHookRules(path string) ([]hookRule, error) {
+	data := []byte(defaultHookRules)
+	if path != "" {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		data = b
+	}
+	var hr hookRules
+	if err := json.Unmarshal(data, &hr); err != nil {
+		return nil, fmt.Errorf("rules are not valid JSON: %w", err)
+	}
+	for i := range hr.Rules {
+		r := &hr.Rules[i]
+		if r.Match == "" || r.Workflow == "" || r.Step == "" {
+			return nil, fmt.Errorf("rule %d needs match, workflow and step", i+1)
+		}
+		re, err := regexp.Compile(r.Match)
+		if err != nil {
+			return nil, fmt.Errorf("rule %d: %w", i+1, err)
+		}
+		r.re = re
+	}
+	return hr.Rules, nil
+}
+
+type hookInput struct {
+	SessionID string `json:"session_id"`
+	ToolName  string `json:"tool_name"`
+	ToolInput struct {
+		Command string `json:"command"`
+	} `json:"tool_input"`
+}
+
+// hookDecide checks one step for a session, recording it when allowed. It
+// returns the reason a step is blocked, or "" when it is allowed.
+func hookDecide(storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
+	store, names, err := newStore(storeFile)
+	if err != nil {
+		return "", err
+	}
+	wf, ok := store.Workflow(workflow)
+	if !ok {
+		return "", fmt.Errorf("no workflow %q (have: %s)", workflow, strings.Join(names, ", "))
+	}
+	if _, ok := wf.Steps[verify.StepID(step)]; !ok {
+		return "", fmt.Errorf("unknown step %q in %q", step, workflow)
+	}
+	if stateDir == "" {
+		if stateDir, err = gateDefaultDir(); err != nil {
+			return "", err
+		}
+	}
+	path := gateFile(stateDir, session)
+	trace, saved, err := loadGateTrace(path, workflow, wf)
+	if err != nil {
+		return "", err
+	}
+	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
+	if cerr == nil {
+		return "", saveGateState(stateDir, path, gateState{Workflow: workflow, Steps: append(saved, step)})
+	}
+	var v *verify.Violation
+	if !errors.As(cerr, &v) {
+		return "", cerr
+	}
+	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
+	var first []string
+	for _, id := range wf.StepsThatEstablish(v.MissingState) {
+		first = append(first, string(id))
+	}
+	if len(first) > 0 {
+		msg += " Run first: " + strings.Join(first, ", ") + "."
+	}
+	return msg, nil
+}
+
+// runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2
+// refuses it and gives the reason to the agent.
+func runHook(args []string, in io.Reader, out, errw io.Writer) int {
+	if isHelp(args) {
+		fmt.Fprint(out, hookUsage)
+		return 0
+	}
+	args, enforce := popFlag(args, "--enforce")
+	var rulesFile, runbooks, stateDir string
+	for i := 0; i < len(args); i++ {
+		if i+1 >= len(args) {
+			fmt.Fprint(errw, hookUsage)
+			return 2
+		}
+		switch args[i] {
+		case "--rules":
+			rulesFile = args[i+1]
+		case "--runbooks":
+			runbooks = args[i+1]
+		case "--state-dir":
+			stateDir = args[i+1]
+		default:
+			fmt.Fprint(errw, hookUsage)
+			return 2
+		}
+		i++
+	}
+
+	var hi hookInput
+	if err := json.NewDecoder(io.LimitReader(in, 1<<20)).Decode(&hi); err != nil {
+		return 0 // not a hook payload, nothing to judge
+	}
+	if hi.ToolName != "Bash" || hi.ToolInput.Command == "" {
+		return 0
+	}
+	rules, rerr := loadHookRules(rulesFile)
+	if rerr != nil {
+		fmt.Fprintln(errw, "joltrin hook: rules not loaded, command not checked:", rerr)
+		return 0
+	}
+	session := hi.SessionID
+	if !gateSessionRE.MatchString(session) {
+		session = "default"
+	}
+	for _, r := range rules {
+		if !r.re.MatchString(hi.ToolInput.Command) {
+			continue
+		}
+		blocked, err := hookDecide(runbooks, stateDir, session, r.Workflow, r.Step)
+		if err != nil {
+			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
+			if !enforce {
+				blocked += " (warn only, the command ran)"
+				return hookWarn(out, blocked)
+			}
+			fmt.Fprintln(errw, blocked)
+			return 2
+		}
+		if blocked == "" || r.Records {
+			continue
+		}
+		if enforce {
+			fmt.Fprintln(errw, blocked)
+			return 2
+		}
+		return hookWarn(out, blocked+" Warn only: the command ran. Re-run setup with --enforce to refuse it.")
+	}
+	return 0
+}
+
+// hookWarn tells the user and the agent, and lets the command run.
+func hookWarn(out io.Writer, msg string) int {
+	_ = writeJSON(out, map[string]any{
+		"systemMessage": msg,
+		"hookSpecificOutput": map[string]string{
+			"hookEventName":     "PreToolUse",
+			"additionalContext": msg,
+		},
+	})
+	return 0
+}
