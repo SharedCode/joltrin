@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private Intent receipt checker shows the receipt's SHA-256, downloads it as `receipt.json`, and shows how to timestamp it on Bitcoin for free with OpenTimestamps (`ots stamp`, `ots verify`). Only the hash is sent. No token, account or fee.
+
 - `sop-mcp-server pgp verify-file --pub KEY --sig SIGFILE FILE` and `pgpkit.VerifyDetached` check a detached PGP signature (armored `.asc` or binary `.sig`) against a file, streaming the file so size is not capped. A different key, an edited file, an expired or revoked signing key and a clear-signed block passed as a signature are all refused. It checks the signature only; it does not check that the key is the publisher's, so confirm the fingerprint yourself.
 
 - `use_sealed_secret` MCP tool, turned on by `SOP_VAULT_KEY` and `SOP_VAULT_ACTIONS` (and `SOP_VAULT_SIGNER` to require signed messages). An agent passes a PGP-sealed secret and an action name, the vault opens it, makes the action's fixed HTTPS call with the secret in a header, and returns the status and body with the secret removed. The agent never receives the secret or chooses the destination.

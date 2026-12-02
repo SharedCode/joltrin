@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { nextFrames } from './helpers/wasm-lifecycle';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 /**
  * The Private Intent demo runs the real intent package in WebAssembly.
@@ -224,6 +226,20 @@ test.describe('Receipt checker', () => {
     await expect(page.locator('#rc-result')).toContainText('does not show the action ran');
     await page.locator('#rc-flip').click();
     await expect(page.locator('#rc-result')).toContainText('signature does not match');
+  });
+
+  test('the timestamp hash matches the downloaded file and follows edits', async ({ page }) => {
+    await allowed(page);
+    await expect(page.locator('#rc-save')).toBeDisabled();
+    await page.locator('#rc-load').click();
+    const text = await page.locator('#rc-input').inputValue();
+    const want = createHash('sha256').update(text).digest('hex');
+    await expect(page.locator('#rc-hash')).toHaveText(want);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#rc-save').click()]);
+    expect(download.suggestedFilename()).toBe('receipt.json');
+    expect(createHash('sha256').update(readFileSync(await download.path())).digest('hex')).toBe(want);
+    await page.locator('#rc-flip').click();
+    await expect(page.locator('#rc-hash')).not.toHaveText(want);
   });
 
   test('the wrong key, a bad key and garbage are all explained', async ({ page }) => {
