@@ -159,6 +159,10 @@ The first `go install` downloads the Go modules, which took about 15 seconds on 
 
 </details>
 
+**What this does and does not do.** Registering the server gives the agent the Joltrin tools. An agent can still skip them. So `setup --apply` also adds a Claude Code hook that checks Bash commands before they run: a database dump, a backup check, then a `DROP DATABASE` or `dropdb`. The hook only warns at first. Run `setup --apply --enforce` and it refuses a drop until a backup was taken and checked in that session. Add `--no-hook` to skip it. Your other settings are kept, and the old file is copied to `settings.json.joltrin-bak`.
+
+The hook matches command text, so it catches the commands in its rules and nothing else. A script file or an encoded command gets past it. The built-in rules cover the database example. Point `--rules` at your own JSON file (`{"rules":[{"match":"terraform destroy","workflow":"...","step":"..."}]}`) for more. Codex and the Gemini CLI get the tools but no hook yet.
+
 `setup --apply` registers the server using the binary's full path, which avoids the "Executable not found" failure you get when a folder is not on the `PATH` your agent starts with. It can be run again, for example after an upgrade. Run `setup` without `--apply` to see the commands first.
 
 To see the barrier before you connect an agent, run `sop-mcp-server demo`. It needs no agent and finishes at once. If the binary is not on your `PATH`, use the full path you installed it to, such as `$HOME/.joltrin/bin/sop-mcp-server demo`.

@@ -83,6 +83,8 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	fs.SetOutput(errw)
 	apply := fs.Bool("apply", false, "register with the agent CLIs found on this machine")
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
+	enforce := fs.Bool("enforce", false, "make the Claude Code hook refuse blocked commands (default: warn only)")
+	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -101,7 +103,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		return 1
 	}
 
-	var env []string
+	var env, hookArgs []string
 	if *lessons != "" {
 		env = append(env, "SOP_LESSONS_DIR="+*lessons)
 	}
@@ -117,6 +119,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			path = abs // an agent starts the server from any folder
 		}
 		env = append(env, "SOP_RUNBOOKS="+path)
+		hookArgs = append(hookArgs, "--runbooks", path)
 	}
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)
@@ -177,7 +180,27 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands.")
 		return 1
 	}
+	if outcomes[0].skipped || *noHook {
+		fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu.")
+		return 0
+	}
+	if *enforce {
+		hookArgs = append([]string{"--enforce"}, hookArgs...)
+	}
+	mode := "warn only"
+	if *enforce {
+		mode = "enforcing"
+	}
+	if err := installClaudeHook(exe, hookArgs); err != nil {
+		fmt.Fprintf(out, "  %-12s hook not installed: %v\n", "Claude Code", err)
+		fmt.Fprintln(out, "\nThe server is registered. Restart your agent, or reconnect the server from its MCP menu.")
+		return 0
+	}
+	fmt.Fprintf(out, "  %-12s Bash hook installed (%s)\n", "Claude Code", mode)
 	fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu.")
+	if !*enforce {
+		fmt.Fprintln(out, "The hook only warns. Run setup --apply --enforce to refuse a command until its earlier steps ran.")
+	}
 	return 0
 }
 

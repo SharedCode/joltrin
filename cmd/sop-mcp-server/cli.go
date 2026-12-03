@@ -18,6 +18,7 @@ Usage:
                                        show rules; --diagnose finds runnable order and blocked steps
   sop-mcp-server try [--json] FILE WORKFLOW STEP...
                                        replay steps against a runbook and see which the barrier blocks
+  sop-mcp-server hook [--enforce] [--rules FILE] [--runbooks FILE]
   sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]
                                        ask about one step and remember it between calls, for hooks and scripts
   sop-mcp-server report [--json] LOGFILE
@@ -94,6 +95,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return runTry(args[1:], out, errw), false
 	case "gate":
 		return runGate(args[1:], out, errw), false
+	case "hook":
+		return runHook(args[1:], os.Stdin, out, errw), false
 	case "taint":
 		return runTaint(args[1:], os.Stdin, out, errw), false
 	case "pgp":
