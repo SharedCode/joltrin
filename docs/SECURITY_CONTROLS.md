@@ -1,6 +1,6 @@
 # Security controls
 
-What Joltrin does today for security and privacy, what has a test, and what does not exist yet. Each row points at code or a workflow you can read. Nothing here is a certification. Joltrin has no SOC 2 report, no GDPR assessment and no penetration test, and it makes no zero-knowledge or guaranteed-confidentiality claim.
+What Joltrin does today for security and privacy, what has a test, and what does not exist yet. Each row points at code or a workflow you can read.
 
 Evidence check, 2026-11-28, at v5.14.0 plus later commits on master: every file path cited in this document exists, and `go test` passes for each Go package it cites (`.`, `cmd/sop-mcp-server`, `governance`, `netguard`, `pgpkit`, `taint`, `tools/mcpserver`). That shows the cited tests run and pass. It does not show the tests are complete.
 
@@ -88,8 +88,6 @@ Mapped to the OWASP Top 10 for LLM Applications (2025 numbering). The mapping sa
 | LLM02 Sensitive Information Disclosure | A value the agent can see leaves through a tool argument, a URL or a file, possibly encoded | Blocks labeled values in the listed encodings at a sink that is not allowed. Honeytokens give a high-confidence signal that something is reading and sending what it should not | Misses paraphrase, unlisted encodings and unlabeled data. Does not control what the model says to the user |
 | LLM06 Excessive Agency | An agent with a broad tool, such as HTTP or file write, uses it to move data | Adds a per-label destination allowlist in front of those tools, default deny | Does not limit what the tool can do with data that is not labeled. The verification barrier in `verify/` governs step order, not data flow |
 
-Nothing in this section is a compliance claim.
-
 ## Network and logging
 
 | Control | Status | Evidence | Limit |
@@ -109,14 +107,6 @@ Nothing in this section is a compliance claim.
 | Checksums and SBOM on releases | Implemented | Release assets `SHA256SUMS`, `sbom.spdx.json` | A checksum catches a damaged download, not a compromised release. |
 | Signed build provenance, verified by the installer with `JOLTRIN_VERIFY=1` | Implemented | `scripts/install.sh`, README | Releases from v5.11.0 on. Needs the GitHub CLI. |
 | Private vulnerability reporting | Implemented | `SECURITY.md` | |
-
-## Compliance
-
-| Item | Status |
-| --- | --- |
-| SOC 2 | No report. Controls above are not mapped to criteria by an auditor. |
-| GDPR | No assessment. The retention, residency and erasure rows above are Missing. |
-| Penetration test | None done. |
 
 ## How to correct this page
 
