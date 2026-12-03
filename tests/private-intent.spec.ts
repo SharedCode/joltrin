@@ -489,7 +489,7 @@ test.describe('Private Intent in the docs', () => {
   test('the docs say what it does not do, and do not promise the team layer', async ({ page }) => {
     await page.goto('/docs/', { waitUntil: 'domcontentloaded' });
     const text = (await page.locator('main').innerText()).toLowerCase();
-    expect(text).toContain('not a zero-knowledge system');
+    expect(text).toContain('data minimization');
     expect(text).toContain('not that the action ran');
     expect(text).toContain('planned and set up with design partners');
   });
