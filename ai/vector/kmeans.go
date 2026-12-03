@@ -2,7 +2,6 @@ package vector
 
 import (
 	"math/rand"
-	"time"
 
 	"github.com/sharedcode/joltrin/ai"
 )
@@ -74,15 +73,19 @@ func meanVector(vecs [][]float32) []float32 {
 	return sum
 }
 
+const kmeansSeed = 1
+
 func initCentroidsKMeansPlusPlus[T any](items []ai.Item[T], k int) map[int][]float32 {
-	rand.Seed(time.Now().UnixNano())
+	// A fixed seed makes the same data produce the same centroids, so search results
+	// do not change between runs. A local source also leaves the global one alone.
+	rng := rand.New(rand.NewSource(kmeansSeed))
 	centroids := make(map[int][]float32)
 	if len(items) == 0 {
 		return centroids
 	}
 
 	// 1. Choose first centroid randomly
-	firstIdx := rand.Intn(len(items))
+	firstIdx := rng.Intn(len(items))
 	centroids[1] = items[firstIdx].Vector
 
 	// 2. Choose remaining k-1 centroids
@@ -102,7 +105,7 @@ func initCentroidsKMeansPlusPlus[T any](items []ai.Item[T], k int) map[int][]flo
 		}
 
 		// Select next centroid with probability proportional to D^2
-		r := rand.Float64() * sumDistSq
+		r := rng.Float64() * sumDistSq
 		var cumulative float64
 		selectedIdx := -1
 
