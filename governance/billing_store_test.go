@@ -252,3 +252,27 @@ func TestCheckoutSession_WithoutManagedPaymentsStillRestrictsToCards(t *testing.
 		t.Fatalf("managed payments leaked into a normal session: %v version=%q", form, version)
 	}
 }
+
+func TestCheckoutSession_TrialOffByDefaultAndSetForPro(t *testing.T) {
+	run := func(days int) url.Values {
+		cfg := liveConfig()
+		cfg.TrialDays = days
+		svc := NewDefaultBillingService(cfg, NewFeatureGate(TierCore))
+		cap := &captureTransport{}
+		svc.httpClient = &http.Client{Transport: cap}
+		if _, err := svc.CreateCheckoutSession(context.Background(), "t1", "a@example.com", TierPro); err != nil {
+			t.Fatalf("CreateCheckoutSession: %v", err)
+		}
+		form, err := url.ParseQuery(cap.body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return form
+	}
+	if f := run(0); f.Has("subscription_data[trial_period_days]") {
+		t.Fatalf("no trial expected by default: %v", f)
+	}
+	if got := run(14).Get("subscription_data[trial_period_days]"); got != "14" {
+		t.Fatalf("trial_period_days = %q, want 14", got)
+	}
+}
