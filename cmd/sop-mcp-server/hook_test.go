@@ -16,6 +16,7 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("HOME", home)
+	os.Setenv("USERPROFILE", home)
 	code := m.Run()
 	os.RemoveAll(home)
 	os.Exit(code)
@@ -97,6 +98,7 @@ func TestHookCustomRules(t *testing.T) {
 func TestInstallClaudeHookKeepsOtherSettingsAndIsIdempotent(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	path := filepath.Join(home, ".claude", "settings.json")
 	os.MkdirAll(filepath.Dir(path), 0o755)
 	orig := `{"model":"x","hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"other-guard"}]}],"Stop":[{"hooks":[]}]}}`
@@ -134,6 +136,7 @@ func TestInstallClaudeHookKeepsOtherSettingsAndIsIdempotent(t *testing.T) {
 func TestInstallClaudeHookLeavesInvalidJSONAlone(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 	path := filepath.Join(home, ".claude", "settings.json")
 	os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte("{oops"), 0o600)
