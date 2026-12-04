@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## v5.15.0
+
+- `sop-mcp-server testguard` reads your diff and exits 1 when an agent weakened the checks to get green: a removed test or assertion, a new skip, an assertion edited with no code change, validation removed from code, a deleted test file, `continue-on-error` or `|| true` added to a CI step, or a lowered coverage threshold. It lists new lint or type suppressions, looser tolerances and tests with no assertion for review. `--base REF` checks a branch, `--staged` checks what you are about to commit, and `--install-hook` adds a git pre-commit check that covers every agent. It reads the diff only, so it shows that checks got weaker, not whether the bug was fixed.
+- `sop-mcp-server setup --vscode`, `--cursor` and `--vscode-user` register the server for VS Code agent mode, Cursor, or your whole VS Code profile (through `code --add-mcp`). `setup --apply` now registers VS Code and Cursor too, and installs a Claude Code hook that checks risky Bash commands first. The repository has an `AGENTS.md` with the test-integrity rules for agents.
+- The `read_sop`, `validate_step` and `execute_step` errors for an unknown workflow now list the workflows that exist.
+- Pro checkout can offer a free trial. It is off unless `STRIPE_TRIAL_DAYS` is set.
+- k-means++ seeding uses a fixed seed, so the same data gives the same centroids.
+- The CI workflow `testguard` runs the same checks on every pull request. It reports and does not block merging.
 
 - Private Intent receipt checker shows the receipt's SHA-256, downloads it as `receipt.json`, and shows how to timestamp it on Bitcoin for free with OpenTimestamps (`ots stamp`, `ots verify`). Only the hash is sent. No token, account or fee.
 
