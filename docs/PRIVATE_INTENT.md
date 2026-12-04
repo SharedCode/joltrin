@@ -285,7 +285,7 @@ Each capability on its own has a competitor. What I did not find, in this limite
 
 ## Architectures considered
 
-Scores are 1 to 5, higher is better (so low difficulty and low friction score high). They are my judgement for a small team, not measurements.
+Scores are 1 to 5, higher is better (so low difficulty and low friction score high). They are the author's estimates, not measurements.
 
 | | A. Evidence-gated actions with an Intent Vault | B. ZK preference proofs | C. Memory firewall in front of memory stores | D. Attenuable capability tokens for sub-agents |
 | --- | --- | --- | --- | --- |
