@@ -15,6 +15,7 @@ Usage:
   sop-mcp-server setup [--apply]       register it with Claude Code, Codex and the Gemini CLI
                        [--lessons DIR] [--runbooks FILE]
   sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
+  sop-mcp-server setup --vscode-user   add it to your VS Code user profile with code --add-mcp
   sop-mcp-server setup --cursor        add it to .cursor/mcp.json here, for Cursor
   sop-mcp-server check [--json] [--diagnose] FILE
                                        show rules; --diagnose finds runnable order and blocked steps

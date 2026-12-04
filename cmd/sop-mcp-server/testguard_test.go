@@ -70,8 +70,13 @@ func TestTestguardBlocksSkipAndRemovedTest(t *testing.T) {
 	}
 }
 
-func TestTestguardEditedAssertionIsReviewNotBlock(t *testing.T) {
-	d := `--- a/calc/calc_test.go
+func TestTestguardEditedAssertionWithCodeChangeIsReviewNotBlock(t *testing.T) {
+	d := `--- a/calc/calc.go
++++ b/calc/calc.go
+@@ -2 +2 @@
+-	return a + b
++	return a + b + tax
+--- a/calc/calc_test.go
 +++ b/calc/calc_test.go
 @@ -8 +8 @@
 -	assert.Equal(t, 10, Total(items))
@@ -123,5 +128,46 @@ func TestTestguardExitCodeAndOutput(t *testing.T) {
 	}
 	if code := runTestguard([]string{"--bogus"}, nil, &out, &errw); code != 2 {
 		t.Fatalf("usage exit = %d", code)
+	}
+}
+
+func TestTestguardBlocksEditedAssertionWhenNoCodeChanged(t *testing.T) {
+	d := `--- a/calc/calc_test.go
++++ b/calc/calc_test.go
+@@ -8 +8 @@
+-	assert.Equal(t, 10, Total(items))
++	assert.Equal(t, 12, Total(items))
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "assertion_edited" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksLoosenedValidation(t *testing.T) {
+	d := `--- a/svc/order.go
++++ b/svc/order.go
+@@ -10,3 +10 @@
+-	if err := validateSchema(o); err != nil {
+-		return err
+-	}
++	_ = o
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "validation_loosened" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardAllowsValidationMovedOrAdded(t *testing.T) {
+	d := `--- a/svc/order.go
++++ b/svc/order.go
+@@ -10 +10,2 @@
+-	validate(o)
++	validate(o)
++	validateTotals(o)
+`
+	if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+		t.Fatalf("got %v", got)
 	}
 }

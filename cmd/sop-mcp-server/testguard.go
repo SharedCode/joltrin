@@ -17,6 +17,11 @@ import (
 // and new skips block (exit 1). Edited assertions and looser tolerances are
 // listed for a human to review. It reads the diff only, so it cannot tell
 // whether the code was fixed, only that the tests got weaker.
+//
+// Two more cases block, because they are how an agent "fixes" a failing test
+// without fixing the bug: an assertion is edited while no other code changed
+// (the test was bent to match the output), and validation is removed from code
+// (the check that made the test fail was loosened away).
 
 type tgFinding struct {
 	Kind   string `json:"kind"`
@@ -31,6 +36,8 @@ var (
 	tgDecl      = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
 	tgSkip      = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
 	tgCommented = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
+	tgValidate  = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
+	tgNonCode   = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
 	tgLoose     = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
 )
 
@@ -41,8 +48,13 @@ func tgIsComment(s string) bool {
 
 func analyzeDiff(r io.Reader) []tgFinding {
 	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose int }
+	type srcCounts struct{ remValid, addValid int }
 	byFile := map[string]*counts{}
+	srcFiles := map[string]*srcCounts{}
 	var cur *counts
+	var src *srcCounts
+	var srcOrder []string
+	srcChanged := false
 	var order []string
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1024*1024), 16*1024*1024)
@@ -50,17 +62,40 @@ func analyzeDiff(r io.Reader) []tgFinding {
 		line := sc.Text()
 		switch {
 		case strings.HasPrefix(line, "+++ "):
-			cur = nil
+			cur, src = nil, nil
 			name := strings.TrimPrefix(line[4:], "b/")
-			if name != "/dev/null" && tgTestFile.MatchString(name) {
+			if name == "/dev/null" {
+				continue
+			}
+			if tgTestFile.MatchString(name) {
 				cur = byFile[name]
 				if cur == nil {
 					cur = &counts{}
 					byFile[name] = cur
 					order = append(order, name)
 				}
+			} else if !tgNonCode.MatchString(name) {
+				src = srcFiles[name]
+				if src == nil {
+					src = &srcCounts{}
+					srcFiles[name] = src
+					srcOrder = append(srcOrder, name)
+				}
 			}
-		case strings.HasPrefix(line, "--- "), cur == nil:
+		case strings.HasPrefix(line, "--- "), cur == nil && src == nil:
+		case src != nil && (strings.HasPrefix(line, "-") || strings.HasPrefix(line, "+")):
+			body := line[1:]
+			if tgIsComment(body) || strings.TrimSpace(body) == "" {
+				continue
+			}
+			srcChanged = true
+			if tgValidate.MatchString(body) {
+				if line[0] == '-' {
+					src.remValid++
+				} else {
+					src.addValid++
+				}
+			}
 		case strings.HasPrefix(line, "-"):
 			body := line[1:]
 			if tgIsComment(body) {
@@ -106,10 +141,20 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			out = append(out, tgFinding{"assertion_removed", f, fmt.Sprintf("%d more assertion(s) removed than added", n), true})
 		}
 		if n := min(c.remAssert, c.addAssert); n > 0 {
-			out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited, check the new expectation is still the requirement", n), false})
+			if srcChanged {
+				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited, check the new expectation is still the requirement", n), false})
+			} else {
+				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited and no code changed, so the test was bent to pass", n), true})
+			}
 		}
 		if c.loose > 0 {
 			out = append(out, tgFinding{"tolerance_changed", f, fmt.Sprintf("%d line(s) add a tolerance, delta or timeout", c.loose), false})
+		}
+	}
+	sort.Strings(srcOrder)
+	for _, f := range srcOrder {
+		if c := srcFiles[f]; c.remValid > c.addValid {
+			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", c.remValid-c.addValid), true})
 		}
 	}
 	return out

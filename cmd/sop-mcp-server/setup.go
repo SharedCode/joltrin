@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -85,6 +86,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
 	enforce := fs.Bool("enforce", false, "make the Claude Code hook refuse blocked commands (default: warn only)")
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
+	vscodeUser := fs.Bool("vscode-user", false, "register Joltrin in your VS Code user profile with code --add-mcp, so every folder sees it")
 	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
 	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
@@ -125,6 +127,34 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	}
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)
+
+	if *vscodeUser {
+		if _, err := lookPath("code"); err != nil {
+			fmt.Fprintln(errw, "setup: the code command is not on your PATH. In VS Code, run Shell Command: Install 'code' command in PATH, then try again.")
+			return 1
+		}
+		def := map[string]any{"name": "joltrin", "command": exe}
+		if len(env) > 0 {
+			m := map[string]string{}
+			for _, kv := range env {
+				if k, v, ok := strings.Cut(kv, "="); ok {
+					m[k] = v
+				}
+			}
+			def["env"] = m
+		}
+		b, _ := json.Marshal(def)
+		if err := run("code", "--add-mcp", string(b)); err != nil {
+			fmt.Fprintln(errw, "setup: code --add-mcp failed:", err)
+			return 1
+		}
+		fmt.Fprintf(out, "  %-12s added to your user profile\n", "VS Code")
+		fmt.Fprintln(out, "\nIn VS Code, press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux), run MCP: List Servers, pick joltrin, and choose Start Server.")
+		if !*vscode && !*cursor {
+			return 0
+		}
+		fmt.Fprintln(out)
+	}
 
 	if *vscode || *cursor {
 		wd, err := os.Getwd()
