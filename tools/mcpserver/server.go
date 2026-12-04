@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
@@ -312,8 +313,15 @@ func unknownWorkflowResult(store *runbookstore.Store, name string) *mcp.CallTool
 		Workflow:  name,
 		Available: store.WorkflowNames(),
 	}
+	// Many MCP clients show only the text, not the structured result, so the
+	// text carries the names too. Without them an agent that left the name out
+	// sees a bare error and cannot tell what to pass.
+	text := r.Error + ". Available workflows: " + strings.Join(r.Available, ", ") + "."
+	if name == "" {
+		text = "workflow is required. Available workflows: " + strings.Join(r.Available, ", ") + "."
+	}
 	return &mcp.CallToolResult{
-		Content:           []mcp.Content{mcp.NewTextContent(r.Error)},
+		Content:           []mcp.Content{mcp.NewTextContent(text)},
 		StructuredContent: r,
 		IsError:           true,
 	}
