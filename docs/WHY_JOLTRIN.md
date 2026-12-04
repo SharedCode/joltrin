@@ -1,6 +1,6 @@
 # Why Joltrin
 
-The problem, the approach, an honest comparison, and where Joltrin is not the right tool.
+The problem, the approach, how Joltrin compares, and where another tool fits better.
 
 ## What Problem Does Joltrin Solve?
 
@@ -69,7 +69,7 @@ Joltrin is built on five core technical principles:
 
 ## Joltrin vs. Alternatives
 
-Every architecture involves tradeoffs. Here is an honest comparison of where Joltrin fits relative to industry standards:
+Every architecture involves tradeoffs. Here is how Joltrin compares with industry standards:
 
 | Capability | PostgreSQL | Redis | Kafka | Temporal | Pinecone | SQLite | Joltrin |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

@@ -4,7 +4,7 @@ What is measured in this repository, how to reproduce it, and what the numbers d
 
 ### Engineering ROI, Verified in This Repo
 
-No revenue or customer numbers exist yet for this project (see [For Investors](INVESTORS.md) for the honest version of that). What is verified today, in this repo, is the infrastructure cost this architecture removes:
+What is verified in this repo is the infrastructure cost this architecture removes (see [For Investors](INVESTORS.md) for business status):
 
 | What collapses | From | To |
 | :--- | :--- | :--- |

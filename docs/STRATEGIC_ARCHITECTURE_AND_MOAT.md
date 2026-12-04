@@ -2,7 +2,7 @@
 
 A candid technical and business assessment of what it would take to move SOP from a working embedded storage engine toward a local-first, enterprise-defensible platform. This document is a **proposal and feasibility review**, not a status report: it says explicitly, section by section, what already exists in this repository today versus what is unbuilt and why.
 
-If you are looking for what SOP has actually proven so far, read [the investor notes](INVESTORS.md) first. This document does not repeat that honesty discipline, it extends it into speculative territory, and marks the line between the two clearly throughout.
+If you are looking for what SOP has actually proven so far, read [the investor notes](INVESTORS.md) first. This document extends that work into forward-looking territory and marks the line between proven and proposed throughout.
 
 ---
 
