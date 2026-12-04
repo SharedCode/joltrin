@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -263,7 +264,7 @@ func TestInstallPreCommitHook(t *testing.T) {
 	if !strings.Contains(string(b), "/bin/sop-mcp-server testguard --staged") {
 		t.Errorf("hook does not run testguard:\n%s", b)
 	}
-	if fi, _ := os.Stat(path); fi.Mode()&0o111 == 0 {
+	if fi, _ := os.Stat(path); runtime.GOOS != "windows" && fi.Mode()&0o111 == 0 {
 		t.Error("hook is not executable")
 	}
 	// running again replaces its own hook
