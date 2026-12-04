@@ -281,3 +281,43 @@ func TestSetupApplyRegistersAgentsAtTheSameTime(t *testing.T) {
 		t.Errorf("the report is out of order:\n%s", out)
 	}
 }
+
+func TestInstallVSCodeConfigKeepsOtherServers(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".vscode", "mcp.json")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(`{"servers":{"other":{"type":"stdio","command":"x"}},"inputs":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ { // a second run replaces the entry, not duplicates it
+		if _, err := installVSCodeConfig(dir, "/bin/sop-mcp-server", []string{"SOP_LESSONS_DIR=/tmp/l"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	b, _ := os.ReadFile(path)
+	got := string(b)
+	for _, want := range []string{`"other"`, `"inputs"`, `"joltrin"`, `"command": "/bin/sop-mcp-server"`, `"SOP_LESSONS_DIR": "/tmp/l"`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in:\n%s", want, got)
+		}
+	}
+	if strings.Count(got, `"joltrin"`) != 1 {
+		t.Errorf("joltrin entry duplicated:\n%s", got)
+	}
+}
+
+func TestInstallVSCodeConfigLeavesCommentedFileAlone(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".vscode", "mcp.json")
+	_ = os.MkdirAll(filepath.Dir(path), 0o755)
+	orig := "// my servers\n{\"servers\":{}}\n"
+	_ = os.WriteFile(path, []byte(orig), 0o644)
+	if _, err := installVSCodeConfig(dir, "/bin/x", nil); err == nil {
+		t.Fatal("expected an error for a file with comments")
+	}
+	if b, _ := os.ReadFile(path); string(b) != orig {
+		t.Errorf("file was changed: %q", b)
+	}
+}
