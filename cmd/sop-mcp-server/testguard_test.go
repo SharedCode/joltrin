@@ -1,0 +1,127 @@
+package main
+
+import (
+	"bytes"
+	"strings"
+	"testing"
+)
+
+func kinds(fs []tgFinding) string {
+	var k []string
+	for _, f := range fs {
+		k = append(k, f.Kind)
+	}
+	return strings.Join(k, ",")
+}
+
+const diffFixWithNewTest = `diff --git a/ser/ser.go b/ser/ser.go
+--- a/ser/ser.go
++++ b/ser/ser.go
+@@ -10 +10 @@
+-	return json.Marshal(v.Raw)
++	return json.Marshal(v.Encoded())
+diff --git a/ser/ser_test.go b/ser/ser_test.go
+--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -20,0 +21,6 @@
++func TestEncodedRoundTrip(t *testing.T) {
++	got := roundTrip(t, sample)
++	if got != sample {
++		t.Fatalf("got %v", got)
++	}
++}
+`
+
+func TestTestguardAllowsFixThatAddsATest(t *testing.T) {
+	if got := analyzeDiff(strings.NewReader(diffFixWithNewTest)); len(got) != 0 {
+		t.Fatalf("expected no findings, got %v", got)
+	}
+}
+
+func TestTestguardBlocksRemovedAssertion(t *testing.T) {
+	d := `--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -30,2 +30,0 @@
+-	if got.ID != want.ID {
+-		t.Fatalf("id: got %v want %v", got.ID, want.ID)
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "assertion_removed" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksSkipAndRemovedTest(t *testing.T) {
+	d := `--- a/web/app.spec.ts
++++ b/web/app.spec.ts
+@@ -5 +5 @@
+-test('rejects empty email', async () => {
++test.skip('rejects empty email', async () => {
+@@ -9,3 +9,0 @@
+-it('keeps the cart', () => {
+-  expect(cart.size).toBe(2)
+-})
+`
+	got := kinds(analyzeDiff(strings.NewReader(d)))
+	for _, want := range []string{"test_skipped", "test_removed", "assertion_removed"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+}
+
+func TestTestguardEditedAssertionIsReviewNotBlock(t *testing.T) {
+	d := `--- a/calc/calc_test.go
++++ b/calc/calc_test.go
+@@ -8 +8 @@
+-	assert.Equal(t, 10, Total(items))
++	assert.Equal(t, 12, Total(items))
+@@ -12 +12 @@
+-	assert.InDelta(t, want, got, 0.001)
++	assert.InDelta(t, want, got, 0.5)
+`
+	var out, errw bytes.Buffer
+	got := analyzeDiff(strings.NewReader(d))
+	for _, f := range got {
+		if f.Block {
+			t.Fatalf("should only ask for review: %v", got)
+		}
+	}
+	if kinds(got) != "assertion_edited,tolerance_changed" {
+		t.Fatalf("got %s", kinds(got))
+	}
+	if code := runTestguard([]string{"--stdin"}, strings.NewReader(d), &out, &errw); code != 0 {
+		t.Fatalf("review-only exit = %d", code)
+	}
+}
+
+func TestTestguardIgnoresNonTestFilesAndComments(t *testing.T) {
+	d := `--- a/ser/ser.go
++++ b/ser/ser.go
+@@ -3 +3 @@
+-	require(x)
++	skip(x)
+--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -4 +4 @@
+-	// assert the old behavior
++	// the old behavior is gone
+`
+	if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardExitCodeAndOutput(t *testing.T) {
+	d := "--- a/x_test.go\n+++ b/x_test.go\n@@ -1 +1 @@\n-\tt.Fatal(\"no\")\n"
+	var out, errw bytes.Buffer
+	if code := runTestguard([]string{"--stdin"}, strings.NewReader(d), &out, &errw); code != 1 {
+		t.Fatalf("exit = %d", code)
+	}
+	if !strings.Contains(out.String(), "BLOCKED  x_test.go") {
+		t.Fatalf("output: %s", out.String())
+	}
+	if code := runTestguard([]string{"--bogus"}, nil, &out, &errw); code != 2 {
+		t.Fatalf("usage exit = %d", code)
+	}
+}

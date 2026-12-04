@@ -13,7 +13,16 @@ import (
 // file that is not plain JSON (VS Code also allows comments there) is left
 // alone and reported, because rewriting it would drop the comments.
 func installVSCodeConfig(dir, exe string, env []string) (string, error) {
-	path := filepath.Join(dir, ".vscode", "mcp.json")
+	return installMCPConfig(filepath.Join(dir, ".vscode", "mcp.json"), "servers", true, exe, env)
+}
+
+// installCursorConfig adds Joltrin to dir/.cursor/mcp.json, which Cursor reads
+// for a project. Cursor keys its servers under "mcpServers".
+func installCursorConfig(dir, exe string, env []string) (string, error) {
+	return installMCPConfig(filepath.Join(dir, ".cursor", "mcp.json"), "mcpServers", false, exe, env)
+}
+
+func installMCPConfig(path, key string, withType bool, exe string, env []string) (string, error) {
 	cfg := map[string]any{}
 	if b, err := os.ReadFile(path); err == nil {
 		if err := json.Unmarshal(b, &cfg); err != nil {
@@ -22,11 +31,14 @@ func installVSCodeConfig(dir, exe string, env []string) (string, error) {
 	} else if !os.IsNotExist(err) {
 		return path, err
 	}
-	servers, _ := cfg["servers"].(map[string]any)
+	servers, _ := cfg[key].(map[string]any)
 	if servers == nil {
 		servers = map[string]any{}
 	}
-	entry := map[string]any{"type": "stdio", "command": exe}
+	entry := map[string]any{"command": exe}
+	if withType {
+		entry["type"] = "stdio"
+	}
 	if len(env) > 0 {
 		m := map[string]string{}
 		for _, kv := range env {
@@ -37,7 +49,7 @@ func installVSCodeConfig(dir, exe string, env []string) (string, error) {
 		entry["env"] = m
 	}
 	servers["joltrin"] = entry
-	cfg["servers"] = servers
+	cfg[key] = servers
 	out, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return path, err
