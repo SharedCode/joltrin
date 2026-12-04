@@ -14,6 +14,7 @@ Usage:
   sop-mcp-server http [--addr ADDR]    serve over MCP streamable HTTP for one team (default 127.0.0.1:8088, path /mcp)
   sop-mcp-server setup [--apply]       register it with Claude Code, Codex and the Gemini CLI
                        [--lessons DIR] [--runbooks FILE]
+  sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
   sop-mcp-server check [--json] [--diagnose] FILE
                                        show rules; --diagnose finds runnable order and blocked steps
   sop-mcp-server try [--json] FILE WORKFLOW STEP...

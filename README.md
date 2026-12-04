@@ -117,6 +117,12 @@ brew install gerardrecinto/joltrin/joltrin
 sop-mcp-server setup --apply
 ```
 
+For VS Code (Copilot agent mode), run this in your project folder instead, then start the server from the MCP list:
+
+```sh
+sop-mcp-server setup --vscode
+```
+
 On Windows, in PowerShell:
 
 ```powershell

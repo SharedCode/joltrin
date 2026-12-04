@@ -84,6 +84,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	apply := fs.Bool("apply", false, "register with the agent CLIs found on this machine")
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
 	enforce := fs.Bool("enforce", false, "make the Claude Code hook refuse blocked commands (default: warn only)")
+	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
 	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
 	if err := fs.Parse(args); err != nil {
@@ -123,6 +124,21 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	}
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)
+
+	if *vscode {
+		wd, err := os.Getwd()
+		if err == nil {
+			var path string
+			path, err = installVSCodeConfig(wd, exe, env)
+			if err == nil {
+				fmt.Fprintf(out, "  %-12s added to %s\n", "VS Code", path)
+				fmt.Fprintln(out, "\nOpen the folder in VS Code, then start the server from the MCP list in Copilot agent mode.")
+				return 0
+			}
+		}
+		fmt.Fprintln(errw, "setup:", err)
+		return 1
+	}
 
 	if !*apply {
 		fmt.Fprintln(out, "Register it with your agent. These use the full path, so they work even when")
