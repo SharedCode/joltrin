@@ -1,0 +1,32 @@
+name: Testguard
+
+# Fails a pull request that deletes, skips or loosens tests instead of fixing
+# the code. It reads the diff only, so it shows tests got weaker, not whether
+# the code was fixed. A person or an agent can have written the change.
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  testguard:
+    name: Tests were not weakened to get green
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: Check the diff against the merge base
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          base="$(git merge-base HEAD "origin/${BASE_REF}")"
+          go run ./cmd/sop-mcp-server testguard --base "$base"
