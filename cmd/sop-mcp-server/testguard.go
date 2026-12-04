@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"path"
 	"regexp"
 	"sort"
 	"strings"
@@ -31,18 +32,19 @@ type tgFinding struct {
 }
 
 var (
-	tgTestFile  = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
-	tgAssert    = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(`)
-	tgDecl      = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
-	tgSkip      = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
-	tgCommented = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
-	tgValidate  = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
-	tgNonCode   = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
-	tgCIFile    = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile)$`)
-	tgCIWeaken  = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*true\b|--no-verify|allow_failure:\s*true`)
-	tgCovLine   = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
-	tgSuppress  = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
-	tgLoose     = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
+	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
+	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(`)
+	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
+	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
+	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
+	tgValidate        = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
+	tgSeparateTestDir = regexp.MustCompile(`(^|/)(__tests__|tests?)/`)
+	tgNonCode         = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
+	tgCIFile          = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile)$`)
+	tgCIWeaken        = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*true\b|--no-verify|allow_failure:\s*true`)
+	tgCovLine         = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
+	tgSuppress        = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
+	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
 )
 
 func tgIsComment(s string) bool {
@@ -59,6 +61,8 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	var src *srcCounts
 	var srcOrder []string
 	srcChanged := false
+	srcDirs := map[string]bool{}
+	var srcDir string
 	var order []string
 	type weak struct{ ci, cov, suppress int }
 	weakBy := map[string]*weak{}
@@ -121,6 +125,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 					order = append(order, name)
 				}
 			} else if !tgNonCode.MatchString(name) {
+				srcDir = path.Dir(name)
 				src = srcFiles[name]
 				if src == nil {
 					src = &srcCounts{}
@@ -135,6 +140,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 				continue
 			}
 			srcChanged = true
+			srcDirs[srcDir] = true
 			if tgValidate.MatchString(body) {
 				if line[0] == '-' {
 					src.remValid++
@@ -187,7 +193,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			out = append(out, tgFinding{"assertion_removed", f, fmt.Sprintf("%d more assertion(s) removed than added", n), true})
 		}
 		if n := min(c.remAssert, c.addAssert); n > 0 {
-			if srcChanged {
+			if codeChangedFor(f, srcChanged, srcDirs) {
 				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited, check the new expectation is still the requirement", n), false})
 			} else {
 				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited and no code changed, so the test was bent to pass", n), true})
@@ -284,4 +290,19 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// codeChangedFor says whether code changed that the test file could be testing.
+// A test that sits next to its code (foo_test.go, foo.test.ts) is covered only
+// by a change in the same folder, so touching an unrelated file elsewhere does
+// not excuse an edited assertion. Tests kept in a separate tests/ folder cannot
+// be matched to a folder, so any source change counts for them.
+func codeChangedFor(testFile string, anyChange bool, srcDirs map[string]bool) bool {
+	if !anyChange {
+		return false
+	}
+	if tgSeparateTestDir.MatchString(testFile) {
+		return true
+	}
+	return srcDirs[path.Dir(testFile)]
 }

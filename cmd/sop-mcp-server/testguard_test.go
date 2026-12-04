@@ -228,3 +228,25 @@ func TestTestguardReviewsSuppressionsAndAssertionFreeTests(t *testing.T) {
 		t.Fatalf("got %s", kinds(got))
 	}
 }
+
+func TestTestguardUnrelatedCodeChangeDoesNotExcuseEditedAssertion(t *testing.T) {
+	d := `--- a/calc/calc_test.go
++++ b/calc/calc_test.go
+@@ -8 +8 @@
+-	assert.Equal(t, 10, Total(items))
++	assert.Equal(t, 12, Total(items))
+--- a/docs/gen/version.go
++++ b/docs/gen/version.go
+@@ -1 +1 @@
+-const v = "1"
++const v = "2"
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if len(got) != 1 || !got[0].Block || got[0].Kind != "assertion_edited" {
+		t.Fatalf("an unrelated source change should not excuse the edit: %v", got)
+	}
+	same := strings.Replace(d, "docs/gen/version.go", "calc/calc.go", 2)
+	if got := analyzeDiff(strings.NewReader(same)); len(got) != 1 || got[0].Block {
+		t.Fatalf("a change next to the test should only ask for review: %v", got)
+	}
+}
