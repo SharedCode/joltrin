@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -333,5 +334,36 @@ func TestInstallCursorConfigUsesMcpServersKey(t *testing.T) {
 	if !strings.HasSuffix(path, filepath.Join(".cursor", "mcp.json")) || !strings.Contains(got, `"mcpServers"`) ||
 		!strings.Contains(got, `"command": "/bin/sop-mcp-server"`) || strings.Contains(got, `"type"`) {
 		t.Errorf("%s:\n%s", path, got)
+	}
+}
+
+func TestSetupVSCodeUserCallsAddMCP(t *testing.T) {
+	var gotName string
+	var gotArgs []string
+	look := func(string) (string, error) { return "/usr/local/bin/code", nil }
+	run := func(name string, args ...string) error { gotName, gotArgs = name, args; return nil }
+	var out, errw bytes.Buffer
+	if code := runSetup([]string{"--vscode-user"}, &out, &errw, "/bin/sop-mcp-server", look, run); code != 0 {
+		t.Fatalf("exit %d: %s", code, errw.String())
+	}
+	if gotName != "code" || len(gotArgs) != 2 || gotArgs[0] != "--add-mcp" {
+		t.Fatalf("ran %s %v", gotName, gotArgs)
+	}
+	var def map[string]any
+	if err := json.Unmarshal([]byte(gotArgs[1]), &def); err != nil || def["name"] != "joltrin" || def["command"] != "/bin/sop-mcp-server" {
+		t.Fatalf("bad definition %q (%v)", gotArgs[1], err)
+	}
+}
+
+func TestSetupVSCodeUserRefusesControlCharacters(t *testing.T) {
+	rec := &recorder{have: map[string]bool{"code": true}}
+	code, _, errw := setup(t, "/bin/sop-mcp-server", rec, "--vscode-user", "--lessons", "/tmp/a\nb")
+	if code == 0 || !strings.Contains(errw, "control character") {
+		t.Fatalf("exit %d, stderr %q", code, errw)
+	}
+	for _, c := range rec.calls {
+		if c[0] == "code" {
+			t.Fatalf("code was called: %v", c)
+		}
 	}
 }

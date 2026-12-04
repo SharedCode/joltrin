@@ -15,6 +15,7 @@ Usage:
   sop-mcp-server setup [--apply]       register it with Claude Code, Codex and the Gemini CLI
                        [--lessons DIR] [--runbooks FILE]
   sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
+  sop-mcp-server setup --vscode-user   add it to your VS Code user profile with code --add-mcp
   sop-mcp-server setup --cursor        add it to .cursor/mcp.json here, for Cursor
   sop-mcp-server check [--json] [--diagnose] FILE
                                        show rules; --diagnose finds runnable order and blocked steps
@@ -31,7 +32,7 @@ Usage:
                                        print a fake credential to plant in an agent's context
   sop-mcp-server pgp keygen|seal|open|sign|verify
                                        seal a secret as ASCII-armored OpenPGP so an agent carries ciphertext, not the secret (run "pgp help")
-  sop-mcp-server testguard [--json] [--base REF]
+  sop-mcp-server testguard [--json] [--base REF | --staged]
                                        flag a diff that deletes, skips or loosens tests instead of fixing the code (exit 1)
   sop-mcp-server demo [--json]         watch the barrier block a database drop until a backup is validated
   sop-mcp-server version               print the version

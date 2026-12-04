@@ -124,7 +124,17 @@ sop-mcp-server setup --vscode
 sop-mcp-server setup --cursor
 ```
 
-**Catch an agent that weakens tests.** An agent told to fix a failing test sometimes edits the test so it passes. `sop-mcp-server testguard --base origin/master` reads your diff and exits 1 when a test, an assertion or a skip was removed or added to get green, and lists edited assertions and looser tolerances for review. It reads the diff only, so it shows that tests got weaker, not whether the code was fixed.
+To register it once for every VS Code folder instead, run `sop-mcp-server setup --vscode-user`. It calls `code --add-mcp` and changes your VS Code user profile.
+
+To try it in VS Code:
+
+1. Run `sop-mcp-server setup --vscode` in your project folder, then `code .`.
+2. Press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux), run `MCP: List Servers`, pick joltrin and choose Start Server. Trust the server if VS Code asks.
+3. Open Copilot Chat and set the mode to Agent.
+4. Open the tools list in the chat box. `execute_step`, `read_sop` and `validate_step` should be listed under joltrin.
+5. Ask: `Use joltrin read_sop to list the available runbooks.`
+
+**Catch an agent that weakens tests.** An agent told to fix a failing test sometimes edits the test so it passes. `sop-mcp-server testguard --base origin/master` reads your diff and exits 1 when a test, an assertion or a skip was removed or added to get green, when an assertion was edited and no code changed, when validation was removed from code, when a test file was deleted, when a CI step was made to pass with `continue-on-error` or `|| true`, or when a coverage threshold was lowered. It lists edited assertions (when code changed too), looser tolerances, new lint or type suppressions and new tests with no assertion for review. Add `--staged` to check only what you are about to commit, for example from `.git/hooks/pre-commit`. It reads the diff only, so it shows that tests got weaker, not whether the code was fixed.
 
 On Windows, in PowerShell:
 

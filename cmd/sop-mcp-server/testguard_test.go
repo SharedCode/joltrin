@@ -70,8 +70,13 @@ func TestTestguardBlocksSkipAndRemovedTest(t *testing.T) {
 	}
 }
 
-func TestTestguardEditedAssertionIsReviewNotBlock(t *testing.T) {
-	d := `--- a/calc/calc_test.go
+func TestTestguardEditedAssertionWithCodeChangeIsReviewNotBlock(t *testing.T) {
+	d := `--- a/calc/calc.go
++++ b/calc/calc.go
+@@ -2 +2 @@
+-	return a + b
++	return a + b + tax
+--- a/calc/calc_test.go
 +++ b/calc/calc_test.go
 @@ -8 +8 @@
 -	assert.Equal(t, 10, Total(items))
@@ -123,5 +128,125 @@ func TestTestguardExitCodeAndOutput(t *testing.T) {
 	}
 	if code := runTestguard([]string{"--bogus"}, nil, &out, &errw); code != 2 {
 		t.Fatalf("usage exit = %d", code)
+	}
+}
+
+func TestTestguardBlocksEditedAssertionWhenNoCodeChanged(t *testing.T) {
+	d := `--- a/calc/calc_test.go
++++ b/calc/calc_test.go
+@@ -8 +8 @@
+-	assert.Equal(t, 10, Total(items))
++	assert.Equal(t, 12, Total(items))
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "assertion_edited" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksLoosenedValidation(t *testing.T) {
+	d := `--- a/svc/order.go
++++ b/svc/order.go
+@@ -10,3 +10 @@
+-	if err := validateSchema(o); err != nil {
+-		return err
+-	}
++	_ = o
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "validation_loosened" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardAllowsValidationMovedOrAdded(t *testing.T) {
+	d := `--- a/svc/order.go
++++ b/svc/order.go
+@@ -10 +10,2 @@
+-	validate(o)
++	validate(o)
++	validateTotals(o)
+`
+	if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksDeletedTestFile(t *testing.T) {
+	d := "--- a/svc/order_test.go\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-func TestOrder(t *testing.T) {\n-}\n"
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "test_file_deleted" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksWeakenedCI(t *testing.T) {
+	d := `--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -9 +9,2 @@
+-        run: go test ./...
++        run: go test ./... || true
++        continue-on-error: true
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "ci_weakened" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksLoweredCoverage(t *testing.T) {
+	d := "--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -4 +4 @@\n-fail_under = 85\n+fail_under = 60\n"
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "coverage_lowered" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+	up := "--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -4 +4 @@\n-fail_under = 60\n+fail_under = 85\n"
+	if got := analyzeDiff(strings.NewReader(up)); len(got) != 0 {
+		t.Fatalf("raising coverage flagged: %v", got)
+	}
+}
+
+func TestTestguardReviewsSuppressionsAndAssertionFreeTests(t *testing.T) {
+	d := `--- a/web/api.ts
++++ b/web/api.ts
+@@ -2 +2 @@
+-const x: number = load()
++const x: number = load() // @ts-ignore
+--- a/web/api.test.ts
++++ b/web/api.test.ts
+@@ -5,0 +6,2 @@
++it('loads', () => {
++})
+`
+	got := analyzeDiff(strings.NewReader(d))
+	for _, f := range got {
+		if f.Block {
+			t.Fatalf("review only: %v", got)
+		}
+	}
+	if kinds(got) != "test_without_assertion,check_suppressed" {
+		t.Fatalf("got %s", kinds(got))
+	}
+}
+
+func TestTestguardUnrelatedCodeChangeDoesNotExcuseEditedAssertion(t *testing.T) {
+	d := `--- a/calc/calc_test.go
++++ b/calc/calc_test.go
+@@ -8 +8 @@
+-	assert.Equal(t, 10, Total(items))
++	assert.Equal(t, 12, Total(items))
+--- a/docs/gen/version.go
++++ b/docs/gen/version.go
+@@ -1 +1 @@
+-const v = "1"
++const v = "2"
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if len(got) != 1 || !got[0].Block || got[0].Kind != "assertion_edited" {
+		t.Fatalf("an unrelated source change should not excuse the edit: %v", got)
+	}
+	same := strings.Replace(d, "docs/gen/version.go", "calc/calc.go", 2)
+	if got := analyzeDiff(strings.NewReader(same)); len(got) != 1 || got[0].Block {
+		t.Fatalf("a change next to the test should only ask for review: %v", got)
 	}
 }

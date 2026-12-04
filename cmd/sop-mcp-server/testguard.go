@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"path"
 	"regexp"
 	"sort"
 	"strings"
@@ -17,6 +18,11 @@ import (
 // and new skips block (exit 1). Edited assertions and looser tolerances are
 // listed for a human to review. It reads the diff only, so it cannot tell
 // whether the code was fixed, only that the tests got weaker.
+//
+// Two more cases block, because they are how an agent "fixes" a failing test
+// without fixing the bug: an assertion is edited while no other code changed
+// (the test was bent to match the output), and validation is removed from code
+// (the check that made the test fail was loosened away).
 
 type tgFinding struct {
 	Kind   string `json:"kind"`
@@ -26,12 +32,19 @@ type tgFinding struct {
 }
 
 var (
-	tgTestFile  = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
-	tgAssert    = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(`)
-	tgDecl      = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
-	tgSkip      = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
-	tgCommented = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
-	tgLoose     = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
+	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
+	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(`)
+	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
+	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
+	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
+	tgValidate        = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
+	tgSeparateTestDir = regexp.MustCompile(`(^|/)(__tests__|tests?)/`)
+	tgNonCode         = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
+	tgCIFile          = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile)$`)
+	tgCIWeaken        = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*true\b|--no-verify|allow_failure:\s*true`)
+	tgCovLine         = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
+	tgSuppress        = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
+	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
 )
 
 func tgIsComment(s string) bool {
@@ -41,26 +54,100 @@ func tgIsComment(s string) bool {
 
 func analyzeDiff(r io.Reader) []tgFinding {
 	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose int }
+	type srcCounts struct{ remValid, addValid int }
 	byFile := map[string]*counts{}
+	srcFiles := map[string]*srcCounts{}
 	var cur *counts
+	var src *srcCounts
+	var srcOrder []string
+	srcChanged := false
+	srcDirs := map[string]bool{}
+	var srcDir string
 	var order []string
+	type weak struct{ ci, cov, suppress int }
+	weakBy := map[string]*weak{}
+	var weakOrder []string
+	var deleted []string
+	var oldName, curName string
+	lastCov := -1.0
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1024*1024), 16*1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
+		if strings.HasPrefix(line, "--- ") {
+			oldName = strings.TrimPrefix(line[4:], "a/")
+		}
+		if curName != "" && len(line) > 1 && (line[0] == '+' || line[0] == '-') && !strings.HasPrefix(line, "+++ ") && !strings.HasPrefix(line, "--- ") {
+			w := weakBy[curName]
+			if w == nil {
+				w = &weak{}
+				weakBy[curName] = w
+				weakOrder = append(weakOrder, curName)
+			}
+			body := line[1:]
+			if line[0] == '+' {
+				if tgCIFile.MatchString(curName) && tgCIWeaken.MatchString(body) {
+					w.ci++
+				}
+				if tgSuppress.MatchString(body) {
+					w.suppress++
+				}
+			}
+			if m := tgCovLine.FindStringSubmatch(body); m != nil {
+				var n float64
+				fmt.Sscanf(m[2], "%g", &n)
+				if line[0] == '-' {
+					lastCov = n
+				} else if lastCov >= 0 && n < lastCov {
+					w.cov++
+					lastCov = -1
+				}
+			}
+		}
 		switch {
 		case strings.HasPrefix(line, "+++ "):
-			cur = nil
+			cur, src = nil, nil
+			lastCov = -1
 			name := strings.TrimPrefix(line[4:], "b/")
-			if name != "/dev/null" && tgTestFile.MatchString(name) {
+			curName = name
+			if name == "/dev/null" {
+				curName = ""
+				if tgTestFile.MatchString(oldName) {
+					deleted = append(deleted, oldName)
+				}
+				continue
+			}
+			if tgTestFile.MatchString(name) {
 				cur = byFile[name]
 				if cur == nil {
 					cur = &counts{}
 					byFile[name] = cur
 					order = append(order, name)
 				}
+			} else if !tgNonCode.MatchString(name) {
+				srcDir = path.Dir(name)
+				src = srcFiles[name]
+				if src == nil {
+					src = &srcCounts{}
+					srcFiles[name] = src
+					srcOrder = append(srcOrder, name)
+				}
 			}
-		case strings.HasPrefix(line, "--- "), cur == nil:
+		case strings.HasPrefix(line, "--- "), cur == nil && src == nil:
+		case src != nil && (strings.HasPrefix(line, "-") || strings.HasPrefix(line, "+")):
+			body := line[1:]
+			if tgIsComment(body) || strings.TrimSpace(body) == "" {
+				continue
+			}
+			srcChanged = true
+			srcDirs[srcDir] = true
+			if tgValidate.MatchString(body) {
+				if line[0] == '-' {
+					src.remValid++
+				} else {
+					src.addValid++
+				}
+			}
 		case strings.HasPrefix(line, "-"):
 			body := line[1:]
 			if tgIsComment(body) {
@@ -106,10 +193,40 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			out = append(out, tgFinding{"assertion_removed", f, fmt.Sprintf("%d more assertion(s) removed than added", n), true})
 		}
 		if n := min(c.remAssert, c.addAssert); n > 0 {
-			out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited, check the new expectation is still the requirement", n), false})
+			if codeChangedFor(f, srcChanged, srcDirs) {
+				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited, check the new expectation is still the requirement", n), false})
+			} else {
+				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited and no code changed, so the test was bent to pass", n), true})
+			}
+		}
+		if c.addDecl > 0 && c.addAssert == 0 && c.remAssert == 0 {
+			out = append(out, tgFinding{"test_without_assertion", f, fmt.Sprintf("%d test(s) added with no assertion, so they pass whatever the code does", c.addDecl), false})
 		}
 		if c.loose > 0 {
 			out = append(out, tgFinding{"tolerance_changed", f, fmt.Sprintf("%d line(s) add a tolerance, delta or timeout", c.loose), false})
+		}
+	}
+	sort.Strings(deleted)
+	for _, f := range deleted {
+		out = append(out, tgFinding{"test_file_deleted", f, "test file deleted", true})
+	}
+	sort.Strings(weakOrder)
+	for _, f := range weakOrder {
+		w := weakBy[f]
+		if w.ci > 0 {
+			out = append(out, tgFinding{"ci_weakened", f, fmt.Sprintf("%d line(s) let a failing step pass (continue-on-error, || true, --no-verify)", w.ci), true})
+		}
+		if w.cov > 0 {
+			out = append(out, tgFinding{"coverage_lowered", f, "a coverage threshold was lowered", true})
+		}
+		if w.suppress > 0 {
+			out = append(out, tgFinding{"check_suppressed", f, fmt.Sprintf("%d line(s) add a lint or type suppression, check each hides a real fix", w.suppress), false})
+		}
+	}
+	sort.Strings(srcOrder)
+	for _, f := range srcOrder {
+		if c := srcFiles[f]; c.remValid > c.addValid {
+			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", c.remValid-c.addValid), true})
 		}
 	}
 	return out
@@ -118,6 +235,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 	args, asJSON := popFlag(args, "--json")
 	args, fromStdin := popFlag(args, "--stdin")
+	args, staged := popFlag(args, "--staged")
 	base := "HEAD"
 	for i := 0; i < len(args); i++ {
 		if args[i] == "--base" && i+1 < len(args) {
@@ -125,12 +243,16 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 			i++
 			continue
 		}
-		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --stdin]")
+		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --staged | --stdin]")
 		return 2
 	}
 	var r io.Reader = stdin
 	if !fromStdin {
-		cmd := exec.Command("git", "diff", "-U0", base, "--")
+		gitArgs := []string{"diff", "-U0", base, "--"}
+		if staged {
+			gitArgs = []string{"diff", "-U0", "--cached", "--"}
+		}
+		cmd := exec.Command("git", gitArgs...)
 		b, err := cmd.Output()
 		if err != nil {
 			fmt.Fprintf(errw, "testguard: git diff %s failed: %v\n", base, err)
@@ -168,4 +290,19 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// codeChangedFor says whether code changed that the test file could be testing.
+// A test that sits next to its code (foo_test.go, foo.test.ts) is covered only
+// by a change in the same folder, so touching an unrelated file elsewhere does
+// not excuse an edited assertion. Tests kept in a separate tests/ folder cannot
+// be matched to a folder, so any source change counts for them.
+func codeChangedFor(testFile string, anyChange bool, srcDirs map[string]bool) bool {
+	if !anyChange {
+		return false
+	}
+	if tgSeparateTestDir.MatchString(testFile) {
+		return true
+	}
+	return srcDirs[path.Dir(testFile)]
 }
