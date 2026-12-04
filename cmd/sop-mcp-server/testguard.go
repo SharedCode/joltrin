@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path"
 	"regexp"
@@ -236,6 +237,19 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 	args, asJSON := popFlag(args, "--json")
 	args, fromStdin := popFlag(args, "--stdin")
 	args, staged := popFlag(args, "--staged")
+	args, install := popFlag(args, "--install-hook")
+	if install {
+		exe, err := os.Executable()
+		if err == nil {
+			var path string
+			if path, err = installPreCommitHookHere(exe); err == nil {
+				fmt.Fprintf(out, "Installed %s. Every git commit here now runs testguard on the staged changes.\n", path)
+				return 0
+			}
+		}
+		fmt.Fprintln(errw, "testguard:", err)
+		return 1
+	}
 	base := "HEAD"
 	for i := 0; i < len(args); i++ {
 		if args[i] == "--base" && i+1 < len(args) {
@@ -243,7 +257,7 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 			i++
 			continue
 		}
-		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --staged | --stdin]")
+		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --staged | --stdin | --install-hook]")
 		return 2
 	}
 	var r io.Reader = stdin
