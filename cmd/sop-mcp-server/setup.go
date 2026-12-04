@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"unicode"
 )
 
 // setup registers this binary with an agent. It uses the binary's own full
@@ -132,6 +133,15 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		if _, err := lookPath("code"); err != nil {
 			fmt.Fprintln(errw, "setup: the code command is not on your PATH. In VS Code, run Shell Command: Install 'code' command in PATH, then try again.")
 			return 1
+		}
+		// exe and the env values come from this binary's path and the
+		// --lessons and --runbooks flags. A control character in any of them
+		// has no place in a path, so it is refused before it reaches code.
+		for _, v := range append([]string{exe}, env...) {
+			if strings.ContainsFunc(v, unicode.IsControl) {
+				fmt.Fprintln(errw, "setup: a path or setting contains a control character, which is not allowed")
+				return 1
+			}
 		}
 		def := map[string]any{"name": "joltrin", "command": exe}
 		if len(env) > 0 {

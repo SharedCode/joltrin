@@ -354,3 +354,16 @@ func TestSetupVSCodeUserCallsAddMCP(t *testing.T) {
 		t.Fatalf("bad definition %q (%v)", gotArgs[1], err)
 	}
 }
+
+func TestSetupVSCodeUserRefusesControlCharacters(t *testing.T) {
+	rec := &recorder{have: map[string]bool{"code": true}}
+	code, _, errw := setup(t, "/bin/sop-mcp-server", rec, "--vscode-user", "--lessons", "/tmp/a\nb")
+	if code == 0 || !strings.Contains(errw, "control character") {
+		t.Fatalf("exit %d, stderr %q", code, errw)
+	}
+	for _, c := range rec.calls {
+		if c[0] == "code" {
+			t.Fatalf("code was called: %v", c)
+		}
+	}
+}
