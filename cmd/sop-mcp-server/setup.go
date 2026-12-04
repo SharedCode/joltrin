@@ -148,6 +148,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			fmt.Fprintf(out, "  %-12s %s\n", a.name, commandLine(a.cli, a.args(exe, env)))
 		}
 		fmt.Fprintf(out, "\nOr register it with the ones installed here: %s setup --apply\n", shellQuote(exe))
+		fmt.Fprintf(out, "For VS Code agent mode, run this in your project folder: %s setup --vscode\n", shellQuote(exe))
 		return 0
 	}
 
@@ -193,7 +194,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
 		return 1
 	case registered == 0:
-		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands.")
+		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands, or use --vscode in a project folder for VS Code.")
 		return 1
 	}
 	if outcomes[0].skipped || *noHook {
