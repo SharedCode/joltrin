@@ -321,3 +321,17 @@ func TestInstallVSCodeConfigLeavesCommentedFileAlone(t *testing.T) {
 		t.Errorf("file was changed: %q", b)
 	}
 }
+
+func TestInstallCursorConfigUsesMcpServersKey(t *testing.T) {
+	dir := t.TempDir()
+	path, err := installCursorConfig(dir, "/bin/sop-mcp-server", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	got := string(b)
+	if !strings.HasSuffix(path, filepath.Join(".cursor", "mcp.json")) || !strings.Contains(got, `"mcpServers"`) ||
+		!strings.Contains(got, `"command": "/bin/sop-mcp-server"`) || strings.Contains(got, `"type"`) {
+		t.Errorf("%s:\n%s", path, got)
+	}
+}
