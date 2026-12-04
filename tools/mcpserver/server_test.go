@@ -120,6 +120,30 @@ func Test_MCP_ReadSOP_UnknownWorkflow(t *testing.T) {
 	}
 }
 
+// The text of the error, which is all some clients show, names the workflows
+// the server has, and says so plainly when the name was left out.
+func Test_MCP_ReadSOP_ErrorTextListsWorkflows(t *testing.T) {
+	c := newTestClient(t)
+	for name, args := range map[string]map[string]any{
+		"missing": {},
+		"wrong":   {"workflow": "does-not-exist"},
+	} {
+		res := callTool(t, c, "read_sop", args)
+		text := ""
+		for _, c := range res.Content {
+			if tc, ok := c.(mcp.TextContent); ok {
+				text += tc.Text
+			}
+		}
+		if !res.IsError || !strings.Contains(text, "db-maintenance") {
+			t.Errorf("%s: want an error whose text lists db-maintenance, got %q", name, text)
+		}
+		if name == "missing" && !strings.Contains(text, "workflow is required") {
+			t.Errorf("missing: want 'workflow is required', got %q", text)
+		}
+	}
+}
+
 // Test_MCP_ExecuteStep_BlockedWithoutValidatedBackup confirms a barrier
 // block is a normal (non-error) structured result with an actionable
 // Blocked reason, not a bare error string: the request was well-formed and
