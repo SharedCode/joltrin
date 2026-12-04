@@ -85,6 +85,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
 	enforce := fs.Bool("enforce", false, "make the Claude Code hook refuse blocked commands (default: warn only)")
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
+	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
 	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
 	if err := fs.Parse(args); err != nil {
@@ -125,19 +126,31 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)
 
-	if *vscode {
+	if *vscode || *cursor {
 		wd, err := os.Getwd()
-		if err == nil {
+		for _, e := range []struct {
+			on   bool
+			name string
+			add  func(dir, exe string, env []string) (string, error)
+			next string
+		}{
+			{*vscode, "VS Code", installVSCodeConfig, "Open the folder in VS Code, then start the server from the MCP list in Copilot agent mode."},
+			{*cursor, "Cursor", installCursorConfig, "Open the folder in Cursor and turn Joltrin on under Settings, MCP."},
+		} {
+			if !e.on || err != nil {
+				continue
+			}
 			var path string
-			path, err = installVSCodeConfig(wd, exe, env)
-			if err == nil {
-				fmt.Fprintf(out, "  %-12s added to %s\n", "VS Code", path)
-				fmt.Fprintln(out, "\nOpen the folder in VS Code, then start the server from the MCP list in Copilot agent mode.")
-				return 0
+			if path, err = e.add(wd, exe, env); err == nil {
+				fmt.Fprintf(out, "  %-12s added to %s\n", e.name, path)
+				fmt.Fprintf(out, "\n%s\n", e.next)
 			}
 		}
-		fmt.Fprintln(errw, "setup:", err)
-		return 1
+		if err != nil {
+			fmt.Fprintln(errw, "setup:", err)
+			return 1
+		}
+		return 0
 	}
 
 	if !*apply {
@@ -148,7 +161,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			fmt.Fprintf(out, "  %-12s %s\n", a.name, commandLine(a.cli, a.args(exe, env)))
 		}
 		fmt.Fprintf(out, "\nOr register it with the ones installed here: %s setup --apply\n", shellQuote(exe))
-		fmt.Fprintf(out, "For VS Code agent mode, run this in your project folder: %s setup --vscode\n", shellQuote(exe))
+		fmt.Fprintf(out, "For VS Code or Cursor, run this in your project folder: %s setup --vscode or setup --cursor\n", shellQuote(exe))
 		return 0
 	}
 
@@ -194,7 +207,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
 		return 1
 	case registered == 0:
-		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands, or use --vscode in a project folder for VS Code.")
+		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands, or use --vscode or --cursor in a project folder.")
 		return 1
 	}
 	if outcomes[0].skipped || *noHook {

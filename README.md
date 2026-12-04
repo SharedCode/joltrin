@@ -100,7 +100,7 @@ Or skip the install. These run in your browser with no backend:
 | Decide who may do what | OPA, Kyverno, Cedar | Joltrin answers "did the earlier steps happen", with the trace and the agent-readable refusal built in. |
 | Refuse a step until earlier ones are recorded, for an AI agent | Joltrin | Embedded Go library with MCP and A2A, no extra server. |
 
-Joltrin is young. These tools are mature, and some are the right choice. See [the full comparison](docs/COMPARISON.md), including where Joltrin is weaker.
+These tools solve different problems and are often the right choice for them. Joltrin covers the one they don't: refusing an agent's step until the earlier steps are recorded. See [the full comparison](docs/COMPARISON.md).
 
 ## Connect it to an MCP agent
 
@@ -117,11 +117,14 @@ brew install gerardrecinto/joltrin/joltrin
 sop-mcp-server setup --apply
 ```
 
-For VS Code (Copilot agent mode), run this in your project folder instead, then start the server from the MCP list:
+For VS Code (GitHub Copilot agent mode) or Cursor, run this in your project folder instead. It writes `.vscode/mcp.json` or `.cursor/mcp.json` through MCP:
 
 ```sh
 sop-mcp-server setup --vscode
+sop-mcp-server setup --cursor
 ```
+
+**Catch an agent that weakens tests.** An agent told to fix a failing test sometimes edits the test so it passes. `sop-mcp-server testguard --base origin/master` reads your diff and exits 1 when a test, an assertion or a skip was removed or added to get green, and lists edited assertions and looser tolerances for review. It reads the diff only, so it shows that tests got weaker, not whether the code was fixed.
 
 On Windows, in PowerShell:
 
