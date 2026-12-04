@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -248,5 +251,34 @@ func TestTestguardUnrelatedCodeChangeDoesNotExcuseEditedAssertion(t *testing.T) 
 	same := strings.Replace(d, "docs/gen/version.go", "calc/calc.go", 2)
 	if got := analyzeDiff(strings.NewReader(same)); len(got) != 1 || got[0].Block {
 		t.Fatalf("a change next to the test should only ask for review: %v", got)
+	}
+}
+
+func TestInstallPreCommitHook(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "hooks")
+	path, err := installPreCommitHook(dir, "/bin/sop-mcp-server")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(path)
+	if !strings.Contains(string(b), "/bin/sop-mcp-server testguard --staged") {
+		t.Errorf("hook does not run testguard:\n%s", b)
+	}
+	if fi, _ := os.Stat(path); runtime.GOOS != "windows" && fi.Mode()&0o111 == 0 {
+		t.Error("hook is not executable")
+	}
+	// running again replaces its own hook
+	if _, err := installPreCommitHook(dir, "/other/bin"); err != nil {
+		t.Fatal(err)
+	}
+	// but never someone else's
+	if err := os.WriteFile(path, []byte("#!/bin/sh\necho mine\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := installPreCommitHook(dir, "/bin/x"); err == nil {
+		t.Error("overwrote a pre-commit hook that is not Joltrin's")
+	}
+	if b, _ := os.ReadFile(path); !strings.Contains(string(b), "echo mine") {
+		t.Errorf("foreign hook changed: %s", b)
 	}
 }
