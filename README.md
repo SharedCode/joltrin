@@ -104,7 +104,7 @@ These tools solve different problems and are often the right choice for them. Jo
 
 ## Connect it to an MCP agent
 
-Any agent that supports MCP can use the barrier. One command downloads a binary (about 5 MB compressed, about 13 MB installed, no Go needed), checks its checksum, and registers it with Claude Code, Codex, and the Gemini CLI, whichever are installed. It takes a few seconds and does not use `sudo`:
+Any agent that supports MCP can use the barrier. One command downloads a binary (about 5 MB compressed, about 13 MB installed, no Go needed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot) and Cursor, whichever are installed. It takes a few seconds and does not use `sudo`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh

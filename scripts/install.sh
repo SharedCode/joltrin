@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs sop-mcp-server, the Joltrin barrier for MCP agents, and registers it
-# with the agent CLIs found on this machine (Claude Code, Codex, Gemini CLI).
+# with the agent CLIs found on this machine (Claude Code, Codex, Gemini CLI, VS Code, Cursor).
 #
 #   curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh
 #

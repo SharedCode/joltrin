@@ -367,3 +367,51 @@ func TestSetupVSCodeUserRefusesControlCharacters(t *testing.T) {
 		}
 	}
 }
+func TestSetupApplyAlsoRegistersVSCodeAndCursor(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rec := &recorder{have: map[string]bool{"code": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--no-hook")
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	var addMCP bool
+	for _, c := range rec.calls {
+		if c[0] == "code" && len(c) == 3 && c[1] == "--add-mcp" && strings.Contains(c[2], `"command":"/bin/sop-mcp-server"`) {
+			addMCP = true
+		}
+	}
+	if !addMCP {
+		t.Errorf("code --add-mcp was not called: %v", rec.calls)
+	}
+	b, err := os.ReadFile(filepath.Join(home, ".cursor", "mcp.json"))
+	if err != nil || !strings.Contains(string(b), `"mcpServers"`) {
+		t.Errorf("cursor config: %v %s", err, b)
+	}
+	for _, want := range []string{"VS Code", "Cursor"} {
+		if !strings.Contains(out, "  "+want) || !strings.Contains(out, "registered in") {
+			t.Errorf("output does not report %s as registered:\n%s", want, out)
+		}
+	}
+}
+
+func TestSetupApplySkipsVSCodeAndCursorWhenAbsent(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--no-hook")
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	if !strings.Contains(out, "code is not installed here, skipped") || !strings.Contains(out, "cursor is not installed here, skipped") {
+		t.Errorf("expected both skipped:\n%s", out)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".cursor")); err == nil {
+		t.Error("created a Cursor folder when Cursor is not installed")
+	}
+}

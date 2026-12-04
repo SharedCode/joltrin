@@ -134,32 +134,8 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			fmt.Fprintln(errw, "setup: the code command is not on your PATH. In VS Code, run Shell Command: Install 'code' command in PATH, then try again.")
 			return 1
 		}
-		// exe and the env values come from this binary's path and the
-		// --lessons and --runbooks flags. A control character in any of them
-		// has no place in a path, so it is refused before it reaches code.
-		for _, v := range append([]string{exe}, env...) {
-			if strings.ContainsFunc(v, unicode.IsControl) {
-				fmt.Fprintln(errw, "setup: a path or setting contains a control character, which is not allowed")
-				return 1
-			}
-		}
-		def := map[string]any{"name": "joltrin", "command": exe}
-		if len(env) > 0 {
-			m := map[string]string{}
-			for _, kv := range env {
-				if k, v, ok := strings.Cut(kv, "="); ok {
-					m[k] = v
-				}
-			}
-			def["env"] = m
-		}
-		b, err := json.Marshal(def)
-		if err != nil {
+		if err := addToVSCodeUser(exe, env, run); err != nil {
 			fmt.Fprintln(errw, "setup:", err)
-			return 1
-		}
-		if err := run("code", "--add-mcp", string(b)); err != nil {
-			fmt.Fprintln(errw, "setup: code --add-mcp failed:", err)
 			return 1
 		}
 		fmt.Fprintf(out, "  %-12s added to your user profile\n", "VS Code")
@@ -246,6 +222,31 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			registered++
 		}
 	}
+	// VS Code (Copilot agent mode) and Cursor read MCP servers from their own
+	// config, not from a registration command, and have no per-agent CLI above.
+	// Both are added for the whole user, not the current folder, so one install
+	// works in every project.
+	if _, err := lookPath("code"); err != nil {
+		fmt.Fprintf(out, "  %-12s code is not installed here, skipped\n", "VS Code")
+	} else if err := addToVSCodeUser(exe, env, run); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "VS Code", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in your user profile\n", "VS Code")
+		registered++
+	}
+	home, herr := os.UserHomeDir()
+	_, cerr := lookPath("cursor")
+	_, derr := os.Stat(filepath.Join(home, ".cursor"))
+	if herr != nil || (cerr != nil && derr != nil) {
+		fmt.Fprintf(out, "  %-12s cursor is not installed here, skipped\n", "Cursor")
+	} else if path, err := installCursorConfig(home, exe, env); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "Cursor", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in %s\n", "Cursor", path)
+		registered++
+	}
 	switch {
 	case failed:
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
@@ -302,4 +303,35 @@ func setupMain(args []string, out, errw io.Writer) int {
 		return err
 	}
 	return runSetup(args, out, errw, exe, exec.LookPath, run)
+}
+
+// addToVSCodeUser registers the server in the VS Code user profile with
+// code --add-mcp, so every folder sees it. exe and the env values come from
+// this binary's path and the --lessons and --runbooks flags. A control
+// character in any of them has no place in a path, so it is refused before it
+// reaches code.
+func addToVSCodeUser(exe string, env []string, run func(name string, args ...string) error) error {
+	for _, v := range append([]string{exe}, env...) {
+		if strings.ContainsFunc(v, unicode.IsControl) {
+			return errors.New("a path or setting contains a control character, which is not allowed")
+		}
+	}
+	def := map[string]any{"name": "joltrin", "command": exe}
+	if len(env) > 0 {
+		m := map[string]string{}
+		for _, kv := range env {
+			if k, v, ok := strings.Cut(kv, "="); ok {
+				m[k] = v
+			}
+		}
+		def["env"] = m
+	}
+	b, err := json.Marshal(def)
+	if err != nil {
+		return err
+	}
+	if err := run("code", "--add-mcp", string(b)); err != nil {
+		return fmt.Errorf("code --add-mcp failed: %w", err)
+	}
+	return nil
 }
