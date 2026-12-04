@@ -4,6 +4,7 @@ package encoding
 
 import (
 	"encoding/json"
+	"reflect"
 )
 
 // Marshaler defines methods to marshal/unmarshal values to/from byte slices.
@@ -40,39 +41,42 @@ func (m defaultMarshaler) Unmarshal(data []byte, v any) error {
 
 // Marshal is a generic helper that marshals values and passes through byte slices without copying.
 func Marshal[T any](v T) ([]byte, error) {
-	switch any(v).(type) {
-	case *[]byte:
-		var intf any
-		var v2 any = v
-		var ba *[]byte = v2.(*[]byte)
-		intf = *ba
-		return intf.([]byte), nil
-	case []byte:
-		var intf any
-		intf = v
-		return intf.([]byte), nil
-	default:
-		return BlobMarshaler.Marshal(v)
+	rv := reflect.ValueOf(v)
+	if rv.IsValid() && rv.Kind() == reflect.Slice && rv.Type().Elem().Kind() == reflect.Uint8 {
+		if rv.IsNil() {
+			return nil, nil
+		}
+		ba := make([]byte, rv.Len())
+		reflect.Copy(reflect.ValueOf(ba), rv)
+		return ba, nil
 	}
+	if rv.IsValid() && rv.Kind() == reflect.Pointer && rv.Type().Elem().Kind() == reflect.Slice &&
+		rv.Type().Elem().Elem().Kind() == reflect.Uint8 {
+		if rv.IsNil() {
+			return nil, nil
+		}
+		rv = rv.Elem()
+		ba := make([]byte, rv.Len())
+		reflect.Copy(reflect.ValueOf(ba), rv)
+		return ba, nil
+	}
+	return BlobMarshaler.Marshal(v)
 }
 
 // Unmarshal is a generic helper that unmarshals values and passes through byte slices without copying.
 func Unmarshal[T any](ba []byte, v *T) error {
-	switch any(v).(type) {
-	case *[]byte:
-		var intf any
-		intf = ba
-		*v = intf.(T)
-		return nil
-	case []byte:
-		var intf any
-		intf = ba
-		*v = intf.(T)
-		return nil
-	default:
-		if err := BlobMarshaler.Unmarshal(ba, v); err != nil {
-			return err
+	rv := reflect.ValueOf(v)
+	if rv.IsValid() && rv.Kind() == reflect.Pointer && rv.Type().Elem().Kind() == reflect.Slice &&
+		rv.Type().Elem().Elem().Kind() == reflect.Uint8 {
+		dst := rv.Elem()
+		if ba == nil {
+			dst.SetZero()
+			return nil
 		}
+		out := reflect.MakeSlice(dst.Type(), len(ba), len(ba))
+		reflect.Copy(out, reflect.ValueOf(ba))
+		dst.Set(out)
 		return nil
 	}
+	return BlobMarshaler.Unmarshal(ba, v)
 }

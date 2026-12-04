@@ -36,3 +36,24 @@ func TestHandleMarshalling(t *testing.T) {
 		t.Errorf("Marshalled Handle %v did not match unmarshalled Handle %v", h, targetH)
 	}
 }
+
+func TestRoundTripKeepsCurrency(t *testing.T) {
+	type payment struct {
+		Amount   int64  `json:"amount"`
+		Currency string `json:"currency"`
+	}
+
+	original := payment{Amount: 1250, Currency: "USD"}
+	ba, err := Marshal(original)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var got payment
+	if err := Unmarshal(ba, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got != original {
+		t.Fatalf("round trip changed payment: got %#v, want %#v", got, original)
+	}
+}

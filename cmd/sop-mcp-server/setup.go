@@ -143,7 +143,11 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			}
 			def["env"] = m
 		}
-		b, _ := json.Marshal(def)
+		b, err := json.Marshal(def)
+		if err != nil {
+			fmt.Fprintln(errw, "setup:", err)
+			return 1
+		}
 		if err := run("code", "--add-mcp", string(b)); err != nil {
 			fmt.Fprintln(errw, "setup: code --add-mcp failed:", err)
 			return 1
