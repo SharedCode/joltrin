@@ -38,6 +38,10 @@ var (
 	tgCommented = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
 	tgValidate  = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
 	tgNonCode   = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
+	tgCIFile    = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile)$`)
+	tgCIWeaken  = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*true\b|--no-verify|allow_failure:\s*true`)
+	tgCovLine   = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
+	tgSuppress  = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
 	tgLoose     = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
 )
 
@@ -56,15 +60,57 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	var srcOrder []string
 	srcChanged := false
 	var order []string
+	type weak struct{ ci, cov, suppress int }
+	weakBy := map[string]*weak{}
+	var weakOrder []string
+	var deleted []string
+	var oldName, curName string
+	lastCov := -1.0
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1024*1024), 16*1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
+		if strings.HasPrefix(line, "--- ") {
+			oldName = strings.TrimPrefix(line[4:], "a/")
+		}
+		if curName != "" && len(line) > 1 && (line[0] == '+' || line[0] == '-') && !strings.HasPrefix(line, "+++ ") && !strings.HasPrefix(line, "--- ") {
+			w := weakBy[curName]
+			if w == nil {
+				w = &weak{}
+				weakBy[curName] = w
+				weakOrder = append(weakOrder, curName)
+			}
+			body := line[1:]
+			if line[0] == '+' {
+				if tgCIFile.MatchString(curName) && tgCIWeaken.MatchString(body) {
+					w.ci++
+				}
+				if tgSuppress.MatchString(body) {
+					w.suppress++
+				}
+			}
+			if m := tgCovLine.FindStringSubmatch(body); m != nil {
+				var n float64
+				fmt.Sscanf(m[2], "%g", &n)
+				if line[0] == '-' {
+					lastCov = n
+				} else if lastCov >= 0 && n < lastCov {
+					w.cov++
+					lastCov = -1
+				}
+			}
+		}
 		switch {
 		case strings.HasPrefix(line, "+++ "):
 			cur, src = nil, nil
+			lastCov = -1
 			name := strings.TrimPrefix(line[4:], "b/")
+			curName = name
 			if name == "/dev/null" {
+				curName = ""
+				if tgTestFile.MatchString(oldName) {
+					deleted = append(deleted, oldName)
+				}
 				continue
 			}
 			if tgTestFile.MatchString(name) {
@@ -147,8 +193,28 @@ func analyzeDiff(r io.Reader) []tgFinding {
 				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited and no code changed, so the test was bent to pass", n), true})
 			}
 		}
+		if c.addDecl > 0 && c.addAssert == 0 && c.remAssert == 0 {
+			out = append(out, tgFinding{"test_without_assertion", f, fmt.Sprintf("%d test(s) added with no assertion, so they pass whatever the code does", c.addDecl), false})
+		}
 		if c.loose > 0 {
 			out = append(out, tgFinding{"tolerance_changed", f, fmt.Sprintf("%d line(s) add a tolerance, delta or timeout", c.loose), false})
+		}
+	}
+	sort.Strings(deleted)
+	for _, f := range deleted {
+		out = append(out, tgFinding{"test_file_deleted", f, "test file deleted", true})
+	}
+	sort.Strings(weakOrder)
+	for _, f := range weakOrder {
+		w := weakBy[f]
+		if w.ci > 0 {
+			out = append(out, tgFinding{"ci_weakened", f, fmt.Sprintf("%d line(s) let a failing step pass (continue-on-error, || true, --no-verify)", w.ci), true})
+		}
+		if w.cov > 0 {
+			out = append(out, tgFinding{"coverage_lowered", f, "a coverage threshold was lowered", true})
+		}
+		if w.suppress > 0 {
+			out = append(out, tgFinding{"check_suppressed", f, fmt.Sprintf("%d line(s) add a lint or type suppression, check each hides a real fix", w.suppress), false})
 		}
 	}
 	sort.Strings(srcOrder)
@@ -163,6 +229,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 	args, asJSON := popFlag(args, "--json")
 	args, fromStdin := popFlag(args, "--stdin")
+	args, staged := popFlag(args, "--staged")
 	base := "HEAD"
 	for i := 0; i < len(args); i++ {
 		if args[i] == "--base" && i+1 < len(args) {
@@ -170,12 +237,16 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 			i++
 			continue
 		}
-		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --stdin]")
+		fmt.Fprintln(errw, "usage: sop-mcp-server testguard [--json] [--base REF | --staged | --stdin]")
 		return 2
 	}
 	var r io.Reader = stdin
 	if !fromStdin {
-		cmd := exec.Command("git", "diff", "-U0", base, "--")
+		gitArgs := []string{"diff", "-U0", base, "--"}
+		if staged {
+			gitArgs = []string{"diff", "-U0", "--cached", "--"}
+		}
+		cmd := exec.Command("git", gitArgs...)
 		b, err := cmd.Output()
 		if err != nil {
 			fmt.Fprintf(errw, "testguard: git diff %s failed: %v\n", base, err)

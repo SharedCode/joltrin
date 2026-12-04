@@ -32,7 +32,7 @@ Usage:
                                        print a fake credential to plant in an agent's context
   sop-mcp-server pgp keygen|seal|open|sign|verify
                                        seal a secret as ASCII-armored OpenPGP so an agent carries ciphertext, not the secret (run "pgp help")
-  sop-mcp-server testguard [--json] [--base REF]
+  sop-mcp-server testguard [--json] [--base REF | --staged]
                                        flag a diff that deletes, skips or loosens tests instead of fixing the code (exit 1)
   sop-mcp-server demo [--json]         watch the barrier block a database drop until a backup is validated
   sop-mcp-server version               print the version

@@ -171,3 +171,60 @@ func TestTestguardAllowsValidationMovedOrAdded(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestTestguardBlocksDeletedTestFile(t *testing.T) {
+	d := "--- a/svc/order_test.go\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-func TestOrder(t *testing.T) {\n-}\n"
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "test_file_deleted" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksWeakenedCI(t *testing.T) {
+	d := `--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -9 +9,2 @@
+-        run: go test ./...
++        run: go test ./... || true
++        continue-on-error: true
+`
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "ci_weakened" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestTestguardBlocksLoweredCoverage(t *testing.T) {
+	d := "--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -4 +4 @@\n-fail_under = 85\n+fail_under = 60\n"
+	got := analyzeDiff(strings.NewReader(d))
+	if kinds(got) != "coverage_lowered" || !got[0].Block {
+		t.Fatalf("got %v", got)
+	}
+	up := "--- a/pyproject.toml\n+++ b/pyproject.toml\n@@ -4 +4 @@\n-fail_under = 60\n+fail_under = 85\n"
+	if got := analyzeDiff(strings.NewReader(up)); len(got) != 0 {
+		t.Fatalf("raising coverage flagged: %v", got)
+	}
+}
+
+func TestTestguardReviewsSuppressionsAndAssertionFreeTests(t *testing.T) {
+	d := `--- a/web/api.ts
++++ b/web/api.ts
+@@ -2 +2 @@
+-const x: number = load()
++const x: number = load() // @ts-ignore
+--- a/web/api.test.ts
++++ b/web/api.test.ts
+@@ -5,0 +6,2 @@
++it('loads', () => {
++})
+`
+	got := analyzeDiff(strings.NewReader(d))
+	for _, f := range got {
+		if f.Block {
+			t.Fatalf("review only: %v", got)
+		}
+	}
+	if kinds(got) != "test_without_assertion,check_suppressed" {
+		t.Fatalf("got %s", kinds(got))
+	}
+}
