@@ -141,6 +141,13 @@
       <p class="leading-relaxed">Runtime policy tools such as <a class="underline underline-offset-2 hover:text-white" href="https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit/">Microsoft's Agent Governance Toolkit</a>, <a class="underline underline-offset-2 hover:text-white" href="https://jfrog.com/blog/agent-guard-control-ai-assets-before-they-become-shadow-ai/">JFrog Agent Guard</a> and <a class="underline underline-offset-2 hover:text-white" href="https://arcjet.com/learn/prevent-irreversible-ai-agent-actions">Arcjet</a> check each call against policy before it runs. That is a good first layer. Joltrin adds the question of whether the steps before the call actually happened.</p>
     </section>
 
+    <section aria-labelledby="tests" class="mb-14">
+      <h2 id="tests" class="text-2xl font-bold text-white mb-4">Catch an agent that edits the test to pass</h2>
+      <p class="leading-relaxed mb-4">An agent told to fix a failing test sometimes changes the test, or loosens the validation that made it fail. <code>testguard</code> reads your diff and exits 1 when a test, assertion or skip was removed, an assertion was edited with no code change, or validation was removed from code.</p>
+      <pre class="run font-mono text-slate-200" tabindex="0" aria-label="Command to check a diff">sop-mcp-server testguard --base origin/master</pre>
+      <p class="mt-4 text-sm text-slate-400">It reads the diff only, so it shows that tests got weaker, not whether the bug was fixed.</p>
+    </section>
+
     <section aria-labelledby="pgp" class="mb-14">
       <h2 id="pgp" class="text-2xl font-bold text-white mb-4">pgpkit: OpenPGP with ASCII armor</h2>
       <p class="mb-4 leading-relaxed">Armored text passes through systems that must not read it: an automation tool, a log, a chat. The far side can still check who sent it.</p>
