@@ -112,6 +112,10 @@ type StripeConfig struct {
 	// Stripe handles indirect tax, fraud, and transaction support. The account
 	// must be enrolled or Stripe rejects the session.
 	ManagedPayments bool `json:"managed_payments"`
+	// TrialDays gives new Pro subscribers a free trial of this many days before
+	// the first charge. 0 (the default) means no trial. Checkout still collects
+	// a card, and Stripe bills it when the trial ends.
+	TrialDays int `json:"trial_days"`
 }
 
 // managedPaymentsAPIVersion is the Stripe API version required to create
@@ -496,6 +500,10 @@ func (s *DefaultBillingService) CreateCheckoutSession(ctx context.Context, tenan
 	data.Set("client_reference_id", tenantID)
 	data.Set("metadata[tenant_id]", tenantID)
 	data.Set("metadata[tier]", string(tier))
+
+	if s.cfg.TrialDays > 0 && tier == TierPro {
+		data.Set("subscription_data[trial_period_days]", strconv.Itoa(s.cfg.TrialDays))
+	}
 
 	if email != "" {
 		data.Set("customer_email", email)

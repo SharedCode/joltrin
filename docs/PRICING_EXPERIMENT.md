@@ -29,6 +29,8 @@ Weekly billing at $1 to $2 gives away a fifth to a third of revenue before hosti
 
 Card required at trial start (Stripe `trial_period_days`) keeps trial abuse and support load down. A no-card trial can be a fourth variant if A shows low trial starts.
 
+The checkout code supports variant A. Set `STRIPE_TRIAL_DAYS` (1 to 90) and new Pro checkouts get that many free days, with the card collected up front. Unset or invalid means no trial, which is the control. The page copy does not mention a trial yet, so change it in the same release that sets the variable.
+
 ## Hypotheses and the numbers to record
 
 Fill each cell from real traffic. Do not publish targets or results until they are measured.

@@ -557,6 +557,15 @@ func TestLoadStripeConfig_ManagedPayments(t *testing.T) {
 	}
 }
 
+func TestLoadStripeConfig_TrialDays(t *testing.T) {
+	for in, want := range map[string]int{"": 0, "14": 14, " 7 ": 7, "0": 0, "-3": 0, "91": 0, "abc": 0, "90": 90} {
+		got := loadStripeConfig(envFrom(map[string]string{"STRIPE_TRIAL_DAYS": in})).TrialDays
+		if got != want {
+			t.Errorf("STRIPE_TRIAL_DAYS=%q gave %d, want %d", in, got, want)
+		}
+	}
+}
+
 var inquiryClient int32
 
 func postInquiry(t *testing.T, origin string, body []byte) *httptest.ResponseRecorder {

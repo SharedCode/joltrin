@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -112,6 +113,11 @@ func loadStripeConfig(getenv func(string) string) governance.StripeConfig {
 	simulateStr := strings.ToLower(getenv("STRIPE_SIMULATE"))
 	simulate := simulateStr == "true" || simulateStr == "1" || secretKey == ""
 	managedStr := strings.ToLower(getenv("STRIPE_MANAGED_PAYMENTS"))
+	// STRIPE_TRIAL_DAYS: free trial length for Pro, 1 to 90. Anything else means no trial.
+	trialDays, _ := strconv.Atoi(strings.TrimSpace(getenv("STRIPE_TRIAL_DAYS")))
+	if trialDays < 1 || trialDays > 90 {
+		trialDays = 0
+	}
 
 	// Stripe requires absolute return URLs. JOLTRIN_PUBLIC_URL (the
 	// site's public origin, no trailing slash) builds them; without it
@@ -133,6 +139,7 @@ func loadStripeConfig(getenv func(string) string) governance.StripeConfig {
 		CancelURL:         firstNonEmpty(getenv("STRIPE_CANCEL_URL"), cancelDefault),
 		Simulate:          simulate,
 		ManagedPayments:   managedStr == "true" || managedStr == "1",
+		TrialDays:         trialDays,
 	}
 }
 
