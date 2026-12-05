@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -219,10 +220,17 @@ func hookWarn(out io.Writer, msg string) int {
 // to the agent as the reason it cannot stop yet. stop_hook_active is set on the
 // retry, so an agent that disagrees is never trapped in a loop.
 func hookStop(hi hookInput, errw io.Writer) int {
-	if hi.StopHookActive || hi.Cwd == "" {
+	if hi.StopHookActive || hi.Cwd == "" || !filepath.IsAbs(hi.Cwd) {
 		return 0
 	}
-	b, err := exec.Command("git", "-C", hi.Cwd, "diff", "-U0", "HEAD", "--").Output()
+	if st, err := os.Stat(hi.Cwd); err != nil || !st.IsDir() {
+		return 0
+	}
+	// The folder comes from the hook payload and may be a repository the user
+	// has not vetted. Turn off the repository settings that make git run a
+	// program while it diffs (file system monitor, external diff, textconv).
+	b, err := exec.Command("git", "-C", hi.Cwd, "-c", "core.fsmonitor=false", "-c", "diff.external=",
+		"diff", "-U0", "--no-ext-diff", "--no-textconv", "HEAD", "--").Output()
 	if err != nil {
 		return 0 // not a git folder, or no commit yet
 	}

@@ -182,3 +182,12 @@ func TestHookStopBlocksDeletedTestOnce(t *testing.T) {
 		t.Fatalf("the retry must not loop, got %d", code)
 	}
 }
+
+func TestHookStopIgnoresARelativeOrMissingFolder(t *testing.T) {
+	for _, cwd := range []string{"relative/dir", "/no/such/folder/anywhere"} {
+		var errw bytes.Buffer
+		if code := hookStop(hookInput{Cwd: cwd}, &errw); code != 0 || errw.Len() != 0 {
+			t.Errorf("cwd %q: want exit 0 and no output, got %d %q", cwd, code, errw.String())
+		}
+	}
+}
