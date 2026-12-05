@@ -1,0 +1,32 @@
+[
+  {"section": "Start here", "pages": [
+    {"slug": "getting-started", "file": "GETTING_STARTED.md"},
+    {"slug": "what-is-sop", "file": "WHAT_IS_SOP.md"},
+    {"slug": "why-joltrin", "file": "WHY_JOLTRIN.md"},
+    {"slug": "who-is-it-for", "file": "WHO_IS_IT_FOR.md"},
+    {"slug": "examples", "file": "EXAMPLES.md"}
+  ]},
+  {"section": "Agent security", "pages": [
+    {"slug": "testguard", "file": "TESTGUARD.md"},
+    {"slug": "agent-protocols", "file": "AGENT_PROTOCOLS.md"},
+    {"slug": "mcp-a2a-verification", "file": "MCP_A2A_AND_VERIFICATION_ENGINE.md"},
+    {"slug": "agent-barrier-tests", "file": "AGENT_BARRIER_TESTS.md"},
+    {"slug": "kubernetes-gate", "file": "KUBERNETES_GATE.md"},
+    {"slug": "private-intent", "file": "PRIVATE_INTENT.md"},
+    {"slug": "security-controls", "file": "SECURITY_CONTROLS.md"},
+    {"slug": "hosted-barrier-assessment", "file": "HOSTED_BARRIER_ASSESSMENT.md"}
+  ]},
+  {"section": "Platform", "pages": [
+    {"slug": "platform-tools", "file": "SOP_PLATFORM_TOOLS.md"},
+    {"slug": "configuration", "file": "CONFIGURATION.md"},
+    {"slug": "operations", "file": "OPERATIONS.md"},
+    {"slug": "scalability", "file": "SCALABILITY.md"},
+    {"slug": "architecture-whitepaper", "file": "SOP_ARCHITECTURE_WHITEPAPER.md"}
+  ]},
+  {"section": "Compare and plan", "pages": [
+    {"slug": "comparison", "file": "COMPARISON.md"},
+    {"slug": "benchmarks", "file": "BENCHMARKS.md"},
+    {"slug": "live-demos", "file": "LIVE_DEMOS.md"},
+    {"slug": "roadmap", "file": "ROADMAP.md"}
+  ]}
+]
