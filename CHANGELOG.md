@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `testguard` now also blocks a test file renamed so it no longer looks like a test, a focused test (`.only`, `fit`, `fdescribe`) that silences the rest, `xfail` and `expectedFailure`, Rust `#[ignore]`, a `//go:build ignore` tag, assertions that cannot fail (`assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`), and test runs narrowed in CI or config (`--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `|| exit 0`, `-run '^$'`). An edited `if got != 3` style check in a test now counts as an assertion, because Cursor's agent bent a Go test that way when told not to touch the code. Over the last 150 commits that touch a Go test file, this blocks 2 more than before. Evasion cases run in unit tests and against real `git` output.
+- Not caught: a test body emptied or short-circuited with an early `return`, a test hidden inside a block comment, and an expectation changed to match a variable instead of a literal. Review those in the diff.
 - The Markdown guides in `docs/` listed in `docs/nav.json` are now pages at `joltrinhq.com/docs/<name>/`, with a section sidebar, a filter box, previous and next links, and an edit link. `tools/docsgen` builds them during the site assemble step and adds them to the sitemap. A new guide, `docs/TESTGUARD.md`, covers what testguard blocks and misses.
 
 ## v5.15.0

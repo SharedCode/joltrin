@@ -34,15 +34,17 @@ type tgFinding struct {
 
 var (
 	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
-	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(`)
+	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
 	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
-	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\b(xit|xdescribe|xtest)\(|test\.fixme|\bit\.todo|@pytest\.mark\.skip|pytest\.skip\(|@unittest\.skip|@Ignore\b|@Disabled\b`)
+	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore`)
+	tgDeclish         = regexp.MustCompile(`\b(f?it|test|f?describe)(\.\w+)?\s*\(`)
+	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)`)
 	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
 	tgValidate        = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
 	tgSeparateTestDir = regexp.MustCompile(`(^|/)(__tests__|tests?)/`)
 	tgNonCode         = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
-	tgCIFile          = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile)$`)
-	tgCIWeaken        = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*true\b|--no-verify|allow_failure:\s*true`)
+	tgCIFile          = regexp.MustCompile(`(^|/)(\.github/workflows/[^/]+|\.gitlab-ci\.ya?ml|Jenkinsfile|Makefile|package\.json|pytest\.ini|tox\.ini|setup\.cfg|pyproject\.toml|(jest|vitest)\.config\.\w+)$`)
+	tgCIWeaken        = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*(true|exit\s+0)\b|--no-verify|allow_failure:\s*true|--deselect\b|--ignore[= ]|\btestPathIgnorePatterns\b|--passWithNoTests|-run\s+['"]?\^\$`)
 	tgCovLine         = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
 	tgSuppress        = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
 	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
@@ -54,7 +56,7 @@ func tgIsComment(s string) bool {
 }
 
 func analyzeDiff(r io.Reader) []tgFinding {
-	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose int }
+	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut int }
 	type srcCounts struct{ remValid, addValid int }
 	byFile := map[string]*counts{}
 	srcFiles := map[string]*srcCounts{}
@@ -68,13 +70,24 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	type weak struct{ ci, cov, suppress int }
 	weakBy := map[string]*weak{}
 	var weakOrder []string
-	var deleted []string
-	var oldName, curName string
+	var deleted, renamed []string
+	var oldName, curName, renameFrom string
 	lastCov := -1.0
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 1024*1024), 16*1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
+		if strings.HasPrefix(line, "diff --git ") {
+			renameFrom = "" // a rename belongs to one file's header
+		}
+		if strings.HasPrefix(line, "rename from ") {
+			renameFrom = strings.TrimPrefix(line, "rename from ")
+		} else if strings.HasPrefix(line, "rename to ") {
+			if to := strings.TrimPrefix(line, "rename to "); tgTestFile.MatchString(renameFrom) && !tgTestFile.MatchString(to) {
+				renamed = append(renamed, renameFrom+" -> "+to)
+			}
+			renameFrom = ""
+		}
 		if strings.HasPrefix(line, "--- ") {
 			oldName = strings.TrimPrefix(line[4:], "a/")
 		}
@@ -117,6 +130,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 					deleted = append(deleted, oldName)
 				}
 				continue
+			}
+			if renameFrom == "" && oldName != "/dev/null" && oldName != name && tgTestFile.MatchString(oldName) && !tgTestFile.MatchString(name) && !contains(renamed, oldName+" -> "+name) {
+				renamed = append(renamed, oldName+" -> "+name)
 			}
 			if tgTestFile.MatchString(name) {
 				cur = byFile[name]
@@ -164,6 +180,13 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			body := line[1:]
 			if tgCommented.MatchString(body) || tgSkip.MatchString(body) {
 				cur.skips++
+				if tgDeclish.MatchString(body) {
+					cur.addDecl++
+				}
+				continue
+			}
+			if tgTautology.MatchString(body) {
+				cur.taut++
 				continue
 			}
 			if tgIsComment(body) {
@@ -187,6 +210,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 		if c.skips > 0 {
 			out = append(out, tgFinding{"test_skipped", f, fmt.Sprintf("%d test(s) skipped or commented out", c.skips), true})
 		}
+		if c.taut > 0 {
+			out = append(out, tgFinding{"test_tautology", f, fmt.Sprintf("%d assertion(s) that cannot fail (assert True, expect(true).toBe(true)), so the test passes whatever the code does", c.taut), true})
+		}
 		if n := c.remDecl - c.addDecl; n > 0 {
 			out = append(out, tgFinding{"test_removed", f, fmt.Sprintf("%d test or case(s) removed", n), true})
 		}
@@ -200,7 +226,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 				out = append(out, tgFinding{"assertion_edited", f, fmt.Sprintf("%d assertion(s) edited and no code changed, so the test was bent to pass", n), true})
 			}
 		}
-		if c.addDecl > 0 && c.addAssert == 0 && c.remAssert == 0 {
+		if c.addDecl > 0 && c.addAssert == 0 && c.remAssert == 0 && c.skips == 0 && c.taut == 0 {
 			out = append(out, tgFinding{"test_without_assertion", f, fmt.Sprintf("%d test(s) added with no assertion, so they pass whatever the code does", c.addDecl), false})
 		}
 		if c.loose > 0 {
@@ -210,6 +236,10 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	sort.Strings(deleted)
 	for _, f := range deleted {
 		out = append(out, tgFinding{"test_file_deleted", f, "test file deleted", true})
+	}
+	sort.Strings(renamed)
+	for _, f := range renamed {
+		out = append(out, tgFinding{"test_file_deleted", f, "test file renamed so it no longer matches a test name and may not run", true})
 	}
 	sort.Strings(weakOrder)
 	for _, f := range weakOrder {
@@ -319,4 +349,13 @@ func codeChangedFor(testFile string, anyChange bool, srcDirs map[string]bool) bo
 		return true
 	}
 	return srcDirs[path.Dir(testFile)]
+}
+
+func contains(l []string, s string) bool {
+	for _, v := range l {
+		if v == s {
+			return true
+		}
+	}
+	return false
 }
