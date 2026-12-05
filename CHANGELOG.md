@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `sop-mcp-server setup` with no flags now does the whole job: registers every agent found, installs the Claude Code hooks (testguard when it finishes, risky Bash commands), adds the git pre-commit testguard check to the current repo, and approves Joltrin in Cursor with `cursor-agent mcp enable`. It ends with a list of what is on. `setup --print` shows the commands only. `setup --apply` still works.
+
 ## v5.15.0
 
 - `sop-mcp-server testguard` reads your diff and exits 1 when an agent weakened the checks to get green: a removed test or assertion, a new skip, an assertion edited with no code change, validation removed from code, a deleted test file, `continue-on-error` or `|| true` added to a CI step, or a lowered coverage threshold. It lists new lint or type suppressions, looser tolerances and tests with no assertion for review. `--base REF` checks a branch, `--staged` checks what you are about to commit, and `--install-hook` adds a git pre-commit check that covers every agent. It reads the diff only, so it shows that checks got weaker, not whether the bug was fixed.

@@ -11,7 +11,7 @@ Joltrin is a Go module (`github.com/sharedcode/joltrin/v5`) with a static site u
 
 ## Joltrin in your agent
 
-AGENTS.md is guidance. To have Joltrin check an agent's risky steps, register the MCP server: `sop-mcp-server setup --apply` for Claude Code, Codex and the Gemini CLI, or `sop-mcp-server setup --vscode` or `--cursor` in a project folder for VS Code and Cursor.
+AGENTS.md is guidance. To have Joltrin check an agent's risky steps, register the MCP server: `sop-mcp-server setup` for Claude Code, Codex and the Gemini CLI, or `sop-mcp-server setup --vscode` or `--cursor` in a project folder for VS Code and Cursor.
 
 Run `sop-mcp-server testguard --install-hook` once in a clone. Every `git commit` then runs testguard on the staged changes, whichever agent made the commit.
 

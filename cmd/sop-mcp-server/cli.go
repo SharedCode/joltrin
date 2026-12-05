@@ -12,7 +12,7 @@ const usageText = `sop-mcp-server runs the Joltrin verification barrier as an MC
 Usage:
   sop-mcp-server                       serve over stdio, which is how an agent launches it
   sop-mcp-server http [--addr ADDR]    serve over MCP streamable HTTP for one team (default 127.0.0.1:8088, path /mcp)
-  sop-mcp-server setup [--apply]       register it with Claude Code, Codex, the Gemini CLI, VS Code and Cursor
+  sop-mcp-server setup                register it with every agent found here and turn the guards on (--print to only show the commands)
                        [--lessons DIR] [--runbooks FILE]
   sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
   sop-mcp-server setup --vscode-user   add it to your VS Code user profile with code --add-mcp

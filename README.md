@@ -114,7 +114,7 @@ Prefer Homebrew? The tap installs the same release binary and checks its checksu
 
 ```bash
 brew install gerardrecinto/joltrin/joltrin
-sop-mcp-server setup --apply
+sop-mcp-server setup
 ```
 
 For VS Code (GitHub Copilot agent mode) or Cursor, run this in your project folder instead. It writes `.vscode/mcp.json` or `.cursor/mcp.json` through MCP:
@@ -136,7 +136,7 @@ To try it in VS Code:
 
 **Catch an agent that weakens tests.** An agent told to fix a failing test sometimes edits the test so it passes. `sop-mcp-server testguard --base origin/master` reads your diff and exits 1 when a test, an assertion or a skip was removed or added to get green, when an assertion was edited and no code changed, when validation was removed from code, when a test file was deleted, when a CI step was made to pass with `continue-on-error` or `|| true`, or when a coverage threshold was lowered. It lists edited assertions (when code changed too), looser tolerances, new lint or type suppressions and new tests with no assertion for review. Add `--staged` to check only what you are about to commit, for example from `.git/hooks/pre-commit`. It reads the diff only, so it shows that tests got weaker, not whether the code was fixed.
 
-With Claude Code, `sop-mcp-server setup --apply` also installs a hook that runs testguard when the agent says it is done and sends a weakened test back to be fixed. To hold every agent to it (Claude Code, Codex, the Gemini CLI, Copilot, Cursor), run `sop-mcp-server testguard --install-hook` once in a clone. It adds a git pre-commit hook, and every agent commits through git. An agent can skip a hook with `git commit --no-verify`, so also run testguard in CI.
+`sop-mcp-server setup` turns this on with no flags. It registers every agent found here, adds a Claude Code hook that runs testguard when the agent says it is done and sends a weakened test back to be fixed, adds the git pre-commit check to the repo you ran it in, and approves Joltrin in Cursor. To add the git check to another clone, run `sop-mcp-server testguard --install-hook` there. It covers every agent (Claude Code, Codex, the Gemini CLI, Copilot, Cursor), because they all commit through git. It adds a git pre-commit hook, and every agent commits through git. An agent can skip a hook with `git commit --no-verify`, so also run testguard in CI.
 
 On Windows, in PowerShell:
 
@@ -164,27 +164,27 @@ curl -fsSLO "$base/sop-mcp-server-$os_arch" -O "$base/sop-mcp-server-SHA256SUMS"
 shasum -a 256 -c --ignore-missing sop-mcp-server-SHA256SUMS   # on Linux: sha256sum -c --ignore-missing
 mkdir -p "$HOME/.joltrin/bin" && mv "sop-mcp-server-$os_arch" "$HOME/.joltrin/bin/sop-mcp-server"
 chmod +x "$HOME/.joltrin/bin/sop-mcp-server"
-"$HOME/.joltrin/bin/sop-mcp-server" setup --apply
+"$HOME/.joltrin/bin/sop-mcp-server" setup
 ```
 
-Move the file somewhere it will stay before running `setup`, because it registers the binary by that path. On Windows, download the `.exe` and the checksum file from the same page and run `.\sop-mcp-server-windows-amd64.exe setup --apply` from the folder you keep it in.
+Move the file somewhere it will stay before running `setup`, because it registers the binary by that path. On Windows, download the `.exe` and the checksum file from the same page and run `.\sop-mcp-server-windows-amd64.exe setup` from the folder you keep it in.
 
 **With Go.**
 
 ```bash
 go install github.com/sharedcode/joltrin/v5/cmd/sop-mcp-server@latest
-"$(go env GOPATH)/bin/sop-mcp-server" setup --apply
+"$(go env GOPATH)/bin/sop-mcp-server" setup
 ```
 
 The first `go install` downloads the Go modules, which took about 15 seconds on a MacBook Air. If your Go is older than 1.26.11, Go also downloads that toolchain once, about 240 MB.
 
 </details>
 
-**What this does and does not do.** Registering the server gives the agent the Joltrin tools. An agent can still skip them. So `setup --apply` also adds a Claude Code hook that checks Bash commands before they run: a database dump, a backup check, then a `DROP DATABASE` or `dropdb`. The hook only warns at first. Run `setup --apply --enforce` and it refuses a drop until a backup was taken and checked in that session. Add `--no-hook` to skip it. Your other settings are kept, and the old file is copied to `settings.json.joltrin-bak`.
+**What this does and does not do.** Registering the server gives the agent the Joltrin tools. An agent can still skip them. So `setup` also adds a Claude Code hook that checks Bash commands before they run: a database dump, a backup check, then a `DROP DATABASE` or `dropdb`. The hook only warns at first. Run `setup --enforce` and it refuses a drop until a backup was taken and checked in that session. Add `--no-hook` to skip it. Your other settings are kept, and the old file is copied to `settings.json.joltrin-bak`.
 
 The hook matches command text, so it catches the commands in its rules and nothing else. A script file or an encoded command gets past it. The built-in rules cover the database example. Point `--rules` at your own JSON file (`{"rules":[{"match":"terraform destroy","workflow":"...","step":"..."}]}`) for more. Codex and the Gemini CLI get the tools but no hook yet.
 
-`setup --apply` registers the server using the binary's full path, which avoids the "Executable not found" failure you get when a folder is not on the `PATH` your agent starts with. It can be run again, for example after an upgrade. Run `setup` without `--apply` to see the commands first.
+`setup` registers the server using the binary's full path, which avoids the "Executable not found" failure you get when a folder is not on the `PATH` your agent starts with. It can be run again, for example after an upgrade. Run `setup --print` to see the commands first.
 
 To see the barrier before you connect an agent, run `sop-mcp-server demo`. It needs no agent and finishes at once. If the binary is not on your `PATH`, use the full path you installed it to, such as `$HOME/.joltrin/bin/sop-mcp-server demo`.
 

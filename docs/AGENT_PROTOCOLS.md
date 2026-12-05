@@ -210,7 +210,7 @@ Exit codes are the same everywhere: 0 for success, 1 for a failure, and 2 for a 
 
 - **"Executable not found" in the agent.** The agent was registered with a bare `sop-mcp-server` that is not on the `PATH` it starts with. Run `setup --apply` from the installed binary, which registers its full path.
 - **The tools do not show up after `setup --apply`.** Restart the agent, or reconnect the server from its MCP menu. `claude mcp list`, `codex mcp list` and `gemini mcp list` show what is registered.
-- **`setup --apply` says a CLI failed.** The CLI's own message is shown under the failure. Run `setup` without `--apply` to see the exact commands and run them yourself.
+- **`setup --apply` says a CLI failed.** The CLI's own message is shown under the failure. Run `setup --print` to see the exact commands and run them yourself.
 - **The server exits when the agent starts it.** Run it by hand: `sop-mcp-server` prints the reason on stderr. The usual cause is a runbook file that does not load, so run `sop-mcp-server check runbooks.json`.
 - **A block you did not expect.** The result names the rule, the missing state and the steps that establish it. `sop-mcp-server check` shows the runbook's steps and what each needs.
 - **Memory is on but there are no lessons.** Lessons appear once a block has been recorded for the current runbook. A runbook that has changed starts fresh, and entries expire after 30 days.
