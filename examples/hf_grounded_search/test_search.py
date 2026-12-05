@@ -11,6 +11,8 @@ They are printed, not asserted, because a score threshold cannot tell "close to 
 topic" from "answered by the docs", and the output shows where that breaks.
 """
 import tempfile
+import urllib.request
+from pathlib import Path
 
 import torch
 
@@ -40,10 +42,21 @@ NEAR_DOMAIN_PROBES = [
     "What is the difference between TCP and UDP?",
 ]
 
+# The questions are checked against the five docs as they were at v5.15.0, fetched by
+# commit, not against the live ones. Chunks are 150 words, so editing one line of the
+# README moves every chunk after it and can push a source out of the top 3. That failed
+# unrelated pull requests. Search over the live docs is what search.py does.
+FROZEN_COMMIT = "50ce42bf23913da56caa74b4dcb040663e2bfe34"
+FROZEN = Path(tempfile.mkdtemp(prefix="joltrin-hf-docs-"))
+for name in search.CORPUS:
+    url = f"https://raw.githubusercontent.com/SharedCode/joltrin/{FROZEN_COMMIT}/{name}"
+    (FROZEN / name).parent.mkdir(parents=True, exist_ok=True)
+    (FROZEN / name).write_bytes(urllib.request.urlopen(url, timeout=30).read())
+
 embed = search.Embedder()
 tmp = tempfile.TemporaryDirectory(prefix="joltrin-hf-test-")  # removed when the script exits
 index = search.Index(tmp.name)
-n = index.build(embed)
+n = index.build(embed, root=FROZEN)
 print(f"indexed {n} chunks with {search.MODEL}@{search.REVISION[:7]}")
 
 # 1. The store's score is the cosine similarity. Vectors have length 1, so that is a dot product.
