@@ -17,6 +17,10 @@ mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SIT
 cp demo/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
 # The documentation index lives at joltrinhq.com/docs/
 cp docs/index.html "$SITE/docs/"
+# The Markdown files listed in docs/nav.json become pages at joltrinhq.com/docs/<name>/
+# (GOWORK=off: the generator is its own module, outside go.work). Their URLs join the sitemap.
+case "$SITE" in /*) site_abs="$SITE" ;; *) site_abs="$REPO_ROOT/$SITE" ;; esac
+doc_urls="$(cd tools/docsgen && GOWORK=off go run . "$REPO_ROOT" "$site_abs")"
 # The homepage loads its replay and videos from ./assets/. Every file there ships.
 cp -r docs/assets/. "$SITE/assets/"
 # SOP Arena lives at a subpath of the same site: joltrinhq.com/arena/
@@ -33,6 +37,13 @@ cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about
 cp pilot/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/pilot/"
 # Agent security page lives at joltrinhq.com/secure-agents/ and shares the About page styles and icons.
 cp secure-agents/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/secure-agents/"
+while IFS= read -r line; do
+  case "$line" in
+    '</urlset>') printf '%s\n' "$doc_urls" | sed -E 's|.*|  <url><loc>&</loc></url>|' ;;
+  esac
+  printf '%s\n' "$line"
+done < "$SITE/sitemap.xml" > "$SITE/sitemap.xml.new"
+mv "$SITE/sitemap.xml.new" "$SITE/sitemap.xml"
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).
