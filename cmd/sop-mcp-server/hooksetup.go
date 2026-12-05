@@ -42,19 +42,26 @@ func installClaudeHook(exe string, hookArgs []string) error {
 	if hooks == nil {
 		hooks = map[string]any{}
 	}
-	existing, _ := hooks["PreToolUse"].([]any)
-	var kept []any
-	for _, e := range existing {
-		if !isJoltrinHookEntry(e) {
-			kept = append(kept, e)
-		}
-	}
 	cmd := commandLine(exe, append([]string{"hook"}, hookArgs...))
-	kept = append(kept, map[string]any{
-		"matcher": "Bash",
-		"hooks":   []any{map[string]any{"type": "command", "command": cmd}},
-	})
-	hooks["PreToolUse"] = kept
+	// PreToolUse checks Bash commands against the runbook order. Stop runs
+	// testguard when the agent says it is done, so an edited-to-pass test is
+	// sent back to the agent instead of reaching a commit.
+	for _, ev := range []struct{ name, matcher string }{{"PreToolUse", "Bash"}, {"Stop", ""}} {
+		existing, _ := hooks[ev.name].([]any)
+		var kept []any
+		for _, e := range existing {
+			if !isJoltrinHookEntry(e) {
+				kept = append(kept, e)
+			}
+		}
+		entry := map[string]any{
+			"hooks": []any{map[string]any{"type": "command", "command": cmd}},
+		}
+		if ev.matcher != "" {
+			entry["matcher"] = ev.matcher
+		}
+		hooks[ev.name] = append(kept, entry)
+	}
 	settings["hooks"] = hooks
 
 	out, err := json.MarshalIndent(settings, "", "  ")

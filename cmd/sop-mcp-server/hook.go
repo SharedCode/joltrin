@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -76,9 +78,12 @@ func loadHookRules(path string) ([]hookRule, error) {
 }
 
 type hookInput struct {
-	SessionID string `json:"session_id"`
-	ToolName  string `json:"tool_name"`
-	ToolInput struct {
+	SessionID      string `json:"session_id"`
+	HookEventName  string `json:"hook_event_name"`
+	Cwd            string `json:"cwd"`
+	StopHookActive bool   `json:"stop_hook_active"`
+	ToolName       string `json:"tool_name"`
+	ToolInput      struct {
 		Command string `json:"command"`
 	} `json:"tool_input"`
 }
@@ -158,6 +163,9 @@ func runHook(args []string, in io.Reader, out, errw io.Writer) int {
 	if err := json.NewDecoder(io.LimitReader(in, 1<<20)).Decode(&hi); err != nil {
 		return 0 // not a hook payload, nothing to judge
 	}
+	if hi.HookEventName == "Stop" {
+		return hookStop(hi, errw)
+	}
 	if hi.ToolName != "Bash" || hi.ToolInput.Command == "" {
 		return 0
 	}
@@ -206,4 +214,36 @@ func hookWarn(out io.Writer, msg string) int {
 		},
 	})
 	return 0
+}
+
+// hookStop runs testguard when the agent finishes. A blocked finding goes back
+// to the agent as the reason it cannot stop yet. stop_hook_active is set on the
+// retry, so an agent that disagrees is never trapped in a loop.
+func hookStop(hi hookInput, errw io.Writer) int {
+	if hi.StopHookActive || hi.Cwd == "" || !filepath.IsAbs(hi.Cwd) {
+		return 0
+	}
+	if st, err := os.Stat(hi.Cwd); err != nil || !st.IsDir() {
+		return 0
+	}
+	// The folder comes from the hook payload and may be a repository the user
+	// has not vetted. Turn off the repository settings that make git run a
+	// program while it diffs (file system monitor, external diff, textconv).
+	b, err := exec.Command("git", "-C", hi.Cwd, "-c", "core.fsmonitor=false", "-c", "diff.external=",
+		"diff", "-U0", "--no-ext-diff", "--no-textconv", "HEAD", "--").Output()
+	if err != nil {
+		return 0 // not a git folder, or no commit yet
+	}
+	var msgs []string
+	for _, f := range analyzeDiff(strings.NewReader(string(b))) {
+		if f.Block {
+			msgs = append(msgs, f.File+": "+f.Detail)
+		}
+	}
+	if len(msgs) == 0 {
+		return 0
+	}
+	fmt.Fprintln(errw, "Joltrin testguard: a test was weakened in this change.\n"+strings.Join(msgs, "\n")+
+		"\nA failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.")
+	return 2
 }

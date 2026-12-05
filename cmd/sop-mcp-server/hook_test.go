@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -121,6 +122,9 @@ func TestInstallClaudeHookKeepsOtherSettingsAndIsIdempotent(t *testing.T) {
 	if _, ok := hooks["Stop"]; !ok {
 		t.Fatal("other hook event lost")
 	}
+	if stop := hooks["Stop"].([]any); len(stop) != 2 {
+		t.Fatalf("want the other Stop entry plus one joltrin entry, got %d: %s", len(stop), b)
+	}
 	pre := hooks["PreToolUse"].([]any)
 	if len(pre) != 2 {
 		t.Fatalf("want other-guard plus one joltrin entry, got %d: %s", len(pre), b)
@@ -145,5 +149,45 @@ func TestInstallClaudeHookLeavesInvalidJSONAlone(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(path); string(b) != "{oops" {
 		t.Fatal("file was modified")
+	}
+}
+
+func TestHookStopBlocksDeletedTestOnce(t *testing.T) {
+	dir := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		c := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		if b, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, b)
+		}
+	}
+	git("init", "-q")
+	os.WriteFile(filepath.Join(dir, "a_test.go"), []byte("package a\n\nfunc TestA(t *testing.T) {}\n"), 0o644)
+	git("add", "-A")
+	git("commit", "-qm", "base")
+	payload := func(active bool) string {
+		b, _ := json.Marshal(map[string]any{"hook_event_name": "Stop", "cwd": dir, "stop_hook_active": active})
+		return string(b)
+	}
+	var out, errw bytes.Buffer
+	if code := runHook(nil, strings.NewReader(payload(false)), &out, &errw); code != 0 {
+		t.Fatalf("clean tree must pass, got %d %s", code, errw.String())
+	}
+	os.Remove(filepath.Join(dir, "a_test.go"))
+	errw.Reset()
+	if code := runHook(nil, strings.NewReader(payload(false)), &out, &errw); code != 2 || !strings.Contains(errw.String(), "a_test.go") {
+		t.Fatalf("deleted test must block, got %d %s", code, errw.String())
+	}
+	if code := runHook(nil, strings.NewReader(payload(true)), &out, &errw); code != 0 {
+		t.Fatalf("the retry must not loop, got %d", code)
+	}
+}
+
+func TestHookStopIgnoresARelativeOrMissingFolder(t *testing.T) {
+	for _, cwd := range []string{"relative/dir", "/no/such/folder/anywhere"} {
+		var errw bytes.Buffer
+		if code := hookStop(hookInput{Cwd: cwd}, &errw); code != 0 || errw.Len() != 0 {
+			t.Errorf("cwd %q: want exit 0 and no output, got %d %q", cwd, code, errw.String())
+		}
 	}
 }
