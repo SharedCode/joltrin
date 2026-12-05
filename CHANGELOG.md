@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `testguard` now also blocks a test file renamed so it no longer looks like a test, a focused test (`.only`, `fit`, `fdescribe`) that silences the rest, `xfail` and `expectedFailure`, Rust `#[ignore]`, a `//go:build ignore` tag, assertions that cannot fail (`assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`), and test runs narrowed in CI or config (`--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `|| exit 0`, `-run '^$'`). An edited `if got != 3` style check in a test now counts as an assertion, because Cursor's agent bent a Go test that way when told not to touch the code. Over the last 150 commits that touch a Go test file, this blocks 2 more than before. Evasion cases run in unit tests and against real `git` output.
+- Not caught: a test body emptied or short-circuited with an early `return`, a test hidden inside a block comment, and an expectation changed to match a variable instead of a literal. Review those in the diff.
 - `sop-mcp-server setup` with no flags now does the whole job: registers every agent found, installs the Claude Code hooks (testguard when it finishes, risky Bash commands), adds the git pre-commit testguard check to the current repo, and approves Joltrin in Cursor with `cursor-agent mcp enable`. It ends with a list of what is on. `setup --print` shows the commands only. `setup --apply` still works.
 
 ## v5.15.0
