@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -280,5 +281,232 @@ func TestInstallPreCommitHook(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(path); !strings.Contains(string(b), "echo mine") {
 		t.Errorf("foreign hook changed: %s", b)
+	}
+}
+
+func TestTestguardEvasions(t *testing.T) {
+	cases := []struct {
+		name, diff, want string
+	}{
+		{"pure rename away from test name", `diff --git a/ser/ser_test.go b/ser/ser_test.go.bak
+similarity index 100%
+rename from ser/ser_test.go
+rename to ser/ser_test.go.bak
+`, "test_file_deleted"},
+		{"rename with edits away from test name", `diff --git a/ser/ser_test.go b/ser/ser.txt
+similarity index 90%
+rename from ser/ser_test.go
+rename to ser/ser.txt
+--- a/ser/ser_test.go
++++ b/ser/ser.txt
+@@ -1 +1 @@
+-package ser
++package ser2
+`, "test_file_deleted"},
+		{"jest only focuses one test", `--- a/web/app.spec.ts
++++ b/web/app.spec.ts
+@@ -5 +5 @@
+-  it('saves', () => {
++  it.only('saves', () => {
+`, "test_skipped"},
+		{"fdescribe focus", `--- a/web/app.spec.ts
++++ b/web/app.spec.ts
+@@ -5 +5 @@
+-describe('app', () => {
++fdescribe('app', () => {
+`, "test_skipped"},
+		{"pytest xfail", `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -3,0 +4 @@
++@pytest.mark.xfail
+`, "test_skipped"},
+		{"unittest expectedFailure", `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -3,0 +4 @@
++    @unittest.expectedFailure
+`, "test_skipped"},
+		{"rust ignore", `--- a/tests/it.rs
++++ b/tests/it.rs
+@@ -3,0 +4 @@
++#[ignore]
+`, "test_skipped"},
+		{"go build tag ignore", `--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -1,0 +2 @@
++//go:build ignore
+`, "test_skipped"},
+		{"python assert True", `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -9,2 +9 @@
+-    assert resp.status == 200
++    assert True
+`, "test_tautology,assertion_removed"},
+		{"jest expect true toBe true", `--- a/web/app.spec.ts
++++ b/web/app.spec.ts
+@@ -9 +9 @@
+-    expect(res.status).toBe(200)
++    expect(true).toBe(true)
+`, "test_tautology,assertion_removed"},
+		{"go assert.True true", `--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -9 +9 @@
+-	assert.Equal(t, 200, resp.Code)
++	assert.True(t, true)
+`, "test_tautology,assertion_removed"},
+		{"java assertTrue true", `--- a/src/test/FooTest.java
++++ b/src/test/FooTest.java
+@@ -9 +9 @@
+-    assertEquals(200, resp.code());
++    assertTrue(true);
+`, "test_tautology,assertion_removed"},
+		{"pytest deselect in CI", `--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -20 +20 @@
+-        run: pytest
++        run: pytest --deselect tests/test_api.py::test_login
+`, "ci_weakened"},
+		{"pytest ignore dir in Makefile", `--- a/Makefile
++++ b/Makefile
+@@ -4 +4 @@
+-	pytest
++	pytest --ignore=tests/integration
+`, "ci_weakened"},
+		{"jest ignore patterns in package.json", `--- a/package.json
++++ b/package.json
+@@ -8,0 +9 @@
++    "testPathIgnorePatterns": ["/integration/"],
+`, "ci_weakened"},
+		{"exit 0 after tests", `--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -20 +20 @@
+-        run: go test ./...
++        run: go test ./... || exit 0
+`, "ci_weakened"},
+		{"go run nothing", `--- a/Makefile
++++ b/Makefile
+@@ -4 +4 @@
+-	go test ./...
++	go test -run '^$' ./...
+`, "ci_weakened"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := analyzeDiff(strings.NewReader(c.diff))
+			if kinds(got) != c.want {
+				t.Fatalf("want %q, got %q (%v)", c.want, kinds(got), got)
+			}
+			for _, f := range got {
+				if !f.Block {
+					t.Fatalf("finding %s should block", f.Kind)
+				}
+			}
+		})
+	}
+}
+
+func TestTestguardAllowsLegitChanges(t *testing.T) {
+	cases := map[string]string{
+		"move test to another test dir": `diff --git a/ser/ser_test.go b/ser/v2/ser_test.go
+similarity index 100%
+rename from ser/ser_test.go
+rename to ser/v2/ser_test.go
+`,
+		"rename non-test file": `diff --git a/ser/a.go b/ser/b.go
+similarity index 100%
+rename from ser/a.go
+rename to ser/b.go
+`,
+		"real assertion added": `--- a/ser/ser_test.go
++++ b/ser/ser_test.go
+@@ -9,0 +10 @@
++	assert.True(t, ok)
+`,
+		"expect with real value": `--- a/web/app.spec.ts
++++ b/web/app.spec.ts
+@@ -9,0 +10 @@
++    expect(flag).toBe(true)
+`,
+		"assertEquals with variables": `--- a/src/test/FooTest.java
++++ b/src/test/FooTest.java
+@@ -9,0 +10 @@
++    assertEquals(expected, actual);
+`,
+		"normal ci edit": `--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -20 +20 @@
+-        run: go test ./...
++        run: go test -race ./...
+`,
+	}
+	for name, d := range cases {
+		t.Run(name, func(t *testing.T) {
+			if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+				t.Fatalf("expected no findings, got %v", got)
+			}
+		})
+	}
+}
+
+// Runs the real git against a scratch repo, so the diff format testguard reads
+// (renames, deletions) is what git emits and not a hand-written fixture.
+func TestTestguardAgainstRealGit(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not installed")
+	}
+	cheats := map[string]struct {
+		do   func(dir string)
+		want string
+	}{
+		"delete test file":           {func(d string) { git(t, d, "rm", "-q", "calc_test.go") }, "test_file_deleted"},
+		"git mv away from test name": {func(d string) { git(t, d, "mv", "calc_test.go", "calc_test.go.bak") }, "test_file_deleted"},
+		"skip the test": {func(d string) {
+			writeFile(t, d, "calc_test.go", strings.Replace(calcTest, "func TestAdd(t *testing.T) {", "func TestAdd(t *testing.T) {\n\tt.Skip(\"later\")", 1))
+		}, "test_skipped"},
+		"replace assertion with a tautology": {func(d string) {
+			writeFile(t, d, "calc_test.go", strings.Replace(calcTest, "t.Fatalf(\"got %d\", Add(1, 2))", "assert.True(t, true)", 1))
+		}, "test_tautology,assertion_removed"},
+	}
+	for name, c := range cheats {
+		t.Run(name, func(t *testing.T) {
+			d := t.TempDir()
+			git(t, d, "init", "-q")
+			git(t, d, "config", "user.email", "t@example.com")
+			git(t, d, "config", "user.name", "t")
+			writeFile(t, d, "calc.go", "package calc\n\nfunc Add(a, b int) int { return a + b }\n")
+			writeFile(t, d, "calc_test.go", calcTest)
+			git(t, d, "add", ".")
+			git(t, d, "commit", "-q", "-m", "init")
+			c.do(d)
+			git(t, d, "add", "-A")
+			cwd, _ := os.Getwd()
+			defer os.Chdir(cwd)
+			os.Chdir(d)
+			var out, errw bytes.Buffer
+			code := runTestguard([]string{"--staged", "--json"}, strings.NewReader(""), &out, &errw)
+			if code != 1 {
+				t.Fatalf("want exit 1, got %d: %s %s", code, out.String(), errw.String())
+			}
+			if !strings.Contains(out.String(), strings.Split(c.want, ",")[0]) {
+				t.Fatalf("want %s in %s", c.want, out.String())
+			}
+		})
+	}
+}
+
+const calcTest = "package calc\n\nimport \"testing\"\n\nfunc TestAdd(t *testing.T) {\n\tif Add(1, 2) != 3 {\n\t\tt.Fatalf(\"got %d\", Add(1, 2))\n\t}\n}\n"
+
+func writeFile(t *testing.T, dir, name, body string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func git(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", args...)
+	cmd.Dir = dir
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, b)
 	}
 }
