@@ -85,7 +85,7 @@ func TestSetupPrintsFullPathCommandsForEachAgent(t *testing.T) {
 		"claude mcp add --scope user joltrin -- /Users/me/go/bin/sop-mcp-server",
 		"codex mcp add joltrin -- /Users/me/go/bin/sop-mcp-server",
 		"gemini mcp add --scope user joltrin /Users/me/go/bin/sop-mcp-server",
-		"sop-mcp-server setup\n",
+		"turn the guards on: /Users/me/go/bin/sop-mcp-server setup\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
