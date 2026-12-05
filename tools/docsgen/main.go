@@ -77,7 +77,7 @@ func run(root, site string) error {
 				return fmt.Errorf("docs/nav.json: bad or duplicate page %+v", p)
 			}
 			p.Section = s.Section
-			bySlug[p.Slug], byFile[p.File] = p, p
+			bySlug[p.Slug], byFile[strings.ToLower(p.File)] = p, p
 			all = append(all, p)
 		}
 	}
@@ -193,7 +193,7 @@ func rewrite(dest string, byFile map[string]*page, image bool) string {
 	if repoPath == ".." || strings.HasPrefix(repoPath, "../") {
 		return dest // points outside the repository, so there is no page to link to
 	}
-	if t := byFile[strings.TrimPrefix(repoPath, "docs/")]; t != nil && strings.HasPrefix(repoPath, "docs/") {
+	if t := byFile[strings.ToLower(strings.TrimPrefix(repoPath, "docs/"))]; t != nil && strings.HasPrefix(repoPath, "docs/") {
 		return "/docs/" + t.Slug + "/" + frag
 	}
 	if image {

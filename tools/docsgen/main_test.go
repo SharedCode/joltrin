@@ -3,9 +3,10 @@ package main
 import "testing"
 
 func TestRewrite(t *testing.T) {
-	by := map[string]*page{"GETTING_STARTED.md": {Slug: "getting-started"}}
+	by := map[string]*page{"getting_started.md": {Slug: "getting-started"}}
 	cases := map[string]string{
 		"GETTING_STARTED.md#run":      "/docs/getting-started/#run",
+		"getting_started.md":          "/docs/getting-started/",
 		"./GETTING_STARTED.md":        "/docs/getting-started/",
 		"../examples/README.md":       "https://github.com/SharedCode/joltrin/blob/master/examples/README.md",
 		"../examples/verify_barrier/": "https://github.com/SharedCode/joltrin/tree/master/examples/verify_barrier",
