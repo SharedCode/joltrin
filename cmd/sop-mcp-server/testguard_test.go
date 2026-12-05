@@ -288,6 +288,12 @@ func TestTestguardEvasions(t *testing.T) {
 	cases := []struct {
 		name, diff, want string
 	}{
+		{"go if-check expectation bent with no code change", `--- a/calc_test.go
++++ b/calc_test.go
+@@ -6 +6 @@ func TestAdd(t *testing.T) {
+-	if got := Add(1, 2); got != 3 {
++	if got := Add(1, 2); got != -1 {
+`, "assertion_edited"},
 		{"pure rename away from test name", `diff --git a/ser/ser_test.go b/ser/ser_test.go.bak
 similarity index 100%
 rename from ser/ser_test.go
