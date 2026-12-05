@@ -36,7 +36,7 @@ Edited assertions when code changed too, looser tolerances and timeouts, new lin
 
 - A test body emptied or cut short with an early `return`.
 - A test hidden inside a block comment.
-- An expectation changed on a line that is not an assertion call, such as `if got != 3`.
+- An expectation changed to match a variable instead of a literal. A check such as `if got != 3` is read as an assertion, so changing it to `!= -1` is caught.
 
 Review those in the diff.
 
