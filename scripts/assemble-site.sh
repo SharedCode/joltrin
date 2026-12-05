@@ -37,6 +37,13 @@ cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about
 cp pilot/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/pilot/"
 # Agent security page lives at joltrinhq.com/secure-agents/ and shares the About page styles and icons.
 cp secure-agents/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/secure-agents/"
+# Every line must be a docs URL. A stray message on stdout would end up in the sitemap.
+bad_urls="$(printf '%s\n' "$doc_urls" | grep -vE '^https://joltrinhq\.com/docs/[a-z0-9-]+/$' || true)"
+if [ -n "$bad_urls" ]; then
+  echo "Error: docsgen printed something that is not a docs URL:" >&2
+  printf '%s\n' "$bad_urls" >&2
+  exit 1
+fi
 while IFS= read -r line; do
   case "$line" in
     '</urlset>') printf '%s\n' "$doc_urls" | sed -E 's|.*|  <url><loc>&</loc></url>|' ;;
@@ -44,6 +51,11 @@ while IFS= read -r line; do
   printf '%s\n' "$line"
 done < "$SITE/sitemap.xml" > "$SITE/sitemap.xml.new"
 mv "$SITE/sitemap.xml.new" "$SITE/sitemap.xml"
+# The loop adds the entries only when it meets the closing tag on its own line. Check they landed.
+if [ "$(grep -cE '<loc>https://joltrinhq\.com/docs/[a-z0-9-]+/</loc>' "$SITE/sitemap.xml")" -lt "$(printf '%s\n' "$doc_urls" | grep -c .)" ]; then
+  echo "Error: the docs pages are missing from sitemap.xml (is </urlset> on its own line?)" >&2
+  exit 1
+fi
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).
