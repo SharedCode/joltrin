@@ -93,3 +93,64 @@ jobs:
         run: |
           set -euo pipefail
           gh release upload "$TAG" dist/* --clobber
+
+      - name: Check out release packaging tools
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: publisher
+
+      - name: Build MCP bundles and registry metadata
+        working-directory: publisher
+        run: |
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ../dist/sop-mcp-server-launcher.exe ./mcpb/windows-launcher
+          python3 scripts/package_mcpb.py "$TAG" --binary-dir ../dist --output-dir ../dist
+
+      - name: Validate MCP bundles
+        working-directory: publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --prefix mcpb/validator --ignore-scripts
+          for bundle in ../dist/joltrin-mcpb-*.mcpb; do
+            dir="$(mktemp -d)"
+            mcpb/validator/node_modules/.bin/mcpb unpack "$bundle" "$dir"
+            mcpb/validator/node_modules/.bin/mcpb validate "$dir/manifest.json"
+          done
+
+      - name: Attest MCP bundles
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'dist/joltrin-mcpb-*.mcpb'
+
+      - name: Attach MCP bundles
+        run: gh release upload "$TAG" dist/joltrin-mcpb-*.mcpb --clobber
+
+      - name: Publish to the MCP Registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          publisher_version="v1.8.21"
+          publisher_archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          curl -fsSL -o "$publisher_archive" "https://github.com/modelcontextprotocol/registry/releases/download/${publisher_version}/mcp-publisher_linux_amd64.tar.gz"
+          echo 'ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  '"$publisher_archive" | sha256sum --check -
+          tar -xzf "$publisher_archive" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" validate dist/server.json
+          "$RUNNER_TEMP/mcp-publisher" publish dist/server.json
+
+      - name: Confirm registry listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          for _ in {1..10}; do
+            if curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sharedcode%2Fjoltrin' \
+              | jq -e --arg version "$version" '.servers[]?.server | select(.name == "io.github.SharedCode/joltrin" and .version == $version)' >/dev/null; then
+              echo "Published io.github.SharedCode/joltrin $version"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Registry did not return io.github.SharedCode/joltrin $version" >&2
+          exit 1
