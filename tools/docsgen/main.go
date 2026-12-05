@@ -190,6 +190,9 @@ func rewrite(dest string, byFile map[string]*page, image bool) string {
 		frag = "#" + frag
 	}
 	repoPath := path.Clean(path.Join("docs", file))
+	if repoPath == ".." || strings.HasPrefix(repoPath, "../") {
+		return dest // points outside the repository, so there is no page to link to
+	}
 	if t := byFile[strings.TrimPrefix(repoPath, "docs/")]; t != nil && strings.HasPrefix(repoPath, "docs/") {
 		return "/docs/" + t.Slug + "/" + frag
 	}

@@ -10,6 +10,7 @@ func TestRewrite(t *testing.T) {
 		"../examples/README.md":       "https://github.com/SharedCode/joltrin/blob/master/examples/README.md",
 		"../examples/verify_barrier/": "https://github.com/SharedCode/joltrin/tree/master/examples/verify_barrier",
 		"https://example.com/a.md":    "https://example.com/a.md",
+		"../../outside.md":            "../../outside.md",
 		"#local":                      "#local",
 		"mailto:a@b.co":               "mailto:a@b.co",
 		"OTHER.md":                    "https://github.com/SharedCode/joltrin/blob/master/docs/OTHER.md",
