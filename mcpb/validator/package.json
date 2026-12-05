@@ -1,0 +1,8 @@
+{
+  "name": "mcpb-validation-tools",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/mcpb": "2.1.2"
+  }
+}

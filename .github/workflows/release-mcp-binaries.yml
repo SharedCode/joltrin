@@ -111,10 +111,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          npm ci --prefix mcpb/validator --ignore-scripts
           for bundle in ../dist/joltrin-mcpb-*.mcpb; do
             dir="$(mktemp -d)"
-            npx --yes @anthropic-ai/mcpb@2.1.2 unpack "$bundle" "$dir"
-            npx --yes @anthropic-ai/mcpb@2.1.2 validate "$dir/manifest.json"
+            mcpb/validator/node_modules/.bin/mcpb unpack "$bundle" "$dir"
+            mcpb/validator/node_modules/.bin/mcpb validate "$dir/manifest.json"
           done
 
       - name: Attest MCP bundles
@@ -130,10 +131,13 @@ jobs:
         run: |
           set -euo pipefail
           publisher_version="v1.8.21"
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${publisher_version}/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
-          ./mcp-publisher login github-oidc
-          ./mcp-publisher validate dist/server.json
-          ./mcp-publisher publish dist/server.json
+          publisher_archive="$RUNNER_TEMP/mcp-publisher.tar.gz"
+          curl -fsSL -o "$publisher_archive" "https://github.com/modelcontextprotocol/registry/releases/download/${publisher_version}/mcp-publisher_linux_amd64.tar.gz"
+          echo 'ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  '"$publisher_archive" | sha256sum --check -
+          tar -xzf "$publisher_archive" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" validate dist/server.json
+          "$RUNNER_TEMP/mcp-publisher" publish dist/server.json
 
       - name: Confirm registry listing
         shell: bash
