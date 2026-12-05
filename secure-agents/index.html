@@ -145,7 +145,7 @@
       <h2 id="tests" class="text-2xl font-bold text-white mb-4">Catch an agent that edits the test to pass</h2>
       <p class="leading-relaxed mb-4">An agent told to fix a failing test sometimes changes the test, or loosens the validation that made it fail. <code>testguard</code> reads your diff and exits 1 when a test, assertion or skip was removed, an assertion was edited with no code change, or validation was removed from code. With Claude Code, <code>sop-mcp-server setup</code> installs a hook that runs it when the agent says it is done and sends a weakened test back to be fixed. For any other agent, <code>testguard --install-hook</code> adds the same check to a repo's git pre-commit.</p>
       <pre class="run font-mono text-slate-200" tabindex="0" aria-label="Command to check a diff">sop-mcp-server testguard --base origin/master</pre>
-      <p class="mt-4 text-sm text-slate-400">It reads the diff only, so it shows that tests got weaker, not whether the bug was fixed.</p>
+      <p class="mt-4 text-sm text-slate-400">It reads the diff only, so it shows that tests got weaker, not whether the bug was fixed. <a class="underline" href="/docs/testguard/">What it blocks, what it misses</a>.</p>
     </section>
 
     <section aria-labelledby="pgp" class="mb-14">
