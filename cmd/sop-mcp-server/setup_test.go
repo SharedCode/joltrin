@@ -12,9 +12,9 @@ import (
 	"time"
 )
 
-func init() {
-	installRepoHook = func(string) (string, error) { return "", errors.New("not a git repository") }
-}
+// noRepoHook stands in for the git hook step, so tests never write a hook into
+// the repository they run in.
+func noRepoHook(string) (string, error) { return "", errors.New("not a git repository") }
 
 type recorder struct {
 	mu    sync.Mutex
@@ -72,7 +72,7 @@ func (r *recorder) run(name string, args ...string) error {
 func setup(t *testing.T, exe string, rec *recorder, args ...string) (code int, out, errw string) {
 	t.Helper()
 	var o, e bytes.Buffer
-	code = runSetup(args, &o, &e, exe, rec.lookPath, rec.run)
+	code = runSetupWith(noRepoHook, args, &o, &e, exe, rec.lookPath, rec.run)
 	return code, o.String(), e.String()
 }
 
@@ -423,11 +423,11 @@ func TestSetupApplySkipsVSCodeAndCursorWhenAbsent(t *testing.T) {
 func TestSetupApplyTurnsGuardsOn(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	var hooked string
-	old := installRepoHook
-	installRepoHook = func(exe string) (string, error) { hooked = exe; return ".git/hooks/pre-commit", nil }
-	defer func() { installRepoHook = old }()
 	rec := &recorder{have: map[string]bool{"claude": true, "cursor-agent": true}}
-	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply")
+	var o, e bytes.Buffer
+	code := runSetupWith(func(exe string) (string, error) { hooked = exe; return ".git/hooks/pre-commit", nil },
+		[]string{"--apply"}, &o, &e, "/bin/sop-mcp-server", rec.lookPath, rec.run)
+	out := o.String()
 	if code != 0 {
 		t.Fatalf("exit %d:\n%s", code, out)
 	}

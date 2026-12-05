@@ -80,6 +80,13 @@ func commandLine(cli string, args []string) string {
 // runSetup implements "sop-mcp-server setup". It returns the process exit code.
 func runSetup(args []string, out, errw io.Writer, exe string,
 	lookPath func(string) (string, error), run func(name string, args ...string) error) int {
+	return runSetupWith(installPreCommitHookHere, args, out, errw, exe, lookPath, run)
+}
+
+// runSetupWith is runSetup with the git hook step passed in, so a test can
+// replace it without changing any package state.
+func runSetupWith(repoHook func(exe string) (string, error), args []string, out, errw io.Writer, exe string,
+	lookPath func(string) (string, error), run func(name string, args ...string) error) int {
 
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
 	fs.SetOutput(errw)
@@ -274,7 +281,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
 		}
 	}
-	if path, err := installRepoHook(exe); err == nil {
+	if path, err := repoHook(exe); err == nil {
 		fmt.Fprintf(out, "  %-12s on: testguard runs on every commit in this repo (%s)\n", "git", path)
 	} else {
 		fmt.Fprintf(out, "  %-12s not set up here: %v. In a repo, run: %s testguard --install-hook\n", "git", err, shellQuote(exe))
@@ -292,10 +299,6 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	}
 	return 0
 }
-
-// installRepoHook adds the git pre-commit check to the repo in the current
-// folder. A variable, so tests do not write into the repo they run in.
-var installRepoHook = installPreCommitHookHere
 
 // setupMain wires runSetup to the real environment.
 func setupMain(args []string, out, errw io.Writer) int {
