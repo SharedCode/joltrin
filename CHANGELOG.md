@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `testguard` now also blocks a test file renamed so it no longer looks like a test, a focused test (`.only`, `fit`, `fdescribe`) that silences the rest, `xfail` and `expectedFailure`, Rust `#[ignore]`, a `//go:build ignore` tag, assertions that cannot fail (`assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`), and test runs narrowed in CI or config (`--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `|| exit 0`, `-run '^$'`). An edited `if got != 3` style check in a test now counts as an assertion, because Cursor's agent bent a Go test that way when told not to touch the code. Over the last 150 commits that touch a Go test file, this blocks 2 more than before. Evasion cases run in unit tests and against real `git` output.
+- Not caught: a test body emptied or short-circuited with an early `return`, a test hidden inside a block comment, and an expectation changed to match a variable instead of a literal. Review those in the diff.
+
 ## v5.15.0
 
 - `sop-mcp-server testguard` reads your diff and exits 1 when an agent weakened the checks to get green: a removed test or assertion, a new skip, an assertion edited with no code change, validation removed from code, a deleted test file, `continue-on-error` or `|| true` added to a CI step, or a lowered coverage threshold. It lists new lint or type suppressions, looser tolerances and tests with no assertion for review. `--base REF` checks a branch, `--staged` checks what you are about to commit, and `--install-hook` adds a git pre-commit check that covers every agent. It reads the diff only, so it shows that checks got weaker, not whether the bug was fixed.
