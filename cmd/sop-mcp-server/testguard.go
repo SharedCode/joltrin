@@ -77,6 +77,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	sc.Buffer(make([]byte, 1024*1024), 16*1024*1024)
 	for sc.Scan() {
 		line := sc.Text()
+		if strings.HasPrefix(line, "diff --git ") {
+			renameFrom = "" // a rename belongs to one file's header
+		}
 		if strings.HasPrefix(line, "rename from ") {
 			renameFrom = strings.TrimPrefix(line, "rename from ")
 		} else if strings.HasPrefix(line, "rename to ") {

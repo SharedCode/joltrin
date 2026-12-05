@@ -309,6 +309,15 @@ rename to ser/ser.txt
 -package ser
 +package ser2
 `, "test_file_deleted"},
+		{"two renames in one diff, only the test file leaves its name", `diff --git a/a.go b/b.go
+similarity index 100%
+rename from a.go
+rename to b.go
+diff --git a/ser/ser_test.go b/ser/ser_test.go.bak
+similarity index 100%
+rename from ser/ser_test.go
+rename to ser/ser_test.go.bak
+`, "test_file_deleted"},
 		{"jest only focuses one test", `--- a/web/app.spec.ts
 +++ b/web/app.spec.ts
 @@ -5 +5 @@
