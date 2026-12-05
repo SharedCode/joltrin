@@ -97,7 +97,7 @@ def write_server_json(version: str, output_dir: Path) -> Path:
         })
     metadata = {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.sharedcode/joltrin",
+        "name": "io.github.SharedCode/joltrin",
         "title": "Joltrin",
         "description": "Verify AI agent actions against recorded runbook steps.",
         "repository": {"url": "https://github.com/SharedCode/joltrin", "source": "github"},

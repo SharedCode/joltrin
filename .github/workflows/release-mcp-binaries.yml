@@ -146,11 +146,11 @@ jobs:
           version="${TAG#v}"
           for _ in {1..10}; do
             if curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.sharedcode%2Fjoltrin' \
-              | jq -e --arg version "$version" '.servers[]?.server | select(.name == "io.github.sharedcode/joltrin" and .version == $version)' >/dev/null; then
-              echo "Published io.github.sharedcode/joltrin $version"
+              | jq -e --arg version "$version" '.servers[]?.server | select(.name == "io.github.SharedCode/joltrin" and .version == $version)' >/dev/null; then
+              echo "Published io.github.SharedCode/joltrin $version"
               exit 0
             fi
             sleep 3
           done
-          echo "Registry did not return io.github.sharedcode/joltrin $version" >&2
+          echo "Registry did not return io.github.SharedCode/joltrin $version" >&2
           exit 1
