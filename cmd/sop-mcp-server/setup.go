@@ -80,6 +80,13 @@ func commandLine(cli string, args []string) string {
 // runSetup implements "sop-mcp-server setup". It returns the process exit code.
 func runSetup(args []string, out, errw io.Writer, exe string,
 	lookPath func(string) (string, error), run func(name string, args ...string) error) int {
+	return runSetupWith(installPreCommitHookHere, args, out, errw, exe, lookPath, run)
+}
+
+// runSetupWith is runSetup with the git hook step passed in, so a test can
+// replace it without changing any package state.
+func runSetupWith(repoHook func(exe string) (string, error), args []string, out, errw io.Writer, exe string,
+	lookPath func(string) (string, error), run func(name string, args ...string) error) int {
 
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
 	fs.SetOutput(errw)
@@ -89,6 +96,7 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
 	vscodeUser := fs.Bool("vscode-user", false, "register Joltrin in your VS Code user profile with code --add-mcp, so every folder sees it")
 	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
+	print := fs.Bool("print", false, "only print the registration commands, change nothing")
 	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
 	if err := fs.Parse(args); err != nil {
@@ -173,14 +181,14 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		return 0
 	}
 
-	if !*apply {
+	if *print || !*apply {
 		fmt.Fprintln(out, "Register it with your agent. These use the full path, so they work even when")
 		fmt.Fprintln(out, "Go's bin folder is not on your PATH:")
 		fmt.Fprintln(out)
 		for _, a := range agentCLIs {
 			fmt.Fprintf(out, "  %-12s %s\n", a.name, commandLine(a.cli, a.args(exe, env)))
 		}
-		fmt.Fprintf(out, "\nOr register it with the ones installed here: %s setup --apply\n", shellQuote(exe))
+		fmt.Fprintf(out, "\nOr let it do all of this, and turn the guards on: %s setup\n", shellQuote(exe))
 		fmt.Fprintf(out, "For VS Code or Cursor, run this in your project folder: %s setup --vscode or setup --cursor\n", shellQuote(exe))
 		return 0
 	}
@@ -255,32 +263,49 @@ func runSetup(args []string, out, errw io.Writer, exe string,
 		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands, or use --vscode or --cursor in a project folder.")
 		return 1
 	}
+	// The guards below are on by default. testguard sits in the places an agent
+	// cannot avoid: Claude Code's "I am done" hook and the git commit every
+	// agent makes.
+	fmt.Fprintln(out, "\nGuards:")
 	if outcomes[0].skipped || *noHook {
-		fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu.")
-		return 0
+		fmt.Fprintf(out, "  %-12s Claude Code hooks not installed\n", "Claude Code")
+	} else {
+		if *enforce {
+			hookArgs = append([]string{"--enforce"}, hookArgs...)
+		}
+		if err := installClaudeHook(exe, hookArgs); err != nil {
+			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
+		} else if *enforce {
+			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands refused\n", "Claude Code")
+		} else {
+			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
+		}
 	}
-	if *enforce {
-		hookArgs = append([]string{"--enforce"}, hookArgs...)
+	if path, err := repoHook(exe); err == nil {
+		fmt.Fprintf(out, "  %-12s on: testguard runs on every commit in this repo (%s)\n", "git", path)
+	} else {
+		fmt.Fprintf(out, "  %-12s not set up here: %v. In a repo, run: %s testguard --install-hook\n", "git", err, shellQuote(exe))
 	}
-	mode := "warn only"
-	if *enforce {
-		mode = "enforcing"
+	if _, err := lookPath("cursor-agent"); err == nil {
+		// Cursor lists a new server as "needs approval" until it is enabled.
+		if err := run("cursor-agent", "mcp", "enable", "joltrin"); err == nil {
+			fmt.Fprintf(out, "  %-12s Joltrin approved\n", "Cursor")
+		}
 	}
-	if err := installClaudeHook(exe, hookArgs); err != nil {
-		fmt.Fprintf(out, "  %-12s hook not installed: %v\n", "Claude Code", err)
-		fmt.Fprintln(out, "\nThe server is registered. Restart your agent, or reconnect the server from its MCP menu.")
-		return 0
-	}
-	fmt.Fprintf(out, "  %-12s Bash hook installed (%s)\n", "Claude Code", mode)
 	fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu.")
+	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
 	if !*enforce {
-		fmt.Fprintln(out, "The hook only warns. Run setup --apply --enforce to refuse a command until its earlier steps ran.")
+		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again with --enforce.")
 	}
 	return 0
 }
 
 // setupMain wires runSetup to the real environment.
 func setupMain(args []string, out, errw io.Writer) int {
+	// Plain "setup" does everything. "setup --print" shows the commands only.
+	if len(args) == 0 {
+		args = []string{"--apply"}
+	}
 	exe, err := os.Executable()
 	if err == nil {
 		if resolved, rerr := filepath.EvalSymlinks(exe); rerr == nil {

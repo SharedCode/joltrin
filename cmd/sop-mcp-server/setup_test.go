@@ -12,6 +12,10 @@ import (
 	"time"
 )
 
+// noRepoHook stands in for the git hook step, so tests never write a hook into
+// the repository they run in.
+func noRepoHook(string) (string, error) { return "", errors.New("not a git repository") }
+
 type recorder struct {
 	mu    sync.Mutex
 	have  map[string]bool // CLIs that "exist"
@@ -68,7 +72,7 @@ func (r *recorder) run(name string, args ...string) error {
 func setup(t *testing.T, exe string, rec *recorder, args ...string) (code int, out, errw string) {
 	t.Helper()
 	var o, e bytes.Buffer
-	code = runSetup(args, &o, &e, exe, rec.lookPath, rec.run)
+	code = runSetupWith(noRepoHook, args, &o, &e, exe, rec.lookPath, rec.run)
 	return code, o.String(), e.String()
 }
 
@@ -81,7 +85,7 @@ func TestSetupPrintsFullPathCommandsForEachAgent(t *testing.T) {
 		"claude mcp add --scope user joltrin -- /Users/me/go/bin/sop-mcp-server",
 		"codex mcp add joltrin -- /Users/me/go/bin/sop-mcp-server",
 		"gemini mcp add --scope user joltrin /Users/me/go/bin/sop-mcp-server",
-		"setup --apply",
+		"turn the guards on: /Users/me/go/bin/sop-mcp-server setup\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output missing %q:\n%s", want, out)
@@ -413,5 +417,52 @@ func TestSetupApplySkipsVSCodeAndCursorWhenAbsent(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(home, ".cursor")); err == nil {
 		t.Error("created a Cursor folder when Cursor is not installed")
+	}
+}
+
+func TestSetupApplyTurnsGuardsOn(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	var hooked string
+	rec := &recorder{have: map[string]bool{"claude": true, "cursor-agent": true}}
+	var o, e bytes.Buffer
+	code := runSetupWith(func(exe string) (string, error) { hooked = exe; return ".git/hooks/pre-commit", nil },
+		[]string{"--apply"}, &o, &e, "/bin/sop-mcp-server", rec.lookPath, rec.run)
+	out := o.String()
+	if code != 0 {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	if hooked != "/bin/sop-mcp-server" {
+		t.Errorf("git hook not installed, got %q", hooked)
+	}
+	for _, want := range []string{"testguard when it finishes", "testguard runs on every commit in this repo", "Cursor       Joltrin approved"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output missing %q:\n%s", want, out)
+		}
+	}
+	enabled := false
+	for _, c := range rec.calls {
+		if strings.Join(c, " ") == "cursor-agent mcp enable joltrin" {
+			enabled = true
+		}
+	}
+	if !enabled {
+		t.Errorf("cursor-agent mcp enable joltrin was not run: %v", rec.calls)
+	}
+}
+
+func TestSetupApplyOutsideARepoSaysHowToAddTheGitCheck(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	rec := &recorder{have: map[string]bool{"codex": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply")
+	if code != 0 || !strings.Contains(out, "testguard --install-hook") {
+		t.Fatalf("exit %d, want the install-hook hint:\n%s", code, out)
+	}
+}
+
+func TestSetupPrintChangesNothing(t *testing.T) {
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--print")
+	if code != 0 || len(rec.calls) != 0 || !strings.Contains(out, "claude mcp add") {
+		t.Fatalf("exit %d, calls %v:\n%s", code, rec.calls, out)
 	}
 }
