@@ -5,3 +5,6 @@
 /arena /arena/ 301
 /about /about/ 301
 /private-intent /private-intent/ 301
+# Pricing is a section of the homepage. People type /pricing, so send them there.
+/pricing /#pricing 302
+/pricing/ /#pricing 302
