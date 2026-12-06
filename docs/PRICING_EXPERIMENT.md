@@ -19,6 +19,21 @@ Stripe's standard US card pricing is 2.9% plus $0.30 per charge (confirm the cur
 
 Weekly billing at $1 to $2 gives away a fifth to a third of revenue before hosting or support. A monthly price in the single digits keeps most of the revenue and still reads as a low-risk purchase. Recommendation: test monthly plans, not weekly.
 
+## What comparable products charge (checked 2026-12-06)
+
+Prices as published on each vendor page, read through a web search on the check date. Confirm on the vendor page before relying on any number.
+
+| Product | Free tier | First paid tier |
+|---|---|---|
+| [Scalekit Agent Gateway](https://www.scalekit.com/pricing/agent-gateway) | Up to 5 users, 5 MCP connectors, basic RBAC | $99 per month with 5 users, then $10 per extra user |
+| [Vendia](https://www.vendia.com/pricing) | Not stated | $19 per user per month, 5 seat minimum |
+| [Enkrypt AI](https://www.enkryptai.com/pricing) | Students, individuals and researchers | $1,499 per month (Launch, includes MCP Gateway and Registry) |
+| [TrustGate MCP](https://apify.com/zixby/trustgate-mcp/pricing) | 5,000 scans per month | Usage based |
+
+Several larger vendors list no public price and sell through sales.
+
+What this says about Joltrin Pro at $49 per team per month: it sits above the free individual tiers and below the $99 team plan, so nothing here argues for cutting the team price. The entry point for individuals is already free, because the core is MIT. The open question is whether a trial moves teams to paid, which is what variant A tests. Test variant A before changing the price.
+
 ## Variants to test
 
 | Variant | Trial | Price after trial | Question it answers |
