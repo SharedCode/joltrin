@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 )
 
 // StatusContext is the commit status name that branch protection requires.
@@ -59,7 +60,7 @@ func ParseVerdict(review string) (body string, verdict Verdict, err error) {
 	case verdictFailLine:
 		verdict = VerdictFail
 	default:
-		return "", "", fmt.Errorf("gemini response has no %q or %q final line", verdictPassLine, verdictFailLine)
+		return "", "", fmt.Errorf("gemini response has no %q or %q final line (last line: %q)", verdictPassLine, verdictFailLine, clip(last, 120))
 	}
 	return rest, verdict, nil
 }
@@ -287,4 +288,16 @@ func RunGate(ctx context.Context, cfg GateConfig) error {
 		return fmt.Errorf("gemini review of %s has actionable findings", sha)
 	}
 	return SetCommitStatus(ctx, cfg.Token, cfg.Owner, cfg.Repo, sha, "success", "Gemini review passed")
+}
+
+// clip shortens s to at most n bytes, on a rune boundary, so an error message
+// can show what the model actually returned without dumping a whole review.
+func clip(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
+	}
+	return s[:n] + "..."
 }

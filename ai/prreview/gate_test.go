@@ -250,3 +250,15 @@ func TestSkipWorkflowMatchesTheGate(t *testing.T) {
 		t.Error("the gate comment marker changed, update gemini-skip.yml")
 	}
 }
+
+func TestParseVerdictErrorShowsLastLine(t *testing.T) {
+	_, _, err := ParseVerdict("- finding\n**VERDICT: PASS**\n")
+	if err == nil || !strings.Contains(err.Error(), `**VERDICT: PASS**`) {
+		t.Fatalf("error should show the last line, got %v", err)
+	}
+	long := strings.Repeat("x", 500)
+	_, _, err = ParseVerdict(long)
+	if err == nil || len(err.Error()) > 400 {
+		t.Fatalf("error should clip long lines, got %v", err)
+	}
+}
