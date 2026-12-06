@@ -290,6 +290,7 @@ test.describe('Homepage', () => {
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
     await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
 
@@ -348,6 +349,29 @@ test.describe('Homepage', () => {
       }
     });
   }
+
+  test('inquiry details are not retained in browser storage', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('joltrin_inquiries', '[{"email":"old@example.test"}]');
+      localStorage.setItem('joltrin_pro_orders', '[{"email":"old@example.test"}]');
+    });
+    await page.route('**/api/billing/enterprise-contact', route => route.fulfill({ status: 503, body: '{}' }));
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => [
+      localStorage.getItem('joltrin_inquiries'),
+      localStorage.getItem('joltrin_pro_orders'),
+    ])).toEqual([null, null]);
+    await waitForFormReady(page, 'interest-ts');
+    await page.fill('#inq-name', 'Test Person');
+    await page.fill('#inq-email', 'test@example.test');
+    await page.fill('#inq-company', 'Test Company');
+    await page.click('#inq-submit-btn');
+    await expect(page.locator('#form-status-alert')).toContainText('We could not confirm this submission');
+    expect(await page.evaluate(() => [
+      localStorage.getItem('joltrin_inquiries'),
+      localStorage.getItem('joltrin_pro_orders'),
+    ])).toEqual([null, null]);
+  });
 
   test('enterprise inquiry status is announced to screen readers', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });

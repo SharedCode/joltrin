@@ -3107,15 +3107,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Submitting Inquiry...</span>';
       lucide.createIcons();
 
-      // Save lead locally as offline/fallback protection
-      try {
-        const stored = JSON.parse(localStorage.getItem('joltrin_inquiries') || '[]');
-        stored.push({ ...payload, submitted_at: new Date().toISOString() });
-        localStorage.setItem('joltrin_inquiries', JSON.stringify(stored));
-      } catch (err) {
-        // local storage may be restricted in some iframe contexts
-      }
-
       const result = await postJson(CONTACT_PATH, payload, 8000);
       const serverSuccess = result.ok;
 
@@ -3272,17 +3263,15 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         lucide.createIcons();
       }
 
-      // Save the attempt locally so it isn't lost if the visitor closes the tab
-      // instead of emailing.
-      try {
-        const stored = JSON.parse(localStorage.getItem('joltrin_pro_orders') || '[]');
-        stored.push({ workspace, email, cycle, date: new Date().toISOString(), backendResponded: result.status !== 0, status: result.status });
-        localStorage.setItem('joltrin_pro_orders', JSON.stringify(stored));
-      } catch (_) {}
     }
 
     // Set form render timestamp
     document.addEventListener('DOMContentLoaded', () => {
+      // Remove inquiry details saved by older versions of this page.
+      try {
+        localStorage.removeItem('joltrin_inquiries');
+        localStorage.removeItem('joltrin_pro_orders');
+      } catch (_) {}
       const ts = document.getElementById('interest-ts');
       if (ts) ts.value = Date.now().toString();
     });
