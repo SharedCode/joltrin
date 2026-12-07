@@ -1025,6 +1025,25 @@
     </section>
   </div>
 
+  <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+    <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
+    <section id="demo-video" aria-label="Joltrin intro video" class="scroll-mt-28 rounded-2xl overflow-hidden border border-dark-700/80 bg-dark-900">
+      <div class="relative w-full" style="aspect-ratio:16/9">
+        <button type="button" id="demo-video-play" data-embed="https://www.youtube-nocookie.com/embed/WZbz868nTi4?autoplay=1&playsinline=1&rel=0"
+          aria-label="Play the Joltrin intro video"
+          class="absolute inset-0 w-full h-full group cursor-pointer bg-dark-950">
+          <img src="https://i.ytimg.com/vi/WZbz868nTi4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"
+            class="absolute inset-0 w-full h-full transition" />
+          <span class="absolute inset-0 flex items-center justify-center">
+            <span class="w-16 h-16 rounded-full bg-brand-500 video-play-disc text-black flex items-center justify-center transition">
+              <svg viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </section>
+  </div>
+
   <!-- Main Container -->
   <!-- Scroll story: the barrier decision sequence, played by scrolling -->
   <div class="story" id="story">
@@ -1072,23 +1091,6 @@
   </div>
 
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-    <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
-    <section id="demo-video" aria-label="Joltrin intro video" class="scroll-mt-28 mb-8 rounded-2xl overflow-hidden border border-dark-700/80 bg-dark-900">
-      <div class="relative w-full" style="aspect-ratio:16/9">
-        <button type="button" id="demo-video-play" data-embed="https://www.youtube-nocookie.com/embed/WZbz868nTi4?autoplay=1&playsinline=1&rel=0"
-          aria-label="Play the Joltrin intro video"
-          class="absolute inset-0 w-full h-full group cursor-pointer bg-dark-950">
-          <img src="https://i.ytimg.com/vi/WZbz868nTi4/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"
-            class="absolute inset-0 w-full h-full transition" />
-          <span class="absolute inset-0 flex items-center justify-center">
-            <span class="w-16 h-16 rounded-full bg-brand-500 video-play-disc text-black flex items-center justify-center transition">
-              <svg viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            </span>
-          </span>
-        </button>
-      </div>
-    </section>
 
     <!-- What no one can copy with their own AI -->
     <section id="only-joltrin" aria-labelledby="only-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/30">
