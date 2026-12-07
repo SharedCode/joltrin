@@ -17,6 +17,19 @@
       function relayout() {
         m.setAttribute('content', c + ', minimum-scale=1');
         requestAnimationFrame(function () { requestAnimationFrame(function () { m.setAttribute('content', c); }); });
+        // Some mobile browsers still keep the old width. If the page is not as wide as the
+        // screen after a moment, reload once so the whole page uses the new width.
+        setTimeout(function () {
+          var stale = Math.abs(document.documentElement.clientWidth - window.innerWidth) > 2;
+          var done = false;
+          try { done = sessionStorage.getItem('rotate-reload') === '1'; } catch (e) { done = true; }
+          if (stale && !done) {
+            try { sessionStorage.setItem('rotate-reload', '1'); } catch (e) { return; }
+            location.reload();
+          } else if (!stale) {
+            try { sessionStorage.removeItem('rotate-reload'); } catch (e) {}
+          }
+        }, 600);
       }
       window.addEventListener('orientationchange', relayout);
       window.addEventListener('resize', function () {
