@@ -450,6 +450,14 @@ func TestSetupApplyTurnsGuardsOn(t *testing.T) {
 	}
 }
 
+func TestSetupHelpShowsAvailableOptionsWithoutRegistering(t *testing.T) {
+	rec := &recorder{}
+	code, out, errw := setup(t, "/bin/sop-mcp-server", rec, "-h")
+	if code != 0 || len(rec.calls) != 0 || !strings.Contains(errw, "-apply") {
+		t.Fatalf("exit %d, calls %v:\n%s%s", code, rec.calls, out, errw)
+	}
+}
+
 func TestSetupApplyOutsideARepoSaysHowToAddTheGitCheck(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	rec := &recorder{have: map[string]bool{"codex": true}}
