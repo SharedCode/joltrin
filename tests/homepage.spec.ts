@@ -111,7 +111,7 @@ test.describe('Homepage', () => {
     await page.route('**/youtube-nocookie.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '' }));
     await play.click();
     const frame = page.locator('iframe[title="Joltrin intro video"]');
-    await expect(frame).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/WZbz868nTi4\?.*autoplay=1/);
+    await expect(frame).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/FxCcqBm4o6w\?.*autoplay=1/);
     expect(await frame.getAttribute('src')).not.toMatch(/loop=1/);
   });
 

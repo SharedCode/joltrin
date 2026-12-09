@@ -44,7 +44,7 @@ Piping a script into a shell trusts that script. [Read it first](scripts/install
 go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest
 ```
 
-Prefer video? [Full demo](https://www.youtube.com/watch?v=WZbz868nTi4) or [short](https://www.youtube.com/shorts/oS1bfq_ZDkg).
+Prefer video? [Full demo](https://www.youtube.com/watch?v=FxCcqBm4o6w) or [short](https://www.youtube.com/shorts/oS1bfq_ZDkg).
 
 Just want to stop obviously dangerous commands first? [agent-guardrails](https://github.com/gerardrecinto/agent-guardrails) is a small Claude Code hook that blocks things like `terraform destroy` by command text. Joltrin goes further and checks that the steps before a risky action really happened.
 
