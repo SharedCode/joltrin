@@ -54,6 +54,9 @@ func TestBuildGatePromptIncludesDisputesAndFormat(t *testing.T) {
 			t.Fatalf("prompt missing %q", want)
 		}
 	}
+	if !strings.Contains(p, "only the diff, not the rest of the repository") {
+		t.Fatal("prompt should tell the reviewer it sees only the diff")
+	}
 	if !strings.Contains(BuildGatePrompt("d", nil), "(none)") {
 		t.Fatal("prompt should say (none) with no disputes")
 	}
