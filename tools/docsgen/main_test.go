@@ -70,3 +70,20 @@ func TestStructuredDataRendersAsSafeJSON(t *testing.T) {
 		t.Fatalf("raw line separator in json: %q", block)
 	}
 }
+
+func TestDescFromNavSurvivesRender(t *testing.T) {
+	p := &page{Slug: "a", File: "A.md", Desc: "Written by hand."}
+	if err := render(p, []byte("# Title\n\nDate: January 1\n"), map[string]*page{"a.md": p}); err != nil {
+		t.Fatal(err)
+	}
+	if p.Desc != "Written by hand." {
+		t.Errorf("desc = %q, want the one from nav.json", p.Desc)
+	}
+	q := &page{Slug: "b", File: "B.md"}
+	if err := render(q, []byte("# Title\n\nFirst paragraph.\n"), map[string]*page{"b.md": q}); err != nil {
+		t.Fatal(err)
+	}
+	if q.Desc != "First paragraph." {
+		t.Errorf("desc = %q, want the first paragraph", q.Desc)
+	}
+}
