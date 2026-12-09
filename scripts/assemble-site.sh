@@ -64,13 +64,14 @@ cp demo/.well-known/security.txt "$SITE/.well-known/"
 
 fail=0
 
-# Every joltrinhq.com page that llms.txt points assistants at must be in the sitemap.
-for url in $(grep -oE 'https://joltrinhq\.com/[a-z0-9/_-]*' "$SITE/llms.txt" | sort -u); do
+# Every joltrinhq.com page that demo/llms.txt (the source of the file the site
+# ships) points assistants at must be in the finished sitemap.
+while IFS= read -r url; do
   if ! grep -qF "<loc>$url</loc>" "$SITE/sitemap.xml"; then
     echo "Error: llms.txt links $url but it is not in sitemap.xml" >&2
     fail=1
   fi
-done
+done < <(grep -oE 'https://joltrinhq\.com/[a-z0-9/_-]*' demo/llms.txt | sort -u)
 
 # Every ./ path a page names must exist. This covers src, href and poster
 # attributes and ./assets/ paths written inside scripts, which is how the demo
