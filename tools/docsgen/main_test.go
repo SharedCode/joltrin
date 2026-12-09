@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"html/template"
 	"strings"
 	"testing"
 )
@@ -30,33 +32,41 @@ func TestRewrite(t *testing.T) {
 	}
 }
 
-func TestStructuredData(t *testing.T) {
-	p := &page{Slug: "a", Title: `A <b> & "c"`, Desc: "</script><script>alert(1)</script>"}
-	js, err := structuredData(p, "https://joltrinhq.com/docs/a/")
+func TestStructuredDataRendersAsSafeJSON(t *testing.T) {
+	tpl, err := template.New("page").Parse(pageTemplate)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(string(js), "</script>") || strings.Contains(string(js), "<b>") {
-		t.Fatalf("json can break out of the script element: %s", js)
-	}
-	sep, err := structuredData(&page{Title: "a\u2028b\u2029c"}, "https://joltrinhq.com/docs/a/")
-	if err != nil {
+	p := &page{Slug: "a", Title: "A <b> & \"c\" \u2028 d", Desc: "</script><script>alert(1)</script>"}
+	url := "https://joltrinhq.com/docs/a/"
+	var buf bytes.Buffer
+	if err := tpl.Execute(&buf, view{Page: p, URL: url, LD: structuredData(p, url)}); err != nil {
 		t.Fatal(err)
 	}
-	if strings.ContainsAny(string(sep), "\u2028\u2029") {
-		t.Fatalf("raw line separator in json: %q", sep)
+	out := buf.String()
+	if strings.Contains(out, "<script>alert(1)") {
+		t.Fatal("description injected a script element")
 	}
+	start := strings.Index(out, `<script type="application/ld+json">`)
+	end := strings.Index(out[start:], "</script>")
+	if start < 0 || end < 0 {
+		t.Fatal("no ld+json block")
+	}
+	block := out[start+len(`<script type="application/ld+json">`) : start+end]
 	var doc struct {
 		Graph []map[string]any `json:"@graph"`
 	}
-	if err := json.Unmarshal([]byte(js), &doc); err != nil {
-		t.Fatalf("not valid json: %v", err)
+	if err := json.Unmarshal([]byte(block), &doc); err != nil {
+		t.Fatalf("not valid json: %v\n%s", err, block)
 	}
-	if len(doc.Graph) != 2 || doc.Graph[0]["headline"] != p.Title || doc.Graph[0]["url"] != "https://joltrinhq.com/docs/a/" {
+	if len(doc.Graph) != 2 || doc.Graph[0]["headline"] != p.Title || doc.Graph[0]["url"] != url {
 		t.Fatalf("unexpected graph: %v", doc.Graph)
 	}
 	items := doc.Graph[1]["itemListElement"].([]any)
-	if len(items) != 3 || items[2].(map[string]any)["item"] != "https://joltrinhq.com/docs/a/" {
+	if len(items) != 3 || items[2].(map[string]any)["item"] != url {
 		t.Fatalf("breadcrumb: %v", items)
+	}
+	if strings.ContainsAny(block, "\u2028\u2029") {
+		t.Fatalf("raw line separator in json: %q", block)
 	}
 }

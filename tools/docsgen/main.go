@@ -46,7 +46,7 @@ type view struct {
 	Nav  []*navSection
 	Repo string
 	URL  string
-	LD   template.JS
+	LD   any
 }
 
 func main() {
@@ -111,11 +111,7 @@ func run(root, site string) error {
 		}
 		var buf bytes.Buffer
 		pageURL := siteURL + "/docs/" + p.Slug + "/"
-		ld, err := structuredData(p, pageURL)
-		if err != nil {
-			return err
-		}
-		if err := tpl.Execute(&buf, view{Page: p, Nav: nav, Repo: repoURL, URL: pageURL, LD: ld}); err != nil {
+		if err := tpl.Execute(&buf, view{Page: p, Nav: nav, Repo: repoURL, URL: pageURL, LD: structuredData(p, pageURL)}); err != nil {
 			return err
 		}
 		if err := os.WriteFile(filepath.Join(dir, "index.html"), buf.Bytes(), 0o644); err != nil {
@@ -128,11 +124,12 @@ func run(root, site string) error {
 
 var h1 = regexp.MustCompile(`(?m)^#\s+(.+?)\s*$`)
 
-// structuredData returns the page's schema.org JSON-LD: a TechArticle and the
-// breadcrumb Home, Docs, page. encoding/json escapes <, > and &, so the result
-// cannot close the script element.
-func structuredData(p *page, pageURL string) (template.JS, error) {
-	doc := map[string]any{
+// structuredData returns the page's schema.org data: a TechArticle and the
+// breadcrumb Home, Docs, page. The template encodes it as JSON itself, so
+// quotes, angle brackets and line separators in a title are escaped and the
+// value cannot close the script element.
+func structuredData(p *page, pageURL string) map[string]any {
+	return map[string]any{
 		"@context": "https://schema.org",
 		"@graph": []any{
 			map[string]any{
@@ -155,12 +152,6 @@ func structuredData(p *page, pageURL string) (template.JS, error) {
 			},
 		},
 	}
-	b, err := json.Marshal(doc)
-	// Go already escapes U+2028 and U+2029; replacing them here keeps that true
-	// even if the encoder changes, because older JavaScript engines treat them
-	// as line breaks.
-	out := strings.NewReplacer("\u2028", `\u2028`, "\u2029", `\u2029`).Replace(string(b))
-	return template.JS(out), err
 }
 
 func render(p *page, src []byte, byFile map[string]*page) error {
