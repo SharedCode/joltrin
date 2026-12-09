@@ -17,6 +17,19 @@
       function relayout() {
         m.setAttribute('content', c + ', minimum-scale=1');
         requestAnimationFrame(function () { requestAnimationFrame(function () { m.setAttribute('content', c); }); });
+        // Some mobile browsers still keep the old width. If the page is not as wide as the
+        // screen after a moment, reload once so the whole page uses the new width.
+        setTimeout(function () {
+          var stale = Math.abs(document.documentElement.clientWidth - window.innerWidth) > 2;
+          var done = false;
+          try { done = sessionStorage.getItem('rotate-reload') === '1'; } catch (e) { done = true; }
+          if (stale && !done) {
+            try { sessionStorage.setItem('rotate-reload', '1'); } catch (e) { return; }
+            location.reload();
+          } else if (!stale) {
+            try { sessionStorage.removeItem('rotate-reload'); } catch (e) {}
+          }
+        }, 600);
       }
       window.addEventListener('orientationchange', relayout);
       window.addEventListener('resize', function () {
@@ -958,7 +971,7 @@
             <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
             <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
             <div class="relative">
-              <pre id="install-cmd" tabindex="0" class="rounded-lg bg-dark-950 border border-dark-700 pl-3 pr-16 py-2 font-mono text-xs text-slate-200 overflow-x-auto"><code>curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</code></pre>
+              <pre id="install-cmd" tabindex="0" class="rounded-lg bg-dark-950 border border-dark-700 px-3 pt-10 pb-3 sm:pt-3 sm:pr-20 font-mono text-[13px] sm:text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-all"><code>curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</code></pre>
               <button type="button" id="install-copy" onclick="copyInstall(this)" class="absolute right-1.5 top-1.5 px-2 py-0.5 rounded-md bg-dark-800 hover:bg-dark-700 border border-dark-700 text-[11px] font-mono text-slate-300 transition cursor-pointer">Copy</button>
             </div>
             <div id="quickstart-platforms" class="text-xs text-slate-400 mt-2">
@@ -974,7 +987,7 @@
             </div>
             <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mt-6 mb-1.5">Have Go? Run the demo from source (Go 1.26.11+)</p>
             <div class="relative">
-              <pre id="quickstart-cmd" tabindex="0" class="rounded-lg bg-dark-950 border border-dark-700 pl-3 pr-16 py-2 font-mono text-xs text-slate-200 overflow-x-auto"><code>go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest</code></pre>
+              <pre id="quickstart-cmd" tabindex="0" class="rounded-lg bg-dark-950 border border-dark-700 px-3 pt-10 pb-3 sm:pt-3 sm:pr-20 font-mono text-[13px] sm:text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-all"><code>go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest</code></pre>
               <button type="button" id="quickstart-copy" onclick="copyQuickstart(this)" class="absolute right-1.5 top-1.5 px-2 py-0.5 rounded-md bg-dark-800 hover:bg-dark-700 border border-dark-700 text-[11px] font-mono text-slate-300 transition cursor-pointer">Copy</button>
             </div>
             <p class="text-xs text-slate-400 mt-1.5">It checks the recorded trace.</p>
