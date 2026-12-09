@@ -156,7 +156,11 @@ func structuredData(p *page, pageURL string) (template.JS, error) {
 		},
 	}
 	b, err := json.Marshal(doc)
-	return template.JS(b), err
+	// Go already escapes U+2028 and U+2029; replacing them here keeps that true
+	// even if the encoder changes, because older JavaScript engines treat them
+	// as line breaks.
+	out := strings.NewReplacer("\u2028", `\u2028`, "\u2029", `\u2029`).Replace(string(b))
+	return template.JS(out), err
 }
 
 func render(p *page, src []byte, byFile map[string]*page) error {

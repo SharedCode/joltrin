@@ -39,6 +39,13 @@ func TestStructuredData(t *testing.T) {
 	if strings.Contains(string(js), "</script>") || strings.Contains(string(js), "<b>") {
 		t.Fatalf("json can break out of the script element: %s", js)
 	}
+	sep, err := structuredData(&page{Title: "a\u2028b\u2029c"}, "https://joltrinhq.com/docs/a/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.ContainsAny(string(sep), "\u2028\u2029") {
+		t.Fatalf("raw line separator in json: %q", sep)
+	}
 	var doc struct {
 		Graph []map[string]any `json:"@graph"`
 	}
