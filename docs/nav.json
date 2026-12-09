@@ -3,7 +3,7 @@
     {"slug": "getting-started", "file": "GETTING_STARTED.md"},
     {"slug": "what-is-sop", "file": "WHAT_IS_SOP.md"},
     {"slug": "why-joltrin", "file": "WHY_JOLTRIN.md"},
-    {"slug": "who-is-it-for", "file": "WHO_IS_IT_FOR.md"},
+    {"slug": "who-is-it-for", "file": "WHO_IS_IT_FOR.md", "desc": "Who Joltrin is for and who it is not: a library you embed in your own infrastructure, with no hosted offering today."},
     {"slug": "examples", "file": "EXAMPLES.md"}
   ]},
   {"section": "Agent security", "pages": [
@@ -17,11 +17,11 @@
     {"slug": "hosted-barrier-assessment", "file": "HOSTED_BARRIER_ASSESSMENT.md"}
   ]},
   {"section": "Platform", "pages": [
-    {"slug": "platform-tools", "file": "SOP_PLATFORM_TOOLS.md"},
+    {"slug": "platform-tools", "file": "SOP_PLATFORM_TOOLS.md", "desc": "A productivity layer on the SOP engine for visualizing data, integrating AI agents and scripting workflows, in Go, C#, Java, Python and Rust."},
     {"slug": "configuration", "file": "CONFIGURATION.md"},
     {"slug": "operations", "file": "OPERATIONS.md"},
     {"slug": "scalability", "file": "SCALABILITY.md"},
-    {"slug": "architecture-whitepaper", "file": "SOP_ARCHITECTURE_WHITEPAPER.md"}
+    {"slug": "architecture-whitepaper", "file": "SOP_ARCHITECTURE_WHITEPAPER.md", "desc": "The SOP architecture whitepaper: decoupling identity from payload and validating at two points in time, without atomic clocks."}
   ]},
   {"section": "Compare and plan", "pages": [
     {"slug": "comparison", "file": "COMPARISON.md"},
