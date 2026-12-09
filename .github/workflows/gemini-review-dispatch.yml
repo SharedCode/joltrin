@@ -1,0 +1,37 @@
+name: Gemini Review Dispatch
+
+# GitHub now blocks pull_request_target on public repositories by default, so
+# the Gemini PR Review workflow never starts on its own (run shows "Startup
+# failure"). This workflow runs on pull_request instead and starts that
+# workflow through workflow_dispatch for the PR's number. The review itself
+# still runs from the base branch, so PR code never sees GEMINI_API_KEY.
+#
+# Pull requests from forks are skipped here, because their token cannot start
+# workflows. A maintainer can comment "/gemini review" on those.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [ "master" ]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: gemini-review-dispatch-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dispatch:
+    if: >
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the Gemini review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh workflow run gemini-pr-review.yml --ref master -f pr_number="$PR"
