@@ -4,14 +4,13 @@ name: Gemini PR Review
 # protection requires that status, so a PR cannot merge until Gemini has
 # passed the exact commit being merged.
 #
-# pull_request_target runs this file from the base branch and never checks
-# out or executes pull request code, which keeps GEMINI_API_KEY away from
-# fork code. The PR diff is fetched through the API and sent to Gemini as
-# data only.
+# GitHub blocks pull_request_target on public repositories by default, so this
+# workflow is started by gemini-review-dispatch.yml (workflow_dispatch with the
+# PR number), by a "/gemini review" comment, or by hand. It runs from the base
+# branch and never checks out or executes pull request code, which keeps
+# GEMINI_API_KEY away from fork code. The PR diff is fetched through the API and
+# sent to Gemini as data only.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [ "master" ]
   issue_comment:
     types: [created]
   workflow_dispatch:
@@ -40,7 +39,6 @@ jobs:
     # issue_comment: PR comments from the owner, members, or collaborators
     # containing the trigger phrase, so outside users cannot spend the quota.
     if: >
-      (github.event_name == 'pull_request_target' && github.event.pull_request.draft == false) ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request != null &&
        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
        (contains(github.event.comment.body, '/gemini review') || contains(github.event.comment.body, '@gemini review'))) ||
