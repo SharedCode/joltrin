@@ -1087,6 +1087,10 @@ curl localhost:8087/.well-known/agent-card.json</pre>
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      // Remove inquiry details saved by older versions of this page.
+      try {
+        localStorage.removeItem('joltrin_inquiries');
+      } catch (_) {}
       lucide.createIcons();
       try {
         const go = new Go();
@@ -1190,13 +1194,6 @@ curl localhost:8087/.well-known/agent-card.json</pre>
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Submitting...</span>';
       lucide.createIcons();
-
-      // Save lead locally as offline/fallback protection
-      try {
-        const stored = JSON.parse(localStorage.getItem('joltrin_inquiries') || '[]');
-        stored.push({ ...payload, submitted_at: new Date().toISOString() });
-        localStorage.setItem('joltrin_inquiries', JSON.stringify(stored));
-      } catch (err) {}
 
       let serverSuccess = false;
       let ticketId = '';

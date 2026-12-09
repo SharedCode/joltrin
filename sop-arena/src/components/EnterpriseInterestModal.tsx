@@ -47,6 +47,15 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   useEffect(() => {
+    // Remove inquiry details saved by older versions of this page.
+    try {
+      localStorage.removeItem('joltrin_inquiries');
+    } catch {
+      // Storage may be unavailable in embedded contexts.
+    }
+  }, []);
+
+  useEffect(() => {
     if (isOpen) {
       setRenderTs(Date.now());
       setStatus('idle');
@@ -90,15 +99,6 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
 
     setStatus('submitting');
     setErrorMessage('');
-
-    // Offline / LocalStorage backup
-    try {
-      const stored = JSON.parse(localStorage.getItem('joltrin_inquiries') || '[]');
-      stored.push({ ...formData, submitted_at: new Date().toISOString() });
-      localStorage.setItem('joltrin_inquiries', JSON.stringify(stored));
-    } catch {
-      // ignore localStorage quota/iframe issues
-    }
 
     // On joltrinhq.com the form posts to the site's own /api/contact, which opens a ticket.
     const onSite = ['joltrinhq.com', 'www.joltrinhq.com'].includes(window.location.hostname);
