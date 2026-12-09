@@ -65,7 +65,7 @@ cp demo/.well-known/security.txt "$SITE/.well-known/"
 fail=0
 
 # Every joltrinhq.com page that llms.txt points assistants at must be in the sitemap.
-for url in $(grep -oE 'https://joltrinhq\.com/[^) ]*' "$SITE/llms.txt" | sort -u); do
+for url in $(grep -oE 'https://joltrinhq\.com/[a-z0-9/_-]*' "$SITE/llms.txt" | sort -u); do
   if ! grep -qF "<loc>$url</loc>" "$SITE/sitemap.xml"; then
     echo "Error: llms.txt links $url but it is not in sitemap.xml" >&2
     fail=1
