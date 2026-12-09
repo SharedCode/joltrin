@@ -12,6 +12,20 @@
 - [Docs](https://joltrinhq.com/docs/)
 - [About](https://joltrinhq.com/about/)
 
+## Docs
+
+- [Getting started](https://joltrinhq.com/docs/getting-started/): install and run your first example
+- [Why Joltrin](https://joltrinhq.com/docs/why-joltrin/): the problem, the approach, and where another tool fits better
+- [How Joltrin compares](https://joltrinhq.com/docs/comparison/): against policy engines and workflow tools
+- [testguard](https://joltrinhq.com/docs/testguard/): fail when an agent changes the tests instead of the code
+- [Agent protocols](https://joltrinhq.com/docs/agent-protocols/): MCP and A2A behind the same barrier
+- [MCP, A2A and the verification engine](https://joltrinhq.com/docs/mcp-a2a-verification/): design and what was built
+- [Testing the barrier with real agents](https://joltrinhq.com/docs/agent-barrier-tests/): what was run, what came back, what it does not show
+- [Kubernetes admission gate](https://joltrinhq.com/docs/kubernetes-gate/): the barrier in front of destructive cluster operations
+- [Security controls](https://joltrinhq.com/docs/security-controls/): what exists today, what has a test, what does not exist yet
+- [Roadmap and platform support](https://joltrinhq.com/docs/roadmap/): what is shipped and tested, and what is not
+- [Benchmarks](https://joltrinhq.com/docs/benchmarks/): what is measured and how to reproduce it
+
 ## Source
 
 - [GitHub](https://github.com/SharedCode/joltrin)
