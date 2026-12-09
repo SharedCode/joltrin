@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"encoding/json"
+	"strings"
+	"testing"
+)
 
 func TestRewrite(t *testing.T) {
 	by := map[string]*page{"getting_started.md": {Slug: "getting-started"}}
@@ -23,5 +27,29 @@ func TestRewrite(t *testing.T) {
 	}
 	if got := rewrite("img/a.png", by, true); got != "https://raw.githubusercontent.com/SharedCode/joltrin/master/docs/img/a.png" {
 		t.Errorf("image: %q", got)
+	}
+}
+
+func TestStructuredData(t *testing.T) {
+	p := &page{Slug: "a", Title: `A <b> & "c"`, Desc: "</script><script>alert(1)</script>"}
+	js, err := structuredData(p, "https://joltrinhq.com/docs/a/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(js), "</script>") || strings.Contains(string(js), "<b>") {
+		t.Fatalf("json can break out of the script element: %s", js)
+	}
+	var doc struct {
+		Graph []map[string]any `json:"@graph"`
+	}
+	if err := json.Unmarshal([]byte(js), &doc); err != nil {
+		t.Fatalf("not valid json: %v", err)
+	}
+	if len(doc.Graph) != 2 || doc.Graph[0]["headline"] != p.Title || doc.Graph[0]["url"] != "https://joltrinhq.com/docs/a/" {
+		t.Fatalf("unexpected graph: %v", doc.Graph)
+	}
+	items := doc.Graph[1]["itemListElement"].([]any)
+	if len(items) != 3 || items[2].(map[string]any)["item"] != "https://joltrinhq.com/docs/a/" {
+		t.Fatalf("breadcrumb: %v", items)
 	}
 }

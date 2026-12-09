@@ -46,6 +46,7 @@ type view struct {
 	Nav  []*navSection
 	Repo string
 	URL  string
+	LD   template.JS
 }
 
 func main() {
@@ -109,7 +110,12 @@ func run(root, site string) error {
 			return err
 		}
 		var buf bytes.Buffer
-		if err := tpl.Execute(&buf, view{Page: p, Nav: nav, Repo: repoURL, URL: siteURL + "/docs/" + p.Slug + "/"}); err != nil {
+		pageURL := siteURL + "/docs/" + p.Slug + "/"
+		ld, err := structuredData(p, pageURL)
+		if err != nil {
+			return err
+		}
+		if err := tpl.Execute(&buf, view{Page: p, Nav: nav, Repo: repoURL, URL: pageURL, LD: ld}); err != nil {
 			return err
 		}
 		if err := os.WriteFile(filepath.Join(dir, "index.html"), buf.Bytes(), 0o644); err != nil {
@@ -121,6 +127,37 @@ func run(root, site string) error {
 }
 
 var h1 = regexp.MustCompile(`(?m)^#\s+(.+?)\s*$`)
+
+// structuredData returns the page's schema.org JSON-LD: a TechArticle and the
+// breadcrumb Home, Docs, page. encoding/json escapes <, > and &, so the result
+// cannot close the script element.
+func structuredData(p *page, pageURL string) (template.JS, error) {
+	doc := map[string]any{
+		"@context": "https://schema.org",
+		"@graph": []any{
+			map[string]any{
+				"@type":       "TechArticle",
+				"headline":    p.Title,
+				"description": p.Desc,
+				"url":         pageURL,
+				"inLanguage":  "en",
+				"image":       siteURL + "/og-image.png",
+				"isPartOf":    map[string]any{"@type": "WebSite", "name": "Joltrin", "url": siteURL + "/"},
+				"publisher":   map[string]any{"@type": "Organization", "name": "Joltrin", "url": siteURL + "/"},
+			},
+			map[string]any{
+				"@type": "BreadcrumbList",
+				"itemListElement": []any{
+					map[string]any{"@type": "ListItem", "position": 1, "name": "Joltrin", "item": siteURL + "/"},
+					map[string]any{"@type": "ListItem", "position": 2, "name": "Docs", "item": siteURL + "/docs/"},
+					map[string]any{"@type": "ListItem", "position": 3, "name": p.Title, "item": pageURL},
+				},
+			},
+		},
+	}
+	b, err := json.Marshal(doc)
+	return template.JS(b), err
+}
 
 func render(p *page, src []byte, byFile map[string]*page) error {
 	if m := h1.FindSubmatch(src); m != nil {
@@ -219,6 +256,7 @@ const pageTemplate = `<!DOCTYPE html>
 <meta property="og:url" content="{{.URL}}">
 <meta property="og:image" content="https://joltrinhq.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{.LD}}</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#fff;--fg:#0f172a;--mut:#475569;--line:#e2e8f0;--acc:#0b5fff;--code:#f1f5f9;--side:#f8fafc}
