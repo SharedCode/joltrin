@@ -122,3 +122,26 @@ func TestStatusRejectsArguments(t *testing.T) {
 		t.Errorf("code=%d, want 2", code)
 	}
 }
+
+func TestStatusCodexChecksTheBinary(t *testing.T) {
+	env, home := testStatusEnv(t)
+	cfg := filepath.Join(home, ".codex", "config.toml")
+	if err := os.MkdirAll(filepath.Dir(cfg), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gone := filepath.Join(t.TempDir(), "gone")
+	write := func(cmd string) {
+		body := "[other]\ncommand = \"/not/joltrin\"\n\n[mcp_servers.joltrin]\ncommand = \"" + filepath.ToSlash(cmd) + "\"\n"
+		if err := os.WriteFile(cfg, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(gone)
+	if code, out := status(t, env); code != 1 || !strings.Contains(out, "is missing. Run setup again") {
+		t.Errorf("a missing Codex binary was counted: code=%d\n%s", code, out)
+	}
+	write(fakeExe(t))
+	if code, out := status(t, env); code != 0 || !strings.Contains(out, "Codex              yes (") {
+		t.Errorf("a real Codex binary was not counted: code=%d\n%s", code, out)
+	}
+}

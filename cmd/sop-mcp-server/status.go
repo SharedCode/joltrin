@@ -58,6 +58,26 @@ func serverCommand(cfg map[string]any, key string) string {
 	return cmd
 }
 
+// codexCommand returns the command in the [mcp_servers.joltrin] table of a
+// Codex config.toml, or "" if there is none. It reads only that table.
+func codexCommand(toml string) string {
+	in := false
+	for _, l := range strings.Split(toml, "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "[") {
+			in = l == "[mcp_servers.joltrin]"
+			continue
+		}
+		if !in {
+			continue
+		}
+		if k, v, ok := strings.Cut(l, "="); ok && strings.TrimSpace(k) == "command" {
+			return strings.Trim(strings.TrimSpace(v), `"'`)
+		}
+	}
+	return ""
+}
+
 // registration describes one agent's entry for the status report.
 func registration(cmd string) (string, bool) {
 	if cmd == "" {
@@ -96,11 +116,8 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	line("Claude Code", msg, ok)
 
 	codex, _ := os.ReadFile(filepath.Join(env.home, ".codex", "config.toml"))
-	if strings.Contains(string(codex), "[mcp_servers.joltrin]") {
-		line("Codex", "yes", true)
-	} else {
-		line("Codex", "no", false)
-	}
+	msg, ok = registration(codexCommand(string(codex)))
+	line("Codex", msg, ok)
 	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".gemini", "settings.json")), "mcpServers"))
 	line("Gemini CLI", msg, ok)
 	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".cursor", "mcp.json")), "mcpServers"))
