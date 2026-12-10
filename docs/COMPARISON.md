@@ -10,7 +10,7 @@ A runbook lists steps and the states each step needs. Something trusted records 
 
 Joltrin has two parts that differ in what they prove:
 
-- **The verification barrier** (MCP server, A2A, Kubernetes gate) checks recorded steps. It does not check that a backup happened, only that something holding the commit token said so. The Kubernetes gate keeps its state in memory, on one replica.
+- **The verification barrier** (MCP server, A2A, Kubernetes gate) checks recorded steps. It does not check that a backup happened, only that something holding the commit token said so. The Kubernetes gate keeps its state in memory unless you give it `--state-file`, and runs on one replica.
 - **Private Intent** adds Ed25519-signed evidence and approvals, approvals bound to the exact action and single use, expiry, revocation, and a signed receipt that an in-process `Guard` checks before running the action. See [Private Intent](PRIVATE_INTENT.md), which lists the tests behind each claim and its limits. Its used-nonce set and approval store are in memory, so a restart forgets them. The default receipt lifetime is 60 seconds.
 
 Neither part executes the operation for you or confirms it finished. Enforcement exists only where an integration calls it, such as the admission webhook, or an MCP tool whose handler runs the operation inside `Guard.Run`.
@@ -24,7 +24,7 @@ Neither part executes the operation for you or confirms it finished. Enforcement
 | Holds history of earlier steps | Yes, a recorded trace per run | Not by itself. History has to be supplied as input or data | Can look up cluster objects, not a run history | No. Evaluation is stateless | Yes, it owns the workflow state |
 | Checks who produced evidence | Barrier: a shared commit token. Private Intent: Ed25519 signatures | Can verify signed tokens in policy, if you write that | Can verify image signatures and attestations | Not part of the language | Not its purpose |
 | Approval bound to one exact action | Private Intent: yes, single use. Barrier: no | Possible if you encode it in your policy and data | Possible for Kubernetes objects | Natural fit, a request names principal, action and resource | Signals and approvals are supported, bound by your workflow |
-| Replay protection, expiry, revocation | Private Intent: yes, with in-memory state. Barrier: no | You build it | You build it | You build it | Partly, through workflow design |
+| Replay protection, expiry, revocation | Private Intent: yes, with in-memory state. Kubernetes gate: expiry of a trace with `--trace-ttl`, no replay protection or revocation. Rest of the barrier: no | You build it | You build it | You build it | Partly, through workflow design |
 | Maturity | Young project | Widely used, large community | Widely used | Newer, with published formal analysis work | Widely used |
 
 ## Runtime guards for coding agents, checked 2026-12-02
@@ -47,7 +47,7 @@ What this means: all three check a call against a rule. Joltrin's rule is about 
 - Policy engines are mature, reviewed and widely deployed. Joltrin is not.
 - The verification barrier, including the Kubernetes gate, has no signed evidence, no action-bound approvals, no expiry, no replay protection and no revocation. A commit token is its whole trust boundary. Those controls exist in Private Intent, not yet in the gate.
 - Private Intent keeps used nonces and approvals in memory, can record receipts in a Merkle log (`translog`) but does not by default, and a host that can edit its vault and engine can change policy.
-- The Kubernetes gate is a single replica with in-memory state.
+- The Kubernetes gate is a single replica. Its state can be kept in a file with `--state-file`, which is one local file and not a replicated store.
 - Enforcement is only as complete as the places you route through it.
 
 ## Where it may be worth using

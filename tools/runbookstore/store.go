@@ -130,6 +130,22 @@ func (s *Store) TraceFor(traceID string) *verify.Trace {
 	return tr
 }
 
+// DropTrace forgets the Trace for traceID, so the next TraceFor starts empty.
+func (s *Store) DropTrace(traceID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.traces[traceID]; !ok {
+		return
+	}
+	delete(s.traces, traceID)
+	for i, id := range s.traceOrder {
+		if id == traceID {
+			s.traceOrder = append(s.traceOrder[:i], s.traceOrder[i+1:]...)
+			break
+		}
+	}
+}
+
 // LookupTrace returns the Trace for traceID if one exists. Unlike TraceFor it
 // never creates one, so a read-only check cannot grow the store or push another
 // trace out of it.

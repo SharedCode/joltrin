@@ -156,3 +156,20 @@ func TestLookupTraceDoesNotCreate(t *testing.T) {
 		t.Errorf("LookupTrace after TraceFor = %v, %v, want the same trace", got, ok)
 	}
 }
+
+func TestDropTraceForgetsOnlyThatTrace(t *testing.T) {
+	s := New()
+	s.TraceFor("a")
+	s.TraceFor("b")
+	s.DropTrace("a")
+	s.DropTrace("missing")
+	if _, ok := s.LookupTrace("a"); ok {
+		t.Error("trace a still held after DropTrace")
+	}
+	if _, ok := s.LookupTrace("b"); !ok {
+		t.Error("trace b was dropped")
+	}
+	if got := s.TraceCount(); got != 1 {
+		t.Errorf("TraceCount = %d, want 1", got)
+	}
+}

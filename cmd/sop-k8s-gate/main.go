@@ -37,6 +37,8 @@ func run(ctx context.Context, args []string, stderr io.Writer) error {
 	certFile := fs.String("tls-cert", "", "TLS certificate file (required)")
 	keyFile := fs.String("tls-key", "", "TLS private key file (required)")
 	tokenFile := fs.String("commit-token-file", "", "file holding the bearer token for POST /commit; without it /commit is disabled")
+	stateFile := fs.String("state-file", "", "file that keeps recorded steps across restarts; without it a restart forgets every recorded step")
+	traceTTL := fs.Duration("trace-ttl", 0, "forget a trace this long after its first recorded step, for example 24h; 0 keeps traces until restart or eviction")
 	warnOnly := fs.Bool("warn-only", false, "allow every request and report what would have been blocked as an admission warning")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -49,10 +51,11 @@ func run(ctx context.Context, args []string, stderr io.Writer) error {
 	case *keyFile == "":
 		return errors.New("--tls-key is required")
 	}
-	gate, err := k8sgate.FromFiles(k8sgate.Files{Runbooks: *runbooks, Policy: *policy, CommitTokenFile: *tokenFile, WarnOnly: *warnOnly, Logger: slog.New(slog.NewJSONHandler(stderr, nil))})
+	gate, err := k8sgate.FromFiles(k8sgate.Files{Runbooks: *runbooks, Policy: *policy, CommitTokenFile: *tokenFile, StateFile: *stateFile, TraceTTL: *traceTTL, WarnOnly: *warnOnly, Logger: slog.New(slog.NewJSONHandler(stderr, nil))})
 	if err != nil {
 		return err
 	}
+	defer gate.Close()
 	reloader, err := k8sgate.NewCertReloader(*certFile, *keyFile)
 	if err != nil {
 		return fmt.Errorf("loading the TLS pair: %w", err)
