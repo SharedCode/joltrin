@@ -13,6 +13,7 @@ func testStatusEnv(t *testing.T) (statusEnv, string) {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // Windows reads this for the home folder
 	return statusEnv{
 		home:     home,
 		cwd:      t.TempDir(),
