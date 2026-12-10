@@ -46,7 +46,7 @@ kubectl -n prod label pvc orders-db-data joltrin.dev/gate=enabled
 kubectl -n prod annotate pvc orders-db-data joltrin.dev/trace-id=run-1
 ```
 
-Flags: `--policy`, `--runbooks` (your own runbook file, same format as the MCP server), `--tls-cert`, `--tls-key`, `--commit-token-file`, `--addr`, and `--warn-only`. With `--warn-only` every request is allowed and what would have been blocked comes back as an admission warning, so you can see the effect of a policy before it enforces.
+Flags: `--policy`, `--runbooks` (your own runbook file, same format as the MCP server), `--tls-cert`, `--tls-key`, `--commit-token-file`, `--addr`, `--state-file`, `--trace-ttl`, and `--warn-only`. With `--warn-only` every request is allowed and what would have been blocked comes back as an admission warning, so you can see the effect of a policy before it enforces.
 
 ## Metrics and audit log
 
@@ -89,6 +89,6 @@ A clean run ends with `14 passed, 0 failed`. It was run this way against kind an
 - **Removing the label or the trace id is refused, but only through this webhook.** The webhook also receives `UPDATE` for protected objects and denies any update that removes or changes the `joltrin.dev/gate` label or changes or clears the trace id annotation. That closes the path of patching the label off and then deleting. It does not stop anyone who can edit or delete the `ValidatingWebhookConfiguration` itself, so restrict that with RBAC. Because `UPDATE` now reaches the gate, a protected object cannot be updated while the gate is down.
 - **The trace id is an annotation, so it is only as trustworthy as who can write it.** The gate cannot stop someone who can edit the object from pointing it at a trace that is complete. Use RBAC to limit who can set the annotation.
 - **It covers what the policy lists and what the webhook configuration routes to it.** Only objects with the `joltrin.dev/gate` label reach it, and only for the operations and resources in `webhook.yaml`. Anything else is not gated.
-- **State is in memory and the gate runs as one replica.** A restart empties the recorded steps, so steps have to be recorded again before a protected delete is allowed. Two replicas would each hold their own state.
+- **The gate runs as one replica.** By default state is in memory, so a restart empties the recorded steps and they have to be recorded again before a protected delete is allowed. With `--state-file` each recorded step is appended to that file and synced, and the file is replayed at start. A file that no longer fits the runbook (unknown workflow, a step out of order, damage in the middle) stops the gate from starting. With `--trace-ttl 24h` a trace is forgotten 24 hours after its first recorded step and has to be recorded again. The file must sit on a volume that outlives the pod. Two replicas would each hold their own state, and nothing here rejects a commit that repeats a step.
 - **A denied or allowed admission is not an execution.** The gate does not record `drop_prod_db` when it allows the delete, because another admission webhook or the API server can still refuse it.
 - **If the gate is down, protected deletes fail.** That is `failurePolicy: Fail`, chosen so an outage cannot be used to skip the check. The label selector keeps the effect to protected objects.

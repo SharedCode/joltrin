@@ -13,6 +13,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/sharedcode/joltrin/v5/tools/runbookstore"
 	"github.com/sharedcode/joltrin/v5/verify"
@@ -55,6 +57,14 @@ type Gate struct {
 	warnOnly    bool
 	metrics     *metrics
 	log         *slog.Logger
+	statePath   string
+
+	// state is set by WithStateFile. mu guards it and started.
+	mu      sync.Mutex
+	state   *stateFile
+	ttl     time.Duration
+	started map[string]time.Time
+	now     func() time.Time
 }
 
 // Option configures a Gate.
@@ -87,9 +97,14 @@ func New(store *runbookstore.Store, p Policy, opts ...Option) (*Gate, error) {
 			return nil, fmt.Errorf("k8sgate: rule %d names step %q, which workflow %q does not have", i, r.Step, r.Workflow)
 		}
 	}
-	g := &Gate{store: store, policy: p, metrics: newMetrics()}
+	g := &Gate{store: store, policy: p, metrics: newMetrics(), started: map[string]time.Time{}, now: time.Now}
 	for _, o := range opts {
 		o(g)
+	}
+	if g.statePath != "" {
+		if err := g.openState(); err != nil {
+			return nil, err
+		}
 	}
 	return g, nil
 }
@@ -178,7 +193,7 @@ func (g *Gate) validate(w http.ResponseWriter, r *http.Request) {
 	// A read-only check must not create a trace. A trace the store does not
 	// hold is an empty one, which is what an unrecorded run is.
 	trace, ok := g.store.LookupTrace(traceID)
-	if !ok {
+	if !ok || g.expired(traceID) {
 		trace = verify.NewTrace()
 	}
 	if err := wf.CheckSafety(trace, verify.StepID(rule.Step)); err != nil {
@@ -328,10 +343,27 @@ func (g *Gate) commit(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unknown step "+strconv.Quote(in.Step), http.StatusNotFound)
 		return
 	}
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.expiredLocked(in.TraceID) {
+		g.store.DropTrace(in.TraceID)
+		delete(g.started, in.TraceID)
+	}
 	trace := g.store.TraceFor(in.TraceID)
 	if err := wf.CheckAndCommit(trace, verify.StepID(in.Step)); err != nil {
 		g.metrics.committed("conflict")
 		http.Error(w, err.Error(), http.StatusConflict)
+		return
+	}
+	if _, ok := g.started[in.TraceID]; !ok {
+		g.started[in.TraceID] = g.now()
+	}
+	if err := g.persist(in.Workflow, in.TraceID, in.Step); err != nil {
+		g.metrics.committed("error")
+		if g.log != nil {
+			g.log.Error("could not save the commit to the state file", "error", err)
+		}
+		http.Error(w, "the step is recorded in memory but could not be saved, so it will be lost on restart", http.StatusInternalServerError)
 		return
 	}
 	g.metrics.committed("ok")
@@ -361,8 +393,12 @@ type Files struct {
 	Runbooks        string
 	Policy          string
 	CommitTokenFile string
-	WarnOnly        bool
-	Logger          *slog.Logger
+	// StateFile, when set, keeps recorded steps across restarts. TraceTTL, when
+	// set, forgets a trace that long after its first recorded step.
+	StateFile string
+	TraceTTL  time.Duration
+	WarnOnly  bool
+	Logger    *slog.Logger
 }
 
 // FromFiles builds a Gate from files.
@@ -402,6 +438,9 @@ func FromFiles(f Files) (*Gate, error) {
 			return nil, fmt.Errorf("k8sgate: the commit token file %s is empty", f.CommitTokenFile)
 		}
 		opts = append(opts, WithCommitToken(token))
+	}
+	if f.StateFile != "" {
+		opts = append(opts, WithStateFile(f.StateFile, f.TraceTTL))
 	}
 	if f.WarnOnly {
 		opts = append(opts, WithWarnOnly())
