@@ -292,7 +292,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s Joltrin approved\n", "Cursor")
 		}
 	}
-	fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu.")
+	fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: sop-mcp-server status")
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
 	if !*enforce {
 		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again with --enforce.")

@@ -1,0 +1,190 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+// status answers one question after setup: is Joltrin on? It only reads files,
+// starts no agent, and needs no network, so it is quick and safe to run often.
+
+type statusEnv struct {
+	home, cwd string
+	getenv    func(string) string
+	hooksDir  func() (string, error)
+}
+
+func realStatusEnv() (statusEnv, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return statusEnv{}, err
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return statusEnv{}, err
+	}
+	return statusEnv{home: home, cwd: cwd, getenv: os.Getenv, hooksDir: func() (string, error) {
+		b, err := exec.Command("git", "rev-parse", "--git-path", "hooks").Output()
+		if err != nil {
+			return "", err
+		}
+		return strings.TrimSpace(string(b)), nil
+	}}, nil
+}
+
+func readJSON(path string) map[string]any {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	var m map[string]any
+	if json.Unmarshal(b, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+// serverCommand returns the command registered under key.joltrin in a JSON
+// config, or "" if there is none.
+func serverCommand(cfg map[string]any, key string) string {
+	servers, _ := cfg[key].(map[string]any)
+	entry, _ := servers["joltrin"].(map[string]any)
+	cmd, _ := entry["command"].(string)
+	return cmd
+}
+
+// codexCommand returns the command in the [mcp_servers.joltrin] table of a
+// Codex config.toml, or "" if there is none. It reads only that table.
+func codexCommand(toml string) string {
+	in := false
+	for _, l := range strings.Split(toml, "\n") {
+		l = strings.TrimSpace(l)
+		if strings.HasPrefix(l, "[") {
+			in = l == "[mcp_servers.joltrin]"
+			continue
+		}
+		if !in {
+			continue
+		}
+		if k, v, ok := strings.Cut(l, "="); ok && strings.TrimSpace(k) == "command" {
+			return strings.Trim(strings.TrimSpace(v), `"'`)
+		}
+	}
+	return ""
+}
+
+// registration describes one agent's entry for the status report.
+func registration(cmd string) (string, bool) {
+	if cmd == "" {
+		return "no", false
+	}
+	if _, err := os.Stat(cmd); err != nil {
+		return "registered, but " + cmd + " is missing. Run setup again", false
+	}
+	return "yes (" + cmd + ")", true
+}
+
+func runStatus(args []string, out, errw io.Writer) int {
+	if len(args) > 0 {
+		fmt.Fprintln(errw, "usage: sop-mcp-server status")
+		return 2
+	}
+	env, err := realStatusEnv()
+	if err != nil {
+		fmt.Fprintln(errw, "status:", err)
+		return 1
+	}
+	return writeStatus(env, out)
+}
+
+func writeStatus(env statusEnv, out io.Writer) int {
+	on := 0
+	line := func(name, msg string, ok bool) {
+		if ok {
+			on++
+		}
+		fmt.Fprintf(out, "  %-18s %s\n", name, msg)
+	}
+
+	fmt.Fprintln(out, "Agents that can call Joltrin:")
+	msg, ok := registration(serverCommand(readJSON(filepath.Join(env.home, ".claude.json")), "mcpServers"))
+	line("Claude Code", msg, ok)
+
+	codex, _ := os.ReadFile(filepath.Join(env.home, ".codex", "config.toml"))
+	msg, ok = registration(codexCommand(string(codex)))
+	line("Codex", msg, ok)
+	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".gemini", "settings.json")), "mcpServers"))
+	line("Gemini CLI", msg, ok)
+	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".cursor", "mcp.json")), "mcpServers"))
+	line("Cursor", msg, ok)
+	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.cwd, ".vscode", "mcp.json")), "servers"))
+	if ok {
+		msg += " in this folder"
+	} else if msg == "no" {
+		msg = "not in this folder's .vscode/mcp.json (your VS Code user profile is not checked)"
+	}
+	line("VS Code", msg, ok)
+
+	fmt.Fprintln(out, "\nGuards:")
+	guard := func(name, msg string) { fmt.Fprintf(out, "  %-18s %s\n", name, msg) }
+	settings := readJSON(filepath.Join(env.home, ".claude", "settings.json"))
+	hooks, _ := settings["hooks"].(map[string]any)
+	cmdOf := func(event string) (string, bool) {
+		entries, _ := hooks[event].([]any)
+		for _, e := range entries {
+			if !isJoltrinHookEntry(e) {
+				continue
+			}
+			m, _ := e.(map[string]any)
+			hs, _ := m["hooks"].([]any)
+			for _, h := range hs {
+				hm, _ := h.(map[string]any)
+				if c, _ := hm["command"].(string); strings.Contains(c, "sop-mcp-server") {
+					return c, true
+				}
+			}
+		}
+		return "", false
+	}
+	pre, preOn := cmdOf("PreToolUse")
+	_, stopOn := cmdOf("Stop")
+	switch {
+	case preOn && stopOn && strings.Contains(pre, " --enforce"):
+		guard("Claude Code hooks", "on, refusing risky Bash commands")
+	case preOn && stopOn:
+		guard("Claude Code hooks", "on, warning about risky Bash commands (setup --enforce to refuse them)")
+	case preOn || stopOn:
+		guard("Claude Code hooks", "only partly installed. Run setup again")
+	default:
+		guard("Claude Code hooks", "off. Run setup")
+	}
+	if dir, err := env.hooksDir(); err != nil {
+		guard("git pre-commit", "not a git repository here")
+	} else if b, err := os.ReadFile(filepath.Join(dir, "pre-commit")); err == nil && strings.Contains(string(b), preCommitMarker) {
+		guard("git pre-commit", "on in this repo (testguard)")
+	} else {
+		guard("git pre-commit", "off in this repo. Run: sop-mcp-server testguard --install-hook")
+	}
+
+	fmt.Fprintln(out, "\nRunbooks:")
+	if path := env.getenv("SOP_RUNBOOKS"); path == "" {
+		fmt.Fprintln(out, "  built-in db-maintenance example (set SOP_RUNBOOKS or setup --runbooks FILE for your own)")
+	} else if _, names, err := loadRunbooks(path); err != nil {
+		fmt.Fprintf(out, "  %s does not load: %v\n", path, err)
+	} else {
+		fmt.Fprintf(out, "  %s (%d: %s)\n", path, len(names), strings.Join(names, ", "))
+	}
+
+	fmt.Fprintln(out)
+	if on == 0 {
+		fmt.Fprintln(out, "Joltrin is not set up. Run: sop-mcp-server setup")
+		return 1
+	}
+	fmt.Fprintf(out, "Joltrin is registered with %d agent(s). To see it block something, run: sop-mcp-server demo\n", on)
+	return 0
+}

@@ -34,6 +34,7 @@ Usage:
                                        seal a secret as ASCII-armored OpenPGP so an agent carries ciphertext, not the secret (run "pgp help")
   sop-mcp-server testguard [--json] [--base REF | --staged]
                                        flag a diff that deletes, skips or loosens tests instead of fixing the code (exit 1)
+  sop-mcp-server status                show which agents and guards are on here (reads files only)
   sop-mcp-server demo [--json]         watch the barrier block a database drop until a backup is validated
   sop-mcp-server version               print the version
   sop-mcp-server help                  print this text
@@ -110,6 +111,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return runTestguard(args[1:], os.Stdin, out, errw), false
 	case "report":
 		return runReport(args[1:], out, errw), false
+	case "status":
+		return runStatus(args[1:], out, errw), false
 	case "demo":
 		return runDemoArgs(args[1:], out, errw), false
 	}
