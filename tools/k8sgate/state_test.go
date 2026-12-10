@@ -7,18 +7,25 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/sharedcode/joltrin/v5/tools/runbookstore"
 )
 
 var delReview = review("DELETE", "", "persistentvolumeclaims", map[string]string{"joltrin.dev/trace-id": "t1"})
 
 func stateGate(t *testing.T, path string, ttl time.Duration, now func() time.Time) *Gate {
 	t.Helper()
+	g, _ := stateGateStore(t, path, ttl, now)
+	return g
+}
+
+func stateGateStore(t *testing.T, path string, ttl time.Duration, now func() time.Time) (*Gate, *runbookstore.Store) {
+	t.Helper()
 	opts := []Option{WithCommitToken("s3cret"), WithStateFile(path, ttl)}
 	if now != nil {
 		opts = append(opts, func(g *Gate) { g.now = now })
 	}
-	g, _ := newGate(t, opts...)
-	return g
+	return newGate(t, opts...)
 }
 
 func newGateErr(t *testing.T, opts ...Option) error {
@@ -87,10 +94,13 @@ func TestExpiredRecordsAreNotReplayedAndFileIsCompacted(t *testing.T) {
 	commit(t, g1, "s3cret", "db-maintenance", "t1", "validate_backup")
 	g1.Close()
 
-	g2 := stateGate(t, path, time.Hour, func() time.Time { return clock.Add(2 * time.Hour) })
+	g2, store2 := stateGateStore(t, path, time.Hour, func() time.Time { return clock.Add(2 * time.Hour) })
 	defer g2.Close()
 	if v := validate(t, g2, delReview); v.Allowed {
 		t.Fatal("an expired record was replayed")
+	}
+	if n := store2.TraceCount(); n != 0 {
+		t.Errorf("an expired trace was loaded into the store: TraceCount = %d, want 0", n)
 	}
 	raw, _ := os.ReadFile(path)
 	if len(raw) != 0 {
