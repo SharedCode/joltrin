@@ -635,3 +635,15 @@ diff --git a/Tests/AppTests/StoreTests.swift b/Tests/AppTests/StoreTests.swift
 		t.Fatalf("adding a Swift test should pass, got %s", kinds(got))
 	}
 }
+
+func TestTestguardStillTreatsHashLinesAsCommentsExceptSwiftMacros(t *testing.T) {
+	d := `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -4,2 +4,0 @@
+-#expecting a 200 here
+-#require a token first
+`
+	if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+		t.Fatalf("hash comments must not count as assertions, got %s", kinds(got))
+	}
+}
