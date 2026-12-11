@@ -656,6 +656,12 @@ func TestTestguardListsTestFilesMovedBehindAGPUBuildTag(t *testing.T) {
 +//go:build gpu
 +
 `},
+		{"legacy build tag form", `--- a/kernel/kernel_test.go
++++ b/kernel/kernel_test.go
+@@ -1,0 +1,2 @@
++// +build cuda
++
+`},
 	}
 	for _, c := range cases {
 		got := analyzeDiff(strings.NewReader(fx(c.diff)))
