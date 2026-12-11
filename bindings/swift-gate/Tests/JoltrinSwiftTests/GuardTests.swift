@@ -146,6 +146,39 @@ final class ActionGuardTests: XCTestCase {
         }
     }
 
+    func testTwoStoresOnTheSameFileAcceptANonceOnce() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nonces-\(UUID().uuidString)/nonces.txt")
+        let a = try FileNonceStore(url: url)
+        let b = try FileNonceStore(url: url)
+        let accepted = await withTaskGroup(of: Bool.self) { group -> Int in
+            for i in 0..<40 {
+                group.addTask { (try? await (i % 2 == 0 ? a : b).insert("same")) ?? false }
+            }
+            var n = 0
+            for await ok in group where ok { n += 1 }
+            return n
+        }
+        XCTAssertEqual(accepted, 1)
+    }
+
+    func testTwoStoresDoNotLoseEachOthersNonces() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nonces-\(UUID().uuidString)/nonces.txt")
+        let a = try FileNonceStore(url: url)
+        let b = try FileNonceStore(url: url)
+        await withTaskGroup(of: Void.self) { group in
+            for i in 0..<40 {
+                group.addTask { _ = try? await (i % 2 == 0 ? a : b).insert("n\(i)") }
+            }
+        }
+        let fresh = try FileNonceStore(url: url)
+        for i in 0..<40 {
+            let again = try await fresh.insert("n\(i)")
+            XCTAssertFalse(again, "n\(i) was lost")
+        }
+    }
+
     func testNonceFileSurvivesARestart() async throws {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("nonces-\(UUID().uuidString)/nonces.txt")

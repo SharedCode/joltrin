@@ -46,23 +46,31 @@ public actor InMemoryNonceStore: NonceStore {
     public func insert(_ nonce: String) async throws -> Bool { seen.insert(nonce).inserted }
 }
 
+/// Keeps used nonces in a file. The check and the write happen under an exclusive file lock, so two
+/// app processes, such as two App Intent runs, cannot both accept the same nonce, and neither can
+/// lose the other's entry.
 public actor FileNonceStore: NonceStore {
     private let url: URL
-    private var seen: Set<String>
 
     public init(url: URL) throws {
         self.url = url
-        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        self.seen = Set(text.split(separator: "\n").map(String.init))
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     }
 
     public func insert(_ nonce: String) async throws -> Bool {
-        guard seen.insert(nonce).inserted else { return false }
-        var text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        text += nonce + "\n"
-        try text.write(to: url, atomically: true, encoding: .utf8)
+        let fd = open(url.path, O_RDWR | O_CREAT | O_APPEND, 0o600)
+        guard fd >= 0 else { throw CocoaError(.fileWriteUnknown) }
+        defer { close(fd) }
+        guard flock(fd, LOCK_EX) == 0 else { throw CocoaError(.fileWriteUnknown) }
+        defer { flock(fd, LOCK_UN) }
+
+        let existing = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        if existing.split(separator: "\n").contains(where: { $0 == nonce }) { return false }
+        let line = Array((nonce + "\n").utf8)
+        let written = line.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+        guard written == line.count else { throw CocoaError(.fileWriteUnknown) }
+        fsync(fd)
         return true
     }
 }
