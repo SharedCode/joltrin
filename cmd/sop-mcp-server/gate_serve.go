@@ -2,7 +2,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -34,24 +36,51 @@ so two callers cannot record the same step twice.
 
 type gateServer struct {
 	file, workflow, dir, token string
+	stepNames                  map[string]string
 	mu                         sync.Mutex
 }
 
 // check asks the same code path as the gate command. It returns the HTTP status and the JSON body.
 func (g *gateServer) check(session, step string) (int, []byte) {
+	if !gateSessionRE.MatchString(session) {
+		return http.StatusBadRequest, jsonError("session must be 1 to 128 letters, digits, dots, dashes or underscores, and start with a letter or digit")
+	}
+	// The caller's text never reaches a file path or the argument list. The step is replaced by the
+	// runbook's own spelling of it, and the session by a hash, which is the name its state file gets.
+	known, ok := g.stepNames[step]
+	if !ok {
+		return http.StatusBadRequest, jsonError(fmt.Sprintf("unknown step %q in %q", step, g.workflow))
+	}
+	sum := sha256.Sum256([]byte(session))
+	key := "s" + hex.EncodeToString(sum[:16])
+
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	var out, errb bytes.Buffer
-	code := runGate([]string{"--json", "--state-dir", g.dir, g.file, g.workflow, session, step}, &out, &errb)
+	code := runGate([]string{"--json", "--state-dir", g.dir, g.file, g.workflow, key, known}, &out, &errb)
 	switch {
 	case code == 0:
-		return http.StatusOK, out.Bytes()
+		return http.StatusOK, withSession(out.Bytes(), session)
 	case code == 1 && out.Len() > 0:
-		return http.StatusForbidden, out.Bytes()
+		return http.StatusForbidden, withSession(out.Bytes(), session)
 	case code == 2:
 		return http.StatusBadRequest, jsonError(strings.TrimSpace(errb.String()))
 	}
 	return http.StatusInternalServerError, jsonError(strings.TrimSpace(errb.String()))
+}
+
+// withSession puts the caller's own session name back in the answer.
+func withSession(body []byte, session string) []byte {
+	var m map[string]any
+	if json.Unmarshal(body, &m) != nil {
+		return body
+	}
+	m["session"] = session
+	b, err := json.MarshalIndent(m, "", "  ")
+	if err != nil {
+		return body
+	}
+	return b
 }
 
 func jsonError(msg string) []byte {
@@ -185,9 +214,14 @@ func runGateServe(args []string, out, errw io.Writer) int {
 		fmt.Fprintln(errw, "gate-serve:", err)
 		return 1
 	}
-	if _, ok := store.Workflow(g.workflow); !ok {
+	wf, ok := store.Workflow(g.workflow)
+	if !ok {
 		fmt.Fprintf(errw, "gate-serve: no workflow %q in %s. It has: %s\n", g.workflow, g.file, strings.Join(names, ", "))
 		return 2
+	}
+	g.stepNames = make(map[string]string, len(wf.Steps))
+	for id := range wf.Steps {
+		g.stepNames[string(id)] = string(id)
 	}
 	srv := &http.Server{
 		Addr:              addr,

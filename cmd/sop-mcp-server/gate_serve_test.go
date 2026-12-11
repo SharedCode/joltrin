@@ -25,7 +25,7 @@ func newServeTest(t *testing.T, token string) (*httptest.Server, *gateServer) {
 	if err := os.WriteFile(rb, []byte(serveRunbook), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	g := &gateServer{file: rb, workflow: "infra", dir: filepath.Join(d, "state"), token: token}
+	g := &gateServer{file: rb, workflow: "infra", dir: filepath.Join(d, "state"), token: token, stepNames: map[string]string{"plan": "plan", "apply": "apply"}}
 	srv := httptest.NewServer(g.handler())
 	t.Cleanup(srv.Close)
 	return srv, g
@@ -177,5 +177,23 @@ func TestDispatchKnowsGateServe(t *testing.T) {
 	var o, e bytes.Buffer
 	if code, serve := dispatch([]string{"gate-serve", "--help"}, &o, &e); code != 0 || serve || !strings.Contains(o.String(), "usage: sop-mcp-server gate-serve") {
 		t.Fatalf("code=%d serve=%v out=%q", code, serve, o.String())
+	}
+}
+
+func TestGateServeEchoesTheCallersSessionAndKeepsStateFilesInsideTheFolder(t *testing.T) {
+	srv, g := newServeTest(t, "")
+	_, out := post(t, srv.URL+"/v1/check", `{"session":"my.session-1","step":"plan"}`, "", nil)
+	if out["session"] != "my.session-1" {
+		t.Fatalf("want the caller's session echoed, got %v", out["session"])
+	}
+	entries, err := os.ReadDir(g.dir)
+	if err != nil || len(entries) != 1 || strings.Contains(entries[0].Name(), "my.session") {
+		t.Fatalf("want one hashed state file in %s, got %v %v", g.dir, entries, err)
+	}
+	for _, bad := range []string{"../escape", "a/b", ".hidden", ""} {
+		body, _ := json.Marshal(map[string]string{"session": bad, "step": "plan"})
+		if code, _ := post(t, srv.URL+"/v1/check", string(body), "", nil); code != http.StatusBadRequest {
+			t.Errorf("session %q: want 400, got %d", bad, code)
+		}
 	}
 }
