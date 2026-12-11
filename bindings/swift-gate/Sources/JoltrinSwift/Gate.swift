@@ -138,6 +138,9 @@ public struct Gate: Sendable {
                         continuation.resume(throwing: GateError.binaryNotFound("\(error.localizedDescription)"))
                         return
                     }
+                    // Close our copy of the write ends, so end of file arrives when the child exits.
+                    try? outPipe.fileHandleForWriting.close()
+                    try? errPipe.fileHandleForWriting.close()
                     // Read both pipes at once. Reading one to the end first could block forever
                     // if the other filled its buffer.
                     let errBox = DataBox()
