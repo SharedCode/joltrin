@@ -165,3 +165,12 @@ def test_an_unexpected_exit_code_is_an_error_even_with_output():
 
 def test_blocked_exit_code_with_json_is_a_decision():
     assert not Gate("/r.json", "w", runner=lambda a: Result(BLOCKED, "", 1)).check("s", "apply").allowed
+
+
+def test_values_that_look_like_flags_never_reach_the_binary():
+    calls = []
+    gate = Gate("/r.json", "w", runner=lambda a: (calls.append(a), Result(ALLOWED, "", 0))[1])
+    for session, step in [("s1", "--reset"), ("s1", "--json"), ("--reset", "plan"), ("../x", "plan"), ("a b", "plan"), ("s1", "")]:
+        with pytest.raises(GateError):
+            gate.check(session, step)
+    assert calls == []

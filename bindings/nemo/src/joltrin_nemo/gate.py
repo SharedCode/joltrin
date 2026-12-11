@@ -5,11 +5,16 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from typing import Callable, Optional, Sequence
 
 BIN_ENV = "JOLTRIN_BIN"
+
+# The gate reads any "--json" or "--reset" in its arguments as a flag, so a value that starts with a dash
+# could change what a call does. Session names are limited the same way the gate limits them.
+_SESSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 
 
 class GateError(RuntimeError):
@@ -42,6 +47,13 @@ class Result:
 
 
 Runner = Callable[[Sequence[str]], Result]
+
+
+def _validate(session: str, step: str) -> None:
+    if not _SESSION.match(session):
+        raise GateError(f"session {session!r} must be 1 to 128 letters, digits, dots, dashes or underscores, and start with a letter or digit")
+    if not step or step.startswith("-"):
+        raise GateError(f"step {step!r} must not be empty or start with a dash")
 
 
 def parse_decision(text: str) -> Decision:
@@ -100,6 +112,7 @@ class Gate:
         return ["--state-dir", self.state_dir] if self.state_dir else []
 
     def check(self, session: str, step: str) -> Decision:
+        _validate(session, step)
         out = self._run(["gate", "--json", *self._state_args(), self.runbooks, self.workflow, session, step])
         # The gate exits 0 when allowed and 1 when blocked, and prints the decision as JSON in both
         # cases. Any other exit code is a failure, even if something was printed.
@@ -111,6 +124,7 @@ class Gate:
         return await asyncio.to_thread(self.check, session, step)
 
     def reset(self, session: str) -> None:
+        _validate(session, "x")
         out = self._run(["gate", "--reset", *self._state_args(), self.runbooks, self.workflow, session])
         if out.returncode != 0:
             raise GateError(self._failure(out))

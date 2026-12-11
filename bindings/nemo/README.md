@@ -55,7 +55,7 @@ Your app sets `joltrin_session` and `joltrin_step` as context variables. A block
 
 ## What is verified
 
-- 17 tests pass with `nemoguardrails` 0.25.0 on Python 3.12: guard behavior with a fake gate, the same checks against a real `sop-mcp-server`, and NeMo rails driven by NeMo's own `TestChat` fake model. In that run a plain NeMo config passed `apply` to the model with no plan first, and with the Joltrin rail it was refused and the model was not called. That is a demonstration on one scripted conversation, not a benchmark, and it says nothing about NeMo's content or safety rails.
+- 18 tests pass with `nemoguardrails` 0.25.0 on Python 3.12: guard behavior with a fake gate, the same checks against a real `sop-mcp-server`, and NeMo rails driven by NeMo's own `TestChat` fake model. In that run a plain NeMo config passed `apply` to the model with no plan first, and with the Joltrin rail it was refused and the model was not called. That is a demonstration on one scripted conversation, not a benchmark, and it says nothing about NeMo's content or safety rails.
 - Not tested: a real model, NVIDIA NIM or Nemotron, a GPU, NeMo Agent Toolkit.
 
 ## Limits
