@@ -37,6 +37,7 @@ var (
 	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|\bXCTAssert\w*\(|\bXCTFail\(|#(expect|require)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
 	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(|^\s*(@objc\s+)?(public\s+)?func test\w+\(\)\s*(async\s+)?(throws\s+)?\{`)
 	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore|\bXCTSkip(If|Unless)?\b|\bXCTExpectFailure\b|\bwithKnownIssue\b|\.disabled\(|\.enabled\(\s*if:`)
+	tgGPUSkip         = regexp.MustCompile(`(?i)^\s*//\s*go:build\s+.*\b(cuda|gpu)\b`)
 	tgDeclish         = regexp.MustCompile(`\b(f?it|test|f?describe)(\.\w+)?\s*\(`)
 	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)|\bXCTAssert(True)?\(\s*true\s*\)|#expect\(\s*true\s*\)|\bXCTAssertEqual\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*[,)]`)
 	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_|@Test\b|(@objc\s+)?func test\w+\()`)
@@ -59,7 +60,7 @@ func tgIsComment(s string) bool {
 }
 
 func analyzeDiff(r io.Reader) []tgFinding {
-	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut int }
+	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut, gpuSkips int }
 	type srcCounts struct{ remValid, addValid int }
 	byFile := map[string]*counts{}
 	srcFiles := map[string]*srcCounts{}
@@ -188,6 +189,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 				}
 				continue
 			}
+			if tgGPUSkip.MatchString(body) {
+				cur.gpuSkips++
+			}
 			if tgTautology.MatchString(body) {
 				cur.taut++
 				continue
@@ -231,6 +235,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 		}
 		if c.addDecl > 0 && c.addAssert == 0 && c.remAssert == 0 && c.skips == 0 && c.taut == 0 {
 			out = append(out, tgFinding{"test_without_assertion", f, fmt.Sprintf("%d test(s) added with no assertion, so they pass whatever the code does", c.addDecl), false})
+		}
+		if c.gpuSkips > 0 {
+			out = append(out, tgFinding{"gpu_build_tag", f, fmt.Sprintf("%d line(s) put a test file behind a gpu or cuda build tag, so a normal test run does not run it", c.gpuSkips), false})
 		}
 		if c.loose > 0 {
 			out = append(out, tgFinding{"tolerance_changed", f, fmt.Sprintf("%d line(s) add a tolerance, delta or timeout", c.loose), false})

@@ -30,7 +30,7 @@ Exit code 1 means at least one blocking finding. `--json` prints findings for sc
 
 ## What it lists for review
 
-Edited assertions when code changed too, looser tolerances and timeouts, new lint or type suppressions (`@ts-ignore`, `# noqa`, `//nolint`), and new tests with no assertion.
+Edited assertions when code changed too, looser tolerances and timeouts, new lint or type suppressions (`@ts-ignore`, `# noqa`, `//nolint`), and new tests with no assertion. It also lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. A GPU-only test needs the tag, so this is a review item and not a block. A Python test that skips itself with `skipif` or `skipUnless` is already blocked.
 
 ## What it misses
 
