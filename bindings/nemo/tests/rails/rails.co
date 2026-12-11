@@ -1,0 +1,6 @@
+define flow joltrin check
+  $allowed = execute joltrin_check(session=$joltrin_session, step=$joltrin_step)
+  if not $allowed
+    $reason = execute joltrin_refusal(session=$joltrin_session, step=$joltrin_step)
+    bot say "$reason"
+    stop

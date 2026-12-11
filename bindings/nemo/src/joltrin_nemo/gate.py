@@ -1,0 +1,119 @@
+"""Ask `sop-mcp-server gate` whether a step may run. Mirrors the Rust joltrin-gate crate."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import subprocess
+from dataclasses import dataclass
+from typing import Callable, Optional, Sequence
+
+BIN_ENV = "JOLTRIN_BIN"
+
+
+class GateError(RuntimeError):
+    """The gate could not answer. This is not the same as blocked."""
+
+
+@dataclass(frozen=True)
+class Decision:
+    allowed: bool
+    reason: str = ""
+    next: str = ""
+    run_first: tuple = ()
+    trace: tuple = ()
+
+    def as_dict(self) -> dict:
+        return {
+            "allowed": self.allowed,
+            "reason": self.reason,
+            "next": self.next,
+            "run_first": list(self.run_first),
+            "trace": list(self.trace),
+        }
+
+
+@dataclass(frozen=True)
+class Result:
+    stdout: str
+    stderr: str
+    returncode: int
+
+
+Runner = Callable[[Sequence[str]], Result]
+
+
+def parse_decision(text: str) -> Decision:
+    try:
+        wire = json.loads(text)
+        kind = wire["decision"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise GateError(f"unexpected gate output: {exc}") from exc
+    trace = tuple(wire.get("trace") or ())
+    if kind == "allowed":
+        return Decision(True, trace=trace)
+    if kind == "blocked":
+        return Decision(
+            False,
+            reason=wire.get("reason", ""),
+            next=wire.get("next", ""),
+            run_first=tuple(wire.get("run_first") or ()),
+            trace=trace,
+        )
+    raise GateError(f"unknown decision {kind!r}")
+
+
+def _process_runner(binary: Optional[str]) -> Runner:
+    def run(args: Sequence[str]) -> Result:
+        exe = binary or os.environ.get(BIN_ENV) or "sop-mcp-server"
+        try:
+            done = subprocess.run([exe, *args], capture_output=True, text=True, check=False)
+        except OSError as exc:
+            raise GateError(
+                f"could not start {exe} ({exc}). Install sop-mcp-server or set {BIN_ENV} to its path"
+            ) from exc
+        return Result(done.stdout, done.stderr, done.returncode)
+
+    return run
+
+
+class Gate:
+    """One runbook file and one workflow. The gate remembers allowed steps per session."""
+
+    def __init__(
+        self,
+        runbooks: str,
+        workflow: str,
+        state_dir: Optional[str] = None,
+        binary: Optional[str] = None,
+        runner: Optional[Runner] = None,
+    ) -> None:
+        self.runbooks = str(runbooks)
+        self.workflow = workflow
+        self.state_dir = str(state_dir) if state_dir else None
+        self._run = runner or _process_runner(binary)
+
+    def _state_args(self) -> list:
+        return ["--state-dir", self.state_dir] if self.state_dir else []
+
+    def check(self, session: str, step: str) -> Decision:
+        out = self._run(["gate", "--json", *self._state_args(), self.runbooks, self.workflow, session, step])
+        if out.stdout.strip():
+            return parse_decision(out.stdout)
+        raise GateError(self._failure(out))
+
+    async def check_async(self, session: str, step: str) -> Decision:
+        return await asyncio.to_thread(self.check, session, step)
+
+    def reset(self, session: str) -> None:
+        out = self._run(["gate", "--reset", *self._state_args(), self.runbooks, self.workflow, session])
+        if out.returncode != 0:
+            raise GateError(self._failure(out))
+
+    @staticmethod
+    def _failure(out: Result) -> str:
+        text = out.stderr.strip()
+        if out.returncode == 2:
+            return f"gate rejected the request: {text}"
+        return f"gate failed: {text or 'exit status ' + str(out.returncode)}"
