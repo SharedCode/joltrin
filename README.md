@@ -80,7 +80,7 @@ go run github.com/sharedcode/joltrin/v5/examples/agent_team@latest       # Jira,
 go run github.com/sharedcode/joltrin/v5/examples/quickstart@latest       # the embedded B-Tree that holds the state
 ```
 
-No clone needed, only Go 1.26.12 or newer. An older Go downloads 1.26.11 on its own. The first run downloads the modules and compiles, which took about 10 seconds on a MacBook Air, and later runs are quick. To read the code, or to run `./scripts/demo.sh --memory`, clone the repo.
+No clone needed, only Go 1.26.12 or newer. An older Go downloads 1.26.12 on its own. The first run downloads the modules and compiles, which took about 10 seconds on a MacBook Air, and later runs are quick. To read the code, or to run `./scripts/demo.sh --memory`, clone the repo.
 
 Or skip the install. These run in your browser with no backend:
 
