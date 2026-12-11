@@ -3,7 +3,7 @@ title = "joltrin gitleaks config"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Baseline exceptions for known-safe test fixtures and generated artifacts"
 paths = [
   '''(^|/)_test\.go$''',
