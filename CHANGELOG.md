@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `sop-mcp-server gate-serve` runs the gate as a small HTTP service for a sidecar container or for Envoy and Istio external authorization. `POST /v1/check` returns 200 or 403 with the steps to run first, and `/ext-authz/` reads two headers and fails closed. It listens on loopback unless you give it a token file, and it handles one request at a time so a step is not recorded twice. `deploy/gate-sidecar` has the Dockerfile and `examples/gate-sidecar/istio-demo.sh` checks it through a real Envoy proxy on kind with Istio 1.24.2. Not tried on an NVIDIA GPU or with Apple's `container` tool. It checks order only and cannot tell who approved a step.
+
 ## v5.16.0
 
 - `testguard` now reads Swift tests. It blocks `XCTSkip`, `XCTSkipIf`, `XCTSkipUnless`, `XCTExpectFailure`, Swift Testing `.disabled(...)`, `.enabled(if:)` and `withKnownIssue`, removed `XCTAssert*` calls and `#expect` or `#require` macros, `XCTAssertTrue(true)` style checks, commented-out test methods, and a `*Tests.swift` file renamed away. Covers XCTest and Swift Testing in SwiftPM `Tests/` folders. Checked with unit tests and a real `git diff` on a Swift sample. Not checked against a full Xcode project.
