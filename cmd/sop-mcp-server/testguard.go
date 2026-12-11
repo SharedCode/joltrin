@@ -33,11 +33,10 @@ type tgFinding struct {
 }
 
 var (
-	tgTestFile = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs)|(Tests?|Spec)\.swift|(^|/)Tests/.+\.swift)$|(^|/)(__tests__|tests?)/`)
-	tgAssert   = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|\bXCTAssert\w*\(|\bXCTFail\(|#(expect|require)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
-	tgDecl     = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(|^\s*(@objc\s+)?(public\s+)?func test\w+\(\)\s*(async\s+)?(throws\s+)?\{`)
-	tgSkip     = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore|\bXCTSkip(If|Unless)?\b|\bXCTExpectFailure\b|\bwithKnownIssue\b|\.disabled\(|\.enabled\(\s*if:`)
-	// Matched against a line whose leading + or - from the diff is already removed, so ^ means the start of the source line.
+	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs)|(Tests?|Spec)\.swift|(^|/)Tests/.+\.swift)$|(^|/)(__tests__|tests?)/`)
+	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|\bXCTAssert\w*\(|\bXCTFail\(|#(expect|require)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
+	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(|^\s*(@objc\s+)?(public\s+)?func test\w+\(\)\s*(async\s+)?(throws\s+)?\{`)
+	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore|\bXCTSkip(If|Unless)?\b|\bXCTExpectFailure\b|\bwithKnownIssue\b|\.disabled\(|\.enabled\(\s*if:`)
 	tgGPUSkip         = regexp.MustCompile(`(?i)^\s*//\s*go:build\s+.*\b(cuda|gpu)\b`)
 	tgDeclish         = regexp.MustCompile(`\b(f?it|test|f?describe)(\.\w+)?\s*\(`)
 	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)|\bXCTAssert(True)?\(\s*true\s*\)|#expect\(\s*true\s*\)|\bXCTAssertEqual\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*[,)]`)
@@ -190,6 +189,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 				}
 				continue
 			}
+			// body already has the diff's leading + removed, so ^ in tgGPUSkip is the start of the source line.
 			if tgGPUSkip.MatchString(body) {
 				cur.gpuSkips++
 			}
