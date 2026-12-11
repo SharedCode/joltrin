@@ -3,7 +3,7 @@ title = "joltrin gitleaks config"
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Baseline exceptions for known-safe test fixtures and generated artifacts"
 paths = [
   '''(^|/)_test\.go$''',
@@ -47,3 +47,12 @@ regexes = [
   '''7f951dda-4ed3-4680-a7ca-43fe172d538d''',
   '''4633458b-17de-408a-b874-0445c86b69e6''',
 ]
+
+# CryptoKit's key type name in JoltrinSwift. The generic-api-key rule reads
+# `key: Curve25519.Signing.PrivateKey` as a value. It is a type, not a secret.
+# Both conditions must hold: a Swift file under bindings/swift-gate and the type name.
+[[allowlists]]
+description = "CryptoKit key type name in JoltrinSwift"
+condition = "AND"
+paths = ['''^bindings/swift-gate/.+\.swift$''']
+regexes = ['''Curve25519\.Signing\.PrivateKey''']
