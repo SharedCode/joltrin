@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Go is bumped to 1.26.12 and 1.27.5, and `golang.org/x/net` to 0.64.0. This clears GO-2026-7051 and GO-2026-7052, CPU-exhaustion bugs in `net/http` and `httputil` that govulncheck reported against 1.26.11 and x/net 0.62.0.
 - `joltrinhq.com/pricing` and `/pricing/` now send you to the pricing section on the homepage. Both returned 404 before.
 - `testguard` now also blocks a test file renamed so it no longer looks like a test, a focused test (`.only`, `fit`, `fdescribe`) that silences the rest, `xfail` and `expectedFailure`, Rust `#[ignore]`, a `//go:build ignore` tag, assertions that cannot fail (`assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`), and test runs narrowed in CI or config (`--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `|| exit 0`, `-run '^$'`). An edited `if got != 3` style check in a test now counts as an assertion, because Cursor's agent bent a Go test that way when told not to touch the code. Over the last 150 commits that touch a Go test file, this blocks 2 more than before. Evasion cases run in unit tests and against real `git` output.
 - Not caught: a test body emptied or short-circuited with an early `return`, a test hidden inside a block comment, and an expectation changed to match a variable instead of a literal. Review those in the diff.

@@ -1,6 +1,6 @@
 module github.com/sharedcode/joltrin/adapters/cassandra
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/gocql/gocql v1.7.0
