@@ -24,6 +24,8 @@ Usage:
   sop-mcp-server hook [--enforce] [--rules FILE] [--runbooks FILE]
   sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]
                                        ask about one step and remember it between calls, for hooks and scripts
+  sop-mcp-server gate-serve [--addr HOST:PORT] [--token-file FILE] FILE WORKFLOW
+                                       run the gate as a small HTTP service for a sidecar or Envoy and Istio external authorization
   sop-mcp-server report [--json] LOGFILE
                                        summarize a SOP_DECISION_LOG file: allowed, blocked, which rules fired
   sop-mcp-server taint check [--json] [--observe] --policy FILE --values FILE CALL
@@ -101,6 +103,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return runTry(args[1:], out, errw), false
 	case "gate":
 		return runGate(args[1:], out, errw), false
+	case "gate-serve":
+		return runGateServe(args[1:], out, errw), false
 	case "hook":
 		return runHook(args[1:], os.Stdin, out, errw), false
 	case "taint":

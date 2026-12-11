@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: joltrin-system}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: joltrin-runbooks, namespace: joltrin-system}
+data:
+  runbooks.json: |
+    {"workflows":{"default":{
+     "steps":[
+      {"id":"plan","establishes":["planned"]},
+      {"id":"apply","requires":["planned"],"establishes":["applied"]}],
+     "safety":[{"name":"no-apply-without-plan","forbidden":"applied","requires":"planned"}]}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: joltrin-gate, namespace: joltrin-system}
+spec:
+  replicas: 1   # one replica: the gate keeps each session's steps in its own files
+  selector: {matchLabels: {app: joltrin-gate}}
+  template:
+    metadata: {labels: {app: joltrin-gate}}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: gate
+          image: joltrin-gate:dev
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 8787}]
+          readinessProbe: {httpGet: {path: /healthz, port: 8787}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 20m, memory: 32Mi}, limits: {memory: 128Mi}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/joltrin}
+            - {name: state, mountPath: /tmp/joltrin-gate}
+      volumes:
+        - name: config
+          projected:
+            sources:
+              - configMap: {name: joltrin-runbooks}
+              - secret: {name: joltrin-gate-token, items: [{key: token, path: token}]}
+        - {name: state, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: joltrin-gate, namespace: joltrin-system}
+spec:
+  selector: {app: joltrin-gate}
+  ports: [{name: http, port: 8787, targetPort: 8787}]
