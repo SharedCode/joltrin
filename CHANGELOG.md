@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `JoltrinSwift`, a Swift package in `bindings/swift-gate`, checks a Joltrin decision before an app action runs. `ActionGuard.perform` refuses a used request, asks for confirmation, asks `sop-mcp-server gate` whether the step may run, runs the action, and returns an Ed25519 receipt. It reuses the Go engine and does not add a second policy engine. A Go test and a Swift test check each other's receipts. `Sources/JoltrinIntentsExample` has two App Intents and an App Shortcuts provider that write a local receipt and deploy nothing. Checked with 23 Swift tests (3 run against a real binary) and the Go check, on macOS with Xcode 26.2. The examples build but have not been run through Siri or Shortcuts. macOS only. It is not a Siri integration and Apple does not endorse it. It is not published as a release package yet, so use it as a path dependency.
+- `testguard` now lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. It is a review item, not a block, since a GPU-only test needs the tag. Python `skipif` and `skipUnless` skips were already blocked. It reads the tag line it sees, so a skip written as a helper or a custom marker is not caught.
 
 ## v5.16.0
 
