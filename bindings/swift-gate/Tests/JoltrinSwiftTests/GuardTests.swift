@@ -44,6 +44,19 @@ final class GateParsingTests: XCTestCase {
         XCTAssertThrowsError(try Gate.parseDecision("not json"))
     }
 
+    func testValuesThatLookLikeFlagsNeverReachTheBinary() async {
+        let calls = Counter()
+        let gate = fakeGate(allowedJSON, calls: calls)
+        for (session, step) in [("s1", "--reset"), ("s1", "--json"), ("--reset", "plan"), ("../x", "plan"), ("a b", "plan"), ("s1", "")] {
+            do {
+                _ = try await gate.check(session: session, step: step)
+                XCTFail("expected \(session) \(step) to be refused")
+            } catch {}
+        }
+        let count = await calls.value
+        XCTAssertEqual(count, 0)
+    }
+
     func testMissingBinaryGivesAClearError() async {
         setenv("JOLTRIN_BIN", "/nonexistent/sop-mcp-server", 1)
         defer { unsetenv("JOLTRIN_BIN") }

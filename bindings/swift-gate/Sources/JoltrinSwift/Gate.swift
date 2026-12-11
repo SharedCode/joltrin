@@ -65,6 +65,7 @@ public struct Gate: Sendable {
     }
 
     public func check(session: String, step: String) async throws -> Decision {
+        try Gate.validate(session: session, step: step)
         let out = try await run(["gate", "--json"] + stateArguments + [runbooks, workflow, session, step])
         if !out.stdout.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return try Gate.parseDecision(out.stdout)
@@ -74,8 +75,21 @@ public struct Gate: Sendable {
 
     /// Forget the steps recorded for a session.
     public func reset(session: String) async throws {
+        try Gate.validate(session: session, step: "x")
         let out = try await run(["gate", "--reset"] + stateArguments + [runbooks, workflow, session])
         if out.status != 0 { throw Gate.failure(out) }
+    }
+
+    /// The gate reads any "--json" or "--reset" among its arguments as a flag, so a value that starts
+    /// with a dash could change what a call does. Sessions follow the gate's own naming rule.
+    static func validate(session: String, step: String) throws {
+        let ok = session.range(of: "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", options: .regularExpression) != nil
+        if !ok {
+            throw GateError.usage("session must be 1 to 128 letters, digits, dots, dashes or underscores, and start with a letter or digit")
+        }
+        if step.isEmpty || step.hasPrefix("-") {
+            throw GateError.usage("step must not be empty or start with a dash")
+        }
     }
 
     var stateArguments: [String] {
