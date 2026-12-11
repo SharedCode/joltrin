@@ -16,12 +16,14 @@ spec:
   template:
     metadata: {labels: {app: web}}
     spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: echo
           image: hashicorp/http-echo:1.0
           args: ["-text=the protected action ran", "-listen=:5678"]
           ports: [{containerPort: 5678}]
-          resources: {requests: {cpu: 20m, memory: 24Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 20m, memory: 24Mi}, limits: {memory: 64Mi}}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -32,11 +34,13 @@ spec:
   template:
     metadata: {labels: {app: client}}
     spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: curl
           image: curlimages/curl:8.11.1
           command: ["sleep", "infinity"]
-          resources: {requests: {cpu: 20m, memory: 24Mi}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 20m, memory: 24Mi}, limits: {memory: 64Mi}}
 ---
 # Every request to web is checked by the gate first. Envoy asks the gate, and a 403 stops it.
 apiVersion: security.istio.io/v1
