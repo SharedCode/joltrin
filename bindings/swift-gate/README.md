@@ -65,4 +65,5 @@ A receipt shows that this app decided and signed. It does not show the outside s
 - macOS only for now. The package starts a process, which iOS does not allow.
 - The gate records a step as allowed when it answers, before the action runs. A failed action still counts as done in the gate's session, so reset the session if you retry.
 - The signing key is a file with owner-only permissions. A real app should keep it in the Keychain.
+- It starts the `sop-mcp-server` binary for every check. That is fine for a person approving actions. For many checks a second, run `sop-mcp-server gate-serve` and call it over HTTP instead (see `examples/gate-sidecar`).
 - It only guards actions you route through it.

@@ -228,3 +228,20 @@ final class ReceiptTests: XCTestCase {
             trace: ["x"], confirmed: true, outcome: "succeeded", issuedAt: "2026-01-01T00:00:00Z")
     }
 }
+
+final class ProcessRunnerTests: XCTestCase {
+    /// A child that writes far more than a pipe buffer to stderr before it writes to stdout must not hang us.
+    func testLargeStderrDoesNotBlockTheRunner() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("fake-bin-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let script = dir.appendingPathComponent("noisy")
+        let body = "#!/bin/sh\nhead -c 300000 /dev/zero | tr '\\0' x >&2\necho '{\"decision\":\"allowed\",\"trace\":[]}'\n"
+        try body.write(to: script, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        setenv("JOLTRIN_BIN", script.path, 1)
+        defer { unsetenv("JOLTRIN_BIN") }
+        let gate = Gate(runbooks: URL(fileURLWithPath: "/r.json"), workflow: "w")
+        let decision = try await gate.check(session: "s", step: "x")
+        XCTAssertEqual(decision, .allowed(trace: []))
+    }
+}

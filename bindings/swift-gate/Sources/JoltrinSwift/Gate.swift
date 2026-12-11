@@ -39,6 +39,10 @@ public struct ProcessResult: Sendable {
     }
 }
 
+private final class DataBox: @unchecked Sendable {
+    var data = Data()
+}
+
 /// Asks `sop-mcp-server gate` whether an agent step may run, given the steps already
 /// allowed in this session. It starts the binary for each question, like the Rust
 /// `joltrin-gate` crate. It checks ordering only. It does not run the step.
@@ -134,8 +138,18 @@ public struct Gate: Sendable {
                         continuation.resume(throwing: GateError.binaryNotFound("\(error.localizedDescription)"))
                         return
                     }
+                    // Read both pipes at once. Reading one to the end first could block forever
+                    // if the other filled its buffer.
+                    let errBox = DataBox()
+                    let errRead = DispatchGroup()
+                    errRead.enter()
+                    DispatchQueue.global().async {
+                        errBox.data = errPipe.fileHandleForReading.readDataToEndOfFile()
+                        errRead.leave()
+                    }
                     let outData = outPipe.fileHandleForReading.readDataToEndOfFile()
-                    let errData = errPipe.fileHandleForReading.readDataToEndOfFile()
+                    errRead.wait()
+                    let errData = errBox.data
                     process.waitUntilExit()
                     // `env` exits 127 when the program is not on PATH.
                     if process.terminationStatus == 127 && outData.isEmpty {
