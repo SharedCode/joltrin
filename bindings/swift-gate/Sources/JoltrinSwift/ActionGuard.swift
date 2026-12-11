@@ -65,8 +65,19 @@ public actor FileNonceStore: NonceStore {
         guard flock(fd, LOCK_EX) == 0 else { throw CocoaError(.fileWriteUnknown) }
         defer { flock(fd, LOCK_UN) }
 
-        let existing = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        if existing.split(separator: "\n").contains(where: { $0 == nonce }) { return false }
+        // Read through the locked descriptor. O_APPEND sends every write to the end of the file
+        // whatever the read offset is, so the check and the append see the same file.
+        var existing = Data()
+        var chunk = [UInt8](repeating: 0, count: 4096)
+        lseek(fd, 0, SEEK_SET)
+        while true {
+            let n = chunk.withUnsafeMutableBytes { read(fd, $0.baseAddress, $0.count) }
+            if n < 0 { throw CocoaError(.fileReadUnknown) }
+            if n == 0 { break }
+            existing.append(contentsOf: chunk[0..<n])
+        }
+        let seen = String(decoding: existing, as: UTF8.self)
+        if seen.split(separator: "\n").contains(where: { $0 == nonce }) { return false }
         let line = Array((nonce + "\n").utf8)
         let written = line.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
         guard written == line.count else { throw CocoaError(.fileWriteUnknown) }
