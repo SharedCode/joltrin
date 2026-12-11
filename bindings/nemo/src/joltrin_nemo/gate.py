@@ -68,7 +68,9 @@ def _process_runner(binary: Optional[str]) -> Runner:
     def run(args: Sequence[str]) -> Result:
         exe = binary or os.environ.get(BIN_ENV) or "sop-mcp-server"
         try:
-            done = subprocess.run([exe, *args], capture_output=True, text=True, check=False)
+            done = subprocess.run(
+                [exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False
+            )
         except OSError as exc:
             raise GateError(
                 f"could not start {exe} ({exc}). Install sop-mcp-server or set {BIN_ENV} to its path"
