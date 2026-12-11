@@ -1,6 +1,6 @@
 module github.com/sharedcode/joltrin/adapters/nats
 
-go 1.26.11
+go 1.26.12
 
 require (
 	github.com/nats-io/nats-server/v2 v2.15.3
