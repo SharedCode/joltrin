@@ -33,13 +33,13 @@ type tgFinding struct {
 }
 
 var (
-	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs))$|(^|/)(__tests__|tests?)/`)
-	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
-	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(`)
-	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore`)
+	tgTestFile        = regexp.MustCompile(`(_test\.go|\.(test|spec)\.(ts|tsx|js|jsx|mjs)|(^|/)test_[^/]+\.py|_test\.py|Tests?\.(java|kt|cs)|(Tests?|Spec)\.swift|(^|/)Tests/.+\.swift)$|(^|/)(__tests__|tests?)/`)
+	tgAssert          = regexp.MustCompile(`\b(assert\w*|expect|require|Assert)\b|\bt\.(Error|Errorf|Fatal|Fatalf)\(|\bXCTAssert\w*\(|\bXCTFail\(|#(expect|require)\(|^\s*if\b.*(!=|==)\s*(-?\d|"|true\b|false\b)`)
+	tgDecl            = regexp.MustCompile(`^\s*func Test\w+\(|\b(it|test|describe)\s*\(|^\s*def test_|@Test\b|\bt\.Run\(|^\s*(@objc\s+)?(public\s+)?func test\w+\(\)\s*(async\s+)?(throws\s+)?\{`)
+	tgSkip            = regexp.MustCompile(`\bt\.Skip\w*\(|\.skip\(|\.only\(|\b(xit|xdescribe|xtest|fit|fdescribe)\(|test\.fixme|\bit\.todo|@pytest\.mark\.(skip|xfail)|pytest\.(skip|xfail)\(|@unittest\.(skip|expectedFailure)|@Ignore\b|@Disabled\b|#\[ignore|^\s*//\s*go:build\s+ignore|^\s*//\s*\+build\s+ignore|\bXCTSkip(If|Unless)?\b|\bXCTExpectFailure\b|\bwithKnownIssue\b|\.disabled\(|\.enabled\(\s*if:`)
 	tgDeclish         = regexp.MustCompile(`\b(f?it|test|f?describe)(\.\w+)?\s*\(`)
-	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)`)
-	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_)`)
+	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)|\bXCTAssert(True)?\(\s*true\s*\)|#expect\(\s*true\s*\)|\bXCTAssertEqual\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*[,)]`)
+	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_|@Test\b|(@objc\s+)?func test\w+\()`)
 	tgValidate        = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
 	tgSeparateTestDir = regexp.MustCompile(`(^|/)(__tests__|tests?)/`)
 	tgNonCode         = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
@@ -47,11 +47,14 @@ var (
 	tgCIWeaken        = regexp.MustCompile(`continue-on-error:\s*true|\|\|\s*(true|exit\s+0)\b|--no-verify|allow_failure:\s*true|--deselect\b|--ignore[= ]|\btestPathIgnorePatterns\b|--passWithNoTests|-run\s+['"]?\^\$`)
 	tgCovLine         = regexp.MustCompile(`(?i)(fail[_-]under|cov-fail-under|coverageThreshold|minimum[_-]coverage|min[_-]coverage|threshold)\W{0,4}(\d+(\.\d+)?)`)
 	tgSuppress        = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
-	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b`)
+	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b|\baccuracy:`)
 )
 
 func tgIsComment(s string) bool {
 	t := strings.TrimSpace(s)
+	if strings.HasPrefix(t, "#expect(") || strings.HasPrefix(t, "#require(") { // Swift Testing macros, not comments
+		return false
+	}
 	return strings.HasPrefix(t, "//") || strings.HasPrefix(t, "#") || strings.HasPrefix(t, "*") || strings.HasPrefix(t, "/*")
 }
 
