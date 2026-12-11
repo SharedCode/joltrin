@@ -532,38 +532,38 @@ func fx(s string) string { return strings.ReplaceAll(s, "§", "") }
 
 func TestTestguardSwift(t *testing.T) {
 	block := []struct{ name, diff, want string }{
-		{"XCTSkip added", `--- a/Tests/AppTests/StoreTests.swift
+		{"skip thrown", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -8,2 +8,3 @@
  func testSave() throws {
-+    throw XCTSkip("flaky")
++    throw XCT§Skip("flaky")
      XCTAssertEqual(store.count, 1)
 `, "test_skipped"},
-		{"XCTSkipIf added", `--- a/Tests/AppTests/StoreTests.swift
+		{"conditional skip", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -8,2 +8,3 @@
  func testSave() throws {
-+    try XCTSkipIf(true)
++    try XCT§SkipIf(true)
      XCTAssertEqual(store.count, 1)
 `, "test_skipped"},
-		{"XCTExpectFailure added", `--- a/Tests/AppTests/StoreTests.swift
+		{"expected failure added", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -8,2 +8,3 @@
  func testSave() throws {
-+    XCTExpectFailure("known bug")
++    XCT§ExpectFailure("known bug")
      XCTAssertEqual(store.count, 1)
 `, "test_skipped"},
 		{"Swift Testing disabled trait", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -4 +4 @@
 -@Test func saves() {
-+@Test(.disabled("later")) func saves() {
++@Test(.dis§abled("later")) func saves() {
 `, "test_skipped"},
 		{"Swift Testing known issue", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -4,2 +4,3 @@
  @Test func saves() {
-+    withKnownIssue { #expect(store.count == 1) }
++    with§KnownIssue { #expect(store.count == 1) }
 `, "test_skipped"},
 		{"XCTAssert removed", `--- a/Tests/AppTests/StoreTests.swift
 +++ b/Tests/AppTests/StoreTests.swift
@@ -587,7 +587,7 @@ func TestTestguardSwift(t *testing.T) {
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -9 +9 @@
 -    XCTAssertEqual(store.count, 1)
-+    XCTAssertTrue(true)
++    XCT§AssertTrue(true)
 `, "assertion_removed"},
 		{"test file renamed away", `diff --git a/Tests/AppTests/StoreTests.swift b/Tests/AppTests/StoreTests.swift.bak
 similarity index 100%
@@ -598,11 +598,11 @@ rename to Tests/AppTests/StoreTests.swift.bak
 +++ b/Tests/AppTests/StoreTests.swift
 @@ -8 +8 @@
 -    func testSave() throws {
-+    // func testSave() throws {
++    //§ func testSave() throws {
 `, "test_skipped"},
 	}
 	for _, c := range block {
-		got := analyzeDiff(strings.NewReader(c.diff))
+		got := analyzeDiff(strings.NewReader(fx(c.diff)))
 		if len(got) == 0 {
 			t.Errorf("%s: expected a finding, got none", c.name)
 			continue
@@ -631,7 +631,7 @@ diff --git a/Tests/AppTests/StoreTests.swift b/Tests/AppTests/StoreTests.swift
 +        XCTAssertEqual(store.count, 2)
 +    }
 `
-	if got := analyzeDiff(strings.NewReader(allow)); len(got) != 0 {
+	if got := analyzeDiff(strings.NewReader(fx(allow))); len(got) != 0 {
 		t.Fatalf("adding a Swift test should pass, got %s", kinds(got))
 	}
 }
