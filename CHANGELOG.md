@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `testguard` now lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. It is a review item, not a block, since a GPU-only test needs the tag. Python `skipif` and `skipUnless` skips were already blocked. It reads the tag line it sees, so a skip written as a helper or a custom marker is not caught.
+
 ## v5.16.0
 
 - `testguard` now reads Swift tests. It blocks `XCTSkip`, `XCTSkipIf`, `XCTSkipUnless`, `XCTExpectFailure`, Swift Testing `.disabled(...)`, `.enabled(if:)` and `withKnownIssue`, removed `XCTAssert*` calls and `#expect` or `#require` macros, `XCTAssertTrue(true)` style checks, commented-out test methods, and a `*Tests.swift` file renamed away. Covers XCTest and Swift Testing in SwiftPM `Tests/` folders. Checked with unit tests and a real `git diff` on a Swift sample. Not checked against a full Xcode project.
