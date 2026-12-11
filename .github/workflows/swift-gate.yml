@@ -1,0 +1,39 @@
+name: Swift gate client
+
+on:
+  pull_request:
+    paths:
+      - "bindings/swift-gate/**"
+      - "cmd/sop-mcp-server/**"
+      - "verify/**"
+      - ".github/workflows/swift-gate.yml"
+  push:
+    branches: [ master, main ]
+    paths:
+      - "bindings/swift-gate/**"
+      - "cmd/sop-mcp-server/**"
+      - "verify/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: JoltrinSwift (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build the binary the package talks to
+        run: go build -o "$RUNNER_TEMP/sop-mcp-server" ./cmd/sop-mcp-server
+      - name: Go side of the receipt conformance check
+        run: go test ./bindings/swift-gate/
+      - name: Swift tests against the real binary
+        working-directory: bindings/swift-gate
+        env:
+          JOLTRIN_BIN: ${{ runner.temp }}/sop-mcp-server
+        run: swift test
