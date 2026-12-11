@@ -174,3 +174,9 @@ def test_values_that_look_like_flags_never_reach_the_binary():
         with pytest.raises(GateError):
             gate.check(session, step)
     assert calls == []
+
+
+@pytest.mark.parametrize("runbooks,workflow", [("-x.yaml", "wf"), ("rb.yaml", "--reset"), ("", "wf"), ("rb.yaml", "")])
+def test_gate_refuses_runbooks_or_workflow_that_read_as_flags(runbooks, workflow):
+    with pytest.raises(GateError):
+        Gate(runbooks, workflow, runner=lambda args: Result("", "", 0))

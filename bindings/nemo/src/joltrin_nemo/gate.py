@@ -103,6 +103,10 @@ class Gate:
         binary: Optional[str] = None,
         runner: Optional[Runner] = None,
     ) -> None:
+        # The gate reads a leading dash as a flag, so refuse one in these positional values.
+        for name, value in (("runbooks", str(runbooks)), ("workflow", workflow)):
+            if not value or value.startswith("-"):
+                raise GateError(f"{name} {value!r} must not be empty or start with a dash")
         self.runbooks = str(runbooks)
         self.workflow = workflow
         self.state_dir = str(state_dir) if state_dir else None
