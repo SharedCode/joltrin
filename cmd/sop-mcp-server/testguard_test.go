@@ -647,3 +647,47 @@ func TestTestguardStillTreatsHashLinesAsCommentsExceptSwiftMacros(t *testing.T) 
 		t.Fatalf("hash comments must not count as assertions, got %s", kinds(got))
 	}
 }
+
+func TestTestguardListsTestFilesMovedBehindAGPUBuildTag(t *testing.T) {
+	cases := []struct{ name, diff string }{
+		{"go build tag moves a test behind gpu", `--- a/kernel/kernel_test.go
++++ b/kernel/kernel_test.go
+@@ -1,0 +1,2 @@
++//go:build gpu
++
+`},
+		{"legacy build tag form", `--- a/kernel/kernel_test.go
++++ b/kernel/kernel_test.go
+@@ -1,0 +1,2 @@
++// +build cuda
++
+`},
+	}
+	for _, c := range cases {
+		got := analyzeDiff(strings.NewReader(fx(c.diff)))
+		found := false
+		for _, f := range got {
+			if f.Kind == "gpu_build_tag" {
+				found = true
+				if f.Block {
+					t.Errorf("%s: this is a review item, not a block", c.name)
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s: expected gpu_build_tag, got %s", c.name, kinds(got))
+		}
+	}
+	plain := `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -3,0 +4,3 @@
++@pytest.mark.parametrize("x", [1, 2])
++def test_api(x):
++    assert api(x) == x
+`
+	for _, f := range analyzeDiff(strings.NewReader(plain)) {
+		if f.Kind == "gpu_build_tag" {
+			t.Fatalf("ordinary tests must not be listed: %v", f)
+		}
+	}
+}

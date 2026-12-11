@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `sop-mcp-server gate-serve` runs the gate as a small HTTP service for a sidecar container or for Envoy and Istio external authorization. `POST /v1/check` returns 200 or 403 with the steps to run first, and `/ext-authz/` reads two headers and fails closed. It listens on loopback unless you give it a token file, and it handles one request at a time so a step is not recorded twice. `deploy/gate-sidecar` has the Dockerfile and `examples/gate-sidecar/istio-demo.sh` checks it through a real Envoy proxy on kind with Istio 1.24.2. Not tried on an NVIDIA GPU or with Apple's `container` tool. It checks order only and cannot tell who approved a step.
+- `testguard` now lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. It is a review item, not a block, since a GPU-only test needs the tag. Python `skipif` and `skipUnless` skips were already blocked. It reads the tag line it sees, so a skip written as a helper or a custom marker is not caught.
 
 ## v5.16.0
 
