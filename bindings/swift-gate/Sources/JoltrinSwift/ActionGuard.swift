@@ -70,7 +70,7 @@ public actor FileNonceStore: NonceStore {
         let line = Array((nonce + "\n").utf8)
         let written = line.withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
         guard written == line.count else { throw CocoaError(.fileWriteUnknown) }
-        fsync(fd)
+        guard fsync(fd) == 0 else { throw CocoaError(.fileWriteUnknown) }
         return true
     }
 }
