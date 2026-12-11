@@ -3,6 +3,7 @@
 ## Unreleased
 
 - `joltrin-nemo`, a Python package in `bindings/nemo`, runs a gate check before a tool or a NeMo Guardrails flow does anything. `guard_tool` wraps any sync or async Python tool, and `joltrin_nemo.nemo.register` adds two actions that an input rail can call, so a blocked step never reaches the model. It reuses `sop-mcp-server gate`. 18 tests pass with `nemoguardrails` 0.25.0 on Python 3.12, including NeMo's own `TestChat` fake model and a real binary. Not tested with a real model, NIM, Nemotron, a GPU or NeMo Agent Toolkit, and it is not wired in as one of NeMo's own tool-call rails. `nemoguardrails` did not install on Python 3.14 in my check. Not published to PyPI.
+- `testguard` now lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. It is a review item, not a block, since a GPU-only test needs the tag. Python `skipif` and `skipUnless` skips were already blocked. It reads the tag line it sees, so a skip written as a helper or a custom marker is not caught.
 
 ## v5.16.0
 
