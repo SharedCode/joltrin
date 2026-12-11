@@ -99,7 +99,9 @@ class Gate:
 
     def check(self, session: str, step: str) -> Decision:
         out = self._run(["gate", "--json", *self._state_args(), self.runbooks, self.workflow, session, step])
-        if out.stdout.strip():
+        # The gate exits 0 when allowed and 1 when blocked, and prints the decision as JSON in both
+        # cases. Any other exit code is a failure, even if something was printed.
+        if out.returncode in (0, 1) and out.stdout.strip():
             return parse_decision(out.stdout)
         raise GateError(self._failure(out))
 

@@ -154,3 +154,14 @@ def test_real_gate_reset_forgets_the_session(real_gate):
     real_gate.check("r1", "plan")
     real_gate.reset("r1")
     assert not real_gate.check("r1", "apply").allowed
+
+
+def test_an_unexpected_exit_code_is_an_error_even_with_output():
+    for code in (2, 3, 137):
+        gate = Gate("/r.json", "w", runner=lambda a, c=code: Result(ALLOWED, "killed", c))
+        with pytest.raises(GateError):
+            gate.check("s", "x")
+
+
+def test_blocked_exit_code_with_json_is_a_decision():
+    assert not Gate("/r.json", "w", runner=lambda a: Result(BLOCKED, "", 1)).check("s", "apply").allowed
