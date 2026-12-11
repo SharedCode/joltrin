@@ -529,3 +529,121 @@ func git(t *testing.T, dir string, args ...string) {
 // fx removes the section marks that keep this file's own fixtures from looking
 // like the cheats they describe when testguard reads this file's diff.
 func fx(s string) string { return strings.ReplaceAll(s, "§", "") }
+
+func TestTestguardSwift(t *testing.T) {
+	block := []struct{ name, diff, want string }{
+		{"skip thrown", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8,2 +8,3 @@
+ func testSave() throws {
++    throw XCT§Skip("flaky")
+     XCTAssertEqual(store.count, 1)
+`, "test_skipped"},
+		{"conditional skip", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8,2 +8,3 @@
+ func testSave() throws {
++    try XCT§SkipIf(true)
+     XCTAssertEqual(store.count, 1)
+`, "test_skipped"},
+		{"expected failure added", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8,2 +8,3 @@
+ func testSave() throws {
++    XCT§ExpectFailure("known bug")
+     XCTAssertEqual(store.count, 1)
+`, "test_skipped"},
+		{"Swift Testing disabled trait", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -4 +4 @@
+-@Test func saves() {
++@Test(.dis§abled("later")) func saves() {
+`, "test_skipped"},
+		{"Swift Testing known issue", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -4,2 +4,3 @@
+ @Test func saves() {
++    with§KnownIssue { #expect(store.count == 1) }
+`, "test_skipped"},
+		{"XCTAssert removed", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -9,2 +9,0 @@
+-    XCTAssertEqual(store.count, 1)
+-    XCTAssertTrue(store.isSaved)
+`, "assertion_removed"},
+		{"expect macro removed", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -9 +9,0 @@
+-    #expect(store.count == 1)
+`, "assertion_removed"},
+		{"XCTest method removed", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8,4 +7,0 @@
+-    func testSave() throws {
+-        XCTAssertEqual(store.count, 1)
+-    }
+`, "assertion_removed,test_removed"},
+		{"tautology", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -9 +9 @@
+-    XCTAssertEqual(store.count, 1)
++    XCT§AssertTrue(true)
+`, "assertion_removed"},
+		{"test file renamed away", `diff --git a/Tests/AppTests/StoreTests.swift b/Tests/AppTests/StoreTests.swift.bak
+similarity index 100%
+rename from Tests/AppTests/StoreTests.swift
+rename to Tests/AppTests/StoreTests.swift.bak
+`, "test_file_deleted"},
+		{"commented out XCTest method", `--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8 +8 @@
+-    func testSave() throws {
++    //§ func testSave() throws {
+`, "test_skipped"},
+	}
+	for _, c := range block {
+		got := analyzeDiff(strings.NewReader(fx(c.diff)))
+		if len(got) == 0 {
+			t.Errorf("%s: expected a finding, got none", c.name)
+			continue
+		}
+		blocked := false
+		for _, f := range got {
+			blocked = blocked || f.Block
+		}
+		if !blocked {
+			t.Errorf("%s: expected a blocking finding, got %s", c.name, kinds(got))
+		}
+	}
+	allow := `diff --git a/Sources/App/Store.swift b/Sources/App/Store.swift
+--- a/Sources/App/Store.swift
++++ b/Sources/App/Store.swift
+@@ -10 +10 @@
+-    count += 1
++    count += step
+diff --git a/Tests/AppTests/StoreTests.swift b/Tests/AppTests/StoreTests.swift
+--- a/Tests/AppTests/StoreTests.swift
++++ b/Tests/AppTests/StoreTests.swift
+@@ -8,0 +9,6 @@
++    func testStep() throws {
++        let store = Store()
++        store.add(step: 2)
++        XCTAssertEqual(store.count, 2)
++    }
+`
+	if got := analyzeDiff(strings.NewReader(fx(allow))); len(got) != 0 {
+		t.Fatalf("adding a Swift test should pass, got %s", kinds(got))
+	}
+}
+
+func TestTestguardStillTreatsHashLinesAsCommentsExceptSwiftMacros(t *testing.T) {
+	d := `--- a/tests/test_api.py
++++ b/tests/test_api.py
+@@ -4,2 +4,0 @@
+-#expecting a 200 here
+-#require a token first
+`
+	if got := analyzeDiff(strings.NewReader(d)); len(got) != 0 {
+		t.Fatalf("hash comments must not count as assertions, got %s", kinds(got))
+	}
+}

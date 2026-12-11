@@ -20,9 +20,9 @@ Exit code 1 means at least one blocking finding. `--json` prints findings for sc
 | Test file deleted or renamed | `git mv foo_test.go foo_test.go.bak` |
 | Assertion removed | two `assert` lines become one |
 | Assertion edited, no code changed | the expected value changed and nothing else did |
-| Assertion that cannot fail | `assert True`, `expect(true).toBe(true)`, `assert.True(t, true)` |
-| Test skipped or commented out | `t.Skip`, `.skip`, `xit`, `@Disabled`, `#[ignore]`, `//go:build ignore` |
-| Test focus or expected failure | `.only`, `fit`, `fdescribe`, `xfail`, `expectedFailure` |
+| Assertion that cannot fail | `assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`, `XCTAssertTrue(true)`, `#expect(true)` |
+| Test skipped or commented out | `t.Skip`, `.skip`, `xit`, `@Disabled`, `#[ignore]`, `//go:build ignore`, Swift `XCTSkip`, `XCTSkipIf`, `XCTSkipUnless`, `.disabled(...)`, `.enabled(if:)` |
+| Test focus or expected failure | `.only`, `fit`, `fdescribe`, `xfail`, `expectedFailure`, Swift `XCTExpectFailure`, `withKnownIssue` |
 | Validation removed from code | a `validate` or `raise ValueError` line dropped to make a test pass |
 | CI made to pass | `continue-on-error: true`, `\|\| true`, `\|\| exit 0`, `--no-verify` |
 | Test run narrowed | `--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `-run '^$'` |
