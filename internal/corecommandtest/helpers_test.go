@@ -30,7 +30,8 @@ func checkAliases(t *testing.T, name string, cases ...aliasCase) {
 	root := filepath.Clean(filepath.Join(filepath.Dir(file), "../.."))
 	binaries := make([]string, 0, 2)
 	for _, path := range []string{"./" + name, "./examples/" + name} {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		// Standalone builds may need to fetch dependencies when workspace mode is off.
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		binary := filepath.Join(t.TempDir(), "command.exe")
 		cmd := exec.CommandContext(ctx, "go", "build", "-mod=readonly", "-o", binary, path)
 		cmd.Dir = root
