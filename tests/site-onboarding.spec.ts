@@ -7,9 +7,9 @@ test.describe('First-run onboarding', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const demoLink = page.getByRole('link', { name: 'Try a safe browser demo' });
     await expect(demoLink).toHaveAttribute('href', './agents/');
-    await expect(page.locator('#start')).toContainText('simulated tools');
-    await expect(page.locator('#start')).toContainText('needs no install or account');
-    await expect(page.locator('#start')).toContainText('never changes a real system');
+    await expect(page.locator('#hero-demo-safety')).toContainText('simulated tools');
+    await expect(page.locator('#hero-demo-safety')).toContainText('needs no install or account');
+    await expect(page.locator('#hero-demo-safety')).toContainText('never changes a real system');
     await demoLink.click();
     await expect(page).toHaveURL(/\/agents\/$/);
     await expect(page.getByRole('heading', { name: 'Stop an agent before it drops your database.' })).toBeVisible();
