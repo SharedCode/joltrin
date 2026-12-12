@@ -182,6 +182,7 @@ The barrier is one Go binary. You do not need Go, or a binding for your language
 | A service in any language | `sop-mcp-server http`, which speaks MCP over HTTP | The binary and an HTTP client |
 | A Rust program | The `joltrin-gate` crate in `bindings/rust-gate`, which wraps `gate` | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Swift app on macOS | The `JoltrinSwift` package in `bindings/swift-gate`, which wraps `gate` and adds confirmation, single-use requests and signed receipts | The binary on `PATH` or `JOLTRIN_BIN` |
+| A Python agent or NeMo Guardrails | The `joltrin-nemo` package in `bindings/nemo`, which wraps `gate` for any Python tool and as NeMo Guardrails actions | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Go program | The `verify` package directly | Go |
 
 The binary builds for Linux, macOS and Windows. The CLI route is the one that works the same everywhere, so a binding for another language is a thin wrapper over it, which is how the Rust crate works. Python, C# and Java bindings for the storage engine exist separately under `bindings/`. They do not cover the barrier.
