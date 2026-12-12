@@ -46,7 +46,8 @@ test.describe('Homepage', () => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.evaluate(() => window.scrollBy(0, 700));
+    // Real wheel input where Playwright supports it; mobile WebKit has no wheel, so scroll the page directly.
+    await page.mouse.wheel(0, 700).catch(() => page.evaluate(() => window.scrollBy(0, 700)));
     await page.keyboard.press('Tab');
     await page.waitForTimeout(1500);
     expect(fetched, 'a visitor who only scrolls does not pay for the engine').toBe(0);
