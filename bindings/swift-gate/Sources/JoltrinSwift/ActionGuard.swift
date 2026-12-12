@@ -40,6 +40,10 @@ public protocol NonceStore: Sendable {
     func insert(_ nonce: String) async throws -> Bool
 }
 
+private struct InvalidNonceError: LocalizedError {
+    var errorDescription: String? { "nonce must not contain a newline" }
+}
+
 public actor InMemoryNonceStore: NonceStore {
     private var seen: Set<String> = []
     public init() {}
@@ -59,6 +63,7 @@ public actor FileNonceStore: NonceStore {
     }
 
     public func insert(_ nonce: String) async throws -> Bool {
+        guard !nonce.contains("\n") else { throw InvalidNonceError() }
         let fd = open(url.path, O_RDWR | O_CREAT | O_APPEND, 0o600)
         guard fd >= 0 else { throw CocoaError(.fileWriteUnknown) }
         defer { close(fd) }

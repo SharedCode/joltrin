@@ -204,6 +204,20 @@ final class ActionGuardTests: XCTestCase {
         let c = try await second.insert("n2")
         XCTAssertTrue(c)
     }
+
+    func testNonceContainingNewlineIsRejected() async throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nonces-\(UUID().uuidString)/nonces.txt")
+        let store = try FileNonceStore(url: url)
+        do {
+            _ = try await store.insert("first\nsecond")
+            XCTFail("expected newline nonce to be rejected")
+        } catch {
+            XCTAssertEqual(
+                (error as? LocalizedError)?.errorDescription,
+                "nonce must not contain a newline")
+        }
+    }
 }
 
 final class ReceiptTests: XCTestCase {
