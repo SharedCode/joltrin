@@ -787,6 +787,27 @@
   "description": "Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to do first."
 }
   </script>
+<style id="jg-css">
+.jg{border-bottom:1px dotted currentColor;cursor:help;font-style:normal}
+.jg:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px;border-radius:2px}
+#jg-tip{position:absolute;z-index:60;max-width:18rem;padding:.55rem .75rem;border-radius:.6rem;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:.8rem;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+#jg-tip.on{opacity:1;transform:none}#jg-tip b{display:block;color:#7dd3fc;margin-bottom:.15rem}
+.cmp-wrap{overflow-x:auto;border:1px solid rgba(128,128,128,.3);border-radius:1rem}
+.cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:.88rem;color:inherit}
+.cmp caption{text-align:left;padding:.9rem 1rem;opacity:.7;font-size:.8rem}
+.cmp th,.cmp td{padding:.7rem 1rem;text-align:left;vertical-align:top;border-top:1px solid rgba(128,128,128,.22);color:inherit}
+.cmp thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;opacity:.75;border-top:0}
+.cmp tbody th{font-weight:600;width:20%}
+.cmp td{opacity:.85}.cmp .us{background:rgba(14,165,233,.14);opacity:1;font-weight:500}
+.cmp .yes::before{content:"\2713\00a0";color:#059669;font-weight:700}.cmp .no::before{content:"\2717\00a0";opacity:.55}
+.cmp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin:0 0 1.25rem}
+.cmp-stats div{padding:.9rem 1rem;border:1px solid rgba(128,128,128,.3);border-radius:.9rem;background:rgba(128,128,128,.07)}
+.cmp-stats b{display:block;font-size:1.5rem;letter-spacing:-.02em}.cmp-stats span{font-size:.78rem;opacity:.75}
+#plain-words dl{display:grid;grid-template-columns:minmax(8rem,14rem) 1fr;gap:.6rem 1.25rem;margin:0}
+#plain-words dt{font-weight:600}#plain-words dd{margin:0;opacity:.8}
+@media(max-width:640px){#plain-words dl{grid-template-columns:1fr}#plain-words dd{margin-bottom:.5rem}}
+@media(prefers-reduced-motion:reduce){#jg-tip{transition:none}}
+</style>
 </head>
 <body class="bg-dark-950 text-slate-200 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
 
@@ -831,6 +852,9 @@
         </a>
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>About</span>
+        </a>
+        <a href="#compare" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
+          <span>Compare</span>
         </a>
         <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Pricing</span>
@@ -1718,6 +1742,36 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       </dl>
     </section>
 
+    <!-- How Joltrin compares -->
+    <section id="compare" aria-labelledby="compare-h" class="mt-14 mb-12 pt-8 border-t border-dark-800">
+      <div class="max-w-3xl mb-6">
+        <h2 id="compare-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">Different job. Faster answer. Nothing to host.</h2>
+        <p class="mt-3 opacity-80">Other tools ask "is this allowed?" or "is this text safe?". Joltrin asks the question that stops the expensive mistakes: <strong>did the safe steps happen first?</strong> It answers in code, with no model call, no GPU and no server.</p>
+      </div>
+      <div class="cmp-stats" aria-label="Measured numbers">
+        <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
+        <div><b>~250 ns</b><span>to block a step, in process (same machine)</span></div>
+        <div><b>~50 ms</b><span>per call as a command, process start included (median of 300, Apple M4)</span></div>
+        <div><b>~5 MB</b><span>one download. No server, GPU or model needed</span></div>
+      </div>
+      <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
+        <table class="cmp">
+          <caption>What each kind of tool does. Competitor cells describe their documented design, checked 2026-12-11, not a test run here.</caption>
+          <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>OPA, Cedar, Gatekeeper</small></th><th scope="col">Guardrail platforms<br><small>NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, Argo</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Is this caller allowed?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
+            <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
+            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td class="no">Allow or deny</td><td class="no">Block message</td><td class="no">Not its job</td></tr>
+            <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
+            <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
+            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td class="no">Varies by product</td><td class="no">No</td></tr>
+            <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm mt-4 max-w-3xl opacity-80">Joltrin is not a text filter or a job runner. It is the checkpoint in front of the one action you cannot undo, so run it next to the tools above. Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
+    </section>
+
     <!-- Open core and plans -->
     <section id="pricing" class="mt-14 mb-12 pt-8 border-t border-dark-800">
       <div class="text-center max-w-2xl mx-auto mb-8">
@@ -2490,6 +2544,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
 
     <!-- Pro Checkout & Onboarding Modal -->
+    <section id="plain-words" aria-labelledby="pw-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
+      <h3 id="pw-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">Plain words</h3>
+      <p class="mb-6 opacity-80">Every technical word on this page, in one sentence. Dotted words in the text show the same definition when you hover, focus or tap them.</p>
+      <dl id="pw-list"></dl>
+    </section>
   </main>
 
   <!-- Outside <main> so no page section can paint above the overlay -->
@@ -2650,7 +2709,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     // Initialize Lucide Icons
     document.addEventListener("DOMContentLoaded", () => {
-      // The engine (about 6 MB) starts on the first interaction, or when a section that needs it scrolls near. Hovering a call to action counts.
+      // The engine (about 6 MB) starts when a section that needs it scrolls near, or when someone points at the hero actions or a link to it.
       armWasmEngine();
       if (window.lucide) lucide.createIcons();
       else console.error('Lucide icon library failed to load from unpkg.com; icons will not render.');
@@ -2665,11 +2724,10 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       initWasmEngine();
     }
     function armWasmEngine() {
-      ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((ev) => {
-        document.addEventListener(ev, startWasmEngine, { once: true, passive: true });
-      });
+      // The engine is about 6 MB. Scrolling past or hovering the menu must not pay for it.
+      // It starts when the live sections are within 800px, or when someone points at the hero actions or a link to the demos.
       ['pointerover', 'focusin'].forEach((ev) => {
-        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('a, button')) startWasmEngine(); }, { passive: true });
+        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
       });
       const live = document.getElementById('under-the-hood') || document.getElementById('durable-memory');
       if (!('IntersectionObserver' in window) || !live) return startWasmEngine();
@@ -3827,5 +3885,82 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
     })();
   </script>
+<script>
+/* Jargon helper. One Glossary holds the definitions, one Annotator marks the first use of each term, one Tooltip shows it. */
+(() => {
+  class Glossary {
+    #terms = new Map();
+    constructor(entries) { entries.forEach(([term, def]) => this.#terms.set(term, def)); }
+    define(term) { return this.#terms.get(term); }
+    terms() { return [...this.#terms.keys()].sort((a, b) => b.length - a.length); }
+    entries() { return [...this.#terms].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' })); }
+  }
+  class Tooltip {
+    #el;
+    constructor() { this.#el = document.createElement('div'); this.#el.id = 'jg-tip'; document.body.appendChild(this.#el); }
+    show(anchor, term, def) {
+      this.#el.innerHTML = ''; const b = document.createElement('b'); b.textContent = term; this.#el.append(b, def);
+      const r = anchor.getBoundingClientRect(), w = Math.min(288, innerWidth - 16);
+      this.#el.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - w - 8)) + 'px';
+      this.#el.style.top = (scrollY + r.bottom + 8) + 'px'; this.#el.setAttribute('role', 'tooltip'); this.#el.classList.add('on'); anchor.setAttribute('aria-describedby', 'jg-tip');
+    }
+    hide(anchor) { this.#el.classList.remove('on'); this.#el.removeAttribute('role'); anchor && anchor.removeAttribute('aria-describedby'); }
+  }
+  class Annotator {
+    static SKIP = 'code,pre,a,button,h1,h2,h3,script,style,textarea,summary,dfn,svg,label,#pw-list';
+    constructor(glossary) { this.glossary = glossary; }
+    run(root) { this.glossary.terms().forEach((term) => this.#markFirst(root, term)); }
+    #markFirst(root, term) {
+      const re = new RegExp('(?<![\\w-])' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i');
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest(Annotator.SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      while (walker.nextNode()) {
+        const node = walker.currentNode, m = re.exec(node.nodeValue);
+        if (!m) continue;
+        const dfn = document.createElement('dfn'); dfn.className = 'jg'; dfn.tabIndex = 0; dfn.dataset.term = term; dfn.textContent = m[0];
+        const rest = node.splitText(m.index); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
+        return;
+      }
+    }
+  }
+  const glossary = new Glossary([
+    ['MCP', 'Model Context Protocol. A standard way for an AI agent to call tools, like a shared plug for agents.'],
+    ['A2A', 'Agent2Agent. A standard way for one AI agent to hand work to another.'],
+    ['runbook', 'A checklist file. It lists the steps of a job and what each step needs before it can run.'],
+    ['barrier', 'The checkpoint. It refuses a risky step until the steps before it are recorded.'],
+    ['trace', 'The list of steps already recorded for one run.'],
+    ['commit token', 'A secret held only by the trusted recorder, so an agent cannot record steps for itself.'],
+    ['receipt', 'A signed record of what was approved and done, which you can check later.'],
+    ['Ed25519', 'A modern way to sign data so anyone can check it came from the key holder and was not changed.'],
+    ['PGP', 'A long-standing way to lock a message so only the intended person can open it, and to sign it.'],
+    ['ASCII armor', 'Plain-text wrapping for locked data, so it can be pasted into an email or a file.'],
+    ['WebAssembly', 'A way to run program code safely inside your browser with nothing to install.'],
+    ['deterministic', 'Same inputs, same answer, every time. No guessing.'],
+    ['ACID', 'A database safety rule: a change fully happens or not at all, and survives a crash.'],
+    ['hash', 'A short fingerprint of data. Change one letter and the fingerprint changes.'],
+    ['admission webhook', 'A Kubernetes hook that can approve or refuse a change before it is saved.'],
+    ['Kubernetes', 'Software that runs and manages containers across many computers.'],
+    ['SSO', 'Single sign-on. Sign in once with your company account.'],
+    ['OIDC', 'OpenID Connect. A standard way single sign-on works.'],
+    ['SAML', 'An older standard way single sign-on works.'],
+    ['RBAC', 'Role-based access control. What you can do depends on your role.'],
+    ['vault', 'A locked store for secrets.'],
+  ]);
+  const tip = new Tooltip(), main = document.querySelector('main');
+  const run = () => {
+    new Annotator(glossary).run(main);
+    const dl = document.getElementById('pw-list');
+    glossary.entries().forEach(([t, d]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = t; dd.textContent = d; dl.append(dt, dd); });
+  };
+  const target = (e) => e.target.closest && e.target.closest('dfn.jg');
+  const open = (e) => { const el = target(e); if (el) tip.show(el, el.dataset.term, glossary.define(el.dataset.term)); };
+  const close = (e) => { const el = target(e); if (el) tip.hide(el); };
+  main.addEventListener('mouseover', open); main.addEventListener('mouseout', close);
+  main.addEventListener('focusin', open); main.addEventListener('focusout', close);
+  main.addEventListener('click', open);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tip.hide(document.activeElement); });
+  document.addEventListener('click', (e) => { if (!target(e)) tip.hide(); });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(run);
+})();
+</script>
 </body>
 </html>
