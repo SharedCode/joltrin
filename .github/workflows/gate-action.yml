@@ -24,7 +24,10 @@ jobs:
       - name: Require a pinned installer source
         run: |
           grep -Eq 'installer_commit=[0-9a-f]{40}' scripts/gate-action.sh
+          grep -Eq 'installer_sha256=[0-9a-f]{64}' scripts/gate-action.sh
           grep -Fq '$installer_commit/scripts/install.sh' scripts/gate-action.sh
+          grep -Fq 'sha256sum -c -' scripts/gate-action.sh
+          grep -Fq 'shasum -a 256 -c -' scripts/gate-action.sh
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod

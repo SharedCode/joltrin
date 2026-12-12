@@ -11,9 +11,22 @@ if [ ! -x "$bindir/sop-mcp-server" ]; then
   # Pin the installer to a reviewed commit so this action does not execute
   # whatever happens to be on master when a workflow runs.
   installer_commit=6edbc8cd3a12b7d8d7e10e3eb6b2c985c0589ac2
+  installer_sha256=407c45017ac3a5dca22e549a22d45ded75289031006e935d143a04b50b159660
   installer_url="https://raw.githubusercontent.com/SharedCode/joltrin/$installer_commit/scripts/install.sh"
-  curl -fsSL "$installer_url" |
-    JOLTRIN_NO_SETUP=1 JOLTRIN_BIN_DIR="$bindir" sh
+  installer_file=$(mktemp)
+  trap 'rm -f "$installer_file"' 0 HUP INT TERM
+  curl -fsSL "$installer_url" -o "$installer_file"
+  if command -v sha256sum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$installer_sha256" "$installer_file" | sha256sum -c -
+  elif command -v shasum >/dev/null 2>&1; then
+    printf '%s  %s\n' "$installer_sha256" "$installer_file" | shasum -a 256 -c -
+  else
+    echo 'cannot verify the pinned installer: no SHA-256 utility found' >&2
+    exit 1
+  fi
+  JOLTRIN_NO_SETUP=1 JOLTRIN_BIN_DIR="$bindir" sh "$installer_file"
+  rm -f "$installer_file"
+  trap - 0 HUP INT TERM
 fi
 
 set +e
