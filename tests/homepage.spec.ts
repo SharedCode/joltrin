@@ -42,6 +42,16 @@ test.describe('Homepage', () => {
     await expect.poll(() => fetched).toBeGreaterThan(0);
   });
 
+  test('scrolling and typing do not start the 6 MB engine', async ({ page }) => {
+    let fetched = 0;
+    await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.mouse.wheel(0, 700);
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(1500);
+    expect(fetched, 'a visitor who only scrolls does not pay for the engine').toBe(0);
+  });
+
   test('nothing covers the hero when the icon CDN is unreachable', async ({ page }) => {
     // The boot overlay once stayed up for good after the icon script failed to load,
     // and the homepage was a black screen that still answered 200.

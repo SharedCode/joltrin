@@ -1757,7 +1757,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
         <table class="cmp">
           <caption>What each kind of tool does. Competitor cells describe their documented design, checked 2026-12-11, not a test run here.</caption>
-          <thead><tr><th scope="col">&nbsp;</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>OPA, Cedar, Gatekeeper</small></th><th scope="col">Guardrail platforms<br><small>NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, Argo</small></th></tr></thead>
+          <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>OPA, Cedar, Gatekeeper</small></th><th scope="col">Guardrail platforms<br><small>NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, Argo</small></th></tr></thead>
           <tbody>
             <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Is this caller allowed?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
             <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
@@ -1769,7 +1769,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           </tbody>
         </table>
       </div>
-      <p class="text-sm mt-4 max-w-3xl opacity-80">Joltrin is not a text filter or a job runner. It is the checkpoint in front of the one action you cannot undo, so run it next to the tools above. Full comparison, with sources and limits, in the <a class="underline" href="/docs/COMPARISON/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
+      <p class="text-sm mt-4 max-w-3xl opacity-80">Joltrin is not a text filter or a job runner. It is the checkpoint in front of the one action you cannot undo, so run it next to the tools above. Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
     </section>
 
     <!-- Open core and plans -->
@@ -2545,7 +2545,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     <!-- Pro Checkout & Onboarding Modal -->
     <section id="plain-words" aria-labelledby="pw-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <h2 id="pw-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">Plain words</h2>
+      <h3 id="pw-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">Plain words</h3>
       <p class="mb-6 opacity-80">Every technical word on this page, in one sentence. Dotted words in the text show the same definition when you hover, focus or tap them.</p>
       <dl id="pw-list"></dl>
     </section>
@@ -2709,7 +2709,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     // Initialize Lucide Icons
     document.addEventListener("DOMContentLoaded", () => {
-      // The engine (about 6 MB) starts when a section that needs it scrolls near, or when someone points at a link to it.
+      // The engine (about 6 MB) starts when a section that needs it scrolls near, or when someone points at the hero actions or a link to it.
       armWasmEngine();
       if (window.lucide) lucide.createIcons();
       else console.error('Lucide icon library failed to load from unpkg.com; icons will not render.');
@@ -2725,9 +2725,9 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     }
     function armWasmEngine() {
       // The engine is about 6 MB. Scrolling past or hovering the menu must not pay for it.
-      // It starts when the live sections are within 800px, or when someone points at a link to them.
+      // It starts when the live sections are within 800px, or when someone points at the hero actions or a link to the demos.
       ['pointerover', 'focusin'].forEach((ev) => {
-        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
+        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
       });
       const live = document.getElementById('under-the-hood') || document.getElementById('durable-memory');
       if (!('IntersectionObserver' in window) || !live) return startWasmEngine();
@@ -3897,14 +3897,14 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
   }
   class Tooltip {
     #el;
-    constructor() { this.#el = document.createElement('div'); this.#el.id = 'jg-tip'; this.#el.setAttribute('role', 'tooltip'); document.body.appendChild(this.#el); }
+    constructor() { this.#el = document.createElement('div'); this.#el.id = 'jg-tip'; document.body.appendChild(this.#el); }
     show(anchor, term, def) {
       this.#el.innerHTML = ''; const b = document.createElement('b'); b.textContent = term; this.#el.append(b, def);
       const r = anchor.getBoundingClientRect(), w = Math.min(288, innerWidth - 16);
       this.#el.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - w - 8)) + 'px';
-      this.#el.style.top = (scrollY + r.bottom + 8) + 'px'; this.#el.classList.add('on'); anchor.setAttribute('aria-describedby', 'jg-tip');
+      this.#el.style.top = (scrollY + r.bottom + 8) + 'px'; this.#el.setAttribute('role', 'tooltip'); this.#el.classList.add('on'); anchor.setAttribute('aria-describedby', 'jg-tip');
     }
-    hide(anchor) { this.#el.classList.remove('on'); anchor && anchor.removeAttribute('aria-describedby'); }
+    hide(anchor) { this.#el.classList.remove('on'); this.#el.removeAttribute('role'); anchor && anchor.removeAttribute('aria-describedby'); }
   }
   class Annotator {
     static SKIP = 'code,pre,a,button,h1,h2,h3,script,style,textarea,summary,dfn,svg,label,#pw-list';
