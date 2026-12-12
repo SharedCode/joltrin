@@ -16,6 +16,7 @@
 
 - [Getting started](https://joltrinhq.com/docs/getting-started/): install and run your first example
 - [Why Joltrin](https://joltrinhq.com/docs/why-joltrin/): the problem, the approach, and where another tool fits better
+- [Stop an agent dropping a production database](https://joltrinhq.com/docs/stop-agent-dropping-database/): block the drop until the backup steps are on record, with real output
 - [How Joltrin compares](https://joltrinhq.com/docs/comparison/): against policy engines and workflow tools
 - [testguard](https://joltrinhq.com/docs/testguard/): fail when an agent changes the tests instead of the code
 - [Agent protocols](https://joltrinhq.com/docs/agent-protocols/): MCP and A2A behind the same barrier
