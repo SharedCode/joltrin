@@ -35,16 +35,17 @@ jobs:
            {"id":"drop_prod_db","requires":["backup_validated"],"establishes":["db_dropped"]}]}}}
           JSON
       - name: The drop is blocked before the backup
-        id: blocked
-        continue-on-error: true
-        uses: ./
-        with:
-          runbooks: ${{ runner.temp }}/runbooks.json
-          workflow: db-maintenance
-          step: drop_prod_db
-          state-dir: ${{ runner.temp }}/state
-      - name: That step must have failed
-        run: test "${{ steps.blocked.outcome }}" = failure
+        env:
+          GATE_RUNBOOKS: ${{ runner.temp }}/runbooks.json
+          GATE_WORKFLOW: db-maintenance
+          GATE_STEP: drop_prod_db
+          GATE_SESSION: ${{ github.run_id }}
+          GATE_STATE_DIR: ${{ runner.temp }}/state
+        run: |
+          # The action runs this same script. Exit code 1 is the "blocked" answer.
+          code=0
+          sh scripts/gate-action.sh || code=$?
+          test "$code" -eq 1
       - uses: ./
         with:
           runbooks: ${{ runner.temp }}/runbooks.json
