@@ -43,18 +43,20 @@ const (
 )
 
 // ParseVerdict splits a model response into its review body and verdict. The
-// verdict must be the exact final non-empty line. Anything else, including a
-// missing or reworded verdict, is an error so the gate fails closed.
+// verdict must be the exact final non-empty line, optionally preceded by one
+// Markdown unordered-list marker. Other formatting, including a missing or
+// reworded verdict, is an error so the gate fails closed.
 func ParseVerdict(review string) (body string, verdict Verdict, err error) {
 	trimmed := strings.TrimRight(review, " \t\r\n")
 	idx := strings.LastIndex(trimmed, "\n")
 	last := strings.TrimSpace(trimmed[idx+1:])
+	verdictLine := strings.TrimPrefix(last, "- ")
 	rest := ""
 	if idx >= 0 {
 		rest = strings.TrimRight(trimmed[:idx], " \t\r\n")
 	}
 
-	switch last {
+	switch verdictLine {
 	case verdictPassLine:
 		verdict = VerdictPass
 	case verdictFailLine:
