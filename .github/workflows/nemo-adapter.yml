@@ -1,0 +1,43 @@
+name: NeMo adapter
+
+on:
+  pull_request:
+    paths:
+      - "bindings/nemo/**"
+      - "cmd/sop-mcp-server/**"
+      - "verify/**"
+      - ".github/workflows/nemo-adapter.yml"
+  push:
+    branches: [ master, main ]
+    paths:
+      - "bindings/nemo/**"
+      - "cmd/sop-mcp-server/**"
+      - "verify/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: joltrin-nemo (python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the binary the package talks to
+        run: go build -o "$RUNNER_TEMP/sop-mcp-server" ./cmd/sop-mcp-server
+      - name: Install with NeMo Guardrails
+        working-directory: bindings/nemo
+        run: pip install -e '.[nemo,test]'
+      - name: Test against the real binary
+        working-directory: bindings/nemo
+        env:
+          JOLTRIN_BIN: ${{ runner.temp }}/sop-mcp-server
+        run: pytest -q
