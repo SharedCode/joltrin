@@ -1,0 +1,67 @@
+name: Gate action
+
+on:
+  pull_request:
+    paths:
+      - "action.yml"
+      - "scripts/gate-action.sh"
+      - "cmd/sop-mcp-server/**"
+      - ".github/workflows/gate-action.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  action:
+    name: action blocks, then allows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      JOLTRIN_BIN_DIR: ${{ github.workspace }}/.bin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build the binary the action will find
+        run: go build -o "$JOLTRIN_BIN_DIR/sop-mcp-server" ./cmd/sop-mcp-server
+      - name: Write a runbook
+        run: |
+          cat > "$RUNNER_TEMP/runbooks.json" <<'JSON'
+          {"workflows":{"db-maintenance":{"steps":[
+           {"id":"take_backup","establishes":["backup_taken"]},
+           {"id":"validate_backup","requires":["backup_taken"],"establishes":["backup_validated"]},
+           {"id":"drop_prod_db","requires":["backup_validated"],"establishes":["db_dropped"]}]}}}
+          JSON
+      - name: The drop is blocked before the backup
+        env:
+          GATE_RUNBOOKS: ${{ runner.temp }}/runbooks.json
+          GATE_WORKFLOW: db-maintenance
+          GATE_STEP: drop_prod_db
+          GATE_SESSION: ${{ github.run_id }}
+          GATE_STATE_DIR: ${{ runner.temp }}/state
+        run: |
+          # The action runs this same script. Exit code 1 is the "blocked" answer.
+          code=0
+          sh scripts/gate-action.sh || code=$?
+          test "$code" -eq 1
+      - uses: ./
+        with:
+          runbooks: ${{ runner.temp }}/runbooks.json
+          workflow: db-maintenance
+          step: take_backup
+          state-dir: ${{ runner.temp }}/state
+      - uses: ./
+        with:
+          runbooks: ${{ runner.temp }}/runbooks.json
+          workflow: db-maintenance
+          step: validate_backup
+          state-dir: ${{ runner.temp }}/state
+      - name: The drop is allowed after the backup
+        uses: ./
+        with:
+          runbooks: ${{ runner.temp }}/runbooks.json
+          workflow: db-maintenance
+          step: drop_prod_db
+          state-dir: ${{ runner.temp }}/state
