@@ -3,6 +3,18 @@ import { test, expect } from '@playwright/test';
 const demoCommand = 'go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest';
 
 test.describe('First-run onboarding', () => {
+  test('home explains that the browser demo is safe before opening it', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const demoLink = page.getByRole('link', { name: 'Try a safe browser demo' });
+    await expect(demoLink).toHaveAttribute('href', './agents/');
+    await expect(page.locator('#start')).toContainText('simulated tools');
+    await expect(page.locator('#start')).toContainText('needs no install or account');
+    await expect(page.locator('#start')).toContainText('never changes a real system');
+    await demoLink.click();
+    await expect(page).toHaveURL(/\/agents\/$/);
+    await expect(page.getByRole('heading', { name: 'Stop an agent before it drops your database.' })).toBeVisible();
+  });
+
   test('home page takes Go users directly to a runnable demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('#start-here').getByRole('link', { name: /run the go example/i }).click();
