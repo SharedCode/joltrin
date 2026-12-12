@@ -1,0 +1,35 @@
+name: Joltrin gate
+description: Fail the job when a risky step runs before the steps it depends on are on record.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  runbooks:
+    description: Path to the runbooks JSON file.
+    required: true
+  workflow:
+    description: Workflow name inside the runbooks file.
+    required: true
+  step:
+    description: The step this job is about to run.
+    required: true
+  session:
+    description: Name of this run. Steps recorded under the same session count towards each other.
+    required: false
+    default: ${{ github.run_id }}
+  state-dir:
+    description: Folder that keeps the steps recorded so far.
+    required: false
+    default: .joltrin-state
+runs:
+  using: composite
+  steps:
+    - name: Ask the gate
+      shell: sh
+      env:
+        GATE_RUNBOOKS: ${{ inputs.runbooks }}
+        GATE_WORKFLOW: ${{ inputs.workflow }}
+        GATE_STEP: ${{ inputs.step }}
+        GATE_SESSION: ${{ inputs.session }}
+        GATE_STATE_DIR: ${{ inputs.state-dir }}
+      run: ${{ github.action_path }}/scripts/gate-action.sh
