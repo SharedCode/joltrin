@@ -21,6 +21,10 @@ jobs:
       JOLTRIN_BIN_DIR: ${{ github.workspace }}/.bin
     steps:
       - uses: actions/checkout@v7
+      - name: Require a pinned installer source
+        run: |
+          grep -Eq 'installer_commit=[0-9a-f]{40}' scripts/gate-action.sh
+          grep -Fq '$installer_commit/scripts/install.sh' scripts/gate-action.sh
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: go.mod

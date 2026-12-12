@@ -8,8 +8,12 @@ bindir=${JOLTRIN_BIN_DIR:-$HOME/.joltrin/bin}
 session=${GATE_SESSION:-local}
 
 if [ ! -x "$bindir/sop-mcp-server" ]; then
-  # Same installer as the README. It checks the release checksum. Set JOLTRIN_VERIFY=1 to also verify signed provenance.
-  curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | JOLTRIN_NO_SETUP=1 JOLTRIN_BIN_DIR="$bindir" sh
+  # Pin the installer to a reviewed commit so this action does not execute
+  # whatever happens to be on master when a workflow runs.
+  installer_commit=6edbc8cd3a12b7d8d7e10e3eb6b2c985c0589ac2
+  installer_url="https://raw.githubusercontent.com/SharedCode/joltrin/$installer_commit/scripts/install.sh"
+  curl -fsSL "$installer_url" |
+    JOLTRIN_NO_SETUP=1 JOLTRIN_BIN_DIR="$bindir" sh
 fi
 
 set +e
