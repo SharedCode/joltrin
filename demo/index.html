@@ -2715,8 +2715,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       else console.error('Lucide icon library failed to load from unpkg.com; icons will not render.');
     });
 
-    // Starts the engine once. Triggers: first pointer, key or touch input, hover or focus on a call to action,
-    // or the live engine sections scrolling within a screen of the viewport. Without IntersectionObserver it starts on load.
+    // Starts the engine once. Triggers: hover or focus on a call to action or a link to the demos,
+    // or the live engine sections scrolling within 800px of the viewport. Without IntersectionObserver it starts on load.
     let wasmStarted = false;
     function startWasmEngine() {
       if (wasmStarted) return;
@@ -3899,7 +3899,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     #el;
     constructor() { this.#el = document.createElement('div'); this.#el.id = 'jg-tip'; document.body.appendChild(this.#el); }
     show(anchor, term, def) {
-      this.#el.innerHTML = ''; const b = document.createElement('b'); b.textContent = term; this.#el.append(b, def);
+      const b = document.createElement('b'); b.textContent = term; this.#el.replaceChildren(b, def);
       const r = anchor.getBoundingClientRect(), w = Math.min(288, innerWidth - 16);
       this.#el.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - w - 8)) + 'px';
       this.#el.style.top = (scrollY + r.bottom + 8) + 'px'; this.#el.setAttribute('role', 'tooltip'); this.#el.classList.add('on'); anchor.setAttribute('aria-describedby', 'jg-tip');
@@ -3909,16 +3909,27 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
   class Annotator {
     static SKIP = 'code,pre,a,button,h1,h2,h3,script,style,textarea,summary,dfn,svg,label,#pw-list';
     constructor(glossary) { this.glossary = glossary; }
-    run(root) { this.glossary.terms().forEach((term) => this.#markFirst(root, term)); }
-    #markFirst(root, term) {
-      const re = new RegExp('(?<![\\w-])' + term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])', 'i');
+    // One pass over the page's text with one combined pattern. Longest terms come first so "ASCII armor" wins over a shorter match.
+    run(root) {
+      const canon = new Map(this.glossary.terms().map((t) => [t.toLowerCase(), t]));
+      const escaped = [...canon.values()].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      const re = new RegExp('(?<![\\w-])(?:' + escaped.join('|') + ')(?![\\w-])', 'gi');
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest(Annotator.SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-      while (walker.nextNode()) {
-        const node = walker.currentNode, m = re.exec(node.nodeValue);
-        if (!m) continue;
-        const dfn = document.createElement('dfn'); dfn.className = 'jg'; dfn.tabIndex = 0; dfn.dataset.term = term; dfn.textContent = m[0];
-        const rest = node.splitText(m.index); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
-        return;
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      const seen = new Set();
+      for (let node of nodes) {
+        if (seen.size === canon.size) break;
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(node.nodeValue))) {
+          const term = canon.get(m[0].toLowerCase());
+          if (seen.has(term)) continue;
+          seen.add(term);
+          const dfn = document.createElement('dfn'); dfn.className = 'jg'; dfn.tabIndex = 0; dfn.dataset.term = term; dfn.textContent = m[0];
+          const rest = node.splitText(m.index); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
+          node = rest; re.lastIndex = 0;
+        }
       }
     }
   }
