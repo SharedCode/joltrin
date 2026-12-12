@@ -22,6 +22,7 @@ func TestParseVerdict(t *testing.T) {
 		{"fail", "- bug in x\nVERDICT: FAIL", VerdictFail, "- bug in x", false},
 		{"verdict only", "VERDICT: PASS", VerdictPass, "", false},
 		{"bulleted pass", "Review complete.\n- VERDICT: PASS", VerdictPass, "Review complete.", false},
+		{"bulleted pass with spacing", "Review complete.\n-  VERDICT: PASS", VerdictPass, "Review complete.", false},
 		{"bulleted fail", "finding\n- VERDICT: FAIL", VerdictFail, "finding", false},
 		{"malformed bullet", "- VERDICT: MAYBE", "", "", true},
 		{"missing", "Looks fine.", "", "", true},

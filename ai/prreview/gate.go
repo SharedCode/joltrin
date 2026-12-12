@@ -50,7 +50,10 @@ func ParseVerdict(review string) (body string, verdict Verdict, err error) {
 	trimmed := strings.TrimRight(review, " \t\r\n")
 	idx := strings.LastIndex(trimmed, "\n")
 	last := strings.TrimSpace(trimmed[idx+1:])
-	verdictLine := strings.TrimPrefix(last, "- ")
+	verdictLine := last
+	if strings.HasPrefix(verdictLine, "- ") {
+		verdictLine = strings.TrimSpace(strings.TrimPrefix(verdictLine, "- "))
+	}
 	rest := ""
 	if idx >= 0 {
 		rest = strings.TrimRight(trimmed[:idx], " \t\r\n")
