@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The homepage no longer downloads the 6 MB WebAssembly engine when a visitor scrolls, types or points at the menu. It starts when the live demo sections come within 800 px, or when someone points at a link to them. A new "Different job. Faster answer. Nothing to host." section compares Joltrin with policy engines, guardrail platforms and workflow engines, with the numbers measured on an Apple M4 (about 50 ms per `gate` command with process start included, median of 300 runs). Technical words are now underlined on first use and explained on hover, focus or tap, and a "Plain words" list at the bottom defines all of them from the same source.
 - `testguard` now lists a Go test file that gains a `//go:build gpu` or `cuda` tag, because a normal test run then skips the whole file. It is a review item, not a block, since a GPU-only test needs the tag. Python `skipif` and `skipUnless` skips were already blocked. It reads the tag line it sees, so a skip written as a helper or a custom marker is not caught.
 
 ## v5.16.0
