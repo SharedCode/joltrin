@@ -41,9 +41,14 @@ test('calling createIcons again keeps each icon as it was', async ({ page }) => 
   expect(after).toBe(before);
 });
 
-test('speculation rules are valid JSON that prefetch same-site links on hover', async ({ page }) => {
-  await page.goto('/about/', { waitUntil: 'domcontentloaded' });
-  const rules = JSON.parse(await page.locator('script[type="speculationrules"]').innerText());
+test('speculation rules are valid JSON, added only over https', async ({ page, request }) => {
+  const html = await (await request.get('/about/')).text();
+  const m = html.match(/s\.textContent='(\{"prefetch".*?\})';/);
+  expect(m).not.toBeNull();
+  const rules = JSON.parse(m![1]);
   expect(rules.prefetch[0].eagerness).toBe('moderate');
   expect(rules.prefetch[0].where.and[0].href_matches).toBe('/*');
+  await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+  const onHttp = new URL(page.url()).protocol === 'http:';
+  expect(await page.locator('script[type="speculationrules"]').count()).toBe(onHttp ? 0 : 1);
 });
