@@ -50,7 +50,7 @@ Run `take_backup`, then `validate_backup`, with the same command. Each returns `
 - **GitHub Actions:** the repo has an action that installs the binary and fails the job when a step is blocked:
 
   ```yaml
-  - uses: SharedCode/joltrin@master
+  - uses: SharedCode/joltrin@v5.17.0
     with:
       runbooks: runbooks.json
       workflow: db-maintenance

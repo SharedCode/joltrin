@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v5.17.0
 
 - Pages load faster. The homepage and agents page draw their icons from a 10 KB local bundle (3.4 KB gzipped) in place of the 446 KB Lucide script from unpkg, and every page serves Inter and JetBrains Mono from this site in place of Google Fonts. On a cold, throttled Slow 4G run the homepage loaded in 2.3 s instead of 2.8 s and transferred 429 KB instead of 522 KB, with 2 hosts instead of 5. Fonts and the arena files are cached for good, and same-site links are prefetched on hover in browsers that support it.
 - The secret and PII scan in `taint` is about 2.6 times faster on a 4 KiB payload (783 us to 303 us median over 8 runs on a 10-core Mac, 65.6 KB to 51.1 KB allocated per call). Plain ASCII text skips the rune-by-rune rewrite, and a bit filter keeps the per-position hash lookup off the map. Matches are unchanged, and new tests hold that.
