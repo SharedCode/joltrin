@@ -109,7 +109,7 @@ func TestProviderHooksBlockMatchingCommands(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var out, errw bytes.Buffer
-			args := []string{"--client", tt.client, "--enforce", "--state-dir", t.TempDir()}
+			args := []string{"--client", tt.client, "--joltrin-managed-hook", "--enforce", "--state-dir", t.TempDir()}
 			if code := runHook(args, strings.NewReader(tt.payload), &out, &errw); code != tt.wantCode {
 				t.Fatalf("exit %d, want %d; stdout=%q stderr=%q", code, tt.wantCode, out.String(), errw.String())
 			}
