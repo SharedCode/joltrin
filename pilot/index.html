@@ -75,6 +75,7 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
   <script src="/assets/site-motion.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
   <a href="#pilot" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
@@ -96,7 +97,7 @@
 
   <main id="pilot" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <section aria-labelledby="page-title" class="mb-12">
-      <p class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Pilot worksheet</p>
+      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Pilot worksheet</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">What would the pilot have stopped?</h1>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">Run the barrier in observe mode on real agent traffic, then enter what it logged. The page multiplies your counts by your own cost estimates. It has no built-in numbers, and nothing you type leaves your browser.</p>
     </section>

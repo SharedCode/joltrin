@@ -74,6 +74,7 @@
     }
   </style>
   <script src="/assets/site-motion.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
   <a href="#game" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the game</a>
@@ -98,7 +99,7 @@
   <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
     <!-- Intro -->
     <section aria-labelledby="title" class="mb-10">
-      <p class="text-xs font-mono text-brand-400 uppercase tracking-wider mb-3">The B-tree challenge · four levels, about three minutes</p>
+      <p data-fx="decrypt" class="text-xs font-mono text-brand-400 uppercase tracking-wider mb-3">The B-tree challenge · four levels, about three minutes</p>
       <h1 id="title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">Joltrin Arena</h1>
       <p class="text-lg text-slate-300 max-w-2xl mb-3">Guess how fast Joltrin's B-tree is. Then run it and see how close you got.</p>
       <p class="text-sm text-slate-400 max-w-2xl">The tree is the real Go code from this repository, compiled to WebAssembly and running on your device. Every number below is measured on your machine, in your browser, a few seconds ago. Nothing is sent anywhere.</p>
