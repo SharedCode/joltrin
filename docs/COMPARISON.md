@@ -42,6 +42,27 @@ These products check an agent's calls as they happen. The columns come from each
 
 What this means: all three check a call against a rule. Joltrin's rule is about order, so it is a second layer to run next to them, not a replacement. If one of them already covers your rule, use it.
 
+## Guardrails from model and platform vendors, checked 2026-12-13
+
+The columns come from each vendor's own pages, linked below, not from a test run here. "Not stated" means the pages I read do not say, which is not the same as "no".
+
+| | Joltrin | [NVIDIA NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/v0.25.0/configure-guardrails/guardrail-catalog/tool-calling) | [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | [Claude Code hooks and permissions](https://code.claude.com/docs/en/hooks) |
+|---|---|---|---|---|
+| What it checks | Whether the steps a risky call depends on are already recorded | Tool calls and tool results at the request and response boundary. A call must name a declared tool and match its JSON Schema, and a [judge model](https://docs.nvidia.com/nemo/guardrails/latest/configure-guardrails/guardrail-catalog/tool-safety-check) can check a tool's arguments | Input, output and tool guardrails that run automatically, and approvals for tools flagged as needing them | Permission rules, and `PreToolUse` hooks that run before a tool executes and can deny it |
+| Where it runs | Where you call it: MCP tool, client hook, `gate` command, Kubernetes webhook | In your application's guardrails layer. The rails do not run the tools, your app does | In the SDK's run loop | Inside Claude Code |
+| Requires an earlier step first | Yes, this is the main job | Not stated | Not stated | Not stated |
+| Human approval | Single-use approval bound to one exact action (Private Intent) | Not stated | Yes. A flagged tool pauses the run until your app approves or rejects it | Permission prompts, and a `PermissionRequest` hook that can answer one |
+| Needs your own code | A runbook and a recorder for steps | Rails configuration, and for structural checks an opt-in experimental engine | Guardrail and approval handlers in your app | Hook scripts you write or install |
+
+What this means: these products check one call against a rule about that call, such as its shape, its content or who approved it. Joltrin checks a different thing, whether the work the call depends on has happened. That makes it a second layer next to them, not a replacement. Joltrin does not moderate content, validate argument schemas or judge intent, and these products do.
+
+### Run Joltrin next to them
+
+- **NeMo Guardrails:** `joltrin-nemo` in `bindings/nemo` runs a Joltrin gate check before a tool or a NeMo flow does anything. It is tested with `nemoguardrails` 0.25.0 on Python 3.12, and its README lists what did not install on other Python versions.
+- **Claude Code, Codex and the Gemini CLI:** the optional pre-tool hook checks the Joltrin barrier before a matching shell command runs. By default it warns, and `--enforce` refuses the command. What it cannot see is listed in [Agent protocols](AGENT_PROTOCOLS.md).
+- **OpenAI Agents SDK:** the SDK supports MCP servers, so the Joltrin MCP server is the integration point. I have not tested it with the Agents SDK here.
+- **Apple platforms:** the `JoltrinSwift` package in `bindings/swift-gate` checks a Joltrin decision before a Swift app action runs. I found no Apple product for guarding agent actions to compare it against.
+
 ## Where Joltrin is weaker today
 
 - Policy engines are mature, reviewed and widely deployed. Joltrin is not.
