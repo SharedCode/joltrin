@@ -3920,15 +3920,16 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       const seen = new Set();
       for (let node of nodes) {
         if (seen.size === canon.size) break;
-        re.lastIndex = 0;
-        let m;
-        while ((m = re.exec(node.nodeValue))) {
+        // matchAll walks a copy of the pattern over the text as it was before any split, so the page edits
+        // below cannot move the match positions. `consumed` is how much of that original text is already behind us.
+        let consumed = 0;
+        for (const m of node.nodeValue.matchAll(re)) {
           const term = canon.get(m[0].toLowerCase());
           if (seen.has(term)) continue;
           seen.add(term);
           const dfn = document.createElement('dfn'); dfn.className = 'jg'; dfn.tabIndex = 0; dfn.dataset.term = term; dfn.textContent = m[0];
-          const rest = node.splitText(m.index); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
-          node = rest; re.lastIndex = 0;
+          const rest = node.splitText(m.index - consumed); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
+          node = rest; consumed = m.index + m[0].length;
         }
       }
     }
