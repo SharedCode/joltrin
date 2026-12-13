@@ -68,7 +68,6 @@
   <link rel="alternate icon" href="./favicon.ico" />
 
   <!-- Start the icon CDN connection while the HTML is still parsing. The 6 MB engine is fetched on first interaction, see startWasmEngine() -->
-  <link rel="preconnect" href="https://unpkg.com" crossorigin>
 
   <!-- Built by scripts/build-css.sh from this page; replaces the Tailwind CDN script -->
   <link rel="stylesheet" href="./tailwind.css" />
@@ -78,11 +77,9 @@
     // Set before first paint so the scroll story is laid out once. Adding it at the end of the page rewraps the story text and shifts the layout.
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-story');
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=optional" rel="stylesheet">
+  <style>@font-face{font-family:"Inter";font-style:normal;font-weight:300 800;font-display:optional;src:url(/assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:optional;src:url(/assets/fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
   <script>window.lucide = { createIcons: function () {} };</script>
-  <script src="https://unpkg.com/lucide@1.52.0/dist/umd/lucide.min.js" integrity="sha384-SSRIJfpvnhji4rCcULgpNXRJjQ9P/odU9OaWxSumsZiokvJ7zAu4PGQVWyWxTG3u" crossorigin="anonymous" defer></script>
+  <script src="/assets/icons.js" defer></script>
 
   <!-- Privacy-light analytics (no cookies, no personal data). Events are sent through track() below. -->
   <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
@@ -819,6 +816,7 @@
 @media(prefers-reduced-motion:reduce){#jg-tip{transition:none}}
 </style>
   <script src="/assets/site-fx.js" defer></script>
+  <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="bg-dark-950 text-slate-200 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
 
@@ -2723,7 +2721,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       // The engine (about 6 MB) starts when a section that needs it scrolls near, or when someone points at the hero actions or a link to it.
       armWasmEngine();
       if (window.lucide) lucide.createIcons();
-      else console.error('Lucide icon library failed to load from unpkg.com; icons will not render.');
+      else console.error('Icon script failed to load; icons will not render.');
     });
 
     // Starts the engine once. Triggers: hover or focus on a call to action or a link to the demos,
