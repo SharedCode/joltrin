@@ -127,12 +127,40 @@
     @keyframes jx-s2{0%,55%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}65%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}}
     @keyframes jx-m1{0%{opacity:1}55%{opacity:0}92%{opacity:0}100%{opacity:1}}
     @keyframes jx-m2{0%{opacity:0}55%{opacity:1}92%{opacity:1}100%{opacity:0}}
+
+    .jx-waves{position:absolute;left:0;right:0;bottom:-26px;height:64px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+    .jx-defs{position:absolute}
+    .jx-waves svg{position:absolute;left:0;bottom:0;width:200%;height:64px;animation:jx-wave 16s linear infinite}
+    .jx-waves svg+svg{animation-duration:23s;animation-direction:reverse;bottom:-8px;opacity:.7}
+    @keyframes jx-wave{to{transform:translateX(-50%)}}
+    .jx-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media (min-width:640px){.jx-stats{grid-template-columns:repeat(4,1fr)}}
+    .jx-stats li{padding:16px;border:1px solid #22304E;border-radius:12px;background:#0B0F17;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .jx-stats li:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 12px 30px -14px rgba(52,211,153,.45)}
+    .jx-num{margin:0;font-size:2rem;line-height:1.1;font-weight:800;color:#6ee7b7;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .jx-lab{margin:6px 0 0;font-size:.8rem;line-height:1.45;color:#cbd5e1}
+    .jx-note{margin:10px 0 0;font-size:.8rem;color:#94a3b8}
+    .jx-heat{display:grid;grid-template-columns:repeat(26,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px;padding:14px;border:1px solid #22304E;border-radius:12px;background:#0B0F17}
+    .jx-heat i{display:block;aspect-ratio:1;border-radius:2px;background:#161b22}
+    .jx-heat .c1{background:#0e4429}.jx-heat .c2{background:#006d32}.jx-heat .c3{background:#26a641}.jx-heat .c4{background:#39d353}
+    .jx-heat .cx{background:transparent}
+    .jx-heat i:not(.c0):not(.cx){animation:jx-wv 5.2s ease-in-out infinite;animation-delay:calc(var(--c) * 110ms)}
+    @keyframes jx-wv{0%,60%,100%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.1);filter:brightness(1.3)}}
+    .jx-marq{overflow:hidden;border:1px solid #22304E;border-radius:12px;background:#0B0F17;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+    .jx-marq-in{display:flex;width:max-content;animation:jx-mq 42s linear infinite}
+    .jx-marq:hover .jx-marq-in{animation-play-state:paused}
+    .jx-marq ul{list-style:none;margin:0;padding:0 10px 0 0;display:flex;gap:10px}
+    .jx-marq li{white-space:nowrap;padding:6px 14px;border:1px solid #334155;border-radius:999px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem;color:#e2e8f0}
+    @keyframes jx-mq{to{transform:translateX(-50%)}}
     @media (prefers-reduced-motion: reduce){
+      .jx-waves svg,.jx-heat i,.jx-marq-in{animation:none}
+      .jx-stats li{transition:none}.jx-stats li:hover{transform:none}
+      .jx-marq{-webkit-mask-image:none;mask-image:none}.jx-marq-in{width:auto;flex-wrap:wrap}.jx-marq ul+ul{display:none}.jx-marq ul{flex-wrap:wrap;padding:0 12px}
       .jx-aurora i,.jx-type::after,.folio-line > li:first-child::before,a.btn.bg-brand-500::after,.jx-s1,.jx-s2,.jx-m1,.jx-m2{animation:none}
       .folio-card a{transition:none}.folio-card a:hover{transform:none}
       .jx-s1,.jx-s2{color:#34d399;border-color:#34d399}.jx-m1{opacity:0}.jx-m2{opacity:1}
     }
-    @media print{.jx-aurora,.jx-type,.jx-gate{display:none}}
+    @media print{.jx-aurora,.jx-type,.jx-gate,.jx-waves,.jx-marq,.jx-heat{display:none}}
   </style>
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
@@ -154,7 +182,7 @@
   </header>
 
   <main id="about" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-    <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div><svg class="jx-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs><linearGradient id="jx-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".30"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient><linearGradient id="jx-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06B6D4" stop-opacity=".24"/><stop offset="1" stop-color="#06B6D4" stop-opacity="0"/></linearGradient></defs></svg><div class="jx-waves" aria-hidden="true"><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg1)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg2)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg></div>
       <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1><p class="jx-type" aria-hidden="true"><span id="jx-t">DevOps and platform engineer</span></p>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">Joltrin has two founders. Gerardo Recinto wrote the first commit in 2015 and is the main author of the code. Gerard Louis Recinto is a DevOps and platform engineer who built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline.</p>
@@ -179,6 +207,17 @@
       <p class="mt-8 text-xl sm:text-2xl leading-relaxed text-slate-200">
         I have spent my career building the automation that engineering teams depend on. Joltrin brings the same habits to AI agents: check the step before it runs, and say what to do first.
       </p>
+    </section>
+
+    <section aria-labelledby="results" class="mb-12">
+      <h3 id="results" class="text-xl font-bold text-white mb-4">Results at Qualcomm</h3>
+      <ul class="jx-stats">
+        <li><p class="jx-num"><span data-to="475" data-suffix="+">475+</span></p><p class="jx-lab">Jenkins pipelines built and supported</p></li>
+        <li><p class="jx-num"><span data-from="419" data-to="15" data-suffix=" min">15 min</span></p><p class="jx-lab">for one CI build, down from 6 hours 59 minutes</p></li>
+        <li><p class="jx-num"><span data-to="9" data-suffix=" PB">9 PB</span></p><p class="jx-lab">moved to Glacier Deep Archive, about $26 million a year saved</p></li>
+        <li><p class="jx-num"><span data-from="120" data-to="5" data-suffix=" min">5 min</span></p><p class="jx-lab">to release, down from 2 hours</p></li>
+      </ul>
+      <p class="jx-note">From my professional work, not Joltrin customer results. The $26 million figure was reported by our AWS technical account manager.</p>
     </section>
 
     <section aria-labelledby="bio" class="mb-12">
@@ -218,6 +257,13 @@
         <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Kubernetes and cloud</dt><dd class="mt-1 text-slate-200">Admission control with cert-manager, Prometheus metrics, network policy, Kyverno image checks on AKS, and a kind cluster test.</dd></div>
         <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Delivery and testing</dt><dd class="mt-1 text-slate-200">GitHub Actions, signed and scanned container images, Cloudflare deploys with rollback, and TypeScript Playwright tests in three browsers.</dd></div>
       </dl>
+    </section>
+
+    <section aria-labelledby="activity" class="mb-12">
+      <h3 id="activity" class="text-xl font-bold text-white mb-4">What I work with, and the last six months on GitHub</h3>
+      <div class="jx-marq" aria-hidden="true"><div class="jx-marq-in"><ul><li>Go</li><li>Rust</li><li>Python</li><li>Groovy</li><li>TypeScript</li><li>Kubernetes</li><li>Terraform</li><li>AWS</li><li>Jenkins</li><li>GitHub Actions</li><li>Prometheus</li><li>Playwright</li><li>MCP</li><li>A2A</li><li>cert-manager</li><li>Kyverno</li></ul><ul><li>Go</li><li>Rust</li><li>Python</li><li>Groovy</li><li>TypeScript</li><li>Kubernetes</li><li>Terraform</li><li>AWS</li><li>Jenkins</li><li>GitHub Actions</li><li>Prometheus</li><li>Playwright</li><li>MCP</li><li>A2A</li><li>cert-manager</li><li>Kyverno</li></ul></div></div>
+      <div class="jx-heat mt-4" role="img" aria-label="Contribution graph for the last 26 weeks, 5,833 contributions, shown as a grid of days."><i class="c0" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c2" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c0" style="--c:0"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c2" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c2" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c0" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c0" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c3" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c4" style="--c:8"></i><i class="c0" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c4" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c2" style="--c:8"></i><i class="c1" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c4" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c2" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c0" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c0" style="--c:11"></i><i class="c0" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c1" style="--c:12"></i><i class="c0" style="--c:12"></i><i class="c1" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c4" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c4" style="--c:15"></i><i class="c4" style="--c:15"></i><i class="c2" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c4" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c4" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c2" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c2" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c1" style="--c:18"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c2" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:21"></i><i class="c2" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:22"></i><i class="c3" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c2" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:24"></i><i class="c1" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:25"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i></div>
+      <p class="jx-note">6,724 contributions in the last year, 5,833 of them in the 26 weeks shown. A snapshot from <a class="underline hover:text-white" href="https://github.com/gerardrecinto" rel="noopener noreferrer">github.com/gerardrecinto</a> on December 13, 2026.</p>
     </section>
 
     <section aria-labelledby="facts" class="mb-12">
@@ -348,6 +394,26 @@
         else if (del && c === 0) { del = false; w = (w + 1) % words.length; wait = 350; }
         setTimeout(type, wait);
       })();
+    }
+    // Count the result tiles up when they scroll into view. The HTML already holds the final numbers.
+    var tiles = d.querySelectorAll('[data-to]');
+    if (tiles.length && !reduce && 'IntersectionObserver' in window) {
+      var show = function (el, v) { el.textContent = Math.round(v) + (el.dataset.suffix || ''); };
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          var el = e.target, from = +el.dataset.from || 0, to = +el.dataset.to, t0 = null;
+          requestAnimationFrame(function f(t) {
+            t0 = t0 || t;
+            var k = Math.min(1, (t - t0) / 1100);
+            show(el, from + (to - from) * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) requestAnimationFrame(f);
+          });
+        });
+      }, { threshold: 0.6 });
+      tiles.forEach(function (el) { show(el, +el.dataset.from || 0); io.observe(el); });
+      window.addEventListener('beforeprint', function () { tiles.forEach(function (el) { show(el, +el.dataset.to); }); });
     }
   })();
 </script>
