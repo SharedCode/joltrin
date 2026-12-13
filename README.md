@@ -1,10 +1,14 @@
 <div align="center">
 
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b7285,100:1f6feb&height=110&section=header&animation=fadeIn" alt="" width="100%" />
+
 <img src="docs/assets/joltrin-org-logo.jpg" alt="Joltrin logo" width="160" />
 
 # Joltrin
 
 **Independent, deterministic verification for AI agent actions.**
+
+<a href="https://joltrinhq.com/agents/"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1500&color=34D399&center=true&vCenter=true&width=760&height=44&lines=Blocks+a+risky+agent+step+until+the+safe+steps+are+recorded;MCP+server%2C+A2A+bridge+and+Kubernetes+admission+gate;Open+source+Go%2C+MIT+licensed;Try+the+barrier+in+your+browser%2C+no+install" alt="Typing animation: blocks a risky agent step until the safe steps are recorded" /></a>
 
 [joltrinhq.com](https://joltrinhq.com/) · [Live barrier demo](https://joltrinhq.com/agents/) · [GitHub MCP Registry](https://github.com/mcp/sharedcode/joltrin) · [Private Intent](https://joltrinhq.com/private-intent/) · [Docs](https://joltrinhq.com/docs/) · [Arena](https://joltrinhq.com/arena/)
 
@@ -13,6 +17,10 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/sharedcode/joltrin/v5.svg)](https://pkg.go.dev/github.com/sharedcode/joltrin/v5)
 [![License](https://img.shields.io/github/license/SharedCode/joltrin)](LICENSE)
 [![joltrin MCP server on Glama](https://glama.ai/mcp/servers/SharedCode/joltrin/badges/score.svg)](https://glama.ai/mcp/servers/SharedCode/joltrin)
+[![Release](https://img.shields.io/github/v/release/SharedCode/joltrin)](https://github.com/SharedCode/joltrin/releases)
+[![Stars](https://img.shields.io/github/stars/SharedCode/joltrin?style=flat)](https://github.com/SharedCode/joltrin/stargazers)
+
+<img src="https://skillicons.dev/icons?i=go,rust,python,java,cs,kubernetes,docker,githubactions,prometheus&perline=9" alt="Go, Rust, Python, Java, C#, Kubernetes, Docker, GitHub Actions, Prometheus" />
 
 </div>
 
@@ -49,6 +57,10 @@ Prefer video? [Full demo](https://www.youtube.com/watch?v=FxCcqBm4o6w) or [short
 Just want to stop obviously dangerous commands first? [agent-guardrails](https://github.com/gerardrecinto/agent-guardrails) is a small Claude Code hook that blocks things like `terraform destroy` by command text. Joltrin goes further and checks that the steps before a risky action really happened.
 
 ## A blocked step, then the safe order
+
+<p align="center">
+  <img src="docs/assets/barrier-animated.svg" alt="Animation: drop_prod_db is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed." width="760" />
+</p>
 
 A production database drop is blocked until the backup is taken and validated:
 
@@ -282,6 +294,8 @@ The engine, vector search, agent memory, and the verification barrier are MIT li
 Optional paid help: [scoped reviews and setup](SUPPORT.md).
 
 ## Contributing
+
+<a href="https://github.com/SharedCode/joltrin/graphs/contributors"><img src="https://contrib.rocks/image?repo=SharedCode/joltrin" alt="Contributors" /></a>
 
 Run `go test ./...` and `gofmt` before opening a pull request, and include tests with your change. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) and [SECURITY.md](.github/SECURITY.md). Questions and ideas go to [GitHub Discussions](https://github.com/SharedCode/joltrin/discussions).
 
