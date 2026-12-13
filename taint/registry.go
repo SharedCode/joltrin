@@ -85,6 +85,7 @@ type Registry struct {
 	seq    int
 	values map[string]*valueInfo
 	byLen  map[int]map[uint64][]*fingerprint
+	filt   map[int]*[filterWords]uint64
 	pow    map[int]uint64
 	lens   []int
 	count  int
@@ -114,6 +115,7 @@ func NewRegistryWithKey(key []byte) (*Registry, error) {
 		base:   base,
 		values: map[string]*valueInfo{},
 		byLen:  map[int]map[uint64][]*fingerprint{},
+		filt:   map[int]*[filterWords]uint64{},
 		pow:    map[int]uint64{},
 	}, nil
 }
@@ -173,7 +175,9 @@ func (r *Registry) register(label, name, value string, honey bool) (string, erro
 			r.lens = append(r.lens, l)
 			sort.Ints(r.lens)
 			r.pow[l] = r.powOf(l - 1)
+			r.filt[l] = new([filterWords]uint64)
 		}
+		r.filt[l][(h&filterMask)>>6] |= 1 << (h & 63)
 		bucket[h] = append(bucket[h], &fingerprint{mac: r.macSum(t), val: info, variant: n.variant})
 		r.count++
 	}
@@ -209,6 +213,15 @@ func (r *Registry) lookupMac(l int, h uint64, mac [sha256.Size]byte) (*fingerpri
 // rolling value is useless without it. Every candidate it finds is confirmed
 // with HMAC-SHA256 before it counts.
 const rollMod = (1 << 61) - 1
+
+// One bit filter per fingerprint length. A set bit means a stored hash may land
+// here, so a clear bit rules a position out without touching the map. Bits are
+// only ever added, so a stale bit costs one extra map read and never a miss.
+const (
+	filterBits  = 1 << 16
+	filterMask  = filterBits - 1
+	filterWords = filterBits / 64
+)
 
 func mulmod(a, b uint64) uint64 {
 	hi, lo := bits.Mul64(a, b)
@@ -247,21 +260,29 @@ func (r *Registry) scan(text []byte) []Match {
 		return nil
 	}
 	var out []Match
-	found := map[*valueInfo]bool{}
+	var found map[*valueInfo]bool
 	for _, l := range r.lens {
 		if l > len(text) {
 			break
 		}
 		bucket := r.byLen[l]
+		filt := r.filt[l]
 		top := r.pow[l]
 		h := r.rollHash(text[:l])
 		for i := 0; ; i++ {
-			if cands, ok := bucket[h]; ok {
-				mac := r.macSum(text[i : i+l])
-				for _, f := range cands {
-					if !found[f.val] && hmac.Equal(f.mac[:], mac[:]) {
-						found[f.val] = true
-						out = append(out, Match{ValueID: f.val.id, Label: f.val.label, Variant: f.variant, Honeytoken: f.val.honey})
+			// The bit filter answers "no" for almost every position, so the map
+			// is only read when a stored hash could be here.
+			if filt[(h&filterMask)>>6]&(1<<(h&63)) != 0 {
+				if cands, ok := bucket[h]; ok {
+					mac := r.macSum(text[i : i+l])
+					for _, f := range cands {
+						if !found[f.val] && hmac.Equal(f.mac[:], mac[:]) {
+							if found == nil {
+								found = map[*valueInfo]bool{}
+							}
+							found[f.val] = true
+							out = append(out, Match{ValueID: f.val.id, Label: f.val.label, Variant: f.variant, Honeytoken: f.val.honey})
+						}
 					}
 				}
 			}
@@ -279,7 +300,9 @@ func (r *Registry) scan(text []byte) []Match {
 			}
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ValueID < out[j].ValueID })
+	if len(out) > 1 {
+		sort.Slice(out, func(i, j int) bool { return out[i].ValueID < out[j].ValueID })
+	}
 	return out
 }
 

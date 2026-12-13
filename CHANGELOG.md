@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The secret and PII scan in `taint` is about 2.6 times faster on a 4 KiB payload (783 us to 303 us median over 8 runs on a 10-core Mac, 65.6 KB to 51.1 KB allocated per call). Plain ASCII text skips the rune-by-rune rewrite, and a bit filter keeps the per-position hash lookup off the map. Matches are unchanged, and new tests hold that.
 - Every site page now loads `site-fx.js`: a cursor light and dot grid, cards that glow where the pointer is, a running light around the install panel and the agent gate figure, primary buttons that lean toward the cursor, and eyebrow labels that decode into place. Visitors who ask for reduced motion get none of it, and touch devices skip the pointer effects.
 - The homepage glossary marks terms in one pass over the page with one pattern, instead of walking the page once per term. The same 19 terms are marked in the same places.
 - `SharedCode/joltrin` is now a GitHub Action (`action.yml`). It installs the binary, asks the gate about one step, and fails the job when the step is blocked. A workflow checks that it blocks the drop before the backup and allows it after. It is not published to the Marketplace.
