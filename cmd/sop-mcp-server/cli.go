@@ -17,11 +17,14 @@ Usage:
   sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
   sop-mcp-server setup --vscode-user   add it to your VS Code user profile with code --add-mcp
   sop-mcp-server setup --cursor        add it to .cursor/mcp.json here, for Cursor
+  sop-mcp-server setup --codex-hook    install a Codex pre-tool command hook
+  sop-mcp-server setup --gemini-hook   install a Gemini CLI pre-tool command hook
+  sop-mcp-server setup --antigravity-hook install an Antigravity pre-tool command hook
   sop-mcp-server check [--json] [--diagnose] FILE
                                        show rules; --diagnose finds runnable order and blocked steps
   sop-mcp-server try [--json] FILE WORKFLOW STEP...
                                        replay steps against a runbook and see which the barrier blocks
-  sop-mcp-server hook [--enforce] [--rules FILE] [--runbooks FILE]
+  sop-mcp-server hook [--client NAME] [--enforce] [--rules FILE] [--runbooks FILE]
   sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]
                                        ask about one step and remember it between calls, for hooks and scripts
   sop-mcp-server report [--json] LOGFILE

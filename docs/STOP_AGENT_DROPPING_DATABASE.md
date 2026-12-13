@@ -47,6 +47,17 @@ Run `take_backup`, then `validate_backup`, with the same command. Each returns `
 ## Wire it in
 
 - **A script or hook in any language:** call `gate --json` before the step and stop on exit code 1.
+- **GitHub Actions:** the repo has an action that installs the binary and fails the job when a step is blocked:
+
+  ```yaml
+  - uses: SharedCode/joltrin@master
+    with:
+      runbooks: runbooks.json
+      workflow: db-maintenance
+      step: drop_prod_db
+  ```
+
+  Pin a release tag or a commit instead of `master` once you rely on it. Steps recorded earlier in the same run count, because they share a session (the run id by default).
 - **An AI agent over MCP:** run `sop-mcp-server` as the agent's tool server, so the agent's own calls go through the barrier. See [Getting started](../getting-started/).
 - **Kubernetes:** the [admission gate](../kubernetes-gate/) refuses a delete until the runbook step is recorded.
 - **Python, Swift, Rust:** see [Agent protocols](../agent-protocols/).
