@@ -20,7 +20,7 @@ func installCodexHook(exe string, args []string) (string, error) {
 		base = filepath.Join(home, ".codex")
 	}
 	path := filepath.Join(base, "hooks.json")
-	commandArgs := append([]string{"hook", "--client", "codex"}, args...)
+	commandArgs := append([]string{"hook", "--client", "codex", "--joltrin-managed-hook"}, args...)
 	command := hookCommandLine(exe, commandArgs)
 	return path, installCodexHookAt(path, command, windowsCommandLine(exe, commandArgs))
 }
@@ -31,7 +31,7 @@ func installGeminiHook(exe string, args []string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(home, ".gemini", "settings.json")
-	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini"}, args...))
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini", "--joltrin-managed-hook"}, args...))
 	return path, installGeminiHookAt(path, command)
 }
 
@@ -41,7 +41,7 @@ func installAntigravityHook(exe string, args []string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(home, ".gemini", "config", "hooks.json")
-	command := hookCommandLine(exe, append([]string{"hook", "--client", "antigravity"}, args...))
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "antigravity", "--joltrin-managed-hook"}, args...))
 	return path, installAntigravityHookAt(path, command)
 }
 
@@ -148,7 +148,7 @@ func removeClientHook(groups []any, client string) []any {
 		for _, rawHandler := range handlers {
 			handler, _ := rawHandler.(map[string]any)
 			command, _ := handler["command"].(string)
-			if !strings.Contains(command, "sop-mcp-server hook --client "+client) {
+			if !isManagedClientHook(command, client) {
 				kept = append(kept, rawHandler)
 			}
 		}
@@ -168,12 +168,26 @@ func hasClientHook(raw any, client string) bool {
 		for _, rawHandler := range asAnySlice(m["hooks"]) {
 			h, _ := rawHandler.(map[string]any)
 			command, _ := h["command"].(string)
-			if strings.Contains(command, "sop-mcp-server hook --client "+client) {
+			if isManagedClientHook(command, client) {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+func isManagedClientHook(command, client string) bool {
+	fields := strings.Fields(command)
+	managed, clientFlag := false, false
+	for i, field := range fields {
+		if field == "--joltrin-managed-hook" {
+			managed = true
+		}
+		if field == "--client" && i+1 < len(fields) && fields[i+1] == client {
+			clientFlag = true
+		}
+	}
+	return managed && clientFlag
 }
 
 func asAnySlice(v any) []any {

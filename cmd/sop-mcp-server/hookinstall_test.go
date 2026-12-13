@@ -14,7 +14,7 @@ func TestInstallCodexHookPreservesOtherHooksAndIsIdempotent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installCodexHookAt(path, "/opt/joltrin/sop-mcp-server hook --client codex --enforce"); err != nil {
+		if err := installCodexHookAt(path, "/opt/joltrin/sop-mcp-server hook --client codex --joltrin-managed-hook --enforce"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -32,6 +32,24 @@ func TestInstallCodexHookPreservesOtherHooksAndIsIdempotent(t *testing.T) {
 	}
 }
 
+func TestRemoveClientHookRequiresJoltrinMarkerAndExactClient(t *testing.T) {
+	groups := []any{
+		map[string]any{"hooks": []any{
+			map[string]any{"command": "/opt/sop-mcp-server hook --client codex"},
+			map[string]any{"command": "/opt/sop-mcp-server hook --client gemini --joltrin-managed-hook"},
+			map[string]any{"command": "/opt/sop-mcp-server hook --client codex --joltrin-managed-hook"},
+		}},
+	}
+	got := removeClientHook(groups, "codex")
+	if len(got) != 1 {
+		t.Fatalf("groups lost unrelated hooks: %#v", got)
+	}
+	hooks := got[0].(map[string]any)["hooks"].([]any)
+	if len(hooks) != 2 {
+		t.Fatalf("removed unrelated or retained managed Codex hook: %#v", hooks)
+	}
+}
+
 func TestWindowsHookCommandQuotesExecutableAndPaths(t *testing.T) {
 	got := windowsCommandLine(`C:\Program Files\Joltrin\sop-mcp-server.exe`, []string{"hook", "--client", "codex", "--rules", `C:\Users\Jane Doe\rules.json`})
 	want := `"C:\Program Files\Joltrin\sop-mcp-server.exe" hook --client codex --rules "C:\Users\Jane Doe\rules.json"`
@@ -46,7 +64,7 @@ func TestInstallGeminiHookUsesBeforeToolAndKeepsSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installGeminiHookAt(path, "/opt/joltrin/sop-mcp-server hook --client gemini"); err != nil {
+		if err := installGeminiHookAt(path, "/opt/joltrin/sop-mcp-server hook --client gemini --joltrin-managed-hook"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -62,12 +80,12 @@ func TestInstallGeminiHookUsesBeforeToolAndKeepsSettings(t *testing.T) {
 
 func TestInstallAntigravityHookPreservesOtherEvents(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "hooks.json")
-	orig := `{"other-agent":{"Stop":[{"hooks":[]}]},"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"/opt/sop-mcp-server hook --client antigravity"}]}]}}`
+	orig := `{"other-agent":{"Stop":[{"hooks":[]}]},"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"/opt/sop-mcp-server hook --client antigravity --joltrin-managed-hook"}]}]}}`
 	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --enforce"); err != nil {
+		if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook --enforce"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -87,7 +105,7 @@ func TestInstallAntigravityHookAddsToExistingJoltrinGroup(t *testing.T) {
 	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity"); err != nil {
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook"); err != nil {
 		t.Fatal(err)
 	}
 	got := readJSONMap(t, path)
@@ -107,7 +125,7 @@ func TestInstallAntigravityHookLeavesInvalidTargetAlone(t *testing.T) {
 	if err := os.WriteFile(path, orig, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity"); err == nil || !strings.Contains(err.Error(), "must be an array") {
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook"); err == nil || !strings.Contains(err.Error(), "must be an array") {
 		t.Fatalf("expected a target-type error, got %v", err)
 	}
 	after, err := os.ReadFile(path)
