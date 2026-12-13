@@ -12,7 +12,7 @@ test.describe('Homepage', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText(/delete production/i);
     await expect(h1).toContainText(/who.s stopping it/i);
-    await expect(page.getByRole('link', { name: /try to make an agent drop a database/i })).toHaveAttribute('href', /agents/);
+    await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
     await expect(page.getByRole('link', { name: /watch the short demo/i })).toHaveAttribute('href', '#demo-video');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
@@ -27,7 +27,7 @@ test.describe('Homepage', () => {
     const vh = page.viewportSize()!.height;
     const h1 = await page.getByRole('heading', { level: 1 }).boundingBox();
     expect(h1!.y + h1!.height, 'the headline ends inside the first screen').toBeLessThan(vh);
-    const cta = await page.getByRole('link', { name: /try to make an agent drop a database/i }).boundingBox();
+    const cta = await page.getByRole('link', { name: /try a safe browser demo/i }).boundingBox();
     expect(cta!.y + cta!.height, 'the primary action ends inside the first screen').toBeLessThan(vh);
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
@@ -38,7 +38,7 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'load' });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     expect(fetched, 'no engine download before any interaction').toBe(0);
-    await page.getByRole('link', { name: /try to make an agent drop a database/i }).hover();
+    await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
     await expect.poll(() => fetched).toBeGreaterThan(0);
   });
 
