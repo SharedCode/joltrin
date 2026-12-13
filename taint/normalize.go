@@ -28,6 +28,38 @@ func Normalize(s string) string {
 }
 
 func normalizeOnce(s string) string {
+	// Fast path for plain ASCII, which is most agent traffic. ASCII holds no
+	// format characters and no invalid bytes, so only whitespace and upper case
+	// change, and text with neither comes back untouched with no allocation.
+	ascii, clean := true, true
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= utf8.RuneSelf {
+			ascii = false
+			break
+		}
+		if c == ' ' || (c >= '\t' && c <= '\r') || (c >= 'A' && c <= 'Z') {
+			clean = false
+		}
+	}
+	if ascii {
+		if clean {
+			return s
+		}
+		var ab strings.Builder
+		ab.Grow(len(s))
+		for i := 0; i < len(s); i++ {
+			c := s[i]
+			if c == ' ' || (c >= '\t' && c <= '\r') {
+				continue
+			}
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			ab.WriteByte(c)
+		}
+		return ab.String()
+	}
 	var b strings.Builder
 	b.Grow(len(s))
 	for i := 0; i < len(s); {
