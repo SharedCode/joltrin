@@ -59,6 +59,9 @@ jobs:
           scripts/build-css.sh
           git diff --exit-code demo/tailwind.css demo-agents/tailwind.css demo-btree/tailwind.css demo-intent/tailwind.css about/tailwind.css
 
+      - name: Check the icon bundle has every icon the pages use
+        run: node scripts/build-icons.mjs --check
+
       - name: Test the contact form Worker
         run: node --test worker/contact.test.mjs
 
