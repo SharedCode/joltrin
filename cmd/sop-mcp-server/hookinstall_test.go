@@ -81,6 +81,41 @@ func TestInstallAntigravityHookPreservesOtherEvents(t *testing.T) {
 	}
 }
 
+func TestInstallAntigravityHookAddsToExistingJoltrinGroup(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	orig := `{"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"write_file","hooks":[{"type":"command","command":"review-write"}]}]}}`
+	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity"); err != nil {
+		t.Fatal(err)
+	}
+	got := readJSONMap(t, path)
+	config := got["joltrin-risk-gate"].(map[string]any)
+	if config["SessionStart"] == nil {
+		t.Fatal("existing SessionStart hook was removed")
+	}
+	groups := config["PreToolUse"].([]any)
+	if len(groups) != 2 || !hasClientHook(groups, "antigravity") {
+		t.Fatalf("existing hooks were not preserved alongside Joltrin: %#v", groups)
+	}
+}
+
+func TestInstallAntigravityHookLeavesInvalidTargetAlone(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	orig := []byte(`{"joltrin-risk-gate":{"PreToolUse":"keep this value"}}`)
+	if err := os.WriteFile(path, orig, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity"); err == nil || !strings.Contains(err.Error(), "must be an array") {
+		t.Fatalf("expected a target-type error, got %v", err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil || string(after) != string(orig) {
+		t.Fatalf("invalid config changed: %q, %v", after, err)
+	}
+}
+
 func TestHookInstallLeavesInvalidJSONAlone(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "hooks.json")
 	orig := []byte("{broken")

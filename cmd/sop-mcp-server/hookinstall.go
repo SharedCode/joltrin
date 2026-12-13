@@ -114,11 +114,14 @@ func installAntigravityHookAt(path, command string) error {
 	if value, exists := root[key]; exists {
 		var ok bool
 		config, ok = value.(map[string]any)
-		if !ok || !hasClientHook(config["PreToolUse"], "antigravity") {
-			return fmt.Errorf("%s already exists in %s; left it unchanged", key, path)
+		if !ok {
+			return fmt.Errorf("%s in %s must be an object", key, path)
 		}
 	}
-	groups, _ := config["PreToolUse"].([]any)
+	groups, ok := config["PreToolUse"].([]any)
+	if !ok && config["PreToolUse"] != nil {
+		return fmt.Errorf("%s.PreToolUse in %s must be an array", key, path)
+	}
 	groups = removeClientHook(groups, "antigravity")
 	config["PreToolUse"] = append(groups, map[string]any{
 		"matcher": "^run_command$",
