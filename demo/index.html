@@ -738,6 +738,16 @@
       .sound-toggle .si { display: block; width: 20px; height: 20px; }
       .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     }
+    /* Give navigation its own row before the brand or actions can squeeze it. */
+    .site-header-row > div { flex-shrink: 0; }
+    .site-header-tagline { line-height: 1.5; white-space: nowrap; margin: 0; }
+    .site-header-nav > a, .site-header-nav summary { white-space: nowrap; }
+    @media (min-width: 1280px) {
+      .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
+      .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
+    }
+    /* Keep the announcement a full-width row on touch devices too. */
+    header #secure-agents-btn { display: block; }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
@@ -819,7 +829,7 @@
   <a id="secure-agents-btn" href="./secure-agents/" onclick="track('secure_agents_top_click')" class="block bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition">
     <span class="font-semibold text-white">Secure your agents</span><span class="text-slate-400 hidden sm:inline"> &middot; Keep secrets out of agent context, block risky actions until you approve</span> <span aria-hidden="true">&#8250;</span>
   </a>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
         <a href="./" tabindex="-1" aria-hidden="true" class="w-9 h-9 flex items-center justify-center">
@@ -829,12 +839,12 @@
           <div class="flex items-center space-x-2">
             <a href="./" class="font-extrabold tracking-tight text-white text-lg hover:text-brand-400 transition">Joltrin</a>
           </div>
-          <p class="text-[10px] text-slate-400 font-mono hidden xl:block">Independent verification for AI agent actions</p>
+          <p class="text-xs text-slate-400 hidden xl:block site-header-tagline">Independent verification for AI agent actions</p>
         </div>
       </div>
 
       <!-- Primary navigation: the flagship pages first, the section anchors under More. -->
-      <nav class="hidden xl:flex items-center space-x-1 text-xs font-mono" aria-label="Main">
+      <nav class="hidden xl:flex items-center space-x-1 text-xs font-mono site-header-nav" aria-label="Main">
         <a href="./private-intent/" class="px-2.5 py-1 rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30 transition flex items-center space-x-1">
           <span>Private Intent</span>
         </a>

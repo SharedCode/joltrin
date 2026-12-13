@@ -585,3 +585,27 @@ test('the header has one keyboard link home, not two', async ({ page }) => {
     els.filter((e) => e.getAttribute('tabindex') !== '-1' && e.getAttribute('aria-hidden') !== 'true').map((e) => e.textContent?.trim()));
   expect(stops).toEqual(['Joltrin']);
 });
+
+for (const width of [1280, 1440, 1920]) {
+  test(`header labels stay inside the header without colliding at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const problems = await page.locator('header').evaluate((header) => {
+      const bounds = header.getBoundingClientRect();
+      const elements = [...header.querySelectorAll('a, button, summary, p')]
+        .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' &&
+          !(el.closest('details:not([open])') && el.tagName !== 'SUMMARY'));
+      return elements.flatMap(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > bounds.bottom + 1 || r.left < 0 || r.right > innerWidth
+          ? [el.textContent?.trim()] : [];
+      });
+    });
+    expect(problems).toEqual([]);
+    const nav = page.locator('header nav[aria-label="Main"]');
+    const brand = page.locator('header p').first();
+    const a = (await nav.boundingBox())!;
+    const b = (await brand.boundingBox())!;
+    expect(a.x >= b.x + b.width || a.y >= b.y + b.height).toBe(true);
+  });
+}
