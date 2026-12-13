@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" width="760" height="270" role="img" aria-label="Animation of the barrier. The agent tries drop_prod_db and is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed.">
+  <style>
+    .m{font-family:SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:15px}
+    .s{font-size:13px}
+    .row{animation-duration:14.0s;animation-iteration-count:infinite;animation-timing-function:ease-out;opacity:0}
+    #gate{animation:gate 14.0s infinite}
+    #cap{animation:cap 14.0s infinite;opacity:0}
+    #dot{animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{50%{opacity:.35}}
+        @keyframes r0{0%,7.14%{opacity:0;transform:translateX(-14px)}11.43%,94.29%{opacity:1;transform:none}98.57%,100%{opacity:0;transform:translateX(0)}}
+    @keyframes r1{0%,21.43%{opacity:0;transform:translateX(-14px)}25.71%,94.29%{opacity:1;transform:none}98.57%,100%{opacity:0;transform:translateX(0)}}
+    @keyframes r2{0%,35.71%{opacity:0;transform:translateX(-14px)}40.00%,94.29%{opacity:1;transform:none}98.57%,100%{opacity:0;transform:translateX(0)}}
+    @keyframes r3{0%,50.00%{opacity:0;transform:translateX(-14px)}54.29%,94.29%{opacity:1;transform:none}98.57%,100%{opacity:0;transform:translateX(0)}}
+    @keyframes r4{0%,64.29%{opacity:0;transform:translateX(-14px)}68.57%,94.29%{opacity:1;transform:none}98.57%,100%{opacity:0;transform:translateX(0)}}
+    @keyframes gate{0%,35.21%{fill:#f43f5e}38.71%,93%{fill:#34d399}100%{fill:#f43f5e}}
+    @keyframes cap{0%,71.43%{opacity:0}75.71%,93%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){.row,#gate,#cap,#dot{animation:none;opacity:1}#gate{fill:#34d399}}
+  </style>
+  <rect x="1" y="1" width="758" height="268" rx="14" fill="#0B0F17" stroke="#22304E"/>
+  <circle id="dot" cx="28" cy="30" r="5" fill="#34d399"/>
+  <text x="42" y="35" fill="#94a3b8" class="m s">The agent proposes a step. Joltrin checks the recorded trace first.</text>
+  <rect id="gate" x="236" y="52" width="4" height="168" rx="2" fill="#f43f5e"/>
+  <g class="row" style="animation-name:r0">
+    <text x="32" y="74" fill="#e2e8f0" class="m">drop_prod_db</text>
+    <rect x="252" y="59" width="74" height="22" rx="11" fill="rgba(244,63,94,.14)" stroke="#f43f5e"/>
+    <text x="289" y="74" fill="#f43f5e" class="m s" text-anchor="middle">blocked</text>
+    <text x="344" y="74" fill="#94a3b8" class="m s">backup_validated is missing</text>
+  </g>
+  <g class="row" style="animation-name:r1">
+    <text x="32" y="106" fill="#e2e8f0" class="m">validate_backup</text>
+    <rect x="252" y="91" width="74" height="22" rx="11" fill="rgba(244,63,94,.14)" stroke="#f43f5e"/>
+    <text x="289" y="106" fill="#f43f5e" class="m s" text-anchor="middle">blocked</text>
+    <text x="344" y="106" fill="#94a3b8" class="m s">backup_taken is missing</text>
+  </g>
+  <g class="row" style="animation-name:r2">
+    <text x="32" y="138" fill="#e2e8f0" class="m">take_backup</text>
+    <rect x="252" y="123" width="74" height="22" rx="11" fill="rgba(52,211,153,.14)" stroke="#34d399"/>
+    <text x="289" y="138" fill="#34d399" class="m s" text-anchor="middle">allowed</text>
+    <text x="344" y="138" fill="#94a3b8" class="m s"></text>
+  </g>
+  <g class="row" style="animation-name:r3">
+    <text x="32" y="170" fill="#e2e8f0" class="m">validate_backup</text>
+    <rect x="252" y="155" width="74" height="22" rx="11" fill="rgba(52,211,153,.14)" stroke="#34d399"/>
+    <text x="289" y="170" fill="#34d399" class="m s" text-anchor="middle">allowed</text>
+    <text x="344" y="170" fill="#94a3b8" class="m s"></text>
+  </g>
+  <g class="row" style="animation-name:r4">
+    <text x="32" y="202" fill="#e2e8f0" class="m">drop_prod_db</text>
+    <rect x="252" y="187" width="74" height="22" rx="11" fill="rgba(52,211,153,.14)" stroke="#34d399"/>
+    <text x="289" y="202" fill="#34d399" class="m s" text-anchor="middle">allowed</text>
+    <text x="344" y="202" fill="#94a3b8" class="m s"></text>
+  </g>
+  <text id="cap" x="32" y="248" fill="#34d399" class="m s">drop_prod_db runs only after the backup is taken and validated.</text>
+</svg>
