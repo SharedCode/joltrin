@@ -131,6 +131,26 @@ func TestHookInstallLeavesInvalidJSONAlone(t *testing.T) {
 	}
 }
 
+func TestWriteHookConfigPreservesExistingPermissions(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	if err := os.WriteFile(path, []byte(`{"existing":true}`), 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(path, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeHookConfig(path, map[string]any{"existing": true, "updated": true}); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0o640 {
+		t.Fatalf("got permissions %04o, want 0640", got)
+	}
+}
+
 func TestSetupInstallsSelectedCommandHooks(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
