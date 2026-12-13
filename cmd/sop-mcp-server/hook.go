@@ -14,10 +14,11 @@ import (
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
-const hookUsage = `usage: sop-mcp-server hook [--enforce] [--rules FILE] [--runbooks FILE] [--state-dir DIR]
+const hookUsage = `usage: sop-mcp-server hook [--client NAME] [--enforce] [--rules FILE] [--runbooks FILE] [--state-dir DIR]
 
-Runs as a Claude Code PreToolUse hook. It reads the tool call from stdin, and
-when a Bash command matches a rule it asks the barrier before the command runs.
+Runs as a pre-tool hook for Claude Code, Codex, Gemini CLI, or Antigravity. It
+reads the tool call from stdin, and when a shell command matches a rule it
+checks the barrier before the command runs.
 Commands that match no rule pass straight through.
 
   default     warn only: a blocked command still runs, and the agent is told why
@@ -25,6 +26,7 @@ Commands that match no rule pass straight through.
 
 --rules FILE     JSON mapping commands to runbook steps (default: built-in rules)
 --runbooks FILE  runbooks to check against (default: the built-in db-maintenance)
+--client NAME    hook protocol: claude (default), codex, gemini, antigravity
 `
 
 // hookRule maps a shell command to one step of a runbook.
@@ -88,6 +90,47 @@ type hookInput struct {
 	} `json:"tool_input"`
 }
 
+// UnmarshalJSON accepts the clients' documented pre-tool payloads. Claude,
+// Codex, and Gemini share the same shell fields; Antigravity nests them under
+// toolCall and uses camelCase names.
+func (h *hookInput) UnmarshalJSON(data []byte) error {
+	type plain hookInput
+	var common plain
+	if err := json.Unmarshal(data, &common); err != nil {
+		return err
+	}
+	*h = hookInput(common)
+	if h.ToolName != "" {
+		return nil
+	}
+	var ag struct {
+		ConversationID string `json:"conversationId"`
+		HookEventName  string `json:"hookEventName"`
+		Cwd            string `json:"cwd"`
+		ToolCall       struct {
+			Name string         `json:"name"`
+			Args map[string]any `json:"args"`
+		} `json:"toolCall"`
+	}
+	if err := json.Unmarshal(data, &ag); err != nil {
+		return err
+	}
+	if ag.ToolCall.Name == "" {
+		return nil
+	}
+	h.SessionID = ag.ConversationID
+	h.HookEventName = ag.HookEventName
+	h.Cwd = ag.Cwd
+	h.ToolName = ag.ToolCall.Name
+	for _, key := range []string{"CommandLine", "command", "commandLine"} {
+		if command, ok := ag.ToolCall.Args[key].(string); ok {
+			h.ToolInput.Command = command
+			break
+		}
+	}
+	return nil
+}
+
 // hookDecide checks one step for a session, recording it when allowed. It
 // returns the reason a step is blocked, or "" when it is allowed.
 func hookDecide(storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
@@ -134,9 +177,30 @@ func hookDecide(storeFile, stateDir, session, workflow, step string) (blocked st
 // runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2
 // refuses it and gives the reason to the agent.
 func runHook(args []string, in io.Reader, out, errw io.Writer) int {
+	return runHookForClient(args, in, out, errw, "claude")
+}
+
+func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client string) int {
 	if isHelp(args) {
 		fmt.Fprint(out, hookUsage)
 		return 0
+	}
+	for i := 0; i < len(args); i++ {
+		if args[i] != "--client" {
+			continue
+		}
+		if i+1 >= len(args) {
+			fmt.Fprint(errw, hookUsage)
+			return 2
+		}
+		client = args[i+1]
+		args = append(args[:i], args[i+2:]...)
+		break
+	}
+	args, _ = popFlag(args, managedHookFlag(client))
+	if client != "claude" && client != "codex" && client != "gemini" && client != "antigravity" {
+		fmt.Fprintln(errw, "hook: unknown client:", client)
+		return 2
 	}
 	args, enforce := popFlag(args, "--enforce")
 	var rulesFile, runbooks, stateDir string
@@ -163,14 +227,17 @@ func runHook(args []string, in io.Reader, out, errw io.Writer) int {
 	if err := json.NewDecoder(io.LimitReader(in, 1<<20)).Decode(&hi); err != nil {
 		return 0 // not a hook payload, nothing to judge
 	}
-	if hi.HookEventName == "Stop" {
+	if hi.HookEventName == "Stop" && client == "claude" {
 		return hookStop(hi, errw)
 	}
-	if hi.ToolName != "Bash" || hi.ToolInput.Command == "" {
+	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
 	}
 	rules, rerr := loadHookRules(rulesFile)
 	if rerr != nil {
+		if enforce {
+			return hookBlockForClient(out, errw, client, "Joltrin could not load the command rules; refusing to run an unchecked command: "+rerr.Error())
+		}
 		fmt.Fprintln(errw, "joltrin hook: rules not loaded, command not checked:", rerr)
 		return 0
 	}
@@ -187,19 +254,52 @@ func runHook(args []string, in io.Reader, out, errw io.Writer) int {
 			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
 			if !enforce {
 				blocked += " (warn only, the command ran)"
-				return hookWarn(out, blocked)
+				return hookWarnForClient(out, client, blocked)
 			}
-			fmt.Fprintln(errw, blocked)
-			return 2
+			return hookBlockForClient(out, errw, client, blocked)
 		}
 		if blocked == "" || r.Records {
 			continue
 		}
 		if enforce {
-			fmt.Fprintln(errw, blocked)
-			return 2
+			return hookBlockForClient(out, errw, client, blocked)
 		}
-		return hookWarn(out, blocked+" Warn only: the command ran. Re-run setup with --enforce to refuse it.")
+		return hookWarnForClient(out, client, blocked+" Warn only: the command ran. Re-run setup with --enforce to refuse it.")
+	}
+	return 0
+}
+
+func isShellTool(name string) bool {
+	switch name {
+	case "Bash", "run_shell_command", "run_command":
+		return true
+	default:
+		return false
+	}
+}
+
+func hookBlockForClient(out, errw io.Writer, client, msg string) int {
+	if client == "antigravity" {
+		_ = writeJSON(out, map[string]string{"decision": "deny", "reason": msg})
+		return 0
+	}
+	fmt.Fprintln(errw, msg)
+	return 2
+}
+
+func hookWarnForClient(out io.Writer, client, msg string) int {
+	switch client {
+	case "antigravity":
+		_ = writeJSON(out, map[string]string{"decision": "allow", "reason": msg})
+	case "gemini":
+		_ = writeJSON(out, map[string]string{"systemMessage": msg})
+	case "codex":
+		_ = writeJSON(out, map[string]any{
+			"systemMessage":      msg,
+			"hookSpecificOutput": map[string]string{"hookEventName": "PreToolUse", "additionalContext": msg},
+		})
+	default:
+		return hookWarn(out, msg)
 	}
 	return 0
 }
