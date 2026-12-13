@@ -14,7 +14,7 @@ func TestInstallCodexHookPreservesOtherHooksAndIsIdempotent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installCodexHookAt(path, "/opt/joltrin/sop-mcp-server hook --client codex --joltrin-managed-hook --enforce"); err != nil {
+		if err := installCodexHookAt(path, "/opt/joltrin/sop-mcp-server hook --client codex --joltrin-managed-codex-hook --enforce"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -36,8 +36,8 @@ func TestRemoveClientHookRequiresJoltrinMarkerAndExactClient(t *testing.T) {
 	groups := []any{
 		map[string]any{"hooks": []any{
 			map[string]any{"command": "/opt/sop-mcp-server hook --client codex"},
-			map[string]any{"command": "/opt/sop-mcp-server hook --client gemini --joltrin-managed-hook"},
-			map[string]any{"command": "/opt/sop-mcp-server hook --client codex --joltrin-managed-hook"},
+			map[string]any{"command": "/opt/sop-mcp-server hook --client gemini --joltrin-managed-gemini-hook"},
+			map[string]any{"command": "/opt/sop-mcp-server hook --client codex --joltrin-managed-codex-hook --rules \"C:\\Users\\Jane Doe\\rules.json\""},
 		}},
 	}
 	got := removeClientHook(groups, "codex")
@@ -64,7 +64,7 @@ func TestInstallGeminiHookUsesBeforeToolAndKeepsSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installGeminiHookAt(path, "/opt/joltrin/sop-mcp-server hook --client gemini --joltrin-managed-hook"); err != nil {
+		if err := installGeminiHookAt(path, "/opt/joltrin/sop-mcp-server hook --client gemini --joltrin-managed-gemini-hook"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -80,12 +80,12 @@ func TestInstallGeminiHookUsesBeforeToolAndKeepsSettings(t *testing.T) {
 
 func TestInstallAntigravityHookPreservesOtherEvents(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "hooks.json")
-	orig := `{"other-agent":{"Stop":[{"hooks":[]}]},"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"/opt/sop-mcp-server hook --client antigravity --joltrin-managed-hook"}]}]}}`
+	orig := `{"other-agent":{"Stop":[{"hooks":[]}]},"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"/opt/sop-mcp-server hook --client antigravity --joltrin-managed-antigravity-hook"}]}]}}`
 	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 2; i++ {
-		if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook --enforce"); err != nil {
+		if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-antigravity-hook --enforce"); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -105,7 +105,7 @@ func TestInstallAntigravityHookAddsToExistingJoltrinGroup(t *testing.T) {
 	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook"); err != nil {
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-antigravity-hook"); err != nil {
 		t.Fatal(err)
 	}
 	got := readJSONMap(t, path)
@@ -125,7 +125,7 @@ func TestInstallAntigravityHookLeavesInvalidTargetAlone(t *testing.T) {
 	if err := os.WriteFile(path, orig, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-hook"); err == nil || !strings.Contains(err.Error(), "must be an array") {
+	if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --joltrin-managed-antigravity-hook"); err == nil || !strings.Contains(err.Error(), "must be an array") {
 		t.Fatalf("expected a target-type error, got %v", err)
 	}
 	after, err := os.ReadFile(path)

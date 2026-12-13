@@ -20,7 +20,7 @@ func installCodexHook(exe string, args []string) (string, error) {
 		base = filepath.Join(home, ".codex")
 	}
 	path := filepath.Join(base, "hooks.json")
-	commandArgs := append([]string{"hook", "--client", "codex", "--joltrin-managed-hook"}, args...)
+	commandArgs := append([]string{"hook", "--client", "codex", managedHookFlag("codex")}, args...)
 	command := hookCommandLine(exe, commandArgs)
 	return path, installCodexHookAt(path, command, windowsCommandLine(exe, commandArgs))
 }
@@ -31,7 +31,7 @@ func installGeminiHook(exe string, args []string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(home, ".gemini", "settings.json")
-	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini", "--joltrin-managed-hook"}, args...))
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini", managedHookFlag("gemini")}, args...))
 	return path, installGeminiHookAt(path, command)
 }
 
@@ -41,7 +41,7 @@ func installAntigravityHook(exe string, args []string) (string, error) {
 		return "", err
 	}
 	path := filepath.Join(home, ".gemini", "config", "hooks.json")
-	command := hookCommandLine(exe, append([]string{"hook", "--client", "antigravity", "--joltrin-managed-hook"}, args...))
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "antigravity", managedHookFlag("antigravity")}, args...))
 	return path, installAntigravityHookAt(path, command)
 }
 
@@ -177,17 +177,16 @@ func hasClientHook(raw any, client string) bool {
 }
 
 func isManagedClientHook(command, client string) bool {
-	fields := strings.Fields(command)
-	managed, clientFlag := false, false
-	for i, field := range fields {
-		if field == "--joltrin-managed-hook" {
-			managed = true
-		}
-		if field == "--client" && i+1 < len(fields) && fields[i+1] == client {
-			clientFlag = true
+	for _, field := range strings.Fields(command) {
+		if field == managedHookFlag(client) {
+			return true
 		}
 	}
-	return managed && clientFlag
+	return false
+}
+
+func managedHookFlag(client string) string {
+	return "--joltrin-managed-" + client + "-hook"
 }
 
 func asAnySlice(v any) []any {

@@ -197,7 +197,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		args = append(args[:i], args[i+2:]...)
 		break
 	}
-	args, _ = popFlag(args, "--joltrin-managed-hook")
+	args, _ = popFlag(args, managedHookFlag(client))
 	if client != "claude" && client != "codex" && client != "gemini" && client != "antigravity" {
 		fmt.Fprintln(errw, "hook: unknown client:", client)
 		return 2
