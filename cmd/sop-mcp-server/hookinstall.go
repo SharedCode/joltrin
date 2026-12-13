@@ -207,18 +207,27 @@ func writeHookConfig(path string, root map[string]any) error {
 	mode := os.FileMode(0o600)
 	if info, err := os.Stat(path); err == nil {
 		mode = info.Mode().Perm()
-		// Resolve symlinks before the atomic rename so dotfile-managed configs
-		// keep pointing at the updated file.
-		if resolved, err := filepath.EvalSymlinks(path); err == nil {
-			target = resolved
-		} else {
-			return err
-		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
+	}
+	// Resolve an existing target before the atomic rename so dotfile-managed
+	// configs keep pointing at the updated file. A dangling symlink is resolved
+	// to its destination so the first write creates the linked-to file.
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		target = resolved
+	} else if errors.Is(err, os.ErrNotExist) {
+		if info, lstatErr := os.Lstat(path); lstatErr == nil && info.Mode()&os.ModeSymlink != 0 {
+			linkTarget, readErr := os.Readlink(path)
+			if readErr != nil {
+				return readErr
+			}
+			if !filepath.IsAbs(linkTarget) {
+				linkTarget = filepath.Join(filepath.Dir(path), linkTarget)
+			}
+			target = filepath.Clean(linkTarget)
+		}
 	} else {
-		// First install: the target does not exist yet, so keep its requested
-		// path and create it after making the parent directory.
+		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return err

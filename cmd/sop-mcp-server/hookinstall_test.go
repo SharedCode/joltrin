@@ -139,6 +139,11 @@ func TestWriteHookConfigPreservesExistingPermissions(t *testing.T) {
 	if err := os.Chmod(path, 0o640); err != nil {
 		t.Fatal(err)
 	}
+	before, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := before.Mode().Perm()
 	if err := writeHookConfig(path, map[string]any{"existing": true, "updated": true}); err != nil {
 		t.Fatal(err)
 	}
@@ -146,8 +151,8 @@ func TestWriteHookConfigPreservesExistingPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := info.Mode().Perm(); got != 0o640 {
-		t.Fatalf("got permissions %04o, want 0640", got)
+	if got := info.Mode().Perm(); got != want {
+		t.Fatalf("got permissions %04o, want existing permissions %04o", got, want)
 	}
 }
 
