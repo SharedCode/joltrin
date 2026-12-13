@@ -151,6 +151,17 @@ func TestWriteHookConfigPreservesExistingPermissions(t *testing.T) {
 	}
 }
 
+func TestWriteHookConfigCreatesMissingFileAndParent(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "new", "hooks.json")
+	if err := writeHookConfig(path, map[string]any{"hooks": map[string]any{}}); err != nil {
+		t.Fatalf("create first-run config: %v", err)
+	}
+	got := readJSONMap(t, path)
+	if _, ok := got["hooks"]; !ok {
+		t.Fatalf("hooks were not written: %#v", got)
+	}
+}
+
 func TestSetupInstallsSelectedCommandHooks(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

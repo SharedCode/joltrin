@@ -216,6 +216,9 @@ func writeHookConfig(path string, root map[string]any) error {
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
+	} else {
+		// First install: the target does not exist yet, so keep its requested
+		// path and create it after making the parent directory.
 	}
 	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
 		return err
