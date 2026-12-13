@@ -117,6 +117,34 @@ func TestSetupInstallsSelectedCommandHooks(t *testing.T) {
 	}
 }
 
+func TestSetupCommandHookComposesWithVSCodeRegistration(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	project := t.TempDir()
+	oldWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(project); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(oldWD) })
+
+	code, out, errw := setup(t, "/opt/joltrin/sop-mcp-server", &recorder{}, "--codex-hook", "--vscode")
+	if code != 0 || errw != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errw)
+	}
+	for _, path := range []string{
+		filepath.Join(home, ".codex", "hooks.json"),
+		filepath.Join(project, ".vscode", "mcp.json"),
+	} {
+		if _, err := os.Stat(path); err != nil {
+			t.Fatalf("expected setup output %s: %v", path, err)
+		}
+	}
+}
+
 func readJSONMap(t *testing.T, path string) map[string]any {
 	t.Helper()
 	b, err := os.ReadFile(path)

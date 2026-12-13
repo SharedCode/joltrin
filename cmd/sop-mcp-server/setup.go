@@ -149,7 +149,8 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		env = append(env, "SOP_RUNBOOKS="+path)
 		hookArgs = append(hookArgs, "--runbooks", path)
 	}
-	if *codexHook || *geminiHook || *antigravityHook {
+	hasCommandHook := *codexHook || *geminiHook || *antigravityHook
+	if hasCommandHook {
 		if *enforce {
 			hookArgs = append([]string{"--enforce"}, hookArgs...)
 		}
@@ -183,7 +184,11 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		if !*enforce {
 			fmt.Fprintln(out, "Matching commands are warned about but still run. Add --enforce to refuse them.")
 		}
-		return 0
+		// Hook-only setup should not also register MCP clients by default. When
+		// another setup action was requested, continue so the flags compose.
+		if !(*apply || *vscode || *vscodeUser || *cursor || *print) {
+			return 0
+		}
 	}
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)
