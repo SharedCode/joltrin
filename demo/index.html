@@ -818,6 +818,7 @@
 @media(max-width:640px){#plain-words dl{grid-template-columns:1fr}#plain-words dd{margin-bottom:.5rem}}
 @media(prefers-reduced-motion:reduce){#jg-tip{transition:none}}
 </style>
+  <script src="/assets/site-fx.js" defer></script>
 </head>
 <body class="bg-dark-950 text-slate-200 min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
 
@@ -1004,7 +1005,7 @@
           <div class="mt-10 min-w-0 w-full text-left max-w-xl mx-auto">
             <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
             <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
-            <div class="relative">
+            <div class="relative rounded-lg" data-fx="beam">
               <pre id="install-cmd" tabindex="0" class="rounded-lg bg-dark-950 border border-dark-700 px-3 pt-10 pb-3 sm:pt-3 sm:pr-20 font-mono text-[13px] sm:text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-all"><code>curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</code></pre>
               <button type="button" id="install-copy" onclick="copyInstall(this)" class="absolute right-1.5 top-1.5 px-2 py-0.5 rounded-md bg-dark-800 hover:bg-dark-700 border border-dark-700 text-[11px] font-mono text-slate-300 transition cursor-pointer">Copy</button>
             </div>
