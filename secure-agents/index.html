@@ -75,6 +75,7 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { transition:none !important; } .run .l { animation:none; opacity:1; } .card:hover { transform:none; } }
   </style>
   <script src="/assets/site-motion.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
   <a href="#content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
@@ -97,7 +98,7 @@
 
   <main id="content" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <section aria-labelledby="page-title" class="mb-14">
-      <p class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Agent security</p>
+      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Agent security</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">An agent that can use a secret without ever reading it.</h1>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">AI agents read files, call tools and write to logs. Anything they can read, they can leak. Joltrin puts two controls in front of that: a Taint Barrier that checks every tool call before it runs, and pgpkit, which seals a secret with OpenPGP and ASCII armor so the agent only ever holds ciphertext.</p>
       <p class="mt-6 flex flex-wrap gap-3">

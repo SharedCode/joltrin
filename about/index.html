@@ -90,6 +90,7 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
   <script src="/assets/site-motion.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
   <style>
     /* Page-specific motion. Scroll reveal and the progress bar come from /assets/site-motion.js. Reduced motion and print show the plain page. */
     .jx-hero{position:relative;isolation:isolate}
@@ -182,7 +183,7 @@
 
   <main id="about" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div><svg class="jx-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs><linearGradient id="jx-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".30"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient><linearGradient id="jx-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06B6D4" stop-opacity=".24"/><stop offset="1" stop-color="#06B6D4" stop-opacity="0"/></linearGradient></defs></svg><div class="jx-waves" aria-hidden="true"><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg1)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg2)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg></div>
-      <p class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
+      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1><p class="jx-type" aria-hidden="true"><span id="jx-t">DevOps and platform engineer</span></p>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">Joltrin has two founders. Gerardo Recinto wrote the first commit in 2015 and is the main author of the code. Gerard Louis Recinto is a DevOps and platform engineer who built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline.</p>
       <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm"><a class="text-brand-400 underline hover:text-white py-1" href="#gerardo-recinto">Gerardo Recinto</a><a class="text-brand-400 underline hover:text-white py-1" href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
@@ -197,7 +198,7 @@
 
     <section id="gerard-louis-recinto" aria-labelledby="name" class="mb-12 scroll-mt-6">
       <div class="flex items-center gap-5">
-        <img src="./gerard-louis-recinto.jpg" alt="Gerard Louis Recinto" width="96" height="96" decoding="async" class="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-full object-cover border border-dark-700" />
+        <img data-fx="tilt" src="./gerard-louis-recinto.jpg" alt="Gerard Louis Recinto" width="96" height="96" decoding="async" class="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-full object-cover border border-dark-700" />
         <div>
           <h2 id="name" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Gerard Louis Recinto</h2>
           <p class="mt-2 text-lg text-slate-400">Founder of Joltrin</p>
@@ -232,7 +233,7 @@
     <section aria-labelledby="built" class="mb-12">
       <h3 id="built" class="text-xl font-bold text-white mb-4">What I built in Joltrin</h3>
       <p class="leading-relaxed mb-4">I have written more than 500 commits in this repository, and not only the pipeline around the code. These are the parts that agents and clusters actually talk to:</p>
-<figure class="jx-gate" role="img" aria-label="Animation: an agent tries to drop a database. Joltrin blocks the step until the backup is recorded, then allows it.">
+<figure data-fx="beam" class="jx-gate" role="img" aria-label="Animation: an agent tries to drop a database. Joltrin blocks the step until the backup is recorded, then allows it.">
   <div class="jx-gate-row" aria-hidden="true"><span class="jx-step jx-s1">backup validated</span><span class="jx-arrow"></span><span class="jx-step jx-s2">drop database</span></div>
   <p class="jx-gate-msg" aria-hidden="true"><span class="jx-m1">Blocked: record backup_validated first</span><span class="jx-m2">Allowed: the steps before it are recorded</span></p>
 </figure>
