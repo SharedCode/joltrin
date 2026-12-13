@@ -1,0 +1,131 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestInstallCodexHookPreservesOtherHooksAndIsIdempotent(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	if err := os.WriteFile(path, []byte(`{"hooks":{"PreToolUse":[{"matcher":".*","hooks":[{"type":"command","command":"other-hook"}]}],"Stop":[{"hooks":[]}]}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := installCodexHookAt(path, "/opt/joltrin/sop-mcp-server hook --client codex --enforce"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := readJSONMap(t, path)
+	hooks := got["hooks"].(map[string]any)
+	if hooks["Stop"] == nil {
+		t.Fatal("existing event was removed")
+	}
+	groups := hooks["PreToolUse"].([]any)
+	if len(groups) != 2 {
+		t.Fatalf("got %d groups, want the existing hook and one Joltrin hook", len(groups))
+	}
+	if !hasClientHook(groups, "codex") {
+		t.Fatalf("Codex hook missing: %#v", groups)
+	}
+}
+
+func TestWindowsHookCommandQuotesExecutableAndPaths(t *testing.T) {
+	got := windowsCommandLine(`C:\Program Files\Joltrin\sop-mcp-server.exe`, []string{"hook", "--client", "codex", "--rules", `C:\Users\Jane Doe\rules.json`})
+	want := `"C:\Program Files\Joltrin\sop-mcp-server.exe" hook --client codex --rules "C:\Users\Jane Doe\rules.json"`
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestInstallGeminiHookUsesBeforeToolAndKeepsSettings(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(path, []byte(`{"theme":"dark","hooks":{"BeforeTool":[{"matcher":"write_file","hooks":[{"type":"command","command":"other-hook"}]}]}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := installGeminiHookAt(path, "/opt/joltrin/sop-mcp-server hook --client gemini"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := readJSONMap(t, path)
+	if got["theme"] != "dark" {
+		t.Fatal("unrelated setting was removed")
+	}
+	groups := got["hooks"].(map[string]any)["BeforeTool"].([]any)
+	if len(groups) != 2 || !hasClientHook(groups, "gemini") {
+		t.Fatalf("expected one existing and one Joltrin hook, got %#v", groups)
+	}
+}
+
+func TestInstallAntigravityHookPreservesOtherEvents(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	orig := `{"other-agent":{"Stop":[{"hooks":[]}]},"joltrin-risk-gate":{"SessionStart":[{"hooks":[{"type":"command","command":"warm-cache"}]}],"PreToolUse":[{"matcher":"run_command","hooks":[{"type":"command","command":"/opt/sop-mcp-server hook --client antigravity"}]}]}}`
+	if err := os.WriteFile(path, []byte(orig), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := installAntigravityHookAt(path, "/opt/joltrin/sop-mcp-server hook --client antigravity --enforce"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := readJSONMap(t, path)
+	if got["other-agent"] == nil {
+		t.Fatal("other agent was removed")
+	}
+	config := got["joltrin-risk-gate"].(map[string]any)
+	if config["SessionStart"] == nil || !hasClientHook(config["PreToolUse"], "antigravity") {
+		t.Fatalf("existing event or Joltrin hook missing: %#v", config)
+	}
+}
+
+func TestHookInstallLeavesInvalidJSONAlone(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hooks.json")
+	orig := []byte("{broken")
+	if err := os.WriteFile(path, orig, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := installCodexHookAt(path, "/opt/sop-mcp-server hook --client codex"); err == nil || !strings.Contains(err.Error(), "not valid JSON") {
+		t.Fatalf("expected invalid JSON error, got %v", err)
+	}
+	after, err := os.ReadFile(path)
+	if err != nil || string(after) != string(orig) {
+		t.Fatalf("invalid config changed: %q, %v", after, err)
+	}
+}
+
+func TestSetupInstallsSelectedCommandHooks(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("CODEX_HOME", filepath.Join(home, "codex-home"))
+	code, out, errw := setup(t, "/opt/joltrin/sop-mcp-server", &recorder{}, "--codex-hook", "--gemini-hook", "--antigravity-hook", "--enforce")
+	if code != 0 || errw != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errw)
+	}
+	for _, path := range []string{
+		filepath.Join(home, "codex-home", "hooks.json"),
+		filepath.Join(home, ".gemini", "settings.json"),
+		filepath.Join(home, ".gemini", "config", "hooks.json"),
+	} {
+		b, err := os.ReadFile(path)
+		if err != nil || !strings.Contains(string(b), "--enforce") {
+			t.Fatalf("enforced hook not written to %s: %q, %v", path, b, err)
+		}
+	}
+}
+
+func readJSONMap(t *testing.T, path string) map[string]any {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	return got
+}

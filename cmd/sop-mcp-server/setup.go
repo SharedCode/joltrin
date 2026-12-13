@@ -92,13 +92,17 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	fs.SetOutput(errw)
 	apply := fs.Bool("apply", false, "register with the agent CLIs found on this machine")
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
-	enforce := fs.Bool("enforce", false, "make the Claude Code hook refuse blocked commands (default: warn only)")
+	enforce := fs.Bool("enforce", false, "make command hooks refuse blocked commands (default: warn only)")
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
 	vscodeUser := fs.Bool("vscode-user", false, "register Joltrin in your VS Code user profile with code --add-mcp, so every folder sees it")
 	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
 	print := fs.Bool("print", false, "only print the registration commands, change nothing")
 	noHook := fs.Bool("no-hook", false, "do not install the Claude Code hook")
 	runbooks := fs.String("runbooks", "", "JSON file with your own runbooks (sets SOP_RUNBOOKS)")
+	rules := fs.String("rules", "", "JSON file mapping shell commands to runbook steps (for command hooks)")
+	codexHook := fs.Bool("codex-hook", false, "install a Codex pre-tool command hook")
+	geminiHook := fs.Bool("gemini-hook", false, "install a Gemini CLI pre-tool command hook")
+	antigravityHook := fs.Bool("antigravity-hook", false, "install an Antigravity pre-tool command hook")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
@@ -117,6 +121,17 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	}
 
 	var env, hookArgs []string
+	if *rules != "" {
+		if _, err := loadHookRules(*rules); err != nil {
+			fmt.Fprintln(errw, "setup:", err)
+			return 1
+		}
+		path := *rules
+		if abs, err := filepath.Abs(path); err == nil {
+			path = abs
+		}
+		hookArgs = append(hookArgs, "--rules", path)
+	}
 	if *lessons != "" {
 		env = append(env, "SOP_LESSONS_DIR="+*lessons)
 	}
@@ -133,6 +148,42 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		}
 		env = append(env, "SOP_RUNBOOKS="+path)
 		hookArgs = append(hookArgs, "--runbooks", path)
+	}
+	if *codexHook || *geminiHook || *antigravityHook {
+		if *enforce {
+			hookArgs = append([]string{"--enforce"}, hookArgs...)
+		}
+		fmt.Fprintf(out, "Joltrin command hook: %s\n", exe)
+		installers := []struct {
+			selected bool
+			name     string
+			install  func(string, []string) (string, error)
+			next     string
+		}{
+			{*codexHook, "Codex", installCodexHook, "Review and trust the hook with /hooks in Codex."},
+			{*geminiHook, "Gemini CLI", installGeminiHook, "Restart Gemini CLI and accept its hook trust prompt if shown."},
+			{*antigravityHook, "Antigravity", installAntigravityHook, "Open Customizations > Hooks and enable Joltrin if it is not active."},
+		}
+		failed := false
+		for _, item := range installers {
+			if !item.selected {
+				continue
+			}
+			path, err := item.install(exe, hookArgs)
+			if err != nil {
+				fmt.Fprintf(out, "  %-12s failed: %v\n", item.name, err)
+				failed = true
+				continue
+			}
+			fmt.Fprintf(out, "  %-12s added to %s\n  %s\n", item.name, path, item.next)
+		}
+		if failed {
+			return 1
+		}
+		if !*enforce {
+			fmt.Fprintln(out, "Matching commands are warned about but still run. Add --enforce to refuse them.")
+		}
+		return 0
 	}
 
 	fmt.Fprintf(out, "Joltrin MCP server: %s\n\n", exe)

@@ -90,9 +90,52 @@ func TestHookCustomRules(t *testing.T) {
 	}
 	bad := filepath.Join(t.TempDir(), "bad.json")
 	os.WriteFile(bad, []byte(`{"rules":[{"match":"(","workflow":"w","step":"s"}]}`), 0o600)
-	// a broken rules file does not stop the agent's work
-	if code, _, errs := hookRun(t, t.TempDir(), "c2", "dropdb x", "--enforce", "--rules", bad); code != 0 || !strings.Contains(errs, "rules not loaded") {
+	// An enforced hook must not let a command through when its policy cannot load.
+	if code, _, errs := hookRun(t, t.TempDir(), "c2", "dropdb x", "--enforce", "--rules", bad); code != 2 || !strings.Contains(errs, "refusing to run an unchecked command") {
 		t.Fatalf("bad rules: %d %q", code, errs)
+	}
+}
+
+func TestProviderHooksBlockMatchingCommands(t *testing.T) {
+	tests := []struct {
+		name, client, payload string
+		wantCode              int
+		wantOut, wantErr      string
+	}{
+		{"codex", "codex", `{"session_id":"c1","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"dropdb prod"}}`, 2, "", "drop_prod_db"},
+		{"gemini", "gemini", `{"session_id":"g1","hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"dropdb prod"}}`, 2, "", "drop_prod_db"},
+		{"antigravity", "antigravity", `{"conversationId":"a1","hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"dropdb prod"}}}`, 0, `"decision": "deny"`, ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var out, errw bytes.Buffer
+			args := []string{"--client", tt.client, "--enforce", "--state-dir", t.TempDir()}
+			if code := runHook(args, strings.NewReader(tt.payload), &out, &errw); code != tt.wantCode {
+				t.Fatalf("exit %d, want %d; stdout=%q stderr=%q", code, tt.wantCode, out.String(), errw.String())
+			}
+			if tt.wantOut != "" && !strings.Contains(out.String(), tt.wantOut) {
+				t.Fatalf("stdout %q does not contain %q", out.String(), tt.wantOut)
+			}
+			if tt.wantErr != "" && !strings.Contains(errw.String(), tt.wantErr) {
+				t.Fatalf("stderr %q does not contain %q", errw.String(), tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestProviderHookWarningsUseClientOutput(t *testing.T) {
+	for _, tc := range []struct{ client, payload, want string }{
+		{"codex", `{"session_id":"c1","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"dropdb prod"}}`, `"hookEventName": "PreToolUse"`},
+		{"gemini", `{"session_id":"g1","hook_event_name":"BeforeTool","tool_name":"run_shell_command","tool_input":{"command":"dropdb prod"}}`, `"systemMessage"`},
+		{"antigravity", `{"conversationId":"a1","hookEventName":"PreToolUse","toolCall":{"name":"run_command","args":{"CommandLine":"dropdb prod"}}}`, `"decision": "allow"`},
+	} {
+		t.Run(tc.client, func(t *testing.T) {
+			var out, errw bytes.Buffer
+			args := []string{"--client", tc.client, "--state-dir", t.TempDir()}
+			if code := runHook(args, strings.NewReader(tc.payload), &out, &errw); code != 0 || errw.Len() != 0 || !strings.Contains(out.String(), tc.want) {
+				t.Fatalf("code %d stdout=%q stderr=%q", code, out.String(), errw.String())
+			}
+		})
 	}
 }
 

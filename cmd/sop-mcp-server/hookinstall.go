@@ -1,0 +1,211 @@
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
+func installCodexHook(exe string, args []string) (string, error) {
+	base := os.Getenv("CODEX_HOME")
+	if base == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		base = filepath.Join(home, ".codex")
+	}
+	path := filepath.Join(base, "hooks.json")
+	commandArgs := append([]string{"hook", "--client", "codex"}, args...)
+	command := hookCommandLine(exe, commandArgs)
+	return path, installCodexHookAt(path, command, windowsCommandLine(exe, commandArgs))
+}
+
+func installGeminiHook(exe string, args []string) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(home, ".gemini", "settings.json")
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini"}, args...))
+	return path, installGeminiHookAt(path, command)
+}
+
+func installAntigravityHook(exe string, args []string) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(home, ".gemini", "config", "hooks.json")
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "antigravity"}, args...))
+	return path, installAntigravityHookAt(path, command)
+}
+
+func installCodexHookAt(path, command string, commandWindows ...string) error {
+	var windows string
+	if len(commandWindows) > 0 {
+		windows = commandWindows[0]
+	}
+	return addGroupedHook(path, "hooks", "PreToolUse", "^Bash$", "codex", command, windows, 10, "Checking command with Joltrin")
+}
+
+func installGeminiHookAt(path, command string) error {
+	return addGroupedHook(path, "hooks", "BeforeTool", "^run_shell_command$", "gemini", command, "", 10000, "Checking command with Joltrin")
+}
+
+func addGroupedHook(path, rootKey, event, matcher, client, command, commandWindows string, timeout int, status string) error {
+	root, err := readHookConfig(path)
+	if err != nil {
+		return err
+	}
+	config, ok := root[rootKey].(map[string]any)
+	if !ok && root[rootKey] != nil {
+		return fmt.Errorf("%s in %s must be an object", rootKey, path)
+	}
+	if config == nil {
+		config = map[string]any{}
+	}
+	groups, ok := config[event].([]any)
+	if !ok && config[event] != nil {
+		return fmt.Errorf("%s.%s in %s must be an array", rootKey, event, path)
+	}
+	groups = removeClientHook(groups, client)
+	handler := map[string]any{"type": "command", "command": command, "timeout": timeout}
+	if commandWindows != "" {
+		handler["commandWindows"] = commandWindows
+	}
+	if status != "" {
+		handler["statusMessage"] = status
+	}
+	groups = append(groups, map[string]any{"matcher": matcher, "hooks": []any{handler}})
+	config[event] = groups
+	root[rootKey] = config
+	return writeHookConfig(path, root)
+}
+
+func hookCommandLine(exe string, args []string) string {
+	if runtime.GOOS == "windows" {
+		return windowsCommandLine(exe, args)
+	}
+	return commandLine(exe, args)
+}
+
+func windowsCommandLine(exe string, args []string) string {
+	parts := append([]string{exe}, args...)
+	for i, part := range parts {
+		if strings.ContainsAny(part, " \t&|<>^()") {
+			parts[i] = `"` + strings.ReplaceAll(part, `"`, `\"`) + `"`
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+func installAntigravityHookAt(path, command string) error {
+	root, err := readHookConfig(path)
+	if err != nil {
+		return err
+	}
+	const key = "joltrin-risk-gate"
+	config := map[string]any{}
+	if value, exists := root[key]; exists {
+		var ok bool
+		config, ok = value.(map[string]any)
+		if !ok || !hasClientHook(config["PreToolUse"], "antigravity") {
+			return fmt.Errorf("%s already exists in %s; left it unchanged", key, path)
+		}
+	}
+	groups, _ := config["PreToolUse"].([]any)
+	groups = removeClientHook(groups, "antigravity")
+	config["PreToolUse"] = append(groups, map[string]any{
+		"matcher": "^run_command$",
+		"hooks":   []any{map[string]any{"type": "command", "command": command, "timeout": 10}},
+	})
+	root[key] = config
+	return writeHookConfig(path, root)
+}
+
+func removeClientHook(groups []any, client string) []any {
+	out := make([]any, 0, len(groups)+1)
+	for _, raw := range groups {
+		group, ok := raw.(map[string]any)
+		if !ok {
+			out = append(out, raw)
+			continue
+		}
+		handlers, ok := group["hooks"].([]any)
+		if !ok {
+			out = append(out, raw)
+			continue
+		}
+		kept := make([]any, 0, len(handlers))
+		for _, rawHandler := range handlers {
+			handler, _ := rawHandler.(map[string]any)
+			command, _ := handler["command"].(string)
+			if !strings.Contains(command, "sop-mcp-server hook --client "+client) {
+				kept = append(kept, rawHandler)
+			}
+		}
+		if len(kept) == 0 {
+			continue
+		}
+		group["hooks"] = kept
+		out = append(out, group)
+	}
+	return out
+}
+
+func hasClientHook(raw any, client string) bool {
+	groups, _ := raw.([]any)
+	for _, group := range groups {
+		m, _ := group.(map[string]any)
+		for _, rawHandler := range asAnySlice(m["hooks"]) {
+			h, _ := rawHandler.(map[string]any)
+			command, _ := h["command"].(string)
+			if strings.Contains(command, "sop-mcp-server hook --client "+client) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func asAnySlice(v any) []any {
+	items, _ := v.([]any)
+	return items
+}
+
+func readHookConfig(path string) (map[string]any, error) {
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return map[string]any{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	root := map[string]any{}
+	if len(strings.TrimSpace(string(data))) > 0 {
+		if err := json.Unmarshal(data, &root); err != nil {
+			return nil, fmt.Errorf("%s is not valid JSON, left alone", path)
+		}
+	}
+	return root, nil
+}
+
+func writeHookConfig(path string, root map[string]any) error {
+	data, err := json.MarshalIndent(root, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	tmp := path + ".joltrin-tmp"
+	if err := os.WriteFile(tmp, append(data, '\n'), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
