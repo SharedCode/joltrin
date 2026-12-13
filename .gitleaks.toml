@@ -31,6 +31,9 @@ paths = [
 commits = ["44a9f0d902655108b66596b95e65d76696c86453"]
 
 regexes = [
+  # CryptoKit's key type name in JoltrinSwift. The generic-api-key rule reads
+  # `key: Curve25519.Signing.PrivateKey` as a value. It is a type, not a secret.
+  '''Curve25519\.Signing\.PrivateKey''',
   # Placeholder credentials used in test fixtures and README examples,
   # never real secrets. Kept narrow and literal on purpose.
   '''legacy-secret''',
