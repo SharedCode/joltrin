@@ -12,7 +12,7 @@ test.describe('Homepage', () => {
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toContainText(/delete production/i);
     await expect(h1).toContainText(/who.s stopping it/i);
-    await expect(page.getByRole('link', { name: /try to make an agent drop a database/i })).toHaveAttribute('href', /agents/);
+    await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
     await expect(page.getByRole('link', { name: /watch the short demo/i })).toHaveAttribute('href', '#demo-video');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
@@ -27,7 +27,7 @@ test.describe('Homepage', () => {
     const vh = page.viewportSize()!.height;
     const h1 = await page.getByRole('heading', { level: 1 }).boundingBox();
     expect(h1!.y + h1!.height, 'the headline ends inside the first screen').toBeLessThan(vh);
-    const cta = await page.getByRole('link', { name: /try to make an agent drop a database/i }).boundingBox();
+    const cta = await page.getByRole('link', { name: /try a safe browser demo/i }).boundingBox();
     expect(cta!.y + cta!.height, 'the primary action ends inside the first screen').toBeLessThan(vh);
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
@@ -38,7 +38,7 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'load' });
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     expect(fetched, 'no engine download before any interaction').toBe(0);
-    await page.getByRole('link', { name: /try to make an agent drop a database/i }).hover();
+    await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
     await expect.poll(() => fetched).toBeGreaterThan(0);
   });
 
@@ -585,3 +585,27 @@ test('the header has one keyboard link home, not two', async ({ page }) => {
     els.filter((e) => e.getAttribute('tabindex') !== '-1' && e.getAttribute('aria-hidden') !== 'true').map((e) => e.textContent?.trim()));
   expect(stops).toEqual(['Joltrin']);
 });
+
+for (const width of [1280, 1440, 1920]) {
+  test(`header labels stay inside the header without colliding at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const problems = await page.locator('header').evaluate((header) => {
+      const bounds = header.getBoundingClientRect();
+      const elements = [...header.querySelectorAll('a, button, summary, p')]
+        .filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' &&
+          !(el.closest('details:not([open])') && el.tagName !== 'SUMMARY'));
+      return elements.flatMap(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > bounds.bottom + 1 || r.left < 0 || r.right > innerWidth
+          ? [el.textContent?.trim()] : [];
+      });
+    });
+    expect(problems).toEqual([]);
+    const nav = page.locator('header nav[aria-label="Main"]');
+    const brand = page.locator('header p').first();
+    const a = (await nav.boundingBox())!;
+    const b = (await brand.boundingBox())!;
+    expect(a.x >= b.x + b.width || a.y >= b.y + b.height).toBe(true);
+  });
+}

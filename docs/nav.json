@@ -7,6 +7,7 @@
     {"slug": "examples", "file": "EXAMPLES.md"}
   ]},
   {"section": "Agent security", "pages": [
+    {"slug": "stop-agent-dropping-database", "file": "STOP_AGENT_DROPPING_DATABASE.md", "desc": "Block an AI agent from dropping a production database until the backup steps are on record. Real output, 60 seconds."},
     {"slug": "testguard", "file": "TESTGUARD.md"},
     {"slug": "agent-protocols", "file": "AGENT_PROTOCOLS.md"},
     {"slug": "mcp-a2a-verification", "file": "MCP_A2A_AND_VERIFICATION_ENGINE.md"},

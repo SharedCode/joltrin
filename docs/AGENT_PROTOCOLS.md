@@ -118,6 +118,20 @@ Only `DBMaintenanceWorkflow` is registered by the example binaries (`cmd/sop-mcp
 
 What this checker is, precisely, matters more than what it sounds like it might be: explicit-state safety and reachability checking over a finite workflow graph, the "P is preceded by Q" precedence pattern from Dwyer/Avrunin/Corbett's property specification patterns (ICSE 1999), not general-purpose LTL/CTL model checking. No formula parser, no Büchi automata, no neural component translating natural language into the graph today. The full accounting of what's built versus proposed is in the linked doc, not summarized rosily here.
 
+## Command hooks for other agents
+
+The MCP barrier only checks operations an agent sends through `execute_step`. To check matching shell commands before they run, install the optional pre-tool hook for Codex, Gemini CLI, or Antigravity:
+
+```bash
+sop-mcp-server setup --codex-hook --enforce
+sop-mcp-server setup --gemini-hook --enforce
+sop-mcp-server setup --antigravity-hook --enforce
+```
+
+Each command writes to that client's user hook configuration and keeps unrelated entries. Without `--enforce`, a matching command is reported but still runs. Built-in rules cover the database example; other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
+
+The hook only inspects shell command text that the client passes to its shell tool. It does not detect whether the user's natural-language request actually authorized a command. It does not cover direct file edits, actions in other MCP servers, scripts after launch, obfuscated commands, or OS path-resolution surprises. Use platform permissions and sandboxing as well. A user-submitted [Gemini CLI report](https://github.com/google-gemini/gemini-cli/issues/16595) describes an attempted deletion after the prompt "list files"; a [Codex report](https://github.com/openai/codex/issues/42355) describes `git clean` removing an ignored parent directory; a [Claude Code report](https://github.com/anthropics/claude-code/issues/24210) describes an attempted deletion after an ambiguous message, and another reports [an unrequested database drop](https://github.com/anthropics/claude-code/issues/45463); an [Antigravity CLI report](https://github.com/google-antigravity/antigravity-cli/issues/459) describes recursive deletion after a Windows reserved-name path. These are user reports, not independently reproduced results. They illustrate why command-level rules should be narrow and paired with the client's own controls.
+
 ## Run the server with memory and your own runbooks
 
 ### Let the server remember what blocked
@@ -182,6 +196,7 @@ The barrier is one Go binary. You do not need Go, or a binding for your language
 | A service in any language | `sop-mcp-server http`, which speaks MCP over HTTP | The binary and an HTTP client |
 | A Rust program | The `joltrin-gate` crate in `bindings/rust-gate`, which wraps `gate` | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Swift app on macOS | The `JoltrinSwift` package in `bindings/swift-gate`, which wraps `gate` and adds confirmation, single-use requests and signed receipts | The binary on `PATH` or `JOLTRIN_BIN` |
+| A container next to your agent, or Envoy and Istio | `sop-mcp-server gate-serve`, an HTTP service with a `/v1/check` route and an external-authorization route. See `examples/gate-sidecar` | The image from `deploy/gate-sidecar` |
 | A Python agent or NeMo Guardrails | The `joltrin-nemo` package in `bindings/nemo`, which wraps `gate` for any Python tool and as NeMo Guardrails actions | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Go program | The `verify` package directly | Go |
 

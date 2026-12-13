@@ -1,0 +1,18 @@
+# Passed to istioctl install -f. Registers the gate as an external authorizer called "joltrin-gate".
+# TOKEN is replaced by istio-demo.sh. The token sits in the mesh config, so treat that config as a secret.
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: minimal
+  meshConfig:
+    extensionProviders:
+      - name: joltrin-gate
+        envoyExtAuthzHttp:
+          service: joltrin-gate.joltrin-system.svc.cluster.local
+          port: 8787
+          pathPrefix: /ext-authz
+          timeout: 3s
+          failOpen: false
+          includeRequestHeadersInCheck: ["x-joltrin-session", "x-joltrin-step"]
+          includeAdditionalHeadersInCheck:
+            Authorization: "Bearer TOKEN"
