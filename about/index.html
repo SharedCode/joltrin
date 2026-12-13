@@ -90,6 +90,49 @@
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
   <script src="/assets/site-motion.js" defer></script>
+  <style>
+    /* Page-specific motion. Scroll reveal and the progress bar come from /assets/site-motion.js. Reduced motion and print show the plain page. */
+    .jx-hero{position:relative;isolation:isolate}
+    .jx-aurora{position:absolute;left:0;right:0;top:-28px;height:340px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 55%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 72% 62% at 50% 55%,#000 25%,transparent 100%)}
+    .jx-aurora i{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(70px);opacity:.28;will-change:transform}
+    .jx-aurora i:nth-child(1){background:#10b981;left:-40px;top:-60px;animation:jx-drift-a 16s ease-in-out infinite alternate}
+    .jx-aurora i:nth-child(2){background:#06B6D4;right:-60px;top:20px;animation:jx-drift-b 19s ease-in-out infinite alternate}
+    .jx-aurora i:nth-child(3){background:#8B5CF6;left:35%;top:120px;opacity:.2;animation:jx-drift-c 22s ease-in-out infinite alternate}
+    @keyframes jx-drift-a{to{transform:translate(120px,60px) scale(1.15)}}
+    @keyframes jx-drift-b{to{transform:translate(-110px,40px) scale(.9)}}
+    @keyframes jx-drift-c{to{transform:translate(-90px,-70px) scale(1.2)}}
+    .jx-type{margin-top:1rem;min-height:1.6em;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.95rem;color:#34d399}
+    .jx-type::after{content:'';display:inline-block;width:.55ch;height:1.05em;margin-left:2px;vertical-align:-2px;background:#34d399;animation:jx-blink 1s steps(1) infinite}
+    @keyframes jx-blink{50%{opacity:0}}
+    .folio-card a{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+    .folio-card a:hover{transform:translateY(-3px);box-shadow:0 12px 30px -14px rgba(52,211,153,.45);border-color:#34d399}
+    .folio-line > li:first-child::before{animation:jx-pulse 2.4s ease-out infinite}
+    @keyframes jx-pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
+    a.btn.bg-brand-500{position:relative;overflow:hidden}
+    a.btn.bg-brand-500::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:jx-sheen 6s ease-in-out infinite}
+    @keyframes jx-sheen{0%,70%{left:-60%}100%{left:130%}}
+    .jx-gate{margin:0 0 1.25rem;padding:16px;border:1px solid #22304E;border-radius:12px;background:#0B0F17}
+    .jx-gate-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem}
+    .jx-step{padding:6px 12px;border-radius:8px;border:1px solid #334155;color:#94a3b8}
+    .jx-arrow{width:44px;height:2px;background:#334155;position:relative}
+    .jx-arrow::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid #334155}
+    .jx-gate-msg{position:relative;height:1.4em;margin:10px 0 0;font-size:.8rem}
+    .jx-gate-msg span{position:absolute;left:0}
+    .jx-s1{animation:jx-s1 8s ease-in-out infinite}
+    .jx-s2{animation:jx-s2 8s ease-in-out infinite}
+    .jx-m1{color:#f43f5e;animation:jx-m1 8s steps(1) infinite}
+    .jx-m2{color:#34d399;animation:jx-m2 8s steps(1) infinite}
+    @keyframes jx-s1{0%,35%{color:#94a3b8;border-color:#334155;background:transparent}45%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:#94a3b8;border-color:#334155;background:transparent}}
+    @keyframes jx-s2{0%,55%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}65%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}}
+    @keyframes jx-m1{0%{opacity:1}55%{opacity:0}92%{opacity:0}100%{opacity:1}}
+    @keyframes jx-m2{0%{opacity:0}55%{opacity:1}92%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion: reduce){
+      .jx-aurora i,.jx-type::after,.folio-line > li:first-child::before,a.btn.bg-brand-500::after,.jx-s1,.jx-s2,.jx-m1,.jx-m2{animation:none}
+      .folio-card a{transition:none}.folio-card a:hover{transform:none}
+      .jx-s1,.jx-s2{color:#34d399;border-color:#34d399}.jx-m1{opacity:0}.jx-m2{opacity:1}
+    }
+    @media print{.jx-aurora,.jx-type,.jx-gate{display:none}}
+  </style>
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
   <a href="#about" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
@@ -110,9 +153,9 @@
   </header>
 
   <main id="about" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-    <section aria-labelledby="page-title" class="mb-14">
+    <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
-      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1>
+      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1><p class="jx-type" aria-hidden="true"><span id="jx-t">DevOps and platform engineer</span></p>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">Joltrin has two founders. Gerardo Recinto wrote the first commit in 2015 and is the main author of the code. Gerard Louis Recinto is a DevOps and platform engineer who built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline.</p>
       <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm"><a class="text-brand-400 underline hover:text-white py-1" href="#gerardo-recinto">Gerardo Recinto</a><a class="text-brand-400 underline hover:text-white py-1" href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
       <nav aria-label="Gerard Louis Recinto quick links" class="mt-8 flex flex-wrap items-center gap-3 text-sm no-print">
@@ -149,7 +192,11 @@
 
     <section aria-labelledby="built" class="mb-12">
       <h3 id="built" class="text-xl font-bold text-white mb-4">What I built in Joltrin</h3>
-      <p class="leading-relaxed mb-4">I have written about 445 commits in this repository, and not only the pipeline around the code. These are the parts that agents and clusters actually talk to:</p>
+      <p class="leading-relaxed mb-4">I have written more than 500 commits in this repository, and not only the pipeline around the code. These are the parts that agents and clusters actually talk to:</p>
+<figure class="jx-gate" role="img" aria-label="Animation: an agent tries to drop a database. Joltrin blocks the step until the backup is recorded, then allows it.">
+  <div class="jx-gate-row" aria-hidden="true"><span class="jx-step jx-s1">backup validated</span><span class="jx-arrow"></span><span class="jx-step jx-s2">drop database</span></div>
+  <p class="jx-gate-msg" aria-hidden="true"><span class="jx-m1">Blocked: record backup_validated first</span><span class="jx-m2">Allowed: the steps before it are recorded</span></p>
+</figure>
       <ul class="space-y-4 leading-relaxed list-disc pl-5">
         <li><strong class="text-white">MCP server.</strong> <code class="font-mono text-sm">sop-mcp-server</code> exposes the verification engine to agents over the Model Context Protocol. It installs with one line, ships as small prebuilt binaries on every release, and registers itself by full path so a missing PATH entry cannot break it. Blocked and malformed requests get structured, actionable errors.</li>
         <li><strong class="text-white">A2A agent and bridge.</strong> An Agent2Agent endpoint over the same engine, its agent card, and an MCP-to-A2A bridge with tests and setup docs.</li>
@@ -282,5 +329,26 @@
       if (b) b.addEventListener('click', function () { window.print(); });
     })();
   </script>
+<script>
+  (function () {
+    var d = document;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Typing line that cycles through what the page already says.
+    var el = d.getElementById('jx-t');
+    if (el && !reduce) {
+      var words = ['DevOps and platform engineer', 'MCP and A2A servers', 'Kubernetes admission gate', 'The delivery pipeline'];
+      var w = 0, c = 0, del = false;
+      (function type() {
+        var s = words[w];
+        c += del ? -1 : 1;
+        el.textContent = s.slice(0, c);
+        var wait = del ? 35 : 70;
+        if (!del && c === s.length) { del = true; wait = 1600; }
+        else if (del && c === 0) { del = false; w = (w + 1) % words.length; wait = 350; }
+        setTimeout(type, wait);
+      })();
+    }
+  })();
+</script>
 </body>
 </html>
