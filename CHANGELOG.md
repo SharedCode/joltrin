@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The homepage glossary marks terms in one pass over the page with one pattern, instead of walking the page once per term. The same 19 terms are marked in the same places.
 - `SharedCode/joltrin` is now a GitHub Action (`action.yml`). It installs the binary, asks the gate about one step, and fails the job when the step is blocked. A workflow checks that it blocks the drop before the backup and allows it after. It is not published to the Marketplace.
 - A new docs page, "Stop an AI agent from dropping your production database", walks through a 60 second gate run with real output and says what the gate does not cover. It is in the sitemap and `llms.txt`.
 - The homepage no longer downloads the 6 MB WebAssembly engine when a visitor scrolls, types or points at the menu. It starts when the live demo sections come within 800 px, or when someone points at a link to them. A new "Different job. Faster answer. Nothing to host." section compares Joltrin with policy engines, guardrail platforms and workflow engines, with the numbers measured on an Apple M4 (about 50 ms per `gate` command with process start included, median of 300 runs). Technical words are now underlined on first use and explained on hover, focus or tap, and a "Plain words" list at the bottom defines all of them from the same source.
