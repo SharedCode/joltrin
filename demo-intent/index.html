@@ -635,7 +635,14 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
         track('intent_receipt_check');
         var receipt = $('rc-input').value;
         var signerKey = $('rc-key').value.trim();
-        var out = JSON.parse(window.joltrinIntentCheckReceipt(receipt, signerKey));
+        var out;
+        try {
+          out = JSON.parse(window.joltrinIntentCheckReceipt(receipt, signerKey));
+        } catch (_) {
+          // The verifier is WebAssembly. If it is not loaded yet or returns something that is not JSON, say so instead of throwing.
+          rcShow(false, 'The receipt checker is not ready. Reload the page and try again.');
+          return;
+        }
         if (out.ok) {
           if (manualRun && !replaying && !demoVerified && !out.expired && out.verdict === 'ALLOW'
               && lastState && lastState.receipt && signerKey === lastState.signer_key
