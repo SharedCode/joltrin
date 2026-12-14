@@ -61,6 +61,20 @@
     .surface { background: #101014; border-radius: 28px; }
     .banner { transition: background-color .35s ease, color .35s ease; }
     .log-line { animation: fadeIn 0.25s ease; }
+    .banner[data-verdict] { position: relative; overflow: hidden; --verdict-color: #fda4af; }
+    .banner[data-verdict="REQUIRE_APPROVAL"] { --verdict-color: #fcd34d; }
+    .banner[data-verdict="ALLOW"] { --verdict-color: #5eead4; }
+    .banner[data-verdict]::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 2px;
+      background: var(--verdict-color); pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .banner[data-verdict]::after {
+        transform-origin: left;
+        animation: record-verdict 540ms cubic-bezier(.22,.68,.28,1) both;
+      }
+    }
+    @keyframes record-verdict { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .rise { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
     .rise.in { opacity: 1; transform: none; }
@@ -724,6 +738,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
           if (last) {
             var t = tone[last.verdict] || tone.BLOCK;
             $('banner').className = BANNER + ' ' + t[0];
+            $('banner').dataset.verdict = last.verdict;
             $('banner-title').className = TITLE + ' ' + t[1];
             $('banner-title').textContent = t[2];
             $('banner-text').textContent = last.text;
@@ -797,6 +812,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
           $('log').innerHTML = '';
           $('receipt-json').textContent = 'None yet. Get an ALLOW first.';
           $('banner').className = BANNER + ' bg-[#0b0b0f]';
+          delete $('banner').dataset.verdict;
           $('banner-title').className = TITLE + ' text-slate-500';
           $('banner-title').textContent = 'READY';
           $('banner-text').textContent = 'Press step 1 to send the agent’s request.';
