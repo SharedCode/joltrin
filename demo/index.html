@@ -1762,7 +1762,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </details>
         <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
           <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Press Request Pro in the pricing section, enter your team name and work email, and that opens a ticket. We reply by email, set up your workspace, and send the $49 per month payment link. You are never charged on this page.</p>
+          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $49 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
         </details>
       </div>
     </section>
@@ -2588,7 +2588,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <!-- What Happens Immediately -->
         <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
           <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
-          <p class="leading-relaxed">Enter your team name and work email. That opens a ticket and we reply by email with a payment link. Nothing is charged here.</p>
+          <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
         </div>
 
         <!-- Pro Checkout Form -->
@@ -2609,7 +2609,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           </div>
           <input type="hidden" name="billing_cycle" value="monthly" />
 
-          <div id="pro-checkout-status" class="hidden p-3 rounded-xl text-xs"></div>
+          <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
 
           <button id="pro-submit-btn" type="submit"
                   class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
