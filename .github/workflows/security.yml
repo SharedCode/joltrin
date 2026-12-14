@@ -105,6 +105,7 @@ jobs:
       - name: govulncheck (native)
         run: |
           (cd tools/securitytools && GOWORK=off go install golang.org/x/vuln/cmd/govulncheck)
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           export PATH="$(go env GOPATH)/bin:$PATH"
           govulncheck $(go list ./... 2>/dev/null | grep -Ev '/demo$|/demo-agents$')
 
