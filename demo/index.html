@@ -1728,7 +1728,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </details>
         <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
           <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Press Request Pro in the pricing section, enter your team name and work email, and that opens a ticket. We reply by email about setting up Pro at $49 per month. You are never charged on this page.</p>
+          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $49 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
         </details>
       </div>
     </section>
@@ -2584,11 +2584,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <!-- What Happens Immediately -->
         <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
           <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
-          <p class="leading-relaxed">Enter your team name and work email. That opens a ticket and we reply by email about setting up Pro. Nothing is charged here.</p>
+          <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
         </div>
 
         <!-- Pro Checkout Form -->
-        <form id="pro-checkout-form" onsubmit="submitProRequest(event)" class="space-y-4">
+        <form id="pro-checkout-form" onsubmit="initiateProCheckout(event)" class="space-y-4">
           <div>
             <label for="pro-team-name" class="block text-xs font-mono text-slate-300 mb-1">
               Team / Workspace Name <span class="text-rose-400">*</span>
@@ -2603,8 +2603,9 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
             <input id="pro-admin-email" name="email" type="email" required placeholder="admin@company.com"
                    class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
           </div>
+          <input type="hidden" name="billing_cycle" value="monthly" />
 
-          <div id="pro-checkout-status" role="status" aria-live="polite" class="hidden p-3 rounded-xl text-xs"></div>
+          <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
 
           <button id="pro-submit-btn" type="submit"
                   class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
@@ -3113,7 +3114,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       const submitText = document.getElementById('submit-btn-text');
       if (tier === 'pro') {
         if (extras) extras.classList.add('hidden');
-        if (submitText) submitText.innerText = 'Request Pro ($49/mo)';
+        if (submitText) submitText.innerText = 'Start Pro ($49/mo)';
       } else if (tier === 'hosted') {
         if (extras) extras.classList.remove('hidden');
         if (submitText) submitText.innerText = 'Join Hosted Cloud Waitlist';
@@ -3258,7 +3259,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       }
     });
 
-    async function submitProRequest(e) {
+    async function initiateProCheckout(e) {
       e.preventDefault();
       const form = e.target;
       const btn = document.getElementById('pro-submit-btn');
@@ -3267,6 +3268,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
       const workspace = form.elements['workspace_name'].value.trim();
       const email = form.elements['email'].value.trim();
+      const cycle = form.elements['billing_cycle'].value;
 
       if (!workspace || !email) return;
       track('pro_request');
@@ -3274,10 +3276,25 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       btn.disabled = true;
       btnText.innerText = 'Sending...';
 
+      let redirectUrl = null;
+      const result = await postJson('/api/billing/public-checkout', {
+        tier: 'pro',
+        workspace_name: workspace,
+        email: email,
+        billing_cycle: cycle
+      }, 15000);
+      if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+        return;
+      }
+
+      // Checkout is not available, so open a ticket with what the visitor already typed. They do not retype it.
       const ticket = await postJson(CONTACT_PATH, {
         name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
-        message: 'Pro request from the homepage. Plan: $49 per month.'
-      }, 8000);
+        message: 'Pro request from the homepage. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
+      }, 15000);
       if (ticket.ok) {
         const id = ticket.data && (ticket.data.ticket);
         btn.disabled = false;
@@ -3285,14 +3302,21 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         track('pro_ticket');
         if (statusBox) {
           statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
-          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with the next steps.</p>`;
+          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with next steps and the payment link.</p>`;
         }
         return;
       }
 
-      const message = ticket.status === 0
-        ? 'We could not confirm delivery. The request may already have reached us.'
-        : 'The request could not be accepted. You can try again or use the contact form.';
+      // Say why there is no checkout: the service did not answer, it answered with an error, or it answered with no checkout link.
+      const reason = result.status === 0
+        ? 'The billing service did not respond.'
+        : result.ok
+          ? 'The billing service did not return a checkout link.'
+          : 'The billing service returned an error (' + result.status + ').';
+
+      // No billing backend reachable from this static site (e.g. this is the
+      // GitHub Pages deployment, which serves static files only). Be honest
+      // about that instead of faking a checkout session.
       btn.disabled = false;
       btnText.innerText = 'Request Pro';
 
@@ -3301,15 +3325,15 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         statusBox.innerHTML = `
           <div class="flex items-center space-x-2 text-amber-400 font-bold">
             <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-            <span>Could not send your Pro request</span>
+            <span>Online checkout isn't available on this site yet</span>
           </div>
           <p class="text-slate-300 leading-relaxed">
-            ${message}
+            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $49/month plan directly.
           </p>
           <div class="pt-1 flex items-center justify-between">
             <a href="#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
               <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-              <span>Go to the contact form</span>
+              <span>Open a Ticket to Start Pro</span>
             </a>
             <button type="button" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-dark-800 border border-dark-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
               Close

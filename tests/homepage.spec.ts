@@ -283,32 +283,48 @@ test.describe('Homepage', () => {
     return modal;
   }
 
-  test('requesting Pro submits one ticket without attempting checkout', async ({ page }) => {
-    let sent: any = null;
+  test('a successful Pro checkout redirects to Stripe without opening a ticket', async ({ page }) => {
+    const stripeURL = 'https://checkout.stripe.com/c/pay/cs_test_joltrin_fixture';
+    const checkoutRequests: unknown[] = [];
     let ticketRequests = 0;
-    let checkoutRequests = 0;
-    await page.route('**/api/billing/public-checkout', (route) => {
-      checkoutRequests += 1;
-      return route.fulfill({ status: 404 });
+    await page.route(stripeURL, (route) => route.fulfill({
+      contentType: 'text/html', body: '<h1>Mock Stripe Checkout</h1>',
+    }));
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      checkoutRequests.push(route.request().postDataJSON());
+      await route.fulfill({ json: { checkout_url: stripeURL } });
     });
-    await page.route('**/*contact', async (route) => {
+    await page.route('**/*contact', (route) => {
       ticketRequests += 1;
+      return route.abort();
+    });
+    const modal = await openProModal(page);
+    await expect(modal).toContainText('continue to Stripe');
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page).toHaveURL(stripeURL);
+    expect(checkoutRequests).toEqual([{
+      tier: 'pro', workspace_name: 'example-team', email: 'admin@example.test', billing_cycle: 'monthly',
+    }]);
+    expect(ticketRequests).toBe(0);
+  });
+
+  test('requesting Pro with no checkout opens a ticket from what the visitor typed', async ({ page }) => {
+    let sent: any = null;
+    await page.route('**/*contact', async (route) => {
       sent = route.request().postDataJSON();
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ok', ticket: 'JT-TEST1' }) });
     });
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/JT-TEST1/, { timeout: 10_000 });
-    expect(ticketRequests).toBe(1);
-    expect(checkoutRequests).toBe(0);
     expect(sent).toMatchObject({ tier: 'pro', email: 'admin@example.test', company: 'example-team' });
   });
 
-  test('requesting Pro offers the contact form when the ticket is rejected', async ({ page }) => {
+  test('requesting Pro falls back to the contact form when the ticket also fails', async ({ page }) => {
     await page.route('**/*contact', (route) => route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"down"}' }));
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
-    await expect(page.locator('#pro-checkout-status')).toContainText(/could not send your pro request/i, { timeout: 10_000 });
+    await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
     await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
