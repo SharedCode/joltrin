@@ -42,10 +42,11 @@ jobs:
         run: |
           node -e '
             const r = JSON.parse(require("fs").readFileSync("zap-out/report.json", "utf8"));
+            // ZAP writes riskcode as a string ("3"). Number() makes the comparison work if a future version writes an integer.
             const al = r.site.flatMap((s) => s.alerts);
-            const by = (c) => al.filter((a) => a.riskcode === c);
+            const by = (c) => al.filter((a) => Number(a.riskcode) === Number(c));
             const lines = ["## DAST: joltrinhq.com (passive)", "", "| Risk | Alerts |", "|---|---|", "| High | " + by("3").length + " |", "| Medium | " + by("2").length + " |", "| Low | " + by("1").length + " |", "| Info | " + by("0").length + " |", ""];
-            al.filter((a) => a.riskcode >= "2").forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
+            al.filter((a) => Number(a.riskcode) >= 2).forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
             if (by("3").length) { console.error("High alerts: " + by("3").map((a) => a.name).join(", ")); process.exit(1); }
           '
@@ -77,10 +78,11 @@ jobs:
         run: |
           node -e '
             const r = JSON.parse(require("fs").readFileSync("zap-out/report.json", "utf8"));
+            // ZAP writes riskcode as a string ("3"). Number() makes the comparison work if a future version writes an integer.
             const al = r.site.flatMap((s) => s.alerts);
-            const by = (c) => al.filter((a) => a.riskcode === c);
+            const by = (c) => al.filter((a) => Number(a.riskcode) === Number(c));
             const lines = ["## DAST: server container (active)", "", "| Risk | Alerts |", "|---|---|", "| High | " + by("3").length + " |", "| Medium | " + by("2").length + " |", "| Low | " + by("1").length + " |", "| Info | " + by("0").length + " |", ""];
-            al.filter((a) => a.riskcode >= "2").forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
+            al.filter((a) => Number(a.riskcode) >= 2).forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
             require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
             if (by("3").length) { console.error("High alerts: " + by("3").map((a) => a.name).join(", ")); process.exit(1); }
           '
