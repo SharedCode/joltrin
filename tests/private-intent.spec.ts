@@ -240,6 +240,8 @@ test.describe('Receipt checker', () => {
     await page.locator('#rc-flip').click();
     expect(await funnel()).toEqual(['intent_demo_started']);
     await page.locator('#rc-load').click();
+    const receipt = JSON.parse(await page.locator('#rc-input').inputValue());
+    await page.locator('#rc-input').fill(JSON.stringify(Object.fromEntries(Object.entries(receipt).reverse())));
     await page.locator('#rc-check').click();
     await page.locator('#rc-check').click();
     expect(await funnel()).toEqual(['intent_demo_started', 'intent_demo_verified']);

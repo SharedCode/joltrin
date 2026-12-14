@@ -620,6 +620,17 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
         r.className = 'rounded-2xl px-4 py-3 text-sm ' + (ok === null ? 'bg-[#0b0b0f] text-slate-400' : ok ? 'bg-brand-500/10 text-brand-300' : 'bg-accent-rose/10 text-rose-300');
         r.textContent = html;
       }
+      function isCurrentReceipt(text) {
+        if (!lastState || !lastState.receipt) return false;
+        try {
+          var receipt = JSON.parse(text);
+          var expected = lastState.receipt;
+          return receipt && !Array.isArray(receipt) && receipt.id === expected.id
+            && typeof receipt.sig === 'string' && receipt.sig === expected.sig;
+        } catch (_) {
+          return false;
+        }
+      }
       function rcCheck() {
         track('intent_receipt_check');
         var receipt = $('rc-input').value;
@@ -628,7 +639,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
         if (out.ok) {
           if (manualRun && !replaying && !demoVerified && !out.expired && out.verdict === 'ALLOW'
               && lastState && lastState.receipt && signerKey === lastState.signer_key
-              && receipt === JSON.stringify(lastState.receipt, null, 2)) {
+              && isCurrentReceipt(receipt)) {
             demoVerified = true;
             track('intent_demo_verified');
           }
