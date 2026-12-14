@@ -72,3 +72,7 @@ Decision rule: ship a variant only if its trial-to-paid rate times price beats t
 ## Not claimed
 
 No conversion rates, revenue, user counts or willingness-to-pay figures exist yet. This plan is how to get them.
+
+## Browser demo activation
+
+In Plausible, measure the share of visits with `intent_demo_started` that reach `intent_demo_verified`. The events fire at most once per page and have no custom properties. Verification requires a fresh approval receipt from the current manual run. Shared replays, expired receipts and failed checks do not count. This measures demo activation. Measure requests, purchases and retention separately.

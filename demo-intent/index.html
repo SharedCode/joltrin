@@ -613,6 +613,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
       ['fp-backup', 'fp-approval', 'fp-second'].forEach(function (id) { $(id).addEventListener('change', function () { track('intent_fp_rule'); fpRun('rule'); }); });
       // Receipt checker: anyone with a receipt and the signer's public key can verify it.
       var lastState = null, keyDirty = false;
+      var manualRun = false, demoStarted = false, demoVerified = false;
       $('rc-key').addEventListener('input', function () { keyDirty = true; });
       function rcShow(ok, html) {
         var r = $('rc-result');
@@ -621,8 +622,16 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
       }
       function rcCheck() {
         track('intent_receipt_check');
-        var out = JSON.parse(window.joltrinIntentCheckReceipt($('rc-input').value, $('rc-key').value.trim()));
+        var receipt = $('rc-input').value;
+        var signerKey = $('rc-key').value.trim();
+        var out = JSON.parse(window.joltrinIntentCheckReceipt(receipt, signerKey));
         if (out.ok) {
+          if (manualRun && !replaying && !demoVerified && !out.expired && out.verdict === 'ALLOW'
+              && lastState && lastState.receipt && signerKey === lastState.signer_key
+              && receipt === JSON.stringify(lastState.receipt, null, 2)) {
+            demoVerified = true;
+            track('intent_demo_verified');
+          }
           var when = new Date(out.expires_at * 1000).toLocaleTimeString();
           rcShow(true, 'Valid. Signed by ' + out.signer + '. Verdict ' + out.verdict + '. ' + (out.expired ? 'It expired at ' + when + '.' : 'It expires at ' + when + '.') + ' This checks the signature only. It does not show the action ran.');
         } else {
@@ -744,7 +753,17 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
       function wire(btn, fn, event) {
         $(btn).addEventListener('click', function () {
           if (event && !replaying) track(event);
-          if (CODE_OF[btn] && seq.length < MAX_STEPS) { seq.push(CODE_OF[btn]); markRun(); }
+          if (CODE_OF[btn] && seq.length < MAX_STEPS) {
+            if (!replaying && seq.length === 0) {
+              manualRun = true;
+              if (!demoStarted) {
+                demoStarted = true;
+                track('intent_demo_started');
+              }
+            }
+            seq.push(CODE_OF[btn]);
+            markRun();
+          }
           render(window[fn]());
         });
       }
@@ -801,7 +820,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
           $('banner-title').textContent = 'READY';
           $('banner-text').textContent = 'Press step 1 to send the agent’s request.';
           var c = $('team-cta'); c.classList.remove('show'); c.setAttribute('aria-hidden', 'true'); c.querySelector('a').tabIndex = -1;
-          seq = []; replaying = false; markRun(); $('replay-note').hidden = true;
+          seq = []; replaying = false; manualRun = false; markRun(); $('replay-note').hidden = true;
           render(window.joltrinIntentReset());
         });
         $('banner-title').textContent = 'READY';
