@@ -13,7 +13,8 @@ async function scrollThrough(page: Page) {
   stops.push(height); // always finish at the very bottom, so the last section reveals too
   for (const top of stops) {
     await page.evaluate((y) => window.scrollTo(0, y), top);
-    // Two rendered frames per stop. The default of five took about 5s per stop on a CI WebKit runner and hit the test timeout.
+    // Two rendered frames per stop. nextFrames(page, frames = 5) in ./helpers/wasm-lifecycle takes the count as its second
+    // argument, and the default of five took about 5s per stop on a CI WebKit runner and hit the test timeout.
     await nextFrames(page, 2);
   }
 }
