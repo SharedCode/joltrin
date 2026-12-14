@@ -65,7 +65,7 @@ jobs:
       - name: Build and start the server image
         run: |
           docker build --target runtime -t joltrin:dast .
-          docker rm -f app 2>/dev/null || true
+          docker rm -f app
           docker run -d --name app --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
@@ -92,7 +92,7 @@ jobs:
         run: docker logs app | tail -50
       - name: Remove the container
         if: always()
-        run: docker rm -f app 2>/dev/null || true
+        run: docker rm -f app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
