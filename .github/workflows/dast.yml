@@ -4,7 +4,10 @@ name: DAST
 #  - live-baseline: a passive scan of https://joltrinhq.com (spider plus passive rules, no attack traffic).
 #  - local-active: builds the server image, runs it on the runner and runs the ZAP full scan,
 #    which sends attack traffic, so it only ever targets this throwaway container.
-# Both fail on any High alert. The full report is the artifact. Only the unauthenticated surface is scanned.
+# Both fail on any High alert. The full report is the artifact.
+# The container runs on the host network so the scanner reaches it from loopback. A server with no config file is in
+# first-run mode and lets loopback callers reach its /api handlers (tools/httpserver withAuth), so the active scan covers
+# those handlers as well as the pages. The configured, token-protected mode is not scanned.
 on:
   schedule:
     - cron: '30 9 * * 1'
@@ -61,7 +64,7 @@ jobs:
       - name: Build and start the server image
         run: |
           docker build --target runtime -t joltrin:dast .
-          docker run -d --name app -p 8080:8080 joltrin:dast
+          docker run -d --name app --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
       - name: Active scan

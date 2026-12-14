@@ -69,6 +69,21 @@ jobs:
         run: |
           go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
           gosec -no-fail -severity medium -confidence medium -exclude-dir=node_modules -exclude-dir=_site -fmt sarif -out gosec.sarif ./...
+      # gosec writes some results without a file location, and Code Scanning rejects the whole upload if one has none.
+      - name: Drop results with no location
+        run: |
+          node -e '
+            const fs = require("fs");
+            const s = JSON.parse(fs.readFileSync("gosec.sarif", "utf8"));
+            let dropped = 0;
+            s.runs.forEach((r) => {
+              const keep = (r.results || []).filter((x) => x.locations && x.locations.length && x.locations[0].physicalLocation && x.locations[0].physicalLocation.artifactLocation);
+              dropped += (r.results || []).length - keep.length;
+              r.results = keep;
+            });
+            fs.writeFileSync("gosec.sarif", JSON.stringify(s));
+            console.log("dropped " + dropped + " results without a location");
+          '
       - name: Upload SARIF
         if: always() && hashFiles('gosec.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4

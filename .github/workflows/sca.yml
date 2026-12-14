@@ -50,7 +50,7 @@ jobs:
       # --no-resolve scans what is pinned in go.mod, package-lock.json, Cargo.lock, pom.xml and similar,
       # and does not guess transitive versions for loose requirements.txt files. Fails on any finding.
       - name: Scan lockfiles and manifests
-        run: osv-scanner scan source -r --no-resolve --format sarif --output osv.sarif .
+        run: osv-scanner scan source -r --no-resolve --config osv-scanner.toml --format sarif --output osv.sarif .
       - name: Upload SARIF
         if: always() && hashFiles('osv.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
