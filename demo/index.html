@@ -1066,7 +1066,7 @@
     <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
       <div class="max-w-3xl mb-6">
         <h2 id="compare-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">Which tool checks that the backup happened?</h2>
-        <p class="mt-3 opacity-80">Use a policy engine for permissions, a guardrail for prompts, and a workflow engine to run jobs. Add Joltrin when your agent already runs the workflow and a risky action needs <strong>proof that the required steps happened first</strong>. The local check needs no model call or server.</p>
+        <p class="mt-3 opacity-80">Use a policy engine to evaluate rules, a guardrail to inspect prompts and tool calls, and a workflow engine to run jobs. Add Joltrin when your agent already runs the workflow and a risky action needs <strong>proof that the required steps happened first</strong>. The local check needs no model call or server.</p>
       </div>
       <div class="cmp-stats" aria-label="Measured numbers">
         <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
@@ -1076,20 +1076,20 @@
       </div>
       <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
         <table class="cmp">
-          <caption>What each kind of tool does. Competitor cells describe their documented design, checked 2026-12-11, not a test run here.</caption>
+          <caption>What each kind of tool does. Competitor cells describe their documented design, with sources in the comparison docs.</caption>
           <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>OPA, Cedar, Gatekeeper</small></th><th scope="col">Guardrail platforms<br><small>NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, Argo</small></th></tr></thead>
           <tbody>
-            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Is this caller allowed?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
+            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Does this input satisfy the policy?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
             <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
-            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td class="no">Allow or deny</td><td class="no">Block message</td><td class="no">Not its job</td></tr>
+            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td>Policy authors can return reasons</td><td>Depends on the rail and app</td><td>Plans and runs the next workflow step</td></tr>
             <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
             <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
-            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td class="no">Varies by product</td><td class="no">No</td></tr>
+            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td>Varies by product</td><td>Depends on your workflow</td></tr>
             <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="text-sm mt-4 max-w-3xl opacity-80">Joltrin is not a text filter or a job runner. It is the checkpoint in front of the one action you cannot undo, so run it next to the tools above. Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
+      <p class="text-sm mt-4 max-w-3xl opacity-80">In Private Intent, the executor can verify a signed, single-use approval for the exact action. <a class="underline" href="./private-intent/">Try issuing and checking a receipt.</a> Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
     </section>
 
   <!-- Main Container -->
