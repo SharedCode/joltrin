@@ -8,9 +8,13 @@ import { nextFrames } from './helpers/wasm-lifecycle';
 async function scrollThrough(page: Page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   const step = Math.max(900, Math.ceil(height / 12));
-  for (let y = 0; y < height; y += step) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await nextFrames(page);
+  const stops: number[] = [];
+  for (let y = 0; y < height; y += step) stops.push(y);
+  stops.push(height); // always finish at the very bottom, so the last section reveals too
+  for (const top of stops) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    // Two rendered frames per stop. The default of five took about 5s per stop on a CI WebKit runner and hit the test timeout.
+    await nextFrames(page, 2);
   }
 }
 
