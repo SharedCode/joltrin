@@ -66,7 +66,9 @@ jobs:
         run: |
           docker build --target runtime -t joltrin:dast .
           # No fixed container name, so there is nothing to clash with. The id is kept for the log step.
-          echo "APP_CONTAINER=$(docker run -d --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false)" >> "$GITHUB_ENV"
+          cid="$(docker run -d --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false)"
+          # GITHUB_ENV is a file the runner reads between steps, so later steps see APP_CONTAINER.
+          echo "APP_CONTAINER=$cid" >> "$GITHUB_ENV"
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
       - name: Active scan
