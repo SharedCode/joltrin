@@ -20,3 +20,7 @@ updates:
     directory: "/bindings/rust"
     schedule:
       interval: "weekly"
+  - package-ecosystem: "gomod"
+    directory: "/tools/securitytools"
+    schedule:
+      interval: "weekly"

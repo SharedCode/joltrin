@@ -64,11 +64,12 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: go.mod
-      # Pinned. Dependabot does not read go install lines, so bump the version here.
+      # Installed from tools/securitytools, where go.mod and go.sum pin the version and its hashes.
+      # Dependabot keeps that module current. GOWORK=off because the module is outside the repo's go.work.
       - name: Scan
         run: |
-          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
-          gosec -no-fail -severity medium -confidence medium -exclude-dir=node_modules -exclude-dir=_site -fmt sarif -out gosec.sarif ./...
+          (cd tools/securitytools && GOWORK=off go install github.com/securego/gosec/v2/cmd/gosec)
+          "$(go env GOPATH)/bin/gosec" -no-fail -severity medium -confidence medium -exclude-dir=node_modules -exclude-dir=_site -fmt sarif -out gosec.sarif ./...
       # gosec writes some results without a file location, and Code Scanning rejects the whole upload if one has none.
       # Keep every result: give the ones with no location go.mod line 1 and say so in the message, so none is lost.
       - name: Give location-less results a location

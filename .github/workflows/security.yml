@@ -104,11 +104,11 @@ jobs:
       # the main scan and checked separately under GOOS=js GOARCH=wasm.
       - name: govulncheck (native)
         run: |
-          go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
+          (cd tools/securitytools && GOWORK=off go install golang.org/x/vuln/cmd/govulncheck)
+          export PATH="$(go env GOPATH)/bin:$PATH"
           govulncheck $(go list ./... 2>/dev/null | grep -Ev '/demo$|/demo-agents$')
 
-      # Pinned so a bad tool release cannot change the gate. Dependabot does not read
-      # go install lines, so bump the version here when govulncheck ships a fix.
+      # Installed from tools/securitytools: go.mod and go.sum pin the version and its hashes, and Dependabot keeps it current.
       # Same scan as SARIF so findings show in the Security tab with the call stack.
       - name: govulncheck SARIF (native)
         if: always()
