@@ -80,7 +80,8 @@ def _process_runner(binary: Optional[str]) -> Runner:
     def run(args: Sequence[str]) -> Result:
         exe = binary or os.environ.get(BIN_ENV) or "sop-mcp-server"
         try:
-            done = subprocess.run(
+            # The binary path is chosen by the integrator through an argument or JOLTRIN_BIN, not by end users. Arguments are a list, never a shell string.
+            done = subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
                 [exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False
             )
         except OSError as exc:
