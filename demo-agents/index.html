@@ -114,6 +114,21 @@
     .step-card { transition: all 0.25s ease; }
     .step-card.done { border-color: #34d399 !important; background: rgba(52,211,153,0.08); }
     .step-card.blocked { border-color: #f43f5e !important; background: rgba(244,63,94,0.08); }
+    .step-card[data-decision] { position: relative; overflow: hidden; }
+    .step-card[data-decision="committed"] { --decision-color: #34d399; }
+    .step-card[data-decision="blocked"] { --decision-color: #f43f5e; }
+    .step-card[data-decision]::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 2px;
+      background: var(--decision-color); pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .step-card[data-decision]::after {
+        transform-origin: left;
+        animation: record-decision 540ms cubic-bezier(.22,.68,.28,1) both;
+      }
+    }
+    @keyframes record-decision { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-thumb { background: #22304E; border-radius: 4px; }
     .log-line { animation: fadeIn 0.2s ease; }
@@ -821,16 +836,19 @@ curl localhost:8087/.well-known/agent-card.json</pre>
       el.scrollTop = el.scrollHeight;
     }
 
-    function renderSteps(trace) {
+    function renderSteps(trace, decision) {
       const container = document.getElementById('step-cards');
       container.innerHTML = '';
       displayOrder.forEach((id, i) => {
         const done = trace.includes(id);
         const div = document.createElement('div');
         div.className = 'step-card border border-dark-700 rounded-xl p-3 bg-dark-900' + (done ? ' done' : '');
+        const blocked = decision?.id === id && decision.blocked;
+        if (decision?.id === id) div.dataset.decision = blocked ? 'blocked' : 'committed';
+        if (blocked) div.classList.add('blocked');
         div.innerHTML = `<div class="text-[10px] font-mono text-slate-500">STEP ${i + 1}</div>
           <div class="text-sm font-semibold ${done ? 'text-brand-400' : 'text-slate-200'}">${stepMeta[id].label}</div>
-          <div class="text-[11px] font-mono mt-1 ${done ? 'text-brand-400' : 'text-slate-400'}">${done ? '✓ committed' : 'pending'}</div>`;
+          <div class="text-[11px] font-mono mt-1 ${done ? 'text-brand-400' : 'text-slate-400'}">${blocked ? 'blocked' : done ? '✓ committed' : 'pending'}</div>`;
         container.appendChild(div);
       });
     }
@@ -851,7 +869,7 @@ curl localhost:8087/.well-known/agent-card.json</pre>
         log(`<span class="text-brand-400">→ execute_step(${id}) ... committed</span>`);
         if (id === 'drop_prod_db') track('demo_complete');
       }
-      renderSteps(res.trace);
+      renderSteps(res.trace, { id, blocked: res.blocked });
       afterStep(id, res);
     }
 

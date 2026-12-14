@@ -224,6 +224,23 @@ test.describe('Critical Interactive Features Suite', () => {
     await expect(page.locator('header svg.lucide-check')).toBeVisible({ timeout: 3_000 });
   });
 
+  test('agent decisions highlight the affected step and respect reduced motion', async ({ page }) => {
+    await page.goto('/agents/', { waitUntil: 'domcontentloaded' });
+    await waitForWasmReady(page);
+    await page.getByRole('button', { name: /3\. drop prod db/i }).click();
+    const blocked = page.locator('#step-cards [data-decision="blocked"]');
+    await expect(blocked).toContainText('blocked');
+    expect(await blocked.evaluate((card) => getComputedStyle(card, '::after').animationName))
+      .toBe('record-decision');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.getByRole('button', { name: /1\. take backup/i }).click();
+    const committed = page.locator('#step-cards [data-decision="committed"]');
+    await expect(committed).toContainText('committed');
+    await expect(blocked).toHaveCount(0);
+    expect(await committed.evaluate((card) => getComputedStyle(card, '::after').animationName)).toBe('none');
+  });
+
   test('Agent Verification Barrier (/agents/): Precedence check and deterministic safety barrier', async ({
     page,
   }) => {

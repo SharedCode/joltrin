@@ -441,11 +441,18 @@ test.describe('Homepage', () => {
       await page.evaluate((y) => window.scrollTo(0, y), stepAt(0));
       await expect(page.locator('.story-row.on')).toHaveCount(1);
       await expect(page.locator('.story-verdict .v-block')).toHaveClass(/show/);
+      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'blocked');
+      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
+        .toBe('story-decision-blocked');
 
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.evaluate((y) => window.scrollTo(0, y), stepAt(4));
       await expect(page.locator('.story-row.on')).toHaveCount(5);
       await expect(page.locator('.story-verdict .v-allow')).toHaveClass(/show/);
       await expect(page.locator('.story-verdict .v-block')).not.toHaveClass(/show/);
+      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'allowed');
+      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
+        .toBe('none');
     });
 
     test('the runbook rows play on their own once the stage is on screen', async ({ page }) => {

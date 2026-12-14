@@ -9,6 +9,26 @@ import { readFileSync } from 'node:fs';
  * requested, allowed, replay refused, approval revoked, blocked again.
  */
 test.describe('Private Intent demo', () => {
+  test('the verdict highlight follows the barrier and can be static', async ({ page }) => {
+    await page.goto('/private-intent/', { waitUntil: 'domcontentloaded' });
+    const banner = page.locator('#banner');
+    const attempt = page.locator('#b-attempt');
+    await expect(attempt).toBeEnabled({ timeout: 30_000 });
+    await attempt.click();
+    await expect(banner).toHaveAttribute('data-verdict', 'BLOCK');
+    expect(await banner.evaluate((card) => getComputedStyle(card, '::after').animationName))
+      .toBe('record-verdict-block');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#b-backup').click();
+    await page.locator('#b-approve').click();
+    await attempt.click();
+    await expect(banner).toHaveAttribute('data-verdict', 'ALLOW');
+    expect(await banner.evaluate((card) => getComputedStyle(card, '::after').animationName)).toBe('none');
+    await page.locator('#b-reset').click();
+    await expect(banner).not.toHaveAttribute('data-verdict');
+  });
+
   test('blocks, asks for approval, allows, then blocks again after revoke', async ({ page }) => {
     await page.goto('/private-intent/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText('AI agents that respect your rules before they act');
