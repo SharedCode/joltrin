@@ -1,5 +1,15 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { nextFrames } from './helpers/wasm-lifecycle';
+
+// Scroll the whole page in steps instead of one jump of a fixed size. The cues play as sections
+// reveal, and a fixed 4000px jump stopped reaching them in WebKit once the page got taller.
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 500) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await nextFrames(page);
+  }
+}
 
 /**
  * The homepage sound layer is on by default and can be turned off. It plays
@@ -58,7 +68,7 @@ test.describe('Homepage sound toggle', () => {
     await toggle.click();
     await expect(toggle).toHaveText('Sound off');
     await page.evaluate(() => { (window as any).__oscillators = 0; });
-    await page.evaluate(() => window.scrollBy(0, 4000));
+    await scrollThrough(page);
     await nextFrames(page);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
 
@@ -66,7 +76,7 @@ test.describe('Homepage sound toggle', () => {
     await page.evaluate(() => { (window as any).__oscillators = 0; });
     await page.evaluate(() => window.scrollTo(0, 0));
     await nextFrames(page);
-    await page.evaluate(() => window.scrollBy(0, 4000));
+    await scrollThrough(page);
     await expect.poll(() => page.evaluate(() => (window as any).__oscillators)).toBeGreaterThan(0);
   });
 });
@@ -103,7 +113,7 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
     const toggle = page.locator('.sound-toggle');
     await expect(toggle).toHaveText('Tap for sound');
     // Scrolling is not a click, tap or key press, so the browser keeps audio locked.
-    await page.evaluate(() => window.scrollBy(0, 4000));
+    await scrollThrough(page);
     await nextFrames(page);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
     await toggle.click();
@@ -111,7 +121,7 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
     await page.evaluate(() => { (window as any).__oscillators = 0; });
     await page.evaluate(() => window.scrollTo(0, 0));
     await nextFrames(page);
-    await page.evaluate(() => window.scrollBy(0, 4000));
+    await scrollThrough(page);
     await expect.poll(() => page.evaluate(() => (window as any).__oscillators)).toBeGreaterThan(0);
   });
 
@@ -168,7 +178,7 @@ test.describe('Homepage sound when the browser refuses audio', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('.sound-toggle').click();
     await page.locator('.sound-toggle').click();
-    await page.evaluate(() => window.scrollBy(0, 4000));
+    await scrollThrough(page);
     await nextFrames(page);
     expect(errors).toEqual([]);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
