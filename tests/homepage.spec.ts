@@ -283,6 +283,31 @@ test.describe('Homepage', () => {
     return modal;
   }
 
+  test('a successful Pro checkout redirects to Stripe without opening a ticket', async ({ page }) => {
+    const stripeURL = 'https://checkout.stripe.com/c/pay/cs_test_joltrin_fixture';
+    const checkoutRequests: unknown[] = [];
+    let ticketRequests = 0;
+    await page.route(stripeURL, (route) => route.fulfill({
+      contentType: 'text/html', body: '<h1>Mock Stripe Checkout</h1>',
+    }));
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      checkoutRequests.push(route.request().postDataJSON());
+      await route.fulfill({ json: { checkout_url: stripeURL } });
+    });
+    await page.route('**/*contact', (route) => {
+      ticketRequests += 1;
+      return route.abort();
+    });
+    const modal = await openProModal(page);
+    await expect(modal).toContainText('continue to Stripe');
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page).toHaveURL(stripeURL);
+    expect(checkoutRequests).toEqual([{
+      tier: 'pro', workspace_name: 'example-team', email: 'admin@example.test', billing_cycle: 'monthly',
+    }]);
+    expect(ticketRequests).toBe(0);
+  });
+
   test('requesting Pro with no checkout opens a ticket from what the visitor typed', async ({ page }) => {
     let sent: any = null;
     await page.route('**/*contact', async (route) => {

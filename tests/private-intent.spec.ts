@@ -243,6 +243,30 @@ test.describe('Receipt checker', () => {
     await page.locator('#receipt-check summary').click();
   }
 
+  test('counts a manual run and its fresh verified receipt once', async ({ page }) => {
+    await page.route('https://plausible.io/**', (route) => route.abort());
+    await page.addInitScript(() => {
+      const events: string[] = [];
+      Object.assign(window, { demoEvents: events, plausible: (name: string, _options?: unknown) => events.push(name) });
+    });
+    await allowed(page);
+    const funnel = () => page.evaluate(() =>
+      (window as Window & { demoEvents?: string[] }).demoEvents?.filter(
+        (name) => name === 'intent_demo_started' || name === 'intent_demo_verified',
+      ),
+    );
+    expect(await funnel()).toEqual(['intent_demo_started']);
+    await page.locator('#rc-load').click();
+    await page.locator('#rc-flip').click();
+    expect(await funnel()).toEqual(['intent_demo_started']);
+    await page.locator('#rc-load').click();
+    const receipt = JSON.parse(await page.locator('#rc-input').inputValue());
+    await page.locator('#rc-input').fill(JSON.stringify(Object.fromEntries(Object.entries(receipt).reverse())));
+    await page.locator('#rc-check').click();
+    await page.locator('#rc-check').click();
+    expect(await funnel()).toEqual(['intent_demo_started', 'intent_demo_verified']);
+  });
+
   test('a real receipt checks out, and one changed character does not', async ({ page }) => {
     await allowed(page);
     await expect(page.locator('#rc-key')).toHaveValue(/^[0-9a-f]{64}$/);
