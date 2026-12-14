@@ -79,7 +79,7 @@ jobs:
             let fixed = 0;
             s.runs.forEach((r) => (r.results || []).forEach((x) => {
               const l = x.locations && x.locations[0] && x.locations[0].physicalLocation;
-              if (l && l.artifactLocation) return;
+              if (l && l.artifactLocation && l.artifactLocation.uri) return;
               fixed++;
               x.locations = [{ physicalLocation: { artifactLocation: { uri: "go.mod" }, region: { startLine: 1 } } }];
               x.message = { text: "(no source location from gosec) " + ((x.message && x.message.text) || "") };

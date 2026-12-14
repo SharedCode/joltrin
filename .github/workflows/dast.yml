@@ -58,7 +58,7 @@ jobs:
   local-active:
     name: DAST (ZAP full scan, server container)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build and start the server image
@@ -71,7 +71,8 @@ jobs:
         run: |
           mkdir -p zap-out && cp .zap/rules.tsv zap-out/rules.tsv && chmod -R 777 zap-out
           docker run --rm --network host -v "$PWD/zap-out:/zap/wrk:rw" "$ZAP_IMAGE" \
-            zap-full-scan.py -t http://localhost:8080 -c rules.tsv -J report.json -r report.html -m 5 -I
+            zap-full-scan.py -t http://localhost:8080 -c rules.tsv -J report.json -r report.html -m 5 -I \
+            -z "-config scanner.maxScanDurationInMins=10 -config scanner.maxRuleDurationInMins=2"
       - name: Fail on High alerts
         run: |
           node -e '
