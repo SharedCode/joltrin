@@ -117,6 +117,18 @@ Mapped to the OWASP Top 10 for LLM Applications (2025 numbering). The mapping sa
 | Signed build provenance, verified by the installer with `JOLTRIN_VERIFY=1` | Implemented | `scripts/install.sh`, README | Releases from v5.11.0 on. Needs the GitHub CLI. |
 | Private vulnerability reporting | Implemented | `SECURITY.md` | |
 
+## Open DAST findings
+
+From the first OWASP ZAP runs on 2026-12-14. The scans fail on High alerts only, and none was High. These Medium alerts were reported and are not fixed yet.
+
+| Target | Alert | Status |
+| --- | --- | --- |
+| joltrinhq.com | CSP wildcard directive, `script-src` and `style-src` allow `unsafe-inline` | Open. The pages use inline scripts and styles, so a strict policy needs them moved out first. |
+| joltrinhq.com | Sub Resource Integrity attribute missing | Open. |
+| joltrinhq.com | Application error disclosure, Source Code Disclosure - SQL | Not triaged. The SQL alert may be documentation text that contains SQL. |
+| Server container | Content-Security-Policy header not set, anti-clickjacking header missing | Fixed in the server headers change (frame-ancestors, object-src, base-uri, form-action, X-Frame-Options). |
+| Server container | Source Code Disclosure - SQL, Sub Resource Integrity attribute missing | Not triaged. |
+
 ## How to correct this page
 
 If a row is wrong, open an issue with the file or test that shows it. A claim here should always be backed by something a reader can run or open.
