@@ -3,6 +3,28 @@ import { test, expect } from '@playwright/test';
 const demoCommand = 'go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest';
 
 test.describe('First-run onboarding', () => {
+  test('visitors can compare tools before the scroll story without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      reducedMotion: 'reduce',
+      viewport: { width: 375, height: 812 },
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      const compare = page.locator('#hero-wrap').getByRole('link', { name: 'Compare tools' });
+      await compare.click();
+      await expect(page).toHaveURL(/#compare$/);
+      await expect(page.locator('#compare')).toContainText('OPA');
+      expect(await page.locator('#compare').evaluate((section) =>
+        Boolean(section.compareDocumentPosition(document.getElementById('story')!) & Node.DOCUMENT_POSITION_FOLLOWING),
+      )).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('home explains that the browser demo is safe before opening it', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const demoLink = page.getByRole('link', { name: 'Try a safe browser demo' });
