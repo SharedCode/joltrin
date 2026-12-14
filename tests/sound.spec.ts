@@ -2,13 +2,20 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { nextFrames } from './helpers/wasm-lifecycle';
 
-// Scroll the whole page in steps instead of one jump of a fixed size. The cues play as sections
-// reveal, and a fixed 4000px jump stopped reaching them in WebKit once the page got taller.
+// Scroll the whole page in about twelve steps instead of one jump of a fixed size. The cues play as sections
+// reveal, and a fixed 4000px jump stopped reaching them in WebKit once the page got taller. A step per 500px was
+// too slow on CI runners and ran into the 60 second test timeout.
 async function scrollThrough(page: Page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < height; y += 500) {
-    await page.evaluate((top) => window.scrollTo(0, top), y);
-    await nextFrames(page);
+  const step = Math.max(900, Math.ceil(height / 12));
+  const stops: number[] = [];
+  for (let y = 0; y < height; y += step) stops.push(y);
+  stops.push(height); // always finish at the very bottom, so the last section reveals too
+  for (const top of stops) {
+    await page.evaluate((y) => window.scrollTo(0, y), top);
+    // Two rendered frames per stop. nextFrames(page, frames = 5) in ./helpers/wasm-lifecycle takes the count as its second
+    // argument, and the default of five took about 5s per stop on a CI WebKit runner and hit the test timeout.
+    await nextFrames(page, 2);
   }
 }
 
@@ -62,6 +69,8 @@ test.describe('Homepage sound toggle', () => {
   });
 
   test('plays after the first gesture, and is silent once switched off', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     const toggle = page.locator('.sound-toggle');
     // The first click is the gesture that lets the browser start audio. It must not turn sound off.
     await toggle.click();
@@ -84,6 +93,8 @@ test.describe('Homepage sound toggle', () => {
 
 test.describe('Homepage sound under the browser autoplay policy', () => {
   test('first click on the banner unlocks audio and plays without a toggle', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     await page.addInitScript(() => {
       (window as any).__oscillators = 0;
       const Real = window.AudioContext;
@@ -157,6 +168,8 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
 
 test.describe('Homepage sound when the browser refuses audio', () => {
   test('stays silent and reports no error when resume() rejects', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => {
