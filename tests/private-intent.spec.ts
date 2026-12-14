@@ -227,7 +227,7 @@ test.describe('Receipt checker', () => {
     await page.route('https://plausible.io/**', (route) => route.abort());
     await page.addInitScript(() => {
       const events: string[] = [];
-      Object.assign(window, { demoEvents: events, plausible: (name: string) => events.push(name) });
+      Object.assign(window, { demoEvents: events, plausible: (name: string, _options?: unknown) => events.push(name) });
     });
     await allowed(page);
     const funnel = () => page.evaluate(() =>
