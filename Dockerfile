@@ -50,6 +50,8 @@ RUN mkdir -p /var/lib/sop
 ENV datapath=/var/lib/sop
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# The test stage runs as root on purpose (it starts redis). It is never pushed: the runtime stage below runs as nonroot.
+# nosemgrep: dockerfile.security.missing-user.missing-user
 CMD ["docker-entrypoint.sh"]
 
 # ==============================================================================

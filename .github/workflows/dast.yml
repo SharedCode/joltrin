@@ -1,0 +1,90 @@
+name: DAST
+
+# Dynamic application security testing with OWASP ZAP.
+#  - live-baseline: a passive scan of https://joltrinhq.com (spider plus passive rules, no attack traffic).
+#  - local-active: builds the server image, runs it on the runner and runs the ZAP full scan,
+#    which sends attack traffic, so it only ever targets this throwaway container.
+# Both fail on any High alert. The full report is the artifact. Only the unauthenticated surface is scanned.
+on:
+  schedule:
+    - cron: '30 9 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/dast.yml'
+      - '.zap/**'
+      - 'Dockerfile'
+      - 'tools/httpserver/**'
+
+permissions:
+  contents: read
+
+env:
+  # zaproxy/zaproxy "stable" image, pinned by digest. Dependabot cannot bump this line, so refresh it when ZAP ships a security fix.
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+
+jobs:
+  live-baseline:
+    name: DAST (ZAP baseline, joltrinhq.com)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Passive scan
+        run: |
+          mkdir -p zap-out && cp .zap/rules.tsv zap-out/rules.tsv && chmod -R 777 zap-out
+          docker run --rm --network host -v "$PWD/zap-out:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t https://joltrinhq.com -c rules.tsv -J report.json -r report.html -m 3 -I
+      - name: Fail on High alerts
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("zap-out/report.json", "utf8"));
+            const al = r.site.flatMap((s) => s.alerts);
+            const by = (c) => al.filter((a) => a.riskcode === c);
+            const lines = ["## DAST: joltrinhq.com (passive)", "", "| Risk | Alerts |", "|---|---|", "| High | " + by("3").length + " |", "| Medium | " + by("2").length + " |", "| Low | " + by("1").length + " |", "| Info | " + by("0").length + " |", ""];
+            al.filter((a) => a.riskcode >= "2").forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            if (by("3").length) { console.error("High alerts: " + by("3").map((a) => a.name).join(", ")); process.exit(1); }
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-live-baseline
+          path: zap-out/report.*
+
+  local-active:
+    name: DAST (ZAP full scan, server container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build and start the server image
+        run: |
+          docker build --target runtime -t joltrin:dast .
+          docker run -d --name app -p 8080:8080 joltrin:dast
+          for i in $(seq 1 60); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
+          curl -fsS http://localhost:8080/api/health
+      - name: Active scan
+        run: |
+          mkdir -p zap-out && cp .zap/rules.tsv zap-out/rules.tsv && chmod -R 777 zap-out
+          docker run --rm --network host -v "$PWD/zap-out:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-full-scan.py -t http://localhost:8080 -c rules.tsv -J report.json -r report.html -m 5 -I
+      - name: Fail on High alerts
+        run: |
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("zap-out/report.json", "utf8"));
+            const al = r.site.flatMap((s) => s.alerts);
+            const by = (c) => al.filter((a) => a.riskcode === c);
+            const lines = ["## DAST: server container (active)", "", "| Risk | Alerts |", "|---|---|", "| High | " + by("3").length + " |", "| Medium | " + by("2").length + " |", "| Low | " + by("1").length + " |", "| Info | " + by("0").length + " |", ""];
+            al.filter((a) => a.riskcode >= "2").forEach((a) => lines.push("- " + a.name + " (risk " + a.riskdesc + ")"));
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            if (by("3").length) { console.error("High alerts: " + by("3").map((a) => a.name).join(", ")); process.exit(1); }
+          '
+      - name: Container log on failure
+        if: failure()
+        run: docker logs app | tail -50
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-local-active
+          path: zap-out/report.*

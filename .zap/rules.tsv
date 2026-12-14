@@ -1,0 +1,2 @@
+# ZAP rule overrides: id<TAB>IGNORE|WARN|FAIL<TAB>name. Empty on purpose: every alert is reported.
+# Add a line only with a reason in the pull request. The workflow fails the run on any High alert.

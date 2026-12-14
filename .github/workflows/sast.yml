@@ -1,0 +1,77 @@
+name: SAST
+
+# Static analysis beyond CodeQL in codeql.yml:
+#  - semgrep: pattern rules for Go, OWASP Top 10, and GitHub Actions workflow injection. Fails on ERROR findings, reports the rest as SARIF.
+#  - gosec: Go-specific security rules, report-only. It flags about 200 findings in a storage engine (file access, integer
+#    conversions) that need a person to triage, so it feeds the Security tab and does not block merges.
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+  schedule:
+    - cron: '0 7 * * 3'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep (fails on ERROR)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # semgrep/semgrep 1.189.0, pinned by digest. --metrics=off sends nothing to Semgrep.
+      - name: Scan
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40 \
+            semgrep scan --config p/golang --config p/security-audit --config p/owasp-top-ten \
+            --metrics=off --exclude node_modules --exclude _site \
+            --sarif --output semgrep.sarif
+      - name: Fail on ERROR findings
+        run: |
+          node -e '
+            const s = JSON.parse(require("fs").readFileSync("semgrep.sarif", "utf8"));
+            const r = s.runs.flatMap((x) => x.results || []);
+            const err = r.filter((x) => x.level === "error");
+            const lines = ["## Semgrep", "", "- Findings: " + r.length, "- ERROR (blocking): " + err.length, ""];
+            err.forEach((x) => { const l = x.locations[0].physicalLocation; lines.push("- " + x.ruleId.split(".").pop() + " at " + l.artifactLocation.uri + ":" + l.region.startLine); });
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            if (err.length) process.exit(1);
+          '
+      - name: Upload SARIF
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  gosec:
+    name: gosec (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      # Pinned. Dependabot does not read go install lines, so bump the version here.
+      - name: Scan
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          gosec -no-fail -severity medium -confidence medium -exclude-dir=node_modules -exclude-dir=_site -fmt sarif -out gosec.sarif ./...
+      - name: Upload SARIF
+        if: always() && hashFiles('gosec.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: gosec.sarif
+          category: gosec

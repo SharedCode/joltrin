@@ -34,8 +34,12 @@ jobs:
       packages: write
     steps:
       - name: Resolve commit and image
+        env:
+          SHA_IN: ${{ github.event.inputs.sha || github.event.workflow_run.head_sha }}
         run: |
-          echo "SHA=${{ github.event.inputs.sha || github.event.workflow_run.head_sha }}" >> "$GITHUB_ENV"
+          # The value comes from a workflow input, so it goes through the environment and must be a full commit SHA.
+          [[ "$SHA_IN" =~ ^[0-9a-f]{40}$ ]] || { echo "not a 40-character commit SHA" >&2; exit 1; }
+          echo "SHA=$SHA_IN" >> "$GITHUB_ENV"
           echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/joltrin-quickstart" >> "$GITHUB_ENV"
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4

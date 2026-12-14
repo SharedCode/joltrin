@@ -103,7 +103,15 @@ Mapped to the OWASP Top 10 for LLM Applications (2025 numbering). The mapping sa
 | --- | --- | --- | --- |
 | Secret scanning in CI | Implemented | `.github/workflows/security.yml` (Gitleaks) | |
 | Dependency scan in CI | Implemented | `.github/workflows/security.yml` (Trivy filesystem scan) | |
-| Static analysis | Implemented | `.github/workflows/codeql.yml` | |
+| Static analysis (SAST), CodeQL for Go and JavaScript with the `security-extended` queries | Implemented | `.github/workflows/codeql.yml` | |
+| Static analysis, Semgrep (Go, OWASP Top 10, workflow injection), fails on ERROR | Implemented | `.github/workflows/sast.yml` | Warnings are reported in the Security tab and do not fail the build. |
+| Static analysis, gosec | Report only | `.github/workflows/sast.yml` | About 200 medium and high findings in the storage engine are not triaged yet, so it does not block merges. |
+| Second vulnerability database (OSV) over lockfiles and manifests, fails on any finding | Implemented | `.github/workflows/sca.yml` | Run with `--no-resolve`: it checks what is pinned and does not guess transitive versions of loose `requirements.txt` files. |
+| Block a pull request that adds a High or Critical vulnerable dependency or a GPL or AGPL license | Implemented | `.github/workflows/sca.yml` (dependency review) | Reviews changes in the pull request, not the existing tree. |
+| Go reachability scan, pinned version, SARIF in the Security tab | Implemented | `.github/workflows/security.yml` (govulncheck) | The version is pinned by hand, Dependabot does not track `go install` lines. |
+| Container image scan, blocks on Critical and High fixable CVEs | Implemented | `.github/workflows/security.yml`, `publish-image.yml`, `deploy-azure.yml` (Trivy image) | Scans the runtime image built from the Dockerfile. |
+| Dynamic testing (DAST) of the live site, passive OWASP ZAP baseline of joltrinhq.com, fails on High | Implemented | `.github/workflows/dast.yml` (live-baseline) | Passive only: no attack traffic is sent to production. Unauthenticated pages only. |
+| Dynamic testing (DAST) of the server container, active OWASP ZAP full scan, fails on High | Implemented | `.github/workflows/dast.yml` (local-active) | Runs against a throwaway container on the runner. Unauthenticated surface only, because the API needs a login. |
 | Dependabot updates | Implemented | `.github/workflows/dependabot-automerge.yml` | Major version bumps wait for a person. |
 | Checksums and SBOM on releases | Implemented | Release assets `SHA256SUMS`, `sbom.spdx.json` | A checksum catches a damaged download, not a compromised release. |
 | Signed build provenance, verified by the installer with `JOLTRIN_VERIFY=1` | Implemented | `scripts/install.sh`, README | Releases from v5.11.0 on. Needs the GitHub CLI. |
