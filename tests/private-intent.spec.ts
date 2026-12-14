@@ -17,7 +17,7 @@ test.describe('Private Intent demo', () => {
     await attempt.click();
     await expect(banner).toHaveAttribute('data-verdict', 'BLOCK');
     expect(await banner.evaluate((card) => getComputedStyle(card, '::after').animationName))
-      .toBe('record-verdict');
+      .toBe('record-verdict-block');
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#b-backup').click();

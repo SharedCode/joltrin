@@ -69,12 +69,13 @@
       background: var(--verdict-color); pointer-events: none;
     }
     @media (prefers-reduced-motion: no-preference) {
-      .banner[data-verdict]::after {
-        transform-origin: left;
-        animation: record-verdict 540ms cubic-bezier(.22,.68,.28,1) both;
-      }
+      .banner[data-verdict="BLOCK"]::after { transform-origin: left; animation: record-verdict-block 540ms cubic-bezier(.22,.68,.28,1) both; }
+      .banner[data-verdict="REQUIRE_APPROVAL"]::after { transform-origin: left; animation: record-verdict-approval 540ms cubic-bezier(.22,.68,.28,1) both; }
+      .banner[data-verdict="ALLOW"]::after { transform-origin: left; animation: record-verdict-allow 540ms cubic-bezier(.22,.68,.28,1) both; }
     }
-    @keyframes record-verdict { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes record-verdict-block { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes record-verdict-approval { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes record-verdict-allow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
     .rise { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s cubic-bezier(.16, 1, .3, 1); }
     .rise.in { opacity: 1; transform: none; }
