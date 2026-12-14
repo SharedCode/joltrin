@@ -65,8 +65,8 @@ jobs:
       - name: Build and start the server image
         run: |
           docker build --target runtime -t joltrin:dast .
-          # A GitHub-hosted runner is a fresh VM for every run, so no earlier container named app can exist.
-          docker run -d --name app --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false
+          # No fixed container name, so there is nothing to clash with. The id is kept for the log step.
+          echo "APP_CONTAINER=$(docker run -d --network host joltrin:dast -database /var/lib/sop -port 8080 -open-browser=false)" >> "$GITHUB_ENV"
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/api/health && break; sleep 2; done
           curl -fsS http://localhost:8080/api/health
       - name: Active scan
@@ -89,7 +89,7 @@ jobs:
           '
       - name: Container log on failure
         if: failure()
-        run: docker logs app | tail -50
+        run: docker logs "$APP_CONTAINER" | tail -50
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
