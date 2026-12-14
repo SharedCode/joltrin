@@ -168,3 +168,20 @@ func TestSecurityHeaders(t *testing.T) {
 		t.Errorf("headers missing: %v", rec.Header())
 	}
 }
+
+func TestSecurityHeadersBlockFramingAndPlugins(t *testing.T) {
+	rec := httptest.NewRecorder()
+	securityHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {})).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if got := rec.Header().Get("X-Frame-Options"); got != "DENY" {
+		t.Errorf("X-Frame-Options = %q, want DENY", got)
+	}
+	csp := rec.Header().Get("Content-Security-Policy")
+	for _, want := range []string{"frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'", "form-action 'self'"} {
+		if !strings.Contains(csp, want) {
+			t.Errorf("Content-Security-Policy %q is missing %q", csp, want)
+		}
+	}
+	if rec.Header().Get("Permissions-Policy") == "" {
+		t.Error("Permissions-Policy is missing")
+	}
+}

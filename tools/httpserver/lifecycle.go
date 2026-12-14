@@ -102,6 +102,12 @@ func securityHeaders(next http.Handler) http.Handler {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		// Anti-clickjacking and a Content-Security-Policy that only holds the directives that cannot break the
+		// pages: no framing, no plugins, same-origin base and forms. A script-src and style-src policy needs the
+		// inline scripts in templates/ moved out first. OWASP ZAP flagged both headers as missing in the DAST run.
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'")
+		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 		next.ServeHTTP(w, r)
 	})
 }
