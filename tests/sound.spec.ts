@@ -10,7 +10,7 @@ async function scrollThrough(page: Page) {
   const step = Math.max(900, Math.ceil(height / 12));
   for (let y = 0; y < height; y += step) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
-    await page.waitForTimeout(80);
+    await nextFrames(page);
   }
 }
 
