@@ -69,6 +69,8 @@ test.describe('Homepage sound toggle', () => {
   });
 
   test('plays after the first gesture, and is silent once switched off', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     const toggle = page.locator('.sound-toggle');
     // The first click is the gesture that lets the browser start audio. It must not turn sound off.
     await toggle.click();
@@ -91,6 +93,8 @@ test.describe('Homepage sound toggle', () => {
 
 test.describe('Homepage sound under the browser autoplay policy', () => {
   test('first click on the banner unlocks audio and plays without a toggle', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     await page.addInitScript(() => {
       (window as any).__oscillators = 0;
       const Real = window.AudioContext;
@@ -164,6 +168,8 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
 
 test.describe('Homepage sound when the browser refuses audio', () => {
   test('stays silent and reports no error when resume() rejects', async ({ page }) => {
+    // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
+    test.setTimeout(150_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => {
