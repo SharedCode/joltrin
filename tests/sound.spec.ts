@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { nextFrames } from './helpers/wasm-lifecycle';
 
 // Scroll the whole page in steps instead of one jump of a fixed size. The cues play as sections
