@@ -2,13 +2,15 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { nextFrames } from './helpers/wasm-lifecycle';
 
-// Scroll the whole page in steps instead of one jump of a fixed size. The cues play as sections
-// reveal, and a fixed 4000px jump stopped reaching them in WebKit once the page got taller.
+// Scroll the whole page in about twelve steps instead of one jump of a fixed size. The cues play as sections
+// reveal, and a fixed 4000px jump stopped reaching them in WebKit once the page got taller. A step per 500px was
+// too slow on CI runners and ran into the 60 second test timeout.
 async function scrollThrough(page: Page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < height; y += 500) {
+  const step = Math.max(900, Math.ceil(height / 12));
+  for (let y = 0; y < height; y += step) {
     await page.evaluate((top) => window.scrollTo(0, top), y);
-    await nextFrames(page);
+    await page.waitForTimeout(80);
   }
 }
 
