@@ -112,12 +112,10 @@ jobs:
       # Same scan as SARIF so findings show in the Security tab with the call stack.
       - name: govulncheck SARIF (native)
         if: always()
-        continue-on-error: true
         run: govulncheck -format sarif $(go list ./... 2>/dev/null | grep -Ev '/demo$|/demo-agents$') > govulncheck.sarif
 
       - name: Upload SARIF (govulncheck)
         if: always() && hashFiles('govulncheck.sarif') != ''
-        continue-on-error: true
         uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: govulncheck.sarif
