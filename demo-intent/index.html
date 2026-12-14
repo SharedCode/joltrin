@@ -613,7 +613,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
       ['fp-backup', 'fp-approval', 'fp-second'].forEach(function (id) { $(id).addEventListener('change', function () { track('intent_fp_rule'); fpRun('rule'); }); });
       // Receipt checker: anyone with a receipt and the signer's public key can verify it.
       var lastState = null, keyDirty = false;
-      var manualRun = false, demoStarted = false, demoVerified = false;
+      var manualRun = false, demoStarted = false, demoVerified = false, replaying = false;
       $('rc-key').addEventListener('input', function () { keyDirty = true; });
       function rcShow(ok, html) {
         var r = $('rc-result');
@@ -756,7 +756,7 @@ go run ./examples/private_intent approve-record ./pi order-42 payload.txt</pre>
       var CODES = { A: 'b-attempt', B: 'b-backup', P: 'b-approve', R: 'b-revoke', X: 'b-cheat-claim', Y: 'b-cheat-approve', Z: 'b-cheat-other' };
       var CODE_OF = {};
       Object.keys(CODES).forEach(function (k) { CODE_OF[CODES[k]] = k; });
-      var MAX_STEPS = 40, seq = [], replaying = false;
+      var MAX_STEPS = 40, seq = [];
       function markRun() {
         history.replaceState(null, '', location.pathname + location.search + (seq.length ? '#run=' + seq.join('') : ''));
         $('share-run').hidden = !seq.length;
