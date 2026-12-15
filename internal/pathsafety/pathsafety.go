@@ -87,7 +87,12 @@ func RemoveAll(path string) error {
 }
 
 // OpenFile lets the operator choose the directory but prevents a link in
-// the final component from redirecting access outside that directory.
+// the final component from redirecting access outside that directory. The
+// directory part may be any path, including a relative one such as
+// "sub/file.txt", because the operator picks where data lives. Only the last
+// element is confined. Special mode bits (setuid, setgid, sticky) are dropped
+// on purpose by mode.Perm(). Closing the Root does not close the returned
+// file, which has its own descriptor.
 func OpenFile(path string, flags int, mode os.FileMode) (*os.File, error) {
 	dir, name := filepath.Split(path)
 	if dir == "" {
