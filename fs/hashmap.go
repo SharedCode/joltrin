@@ -295,9 +295,9 @@ func (hm *hashmap) getBlockOffsetAndHandleInBlockOffset(id sop.UUID) (int64, int
 	if mod <= 0 || int64(mod) > math.MaxInt64/blockSize {
 		mod = MinimumModValue
 	}
-	blockOffset := high % uint64(mod)
-	offsetInBlock := low % uint64(handlesPerBlock)
-	return int64(blockOffset) * blockSize, int64(offsetInBlock * sop.HandleSizeInBytes)
+	blockOffset := int64(high % uint64(mod))
+	offsetInBlock := int64(low % uint64(handlesPerBlock))
+	return blockOffset * blockSize, offsetInBlock * sop.HandleSizeInBytes
 }
 
 func (hm *hashmap) setupNewFile(ctx context.Context, forWriting bool, filename string, id sop.UUID, dio *fileDirectIO) (fileRegionDetails, error) {
