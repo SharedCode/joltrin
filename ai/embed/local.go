@@ -264,7 +264,8 @@ var downloadLocalModelFile = func(dst, modelURL string) error {
 	}
 	defer os.Remove(out.Name())
 	defer out.Close()
-	resp, err := http.Get(defaultLocalModelDownloadURL)
+	// modelURL is known to equal the default URL here.
+	resp, err := http.Get(modelURL)
 	if err != nil {
 		return err
 	}
