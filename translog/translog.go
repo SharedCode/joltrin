@@ -82,8 +82,9 @@ func (l *Log) Size() uint64 {
 func (l *Log) Append(data []byte) uint64 {
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	index := uint64(len(l.leaves))
 	l.leaves = append(l.leaves, LeafHash(data))
-	return uint64(len(l.leaves) - 1)
+	return index
 }
 
 // Root returns the root hash of the first size entries.

@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // ErrAuditTruncated is returned when the log no longer ends at the anchor hash.
@@ -56,7 +58,7 @@ func OpenFileAuditRecorderAnchored(path string, signer AuditSigner, anchorHash s
 	}
 	mem := NewMemoryAuditRecorder(signer)
 
-	if rf, err := os.Open(path); err == nil {
+	if rf, err := pathsafety.Open(path); err == nil {
 		defer rf.Close()
 		sc := bufio.NewScanner(rf)
 		sc.Buffer(make([]byte, 0, 64*1024), 8*1024*1024)
@@ -89,7 +91,7 @@ func OpenFileAuditRecorderAnchored(path string, signer AuditSigner, anchorHash s
 		return nil, fmt.Errorf("%w: log ends at %q, anchor is %q", ErrAuditTruncated, mem.lastHash, anchorHash)
 	}
 
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	f, err := pathsafety.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, err
 	}

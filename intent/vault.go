@@ -14,6 +14,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // Vault holds one tenant's rules. Every change bumps Version, so a decision
@@ -298,7 +300,7 @@ func (v *Vault) SaveFile(path string, key []byte) error {
 
 // LoadFile reads a vault written by SaveFile.
 func (v *Vault) LoadFile(path string, key []byte) error {
-	b, err := os.ReadFile(path)
+	b, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return err
 	}
