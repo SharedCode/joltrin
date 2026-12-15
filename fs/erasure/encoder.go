@@ -71,7 +71,10 @@ func (e *Erasure) ComputeShardMetadata(dataSize int, shards [][]byte, shardIndex
 	if padding := e.DataShardsCount - dataSize%e.DataShardsCount; padding > 0 && padding < e.DataShardsCount && padding <= 255 {
 		r[0] = byte(padding)
 	}
-	// Add the checksum bytes.
+	// Keep the first 16 bytes of the SHA-256 sum. They fill the 16 checksum bytes
+	// the metadata already reserves (the old MD5 sum was also 16 bytes), so the
+	// shard metadata size and layout do not change. This detects corruption. It
+	// does not authenticate the data.
 	copy(r[1:], checksum[:MetaDataSize-1])
 
 	return r
