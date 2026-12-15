@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 // WorkflowStep represents a single step in the ETL pipeline.
@@ -21,7 +22,7 @@ type Workflow struct {
 
 // RunWorkflow executes the steps defined in the workflow JSON file.
 func RunWorkflow(ctx context.Context, workflowPath string) error {
-	f, err := os.Open(workflowPath)
+	f, err := os.OpenInRoot(filepath.Dir(workflowPath), filepath.Base(workflowPath))
 	if err != nil {
 		return fmt.Errorf("failed to open workflow file: %w", err)
 	}

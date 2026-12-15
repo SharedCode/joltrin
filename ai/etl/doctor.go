@@ -3,9 +3,12 @@ package etl
 import (
 	"encoding/csv"
 	"fmt"
+	"github.com/sharedcode/joltrin/v5/netguard"
 	"io"
+	"net"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/sharedcode/joltrin/ai/agent"
 )
@@ -15,11 +18,26 @@ import (
 // It also configures default policies and synonyms for the "doctor" agent.
 func PrepareDoctorDataset(datasetURL string) (agent.Config, error) {
 	fmt.Printf("Downloading doctor dataset from %s...\n", datasetURL)
-	resp, err := http.Get(datasetURL)
+	req, err := http.NewRequest(http.MethodGet, datasetURL, nil)
+	if err != nil {
+		return agent.Config{}, err
+	}
+	client := netguard.SafeClient()
+	if ip := net.ParseIP(req.URL.Hostname()); ip != nil && ip.IsLoopback() {
+		// Only a literal loopback IP is treated as an explicit local dataset, and it never
+		// follows a redirect. A name such as localhost is not matched here and keeps the
+		// SafeClient above, which refuses local addresses.
+		client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	}
+	client.Timeout = time.Minute
+	resp, err := client.Do(req)
 	if err != nil {
 		return agent.Config{}, fmt.Errorf("failed to download dataset: %w", err)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return agent.Config{}, fmt.Errorf("dataset download: %s", resp.Status)
+	}
 
 	reader := csv.NewReader(resp.Body)
 

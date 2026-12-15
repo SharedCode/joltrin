@@ -1087,7 +1087,7 @@ func (s *Service) GetLastToolInstructions() string {
 	if script, ok := targetStep.Args["script"]; ok {
 		// Try to unmarshal if it's a string to log it as a JSON object instead of a string
 		if scriptStr, ok := script.(string); ok {
-			var scriptJSON interface{}
+			var scriptJSON json.RawMessage
 			if err := json.Unmarshal([]byte(scriptStr), &scriptJSON); err == nil {
 				log.Debug("Service.GetLastToolInstructions: Retrieving script", "script", scriptJSON)
 			} else {
@@ -1112,7 +1112,7 @@ func (s *Service) GetLastToolInstructions() string {
 
 	if script, ok := args["script"]; ok {
 		if scriptStr, ok := script.(string); ok {
-			var scriptJSON interface{}
+			var scriptJSON json.RawMessage
 			if err := json.Unmarshal([]byte(scriptStr), &scriptJSON); err == nil {
 				args["script"] = scriptJSON
 			}

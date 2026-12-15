@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/sharedcode/joltrin/ai/agent"
@@ -109,7 +110,12 @@ func PrepareData(ctx context.Context, url, out string, limit int) error {
 	})
 
 	// Write to JSON
-	f, err := os.Create(out)
+	root, err := os.OpenRoot(filepath.Dir(out))
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	f, err := root.OpenFile(filepath.Base(out), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
 	if err != nil {
 		return fmt.Errorf("failed to create output file: %w", err)
 	}

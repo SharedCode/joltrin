@@ -5,7 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"os"
+
 	"time"
 
 	log "log/slog"
@@ -32,7 +32,7 @@ func (s *Service) SeedSemanticBaseKnowledge(jsonFilePath string) {
 
 		log.Info("SeedSemanticBaseKnowledge: Starting async RAG documentation ingestion", "file", jsonFilePath)
 
-		data, err := os.ReadFile(jsonFilePath)
+		data, err := readLocalFile(jsonFilePath)
 		if err != nil {
 			log.Warn("SeedSemanticBaseKnowledge failed to read file", "error", err)
 			return

@@ -3,7 +3,9 @@ import sys
 import platform
 import urllib.request
 import subprocess
-import stat
+import shutil
+import tempfile
+from urllib.parse import urlsplit
 from pathlib import Path
 
 # Try to import version from the package, fallback to latest if running standalone
@@ -45,6 +47,16 @@ def get_binary_path():
     ext = ".exe" if platform.system() == "Windows" else ""
     return sop_dir / (BINARY_NAME + ext)
 
+class ReleaseRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        if target.scheme != "https" or target.hostname not in {
+            "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com"
+        }:
+            raise ValueError("unexpected GitHub release redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def download_binary(os_name, arch, target_path):
     # Use the package version to find the matching release
     # If version is 'latest', use the latest endpoint
@@ -62,27 +74,25 @@ def download_binary(os_name, arch, target_path):
     url = f"{base_url}/{filename}"
     
     print(f"Downloading SOP Data Browser ({__version__}) from {url}...")
+    opener = urllib.request.build_opener(ReleaseRedirect())
     try:
-        urllib.request.urlretrieve(url, target_path)
+        with tempfile.TemporaryDirectory(dir=target_path.parent) as directory:
+            staged = Path(directory) / "server"
+            with opener.open(url, timeout=60) as response, staged.open("xb") as out:
+                shutil.copyfileobj(response, out)
+            staged.chmod(0o700)
+            staged.replace(target_path)
         print("Download complete.")
-        
-        # Make executable
-        st = os.stat(target_path)
-        os.chmod(target_path, st.st_mode | stat.S_IEXEC)
 
-        # On macOS, remove the quarantine attribute (since we downloaded it)
+        # On macOS, remove the quarantine attribute if one is set, as before.
         if sys.platform == "darwin":
             try:
-                subprocess.run(["xattr", "-d", "com.apple.quarantine", str(target_path)], 
+                subprocess.run(["xattr", "-d", "com.apple.quarantine", str(target_path)],
                                check=False, capture_output=True)
-            except Exception:
-                pass
-        
+            except OSError:
+                pass  # xattr missing: the download itself succeeded.
     except Exception as e:
-        print(f"Error downloading binary: {e}")
-        if target_path.exists():
-            target_path.unlink()
-        sys.exit(1)
+        sys.exit(f"Error downloading binary: {e}")
 
 def check_version(binary_path):
     # Always return true if dev mode
