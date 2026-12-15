@@ -83,6 +83,11 @@ def download_binary(os_name, arch, target_path):
             staged.chmod(0o700)
             staged.replace(target_path)
         print("Download complete.")
+
+        # On macOS, remove the quarantine attribute if one is set, as before.
+        if sys.platform == "darwin":
+            subprocess.run(["xattr", "-d", "com.apple.quarantine", str(target_path)],
+                           check=False, capture_output=True)
     except Exception as e:
         sys.exit(f"Error downloading binary: {e}")
 
