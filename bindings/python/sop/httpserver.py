@@ -86,8 +86,11 @@ def download_binary(os_name, arch, target_path):
 
         # On macOS, remove the quarantine attribute if one is set, as before.
         if sys.platform == "darwin":
-            subprocess.run(["xattr", "-d", "com.apple.quarantine", str(target_path)],
-                           check=False, capture_output=True)
+            try:
+                subprocess.run(["xattr", "-d", "com.apple.quarantine", str(target_path)],
+                               check=False, capture_output=True)
+            except OSError:
+                pass  # xattr missing: the download itself succeeded.
     except Exception as e:
         sys.exit(f"Error downloading binary: {e}")
 
