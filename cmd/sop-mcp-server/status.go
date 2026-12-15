@@ -8,6 +8,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // status answers one question after setup: is Joltrin on? It only reads files,
@@ -38,7 +40,7 @@ func realStatusEnv() (statusEnv, error) {
 }
 
 func readJSON(path string) map[string]any {
-	b, err := os.ReadFile(path)
+	b, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return nil
 	}
@@ -115,7 +117,7 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	msg, ok := registration(serverCommand(readJSON(filepath.Join(env.home, ".claude.json")), "mcpServers"))
 	line("Claude Code", msg, ok)
 
-	codex, _ := os.ReadFile(filepath.Join(env.home, ".codex", "config.toml"))
+	codex, _ := pathsafety.ReadFile(filepath.Join(env.home, ".codex", "config.toml"))
 	msg, ok = registration(codexCommand(string(codex)))
 	line("Codex", msg, ok)
 	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".gemini", "settings.json")), "mcpServers"))
@@ -165,7 +167,7 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	}
 	if dir, err := env.hooksDir(); err != nil {
 		guard("git pre-commit", "not a git repository here")
-	} else if b, err := os.ReadFile(filepath.Join(dir, "pre-commit")); err == nil && strings.Contains(string(b), preCommitMarker) {
+	} else if b, err := pathsafety.ReadFile(filepath.Join(dir, "pre-commit")); err == nil && strings.Contains(string(b), preCommitMarker) {
 		guard("git pre-commit", "on in this repo (testguard)")
 	} else {
 		guard("git pre-commit", "off in this repo. Run: sop-mcp-server testguard --install-hook")

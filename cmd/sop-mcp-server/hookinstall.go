@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -8,6 +9,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 func installCodexHook(exe string, args []string) (string, error) {
@@ -195,7 +198,14 @@ func asAnySlice(v any) []any {
 }
 
 func readHookConfig(path string) (map[string]any, error) {
-	data, err := os.ReadFile(path)
+	resolved, err := filepath.EvalSymlinks(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return map[string]any{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	data, err := pathsafety.ReadFile(resolved)
 	if errors.Is(err, os.ErrNotExist) {
 		return map[string]any{}, nil
 	}
@@ -217,40 +227,56 @@ func writeHookConfig(path string, root map[string]any) error {
 		return err
 	}
 	target := path
-	mode := os.FileMode(0o600)
-	if info, err := os.Stat(path); err == nil {
-		mode = info.Mode().Perm()
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return err
-	}
 	// Resolve an existing target before the atomic rename so dotfile-managed
 	// configs keep pointing at the updated file. A dangling symlink is resolved
 	// to its destination so the first write creates the linked-to file.
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		target = resolved
 	} else if errors.Is(err, os.ErrNotExist) {
-		if info, lstatErr := os.Lstat(path); lstatErr == nil && info.Mode()&os.ModeSymlink != 0 {
-			linkTarget, readErr := os.Readlink(path)
-			if readErr != nil {
-				return readErr
+		parent, openErr := os.OpenRoot(filepath.Dir(path))
+		if openErr != nil && !errors.Is(openErr, os.ErrNotExist) {
+			return openErr
+		}
+		if openErr == nil {
+			defer parent.Close()
+			if info, lstatErr := parent.Lstat(filepath.Base(path)); lstatErr == nil && info.Mode()&os.ModeSymlink != 0 {
+				linkTarget, readErr := parent.Readlink(filepath.Base(path))
+				if readErr != nil {
+					return readErr
+				}
+				if !filepath.IsAbs(linkTarget) {
+					linkTarget = filepath.Join(filepath.Dir(path), linkTarget)
+				}
+				target = filepath.Clean(linkTarget)
 			}
-			if !filepath.IsAbs(linkTarget) {
-				linkTarget = filepath.Join(filepath.Dir(path), linkTarget)
-			}
-			target = filepath.Clean(linkTarget)
 		}
 	} else {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return err
 	}
-	tmpFile, err := os.CreateTemp(filepath.Dir(target), ".joltrin-*.tmp")
+	dir, err := os.OpenRoot(filepath.Dir(target))
 	if err != nil {
 		return err
 	}
-	tmp := tmpFile.Name()
-	defer os.Remove(tmp)
+	defer dir.Close()
+	name := filepath.Base(target)
+	mode := os.FileMode(0600)
+	if info, err := dir.Lstat(name); err == nil {
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("expected a regular hook config at %s", target)
+		}
+		mode = info.Mode().Perm()
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	tmp := ".joltrin-" + rand.Text() + ".tmp"
+	tmpFile, err := dir.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	defer dir.Remove(tmp)
 	if err := tmpFile.Chmod(mode); err != nil {
 		_ = tmpFile.Close()
 		return err
@@ -262,5 +288,5 @@ func writeHookConfig(path string, root map[string]any) error {
 	if err := tmpFile.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp, target)
+	return dir.Rename(tmp, name)
 }

@@ -375,6 +375,11 @@ func setupMain(args []string, out, errw io.Writer) int {
 	// The CLIs run at the same time, so their output is held back and shown
 	// only when one fails. On success each of them just repeats "added".
 	run := func(name string, args ...string) error {
+		switch name {
+		case "claude", "codex", "gemini", "cursor-agent", "code":
+		default:
+			return fmt.Errorf("unsupported setup command %q", name)
+		}
 		b, err := exec.Command(name, args...).CombinedOutput()
 		if err != nil {
 			if msg := strings.TrimSpace(string(b)); msg != "" {

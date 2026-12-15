@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
@@ -55,7 +56,7 @@ const defaultHookRules = `{"rules":[
 func loadHookRules(path string) ([]hookRule, error) {
 	data := []byte(defaultHookRules)
 	if path != "" {
-		b, err := os.ReadFile(path)
+		b, err := pathsafety.ReadFile(path)
 		if err != nil {
 			return nil, err
 		}
@@ -329,8 +330,10 @@ func hookStop(hi hookInput, errw io.Writer) int {
 	// The folder comes from the hook payload and may be a repository the user
 	// has not vetted. Turn off the repository settings that make git run a
 	// program while it diffs (file system monitor, external diff, textconv).
-	b, err := exec.Command("git", "-C", hi.Cwd, "-c", "core.fsmonitor=false", "-c", "diff.external=",
-		"diff", "-U0", "--no-ext-diff", "--no-textconv", "HEAD", "--").Output()
+	cmd := exec.Command("git", "-c", "core.fsmonitor=false", "-c", "diff.external=",
+		"diff", "-U0", "--no-ext-diff", "--no-textconv", "HEAD", "--")
+	cmd.Dir = hi.Cwd
+	b, err := cmd.Output()
 	if err != nil {
 		return 0 // not a git folder, or no commit yet
 	}
