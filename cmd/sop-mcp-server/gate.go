@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
@@ -62,7 +63,7 @@ func gateFile(dir, session string) string { return filepath.Join(dir, session+".
 // error, because carrying on would hide that the rules changed under the run.
 func loadGateTrace(path, workflow string, wf *verify.Workflow) (*verify.Trace, []string, error) {
 	trace := verify.NewTrace()
-	data, err := os.ReadFile(path)
+	data, err := pathsafety.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return trace, nil, nil
 	}

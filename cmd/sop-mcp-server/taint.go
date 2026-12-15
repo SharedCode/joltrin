@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/governance"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/taint"
 	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 )
@@ -109,7 +110,7 @@ func runTaintCheck(args []string, in io.Reader, out, errw io.Writer) int {
 		return code
 	}
 
-	policyData, err := os.ReadFile(policyPath)
+	policyData, err := pathsafety.ReadFile(policyPath)
 	if err != nil {
 		return fail(2, "%v", err)
 	}
@@ -126,7 +127,7 @@ func runTaintCheck(args []string, in io.Reader, out, errw io.Writer) int {
 	if rest[0] == "-" {
 		callData, err = io.ReadAll(io.LimitReader(in, taint.MaxArgBytes+1<<16))
 	} else {
-		callData, err = os.ReadFile(rest[0])
+		callData, err = pathsafety.ReadFile(rest[0])
 	}
 	if err != nil {
 		return fail(2, "%v", err)
@@ -188,7 +189,7 @@ func loadTaintValues(path string) (*taint.Registry, error) {
 	if runtime.GOOS != "windows" && fi.Mode().Perm()&0o077 != 0 {
 		return nil, fmt.Errorf("%s is readable by other users; run chmod 600 on it", path)
 	}
-	data, err := os.ReadFile(path)
+	data, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -227,7 +228,7 @@ func taintOptions(getenv func(string) string, errw io.Writer) ([]mcpserver.Optio
 	if policyPath == "" || valuesPath == "" {
 		return nil, func() {}, errors.New("SOP_TAINT_POLICY and SOP_TAINT_VALUES must be set together")
 	}
-	data, err := os.ReadFile(policyPath)
+	data, err := pathsafety.ReadFile(policyPath)
 	if err != nil {
 		return nil, func() {}, fmt.Errorf("SOP_TAINT_POLICY: %w", err)
 	}

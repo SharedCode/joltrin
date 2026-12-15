@@ -7,6 +7,7 @@ import (
 	"os"
 	"runtime"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/pgpkit"
 	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 )
@@ -45,7 +46,7 @@ func vaultOptions(getenv func(string) string) ([]mcpserver.Option, error) {
 			return nil, fmt.Errorf("SOP_VAULT_KEY: %w", err)
 		}
 	}
-	data, err := os.ReadFile(actionsPath)
+	data, err := pathsafety.ReadFile(actionsPath)
 	if err != nil {
 		return nil, fmt.Errorf("SOP_VAULT_ACTIONS: %w", err)
 	}

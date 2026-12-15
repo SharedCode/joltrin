@@ -24,6 +24,8 @@
 package main
 
 import (
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+
 	"errors"
 	"fmt"
 	"io"
@@ -82,7 +84,7 @@ func main() {
 
 	var opts []mcpserver.Option
 	if dir := os.Getenv("SOP_LESSONS_DIR"); dir != "" {
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
 			fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
 			os.Exit(1)
 		}
@@ -167,7 +169,7 @@ func observability(getenv func(string) string, errw io.Writer) ([]mcpserver.Opti
 	if v := getenv("SOP_DECISION_LOG"); v != "" {
 		w := errw
 		if v != "stderr" {
-			f, err := os.OpenFile(v, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+			f, err := pathsafety.OpenFile(v, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 			if err != nil {
 				return nil, closeAll, fmt.Errorf("SOP_DECISION_LOG: %w", err)
 			}

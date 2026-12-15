@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // installVSCodeConfig adds Joltrin to dir/.vscode/mcp.json, the file VS Code
@@ -24,7 +26,7 @@ func installCursorConfig(dir, exe string, env []string) (string, error) {
 
 func installMCPConfig(path, key string, withType bool, exe string, env []string) (string, error) {
 	cfg := map[string]any{}
-	if b, err := os.ReadFile(path); err == nil {
+	if b, err := pathsafety.ReadFile(path); err == nil {
 		if err := json.Unmarshal(b, &cfg); err != nil {
 			return path, fmt.Errorf("%s is not plain JSON (%v). Add this server by hand: command %q", path, err, exe)
 		}
@@ -54,8 +56,8 @@ func installMCPConfig(path, key string, withType bool, exe string, env []string)
 	if err != nil {
 		return path, err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return path, err
 	}
-	return path, os.WriteFile(path, append(out, '\n'), 0o644)
+	return path, pathsafety.WriteFile(path, append(out, '\n'), 0o600)
 }
