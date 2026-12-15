@@ -24,7 +24,9 @@ func PrepareDoctorDataset(datasetURL string) (agent.Config, error) {
 	}
 	client := netguard.SafeClient()
 	if ip := net.ParseIP(req.URL.Hostname()); ip != nil && ip.IsLoopback() {
-		// Explicit local datasets are supported, but never follow a local redirect.
+		// Only a literal loopback IP is treated as an explicit local dataset, and it never
+		// follows a redirect. A name such as localhost is not matched here and keeps the
+		// SafeClient above, which refuses local addresses.
 		client = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
 	client.Timeout = time.Minute
