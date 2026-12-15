@@ -1,9 +1,11 @@
 package nn
 
 import (
+	"crypto/rand"
+	"encoding/binary"
 	"encoding/json"
-	"math/rand"
 	"os"
+	"path/filepath"
 )
 
 // Perceptron is a simple binary classifier.
@@ -17,11 +19,11 @@ type Perceptron struct {
 func NewPerceptron(inputSize int, lr float64) *Perceptron {
 	weights := make([]float64, inputSize)
 	for i := range weights {
-		weights[i] = rand.Float64()*2 - 1 // -1 to 1
+		weights[i] = randomWeight() // -1 to 1
 	}
 	return &Perceptron{
 		Weights: weights,
-		Bias:    rand.Float64()*2 - 1,
+		Bias:    randomWeight(),
 		LR:      lr,
 	}
 }
@@ -77,12 +79,12 @@ func (p *Perceptron) Save(path string) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(path, data, 0644)
+	return os.WriteFile(path, data, 0o600)
 }
 
 // LoadPerceptron loads a perceptron from a JSON file.
 func LoadPerceptron(path string) (*Perceptron, error) {
-	data, err := os.ReadFile(path)
+	data, err := readLocalFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -91,4 +93,19 @@ func LoadPerceptron(path string) (*Perceptron, error) {
 		return nil, err
 	}
 	return &p, nil
+}
+
+func randomWeight() float64 {
+	var b [8]byte
+	rand.Read(b[:])
+	return float64(binary.LittleEndian.Uint64(b[:])>>11)/(1<<52) - 1
+}
+
+func readLocalFile(path string) ([]byte, error) {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return root.ReadFile(filepath.Base(path))
 }

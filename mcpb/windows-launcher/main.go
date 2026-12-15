@@ -32,7 +32,12 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Joltrin MCP %v\n", err)
 		os.Exit(2)
 	}
-	server := filepath.Join(filepath.Dir(os.Args[0]), "sop-mcp-server-"+suffix+".exe")
+	launcher, err := os.Executable()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	server := filepath.Join(filepath.Dir(launcher), "sop-mcp-server-"+suffix+".exe")
 	command := exec.Command(server, os.Args[1:]...)
 	command.Stdin = os.Stdin
 	command.Stdout = os.Stdout

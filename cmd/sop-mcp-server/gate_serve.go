@@ -11,10 +11,12 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"os"
+
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 const gateServeUsage = `usage: sop-mcp-server gate-serve [--addr HOST:PORT] [--state-dir DIR] [--token-file FILE] <runbooks.json> <workflow>
@@ -139,8 +141,9 @@ func (g *gateServer) handler() http.Handler {
 
 func writeGateJSON(w http.ResponseWriter, status int, body []byte) {
 	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(status)
-	w.Write(body)
+	_ = json.NewEncoder(w).Encode(json.RawMessage(body))
 }
 
 func isLoopback(addr string) bool {
@@ -189,7 +192,7 @@ func runGateServe(args []string, out, errw io.Writer) int {
 	}
 	g := &gateServer{file: rest[0], workflow: rest[1], dir: dir}
 	if tokenFile != "" {
-		b, err := os.ReadFile(tokenFile)
+		b, err := pathsafety.ReadFile(tokenFile)
 		if err != nil || strings.TrimSpace(string(b)) == "" {
 			fmt.Fprintln(errw, "gate-serve: --token-file must be a readable file with a token in it")
 			return 1

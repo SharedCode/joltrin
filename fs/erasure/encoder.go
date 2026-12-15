@@ -6,7 +6,7 @@
 package erasure
 
 import (
-	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 
 	"github.com/klauspost/reedsolomon"
@@ -25,7 +25,7 @@ const (
 
 // NewErasure instantiates an erasure encoder.
 func NewErasure(dataShards int, parityShards int) (*Erasure, error) {
-	if (dataShards + parityShards) > 256 {
+	if dataShards > 256 || parityShards > 256 || dataShards > 256-parityShards {
 		return nil, fmt.Errorf("sum of data and parity shards cannot exceed 256")
 	}
 	enc, err := reedsolomon.New(dataShards, parityShards)
@@ -64,14 +64,15 @@ func (e *Erasure) Encode(data []byte) ([][]byte, error) {
 // dataSize specifies the known data size,
 // shardIndex is the index of the shard we need to compute metadata of.
 func (e *Erasure) ComputeShardMetadata(dataSize int, shards [][]byte, shardIndex int) []byte {
-	checksum := md5.Sum(shards[shardIndex])
-	r := make([]byte, 1+len(checksum))
+	checksum := sha256.Sum256(shards[shardIndex])
+	// Keep the 17-byte header so existing readers can locate the shard payload.
+	r := make([]byte, MetaDataSize)
 	// Add the last shard stuffed zeroes count as 1st byte.
-	if dataSize%e.DataShardsCount != 0 {
-		r[0] = byte(e.DataShardsCount - dataSize%e.DataShardsCount)
+	if padding := e.DataShardsCount - dataSize%e.DataShardsCount; padding > 0 && padding < e.DataShardsCount && padding <= 255 {
+		r[0] = byte(padding)
 	}
 	// Add the checksum bytes.
-	copy(r[1:], checksum[0:])
+	copy(r[1:], checksum[:MetaDataSize-1])
 
 	return r
 }

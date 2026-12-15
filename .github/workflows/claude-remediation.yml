@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Get PR head ref
         id: pr
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const { data: pr } = await github.rest.pulls.get({
@@ -40,7 +40,7 @@ jobs:
             core.setOutput('sha', pr.head.sha);
 
       - name: Checkout PR (read-only)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ steps.pr.outputs.sha }}
           fetch-depth: 0

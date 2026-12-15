@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 const preCommitMarker = "# joltrin testguard"
@@ -17,17 +19,33 @@ const preCommitMarker = "# joltrin testguard"
 // with git commit --no-verify, so CI is the backstop.
 func installPreCommitHook(hooksDir, exe string) (string, error) {
 	path := filepath.Join(hooksDir, "pre-commit")
-	if b, err := os.ReadFile(path); err == nil && !strings.Contains(string(b), preCommitMarker) {
+	if b, err := pathsafety.ReadFile(path); err == nil && !strings.Contains(string(b), preCommitMarker) {
 		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s testguard --staged", path, shellQuote(exe))
 	}
 	script := "#!/bin/sh\n" + preCommitMarker + "\n" +
 		shellQuote(exe) + " testguard --staged || {\n" +
 		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
 		"  exit 1\n}\n"
-	if err := os.MkdirAll(hooksDir, 0o755); err != nil {
+	if err := os.MkdirAll(hooksDir, 0o700); err != nil {
 		return path, err
 	}
-	return path, os.WriteFile(path, []byte(script), 0o755)
+	f, err := os.CreateTemp(hooksDir, ".pre-commit-*")
+	if err != nil {
+		return path, err
+	}
+	defer os.Remove(f.Name())
+	if _, err := f.WriteString(script); err != nil {
+		f.Close()
+		return path, err
+	}
+	if err := f.Chmod(0o700); err != nil {
+		f.Close()
+		return path, err
+	}
+	if err := f.Close(); err != nil {
+		return path, err
+	}
+	return path, os.Rename(f.Name(), path)
 }
 
 func installPreCommitHookHere(exe string) (string, error) {

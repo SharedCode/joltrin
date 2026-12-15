@@ -4,7 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"math/rand"
+
 	"os"
 	"sync"
 	"time"
@@ -121,7 +121,7 @@ func worker(ctx context.Context, id int, itemsPerThread int, maxJitter int, targ
 			t.Rollback(ctx)
 			log.Debug(fmt.Sprintf("Thread %d OpenBtree failed: %v", id, err))
 			retryCount++
-			time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
+			time.Sleep(time.Duration(sop.RandomIntn(100)) * time.Millisecond)
 			continue
 		}
 
@@ -139,13 +139,13 @@ func worker(ctx context.Context, id int, itemsPerThread int, maxJitter int, targ
 			}
 			// Simulate work/network latency
 			if maxJitter > 0 {
-				time.Sleep(time.Duration(rand.Intn(maxJitter)) * time.Millisecond)
+				time.Sleep(time.Duration(sop.RandomIntn(maxJitter)) * time.Millisecond)
 			}
 		}
 
 		if err := t.Commit(ctx); err != nil {
 			retryCount++
-			delay := time.Duration(rand.Intn(500)) * time.Millisecond
+			delay := time.Duration(sop.RandomIntn(500)) * time.Millisecond
 			log.Debug(fmt.Sprintf("Thread %d conflict detected (Retry %d): %v", id, retryCount, err))
 			time.Sleep(delay)
 		} else {

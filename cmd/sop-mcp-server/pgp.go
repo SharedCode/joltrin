@@ -8,6 +8,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/pgpkit"
 )
 
@@ -109,7 +110,7 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 		if err != nil {
 			return fail(err)
 		}
-		sf, err := os.Open(sigFile)
+		sf, err := pathsafety.Open(sigFile)
 		if err != nil {
 			return fail(err)
 		}
@@ -119,7 +120,7 @@ func runPGP(args []string, in io.Reader, out, errw io.Writer) int {
 		if err != nil {
 			return fail(err)
 		}
-		f, err := os.Open(fs.Arg(0))
+		f, err := pathsafety.Open(fs.Arg(0))
 		if err != nil {
 			return fail(err)
 		}
@@ -212,7 +213,7 @@ func firstNonEmpty(a, b string) string {
 }
 
 func readKey(path string) (string, error) {
-	b, err := os.ReadFile(path)
+	b, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return "", err
 	}
@@ -222,7 +223,7 @@ func readKey(path string) (string, error) {
 func readInput(path string, in io.Reader) (string, error) {
 	r := in
 	if path != "" && path != "-" {
-		f, err := os.Open(path)
+		f, err := pathsafety.Open(path)
 		if err != nil {
 			return "", err
 		}
@@ -241,7 +242,7 @@ func readInput(path string, in io.Reader) (string, error) {
 
 // writeNew creates path and fails if it already exists, so a key is never overwritten.
 func writeNew(path, data string, mode os.FileMode) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
+	f, err := pathsafety.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, mode)
 	if err != nil {
 		return err
 	}
@@ -254,7 +255,7 @@ func writeNew(path, data string, mode os.FileMode) error {
 
 // readPassphrase reads a passphrase from a file and drops one trailing newline.
 func readPassphrase(path string) (string, error) {
-	f, err := os.Open(path)
+	f, err := pathsafety.Open(path)
 	if err != nil {
 		return "", err
 	}

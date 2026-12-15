@@ -81,7 +81,7 @@ func loadEmbeddingProfile(modelPath string) EmbeddingProfile {
 	} {
 		for _, candidate := range manifestCandidates {
 			candidatePath := filepath.Join(dir, candidate)
-			data, err := os.ReadFile(candidatePath)
+			data, err := readProfileFile(candidatePath)
 			if err != nil {
 				continue
 			}
@@ -106,7 +106,7 @@ func loadEmbeddingProfile(modelPath string) EmbeddingProfile {
 			filepath.Join(filepath.Dir(os.Args[0]), "ai", "models"),
 		} {
 			candidatePath := filepath.Join(dir, candidate)
-			data, err := os.ReadFile(candidatePath)
+			data, err := readProfileFile(candidatePath)
 			if err != nil {
 				continue
 			}
@@ -255,13 +255,16 @@ func setupLocalHardwareThreads() (int, func()) {
 var localEmbedderFactories = map[string]LocalEmbedderFactory{}
 
 var downloadLocalModelFile = func(dst, modelURL string) error {
-	out, err := os.Create(dst)
+	if modelURL != defaultLocalModelDownloadURL {
+		return fmt.Errorf("unsupported model URL")
+	}
+	out, err := os.CreateTemp(filepath.Dir(dst), ".download-*")
 	if err != nil {
 		return err
 	}
+	defer os.Remove(out.Name())
 	defer out.Close()
-
-	resp, err := http.Get(modelURL)
+	resp, err := http.Get(defaultLocalModelDownloadURL)
 	if err != nil {
 		return err
 	}
@@ -271,8 +274,13 @@ var downloadLocalModelFile = func(dst, modelURL string) error {
 		return fmt.Errorf("download failed with status %s", resp.Status)
 	}
 
-	_, err = io.Copy(out, resp.Body)
-	return err
+	if _, err := io.Copy(out, resp.Body); err != nil {
+		return err
+	}
+	if err := out.Close(); err != nil {
+		return err
+	}
+	return os.Rename(out.Name(), dst)
 }
 
 func RegisterLocalEmbedder(name string, factory LocalEmbedderFactory) {
@@ -359,7 +367,7 @@ func ensureLocalModelPath(modelPath string) (string, error) {
 	}
 
 	cacheDir := filepath.Join(home, ".cache", "sop", "models")
-	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
+	if err := os.MkdirAll(cacheDir, 0o700); err != nil {
 		return "", err
 	}
 
@@ -523,4 +531,13 @@ func (e *Local) EmbedTexts(ctx context.Context, texts []string) ([][]float32, er
 		return dims
 	}())
 	return out, nil
+}
+
+func readProfileFile(path string) ([]byte, error) {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return root.ReadFile(filepath.Base(path))
 }

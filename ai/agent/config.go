@@ -3,6 +3,7 @@ package agent
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 )
 
 // Config defines the structure of the JSON configuration file for an agent.
@@ -110,7 +111,7 @@ type DataItem struct {
 
 // LoadConfigFromFile reads and parses a JSON configuration file.
 func LoadConfigFromFile(path string) (*Config, error) {
-	data, err := os.ReadFile(path)
+	data, err := readLocalFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -119,4 +120,13 @@ func LoadConfigFromFile(path string) (*Config, error) {
 		return nil, err
 	}
 	return &cfg, nil
+}
+
+func readLocalFile(path string) ([]byte, error) {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return root.ReadFile(filepath.Base(path))
 }

@@ -412,7 +412,7 @@ func handleSimulateCheckout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	redirectURL = relativeRedirectOrDefault(redirectURL, "/app?checkout=success&tier="+url.QueryEscape(string(tier)))
-	http.Redirect(w, r, redirectURL, http.StatusFound)
+	redirectLocal(w, redirectURL)
 }
 
 // maxInquiryBody bounds the enterprise inquiry request. The longest text
@@ -529,6 +529,11 @@ func handleBillingWebhook(w http.ResponseWriter, r *http.Request) {
 // query when it is a safe same-site path, and fallback otherwise. Rebuilding
 // from parsed parts means nothing the caller sent, such as a scheme or host,
 // can reach the Location header.
+func redirectLocal(w http.ResponseWriter, target string) {
+	w.Header().Set("Location", relativeRedirectOrDefault(target, "/"))
+	w.WriteHeader(http.StatusFound)
+}
+
 func relativeRedirectOrDefault(target, fallback string) string {
 	if target == "" || !isSafeRelativeRedirect(target) {
 		return fallback

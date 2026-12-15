@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,6 +18,7 @@ import (
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/database"
 	"github.com/sharedcode/joltrin/v5/fs"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/logsafe"
 	"github.com/sharedcode/joltrin/v5/tools/confighub"
 )
@@ -204,7 +206,7 @@ func handleDeleteEnvironment(w http.ResponseWriter, r *http.Request) {
 	shouldDeleteUsers := req.DeleteUserDBs || req.DeleteData
 
 	if shouldDeleteSystem || shouldDeleteUsers {
-		f, err := os.Open(req.Filename)
+		f, err := pathsafety.Open(req.Filename)
 		if err == nil {
 			var targetConfig Config
 			if err := json.NewDecoder(f).Decode(&targetConfig); err == nil {
@@ -479,13 +481,12 @@ func handleInitDatabase(w http.ResponseWriter, r *http.Request) {
 			log.Info(logsafe.V(fmt.Sprintf("Shared User DB detected at '%s'. Reusing...", req.Path)))
 
 			// Check Write Permissions
-			testFile := filepath.Join(req.Path, ".sop_write_test")
-			if f, err := os.Create(testFile); err != nil {
+			if f, err := os.CreateTemp(req.Path, ".sop_write_test-*"); err != nil {
 				http.Error(w, fmt.Sprintf("User DB path exists but is not writable: %v", err), http.StatusBadRequest)
 				return
 			} else {
 				f.Close()
-				os.Remove(testFile)
+				os.Remove(f.Name())
 			}
 			// We don't necessarily load options here because we are about to just AddDatabase to the runtime,
 			// which happens via config. However, database.Setup checks are skipped.
@@ -603,17 +604,9 @@ func handleInitDatabase(w http.ResponseWriter, r *http.Request) {
 		config.Databases = append(config.Databases, newDB)
 	}
 
-	// Save Config
-	if config.ConfigFile != "" {
-		f, err := os.Create(config.ConfigFile)
-		if err == nil {
-			defer f.Close()
-			encoder := json.NewEncoder(f)
-			encoder.SetIndent("", "    ")
-			encoder.Encode(config)
-		} else {
-			log.Error(fmt.Sprintf("Failed to save config after db init: %v", err))
-		}
+	if err := persistServerConfig(); err != nil {
+		http.Error(w, "failed to save database configuration", http.StatusInternalServerError)
+		return
 	}
 
 	// Reload agents to reflect configuration changes
@@ -626,6 +619,16 @@ func handleInitDatabase(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"status": "ok", "message": "Database initialized successfully"})
 }
 
+func canWriteDirectory(dir *os.Root) bool {
+	name := ".write_test-" + rand.Text()
+	f, err := dir.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return false
+	}
+	closeErr := f.Close()
+	return dir.Remove(name) == nil && closeErr == nil
+}
+
 // handleValidatePath checks if a path is valid/writable
 func handleValidatePath(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
@@ -635,30 +638,26 @@ func handleValidatePath(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Check if exists
-	info, err := os.Stat(path)
-	exists := err == nil
-	isDir := exists && info.IsDir()
-
-	// Check writability (try to create a temp file)
-	writable := false
-	if exists && isDir {
-		tmpFile := filepath.Join(path, ".write_test")
-		if f, err := os.Create(tmpFile); err == nil {
-			f.Close()
-			os.Remove(tmpFile)
-			writable = true
+	// Probe through directory handles so a rename cannot redirect cleanup.
+	path = filepath.Clean(path)
+	parent, err := os.OpenRoot(filepath.Dir(path))
+	var exists, isDir, writable bool
+	if err == nil {
+		defer parent.Close()
+		name := filepath.Base(path)
+		if filepath.Dir(path) == path {
+			name = "."
 		}
-	} else if !exists {
-		// Check if parent is writable
-		parent := filepath.Dir(path)
-		if _, err := os.Stat(parent); err == nil {
-			tmpFile := filepath.Join(parent, ".write_test")
-			if f, err := os.Create(tmpFile); err == nil {
-				f.Close()
-				os.Remove(tmpFile)
-				writable = true
+		info, statErr := parent.Stat(name)
+		exists = statErr == nil
+		isDir = exists && info.IsDir()
+		if isDir {
+			if dir, err := parent.OpenRoot(name); err == nil {
+				defer dir.Close()
+				writable = canWriteDirectory(dir)
 			}
+		} else if os.IsNotExist(statErr) {
+			writable = canWriteDirectory(parent)
 		}
 	}
 
@@ -959,6 +958,10 @@ func sanitizedConfigForDisk(cfg Config) Config {
 
 // saveConfig writes the current configuration to the file specified in config.ConfigFile.
 func saveConfig() error {
+	return writeCurrentConfig(confighub.SaveConfig)
+}
+
+func writeCurrentConfig(save func(string, confighub.Config) error) error {
 	if config.ConfigFile == "" {
 		config.ConfigFile = confighub.ResolveConfigPath("")
 	}
@@ -973,7 +976,7 @@ func saveConfig() error {
 		return fmt.Errorf("failed to convert config for save: %w", err)
 	}
 
-	return confighub.SaveConfig(config.ConfigFile, shared)
+	return save(config.ConfigFile, shared)
 }
 
 // validateWritePermissions checks if the application can write to the specified paths

@@ -1,26 +1,38 @@
 version: 2
 updates:
   - package-ecosystem: "gomod"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
   - package-ecosystem: "github-actions"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
   - package-ecosystem: "docker"
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: "weekly"
   - package-ecosystem: "cargo"
+    cooldown:
+      default-days: 7
     directory: "/bindings/rust"
     schedule:
       interval: "weekly"
   - package-ecosystem: "gomod"
+    cooldown:
+      default-days: 7
     directory: "/tools/securitytools"
     schedule:
       interval: "weekly"

@@ -75,3 +75,31 @@ func TestRemoveAll_RemovesSafePath(t *testing.T) {
 		t.Fatalf("directory still exists after RemoveAll")
 	}
 }
+
+func TestFileOperationsRejectEscapingLinks(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(outside, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadFile(link); err == nil {
+		t.Fatal("read outside directory")
+	}
+	if err := WriteFile(link, []byte("replace"), 0600); err == nil {
+		t.Fatal("wrote outside directory")
+	}
+	if b, err := os.ReadFile(outside); err != nil || string(b) != "keep" {
+		t.Fatalf("outside file: %s %v", b, err)
+	}
+}
+
+func TestWriteFileWithStorageMode(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "storelist.txt")
+	if err := WriteFile(path, []byte("store"), os.ModePerm|os.ModeSticky); err != nil {
+		t.Fatal(err)
+	}
+}

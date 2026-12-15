@@ -52,13 +52,12 @@ func encode(w *bytes.Buffer, h *sop.Handle) (int, error) {
 	}
 	w.Write([]byte{b})
 
-	var dummy4 [4]byte
-	binary.LittleEndian.PutUint32(dummy4[:], uint32(h.Version))
-	w.Write(dummy4[:])
-
-	var dummy8 [8]byte
-	binary.LittleEndian.PutUint64(dummy8[:], uint64(h.WorkInProgressTimestamp))
-	w.Write(dummy8[:])
+	if err := binary.Write(w, binary.LittleEndian, h.Version); err != nil {
+		return 0, err
+	}
+	if err := binary.Write(w, binary.LittleEndian, h.WorkInProgressTimestamp); err != nil {
+		return 0, err
+	}
 
 	b = 0
 	if h.IsDeleted {
@@ -93,8 +92,12 @@ func decode(r *bytes.Buffer, target *sop.Handle) error {
 		target.IsActiveIDB = true
 	}
 
-	target.Version = int32(binary.LittleEndian.Uint32(r.Next(4)))
-	target.WorkInProgressTimestamp = int64(binary.LittleEndian.Uint64(r.Next(8)))
+	if err := binary.Read(r, binary.LittleEndian, &target.Version); err != nil {
+		return err
+	}
+	if err := binary.Read(r, binary.LittleEndian, &target.WorkInProgressTimestamp); err != nil {
+		return err
+	}
 
 	b = r.Next(1)[0]
 	if b == 1 {

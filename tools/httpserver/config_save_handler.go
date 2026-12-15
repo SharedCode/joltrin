@@ -18,6 +18,7 @@ import (
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/database"
 	"github.com/sharedcode/joltrin/v5/fs"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/logsafe"
 )
 
@@ -384,7 +385,7 @@ func setupSystemDB(ctx context.Context, req *SaveConfigRequest) (*DatabaseConfig
 			log.Info(logsafe.V(fmt.Sprintf("Shared Brain detected at '%s'. Reusing...", req.RegistryPath)))
 			// Load options to ensure match
 			dbOptionsPath := filepath.Join(req.RegistryPath, "dboptions.json")
-			if existingOptsBytes, err := os.ReadFile(dbOptionsPath); err == nil {
+			if existingOptsBytes, err := pathsafety.ReadFile(dbOptionsPath); err == nil {
 				var existingOpts sop.DatabaseOptions
 				if err := json.Unmarshal(existingOptsBytes, &existingOpts); err == nil {
 					sysOpts = existingOpts

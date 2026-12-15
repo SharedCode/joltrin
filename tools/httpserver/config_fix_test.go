@@ -75,3 +75,19 @@ func TestPathRelaxation(t *testing.T) {
 		}
 	})
 }
+
+func TestValidatePathPreservesExistingFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".write_test")
+	if err := os.WriteFile(path, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("GET", "/validate", nil)
+	q := req.URL.Query()
+	q.Set("path", dir)
+	req.URL.RawQuery = q.Encode()
+	handleValidatePath(httptest.NewRecorder(), req)
+	if b, err := os.ReadFile(path); err != nil || string(b) != "keep" {
+		t.Fatalf("file changed: %q %v", b, err)
+	}
+}

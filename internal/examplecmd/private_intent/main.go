@@ -23,6 +23,8 @@
 package privateintent
 
 import (
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
@@ -103,7 +105,7 @@ func dispatch(cmd, dir string, rest []string) error {
 		if len(rest) < 2 {
 			return errors.New("usage: approve-record <dir> <key> <payload-file>")
 		}
-		payload, err := os.ReadFile(rest[1])
+		payload, err := pathsafety.ReadFile(rest[1])
 		if err != nil {
 			return err
 		}
@@ -144,11 +146,11 @@ func prodRule() intent.Rule {
 // ---- key and file handling --------------------------------------------------
 
 func writeKey(path string, k ed25519.PrivateKey) error {
-	return os.WriteFile(path, []byte(hex.EncodeToString(k.Seed())), 0o600)
+	return pathsafety.WriteFile(path, []byte(hex.EncodeToString(k.Seed())), 0o600)
 }
 
 func readKey(path string) (ed25519.PrivateKey, error) {
-	b, err := os.ReadFile(path)
+	b, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
@@ -166,8 +168,19 @@ type trustFile struct {
 }
 
 func initDir(dir string) error {
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return err
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	for _, d := range []string{"keys", "server", "inbox"} {
-		if err := os.MkdirAll(filepath.Join(dir, d), 0o700); err != nil {
+		if info, err := root.Lstat(d); err == nil && !info.IsDir() {
+			return fmt.Errorf("expected a directory at %s", d)
+		}
+		if err := root.MkdirAll(d, 0700); err != nil {
 			return err
 		}
 	}
@@ -188,14 +201,14 @@ func initDir(dir string) error {
 	}
 	tf := trustFile{Owner: hex.EncodeToString(pubs[0]), Backup: hex.EncodeToString(pubs[1]), Approver: hex.EncodeToString(pubs[0])}
 	b, _ := json.MarshalIndent(tf, "", "  ")
-	if err := os.WriteFile(filepath.Join(dir, "server", "trust.json"), b, 0o600); err != nil {
+	if err := pathsafety.WriteFile(filepath.Join(dir, "server", "trust.json"), b, 0o600); err != nil {
 		return err
 	}
 	vkey := make([]byte, 32)
 	if _, err := rand.Read(vkey); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "server", "vault.key"), []byte(hex.EncodeToString(vkey)), 0o600); err != nil {
+	if err := pathsafety.WriteFile(filepath.Join(dir, "server", "vault.key"), []byte(hex.EncodeToString(vkey)), 0o600); err != nil {
 		return err
 	}
 	v := intent.NewVault(tenant, nil)
@@ -209,7 +222,7 @@ func initDir(dir string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "server", "gateway.token"), []byte(tok), 0o600); err != nil {
+	if err := pathsafety.WriteFile(filepath.Join(dir, "server", "gateway.token"), []byte(tok), 0o600); err != nil {
 		return err
 	}
 	if err := v.SaveFile(filepath.Join(dir, "server", "vault.sealed"), vkey); err != nil {
@@ -227,7 +240,7 @@ func initDir(dir string) error {
 
 func drop(dir string, env intent.Envelope, id string) (string, error) {
 	b, _ := json.Marshal(env)
-	return id, os.WriteFile(filepath.Join(dir, "inbox", id+".json"), b, 0o600)
+	return id, pathsafety.WriteFile(filepath.Join(dir, "inbox", id+".json"), b, 0o600)
 }
 
 func attest(dir, resource string) (string, error) {
@@ -268,7 +281,7 @@ type app struct {
 
 func loadEngine(dir string, audit *governance.MemoryAuditRecorder) (*app, error) {
 	var tf trustFile
-	b, err := os.ReadFile(filepath.Join(dir, "server", "trust.json"))
+	b, err := pathsafety.ReadFile(filepath.Join(dir, "server", "trust.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -281,7 +294,7 @@ func loadEngine(dir string, audit *governance.MemoryAuditRecorder) (*app, error)
 	if err != nil {
 		return nil, err
 	}
-	hexKey, err := os.ReadFile(filepath.Join(dir, "server", "vault.key"))
+	hexKey, err := pathsafety.ReadFile(filepath.Join(dir, "server", "vault.key"))
 	if err != nil {
 		return nil, err
 	}
@@ -325,7 +338,7 @@ func (a *app) pull() {
 			continue
 		}
 		a.seen[f] = true
-		b, err := os.ReadFile(f)
+		b, err := pathsafety.ReadFile(f)
 		if err != nil {
 			continue
 		}
@@ -354,7 +367,7 @@ func (a *app) deleteDatabase(ctx context.Context, req mcp.CallToolRequest) (*mcp
 		return mcp.NewToolResultText(string(b)), nil
 	}
 	err := a.guard.Run(act, receipt, func() error {
-		f, err := os.OpenFile(filepath.Join(a.dir, "deleted.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+		f, err := pathsafety.OpenFile(filepath.Join(a.dir, "deleted.log"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 		if err != nil {
 			return err
 		}

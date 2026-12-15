@@ -93,3 +93,20 @@ func TestBootstrapRoot_SeededPasswordCanAuthenticate(t *testing.T) {
 		t.Fatal("a wrong password must not authenticate")
 	}
 }
+
+func TestBootstrapRootRejectsDanglingLink(t *testing.T) {
+	withCleanConfig(t)
+	dir := t.TempDir()
+	path := filepath.Join(dir, "config.json")
+	target := filepath.Join(dir, "missing")
+	if err := os.Symlink(target, path); err != nil {
+		t.Fatal(err)
+	}
+	created, err := bootstrapRootFromEnv(envOf(map[string]string{"JOLTRIN_ROOT_PASSWORD": "a-long-enough-password"}), path)
+	if created || err == nil {
+		t.Fatalf("created=%v err=%v", created, err)
+	}
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("unexpected target: %v", err)
+	}
+}

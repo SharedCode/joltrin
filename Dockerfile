@@ -45,13 +45,13 @@ RUN mkdir -p /out/var/lib/sop && chown -R 65532:65532 /out/var/lib/sop
 FROM golang:1.27.5-alpine AS test
 RUN apk add --no-cache redis
 WORKDIR /app
-COPY --from=builder /src /app
-RUN mkdir -p /var/lib/sop
+COPY --from=builder --chown=redis:redis /src /app
+RUN mkdir -p /var/lib/sop /coverage /home/tester && chown redis:redis /var/lib/sop /coverage /home/tester
+ENV HOME=/home/tester GOPATH=/home/tester/go
 ENV datapath=/var/lib/sop
 COPY docker-entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-# The test stage runs as root on purpose (it starts redis). It is never pushed: the runtime stage below runs as nonroot.
-# nosemgrep: dockerfile.security.missing-user.missing-user
+USER redis:redis
 CMD ["docker-entrypoint.sh"]
 
 # ==============================================================================

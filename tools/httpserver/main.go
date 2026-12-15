@@ -478,7 +478,7 @@ func main() {
 		go func() {
 			// Wait a bit for server to start
 			time.Sleep(500 * time.Millisecond)
-			openBrowser(fmt.Sprintf("http://localhost:%d", config.Port))
+			openBrowser(config.Port)
 		}()
 	}
 
@@ -535,7 +535,11 @@ func main() {
 	}
 }
 
-func openBrowser(url string) {
+func openBrowser(port int) {
+	if port < 1 || port > 65535 {
+		return
+	}
+	url := fmt.Sprintf("http://localhost:%d", port)
 	var err error
 	switch runtime.GOOS {
 	case "linux":
@@ -1023,13 +1027,12 @@ func handleDatabases(w http.ResponseWriter, r *http.Request) {
 				log.Info(logsafe.V(fmt.Sprintf("Shared User DB detected at '%s'. Reusing...", req.Path)))
 
 				// Check Write Permissions
-				testFile := filepath.Join(req.Path, ".sop_write_test")
-				if f, err := os.Create(testFile); err != nil {
+				if f, err := os.CreateTemp(req.Path, ".sop_write_test-*"); err != nil {
 					http.Error(w, fmt.Sprintf("User DB path exists but is not writable: %v", err), http.StatusBadRequest)
 					return
 				} else {
 					f.Close()
-					os.Remove(testFile)
+					os.Remove(f.Name())
 				}
 			} else {
 				http.Error(w, fmt.Sprintf("Shared User DB selected but 'dboptions.json' is missing in '%s'.", req.Path), http.StatusBadRequest)
@@ -1177,19 +1180,31 @@ func handleDatabases(w http.ResponseWriter, r *http.Request) {
 }
 
 func saveConfigFile() {
-	if config.ConfigFile == "" {
-		return
+	if err := persistServerConfig(); err != nil {
+		log.Error("failed to save config", "error", err)
 	}
-	f, err := os.Create(config.ConfigFile + ".tmp")
+}
+
+func persistServerConfig() error {
+	path := config.ConfigFile
+	if path == "" {
+		return nil
+	}
+	f, err := os.CreateTemp(filepath.Dir(path), ".config-*")
 	if err != nil {
-		log.Error(fmt.Sprintf("Failed to save config: %v", err))
-		return
+		return err
 	}
-	defer f.Close()
+	defer os.Remove(f.Name())
 	encoder := json.NewEncoder(f)
 	encoder.SetIndent("", "    ")
-	encoder.Encode(config)
-	os.Rename(config.ConfigFile+".tmp", config.ConfigFile)
+	if err := encoder.Encode(sanitizedConfigForDisk(config)); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }
 
 func handleUpdateDatabase(w http.ResponseWriter, r *http.Request) {
@@ -1572,7 +1587,7 @@ func handleGetStoreInfo(w http.ResponseWriter, r *http.Request) {
 }
 
 func normalizeJSON(s string) string {
-	var j interface{}
+	var j any
 	if err := json.Unmarshal([]byte(s), &j); err != nil {
 		return s
 	}

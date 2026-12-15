@@ -58,8 +58,8 @@ func (d *DirectFlushingWriter) Write(p []byte) (n int, err error) {
 
 var seededKBs sync.Map
 
-func seedMetaCognitionAsync(userID, kbName string, sysOpts sop.DatabaseOptions) {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+func seedMetaCognitionAsync(parent context.Context, userID, kbName string, sysOpts sop.DatabaseOptions) {
+	ctx, cancel := context.WithTimeout(parent, 10*time.Second)
 	defer cancel()
 
 	_, loaded := seededKBs.LoadOrStore(kbName, true)
@@ -602,7 +602,7 @@ func executeAgentLifecycle(ctx context.Context, r *http.Request, agentSvc ai.Age
 			dbLLM := GetConfiguredLLM(r)
 			sysDB.OpenKnowledgeBase(ctx, kbName, trans, dbLLM, dbEmbedder, false, true)
 			trans.Commit(ctx)
-			go seedMetaCognitionAsync(req.UserID, kbName, sysOpts)
+			go seedMetaCognitionAsync(context.WithoutCancel(ctx), req.UserID, kbName, sysOpts)
 		}
 	}
 
@@ -898,7 +898,8 @@ func loadAgent(ctx context.Context, key, configPath string) error {
 
 	var foundPath string
 	for _, p := range pathsToTry {
-		if _, err := os.Stat(p); err == nil {
+		if file, err := os.OpenInRoot(filepath.Dir(p), filepath.Base(p)); err == nil {
+			file.Close()
 			foundPath = p
 			break
 		}

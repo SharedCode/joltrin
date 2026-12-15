@@ -132,7 +132,7 @@ func (db *Database) Config() sop.DatabaseOptions {
 // OpenModelStore opens a ModelStore for the specified name using the provided transaction.
 func (db *Database) OpenModelStore(ctx context.Context, name string, t sop.Transaction) (ai.ModelStore, error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -142,7 +142,7 @@ func (db *Database) OpenModelStore(ctx context.Context, name string, t sop.Trans
 // OpenBtree opens a general purpose B-Tree store with string keys and any values.
 func (db *Database) OpenBtree(ctx context.Context, name string, t sop.Transaction) (btree.BtreeInterface[string, any], error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -152,7 +152,7 @@ func (db *Database) OpenBtree(ctx context.Context, name string, t sop.Transactio
 // NewBtree creates a new B-Tree store with string keys and any values.
 func (db *Database) NewBtree(ctx context.Context, name string, t sop.Transaction) (btree.BtreeInterface[string, any], error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -162,7 +162,7 @@ func (db *Database) NewBtree(ctx context.Context, name string, t sop.Transaction
 // OpenBtreeCursor opens a cursor wrapper for a given Btree. It opens it if it is not yet.
 func (db *Database) OpenBtreeCursor(ctx context.Context, name string, t sop.Transaction) (btree.BtreeInterface[string, any], error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -172,7 +172,7 @@ func (db *Database) OpenBtreeCursor(ctx context.Context, name string, t sop.Tran
 // OpenVectorStore opens a vector store with map[string]any payload.
 func (db *Database) OpenVectorStore(ctx context.Context, name string, t sop.Transaction, cfg vector.Config) (ai.VectorStore[map[string]any], error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}
@@ -196,7 +196,7 @@ func (db *Database) OpenVectorStore(ctx context.Context, name string, t sop.Tran
 // OpenSearch opens a text search index for the specified name using the provided transaction.
 func (db *Database) OpenSearch(ctx context.Context, name string, t sop.Transaction) (*search.Index, error) {
 	if db.StoragePath() != "" {
-		if err := os.MkdirAll(db.StoragePath(), 0755); err != nil {
+		if err := os.MkdirAll(db.StoragePath(), 0o700); err != nil {
 			return nil, err
 		}
 	}

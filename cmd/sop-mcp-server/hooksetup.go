@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // installClaudeHook adds Joltrin's PreToolUse hook for Bash to Claude Code's
@@ -20,7 +22,7 @@ func installClaudeHook(exe string, hookArgs []string) error {
 	}
 	path := filepath.Join(home, ".claude", "settings.json")
 	settings := map[string]any{}
-	data, err := os.ReadFile(path)
+	data, err := pathsafety.ReadFile(path)
 	switch {
 	case err == nil:
 		if len(strings.TrimSpace(string(data))) > 0 {
@@ -29,7 +31,7 @@ func installClaudeHook(exe string, hookArgs []string) error {
 			}
 		}
 		if _, err := os.Stat(path + ".joltrin-bak"); errors.Is(err, os.ErrNotExist) {
-			if err := os.WriteFile(path+".joltrin-bak", data, 0o600); err != nil {
+			if err := pathsafety.WriteFile(path+".joltrin-bak", data, 0o600); err != nil {
 				return err
 			}
 		}
@@ -68,11 +70,20 @@ func installClaudeHook(exe string, hookArgs []string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
-	tmp := path + ".joltrin-tmp"
-	if err := os.WriteFile(tmp, append(out, '\n'), 0o600); err != nil {
+	f, err := os.CreateTemp(filepath.Dir(path), ".joltrin-*")
+	if err != nil {
+		return err
+	}
+	tmp := f.Name()
+	defer os.Remove(tmp)
+	if _, err := f.Write(append(out, '\n')); err != nil {
+		f.Close()
+		return err
+	}
+	if err := f.Close(); err != nil {
 		return err
 	}
 	return os.Rename(tmp, path)

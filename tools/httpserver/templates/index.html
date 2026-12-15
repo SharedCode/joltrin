@@ -976,7 +976,7 @@
                     </div>
                     <div style="flex: 1;" id="setup-brain-api-container">
                         <label style="font-weight: bold; font-size: 12px; display: block; margin-bottom: 2px;">API Key</label>
-                        <input type="password" id="setup-brain-api-key" {{if .Env.BRAIN_API_KEY}}placeholder="(Loaded from Environment)" title="A provider-specific API key was automatically detected in your System Environment Variables."{{else}}placeholder="Enter API Key"{{end}} style="width: 100%; padding: 4px;">
+                        <input type="password" id="setup-brain-api-key" placeholder="{{if .Env.BRAIN_API_KEY}}(Loaded from Environment){{else}}Enter API Key{{end}}" title="{{if .Env.BRAIN_API_KEY}}A provider-specific API key was automatically detected in your System Environment Variables.{{end}}" style="width: 100%; padding: 4px;">
                     </div>
                     <div style="flex: 1; display: none;" id="setup-brain-url-container">
                         <label style="font-weight: bold; font-size: 12px; display: block; margin-bottom: 2px;">Base URL</label>
@@ -1000,7 +1000,7 @@
                     </div>
                     <div style="flex: 1; display: none;" id="setup-embedder-api-container">
                         <label style="font-weight: bold; font-size: 12px; display: block; margin-bottom: 2px;">API Key</label>
-                        <input type="password" id="setup-embedder-api-key" {{if .Env.EMBEDDING_API_KEY}}placeholder="(Loaded from Environment)" title="An API Key was automatically detected in your System Environment Variables."{{else}}placeholder="Enter API Key"{{end}} style="width: 100%; padding: 4px;">
+                        <input type="password" id="setup-embedder-api-key" placeholder="{{if .Env.EMBEDDING_API_KEY}}(Loaded from Environment){{else}}Enter API Key{{end}}" title="{{if .Env.EMBEDDING_API_KEY}}An API Key was automatically detected in your System Environment Variables.{{end}}" style="width: 100%; padding: 4px;">
                     </div>
                     <div style="flex: 1; display: none;" id="setup-embedder-url-container">
                         <label style="font-weight: bold; font-size: 12px; display: block; margin-bottom: 2px;">Base URL</label>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	log "log/slog"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,7 +75,7 @@ var (
 
 // Hashmap constructor, hashModValue can't be negative nor beyond 10mil otherwise it will be reset to 250k.
 func newHashmap(readWrite bool, hashModValue int, replicationTracker *replicationTracker, cache sop.L2Cache) *hashmap {
-	if hashModValue <= 0 {
+	if hashModValue <= 0 || int64(hashModValue) > math.MaxInt64/blockSize {
 		hashModValue = MinimumModValue
 	}
 	return &hashmap{
@@ -290,9 +291,13 @@ func (hm *hashmap) close() error {
 
 func (hm *hashmap) getBlockOffsetAndHandleInBlockOffset(id sop.UUID) (int64, int64) {
 	high, low := id.Split()
-	blockOffset := high % uint64(hm.hashModValue)
+	mod := hm.hashModValue
+	if mod <= 0 || int64(mod) > math.MaxInt64/blockSize {
+		mod = MinimumModValue
+	}
+	blockOffset := high % uint64(mod)
 	offsetInBlock := low % uint64(handlesPerBlock)
-	return int64(blockOffset * blockSize), int64(offsetInBlock * sop.HandleSizeInBytes)
+	return int64(blockOffset) * blockSize, int64(offsetInBlock * sop.HandleSizeInBytes)
 }
 
 func (hm *hashmap) setupNewFile(ctx context.Context, forWriting bool, filename string, id sop.UUID, dio *fileDirectIO) (fileRegionDetails, error) {

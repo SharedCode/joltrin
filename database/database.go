@@ -101,7 +101,7 @@ func Setup(ctx context.Context, opts sop.DatabaseOptions) (DatabaseOptions, erro
 	// Check if exists in the first folder
 	if _, err := os.Stat(fileName); err == nil {
 		// Read
-		b, err := os.ReadFile(fileName)
+		b, err := pathsafety.ReadFile(fileName)
 		if err != nil {
 			return opts, err
 		}
@@ -121,18 +121,18 @@ func Setup(ctx context.Context, opts sop.DatabaseOptions) (DatabaseOptions, erro
 
 	// Persist to all folders
 	for _, folder := range opts.StoresFolders {
-		if err := os.MkdirAll(folder, 0755); err != nil {
+		if err := os.MkdirAll(folder, 0o700); err != nil {
 			return opts, err
 		}
 		fname := filepath.Join(folder, databaseOptionsFilename)
-		if err := os.WriteFile(fname, ba, 0644); err != nil {
+		if err := pathsafety.WriteFile(fname, ba, 0o600); err != nil {
 			return opts, err
 		}
 
 		if opts.RegistryHashModValue > 0 {
 			fname = filepath.Join(folder, fs.RegistryHashModValueFilename)
 			if _, err := os.Stat(fname); os.IsNotExist(err) {
-				if err := os.WriteFile(fname, []byte(fmt.Sprintf("%d", opts.RegistryHashModValue)), 0644); err != nil {
+				if err := pathsafety.WriteFile(fname, []byte(fmt.Sprintf("%d", opts.RegistryHashModValue)), 0o600); err != nil {
 					return opts, err
 				}
 			}
@@ -168,7 +168,7 @@ func GetOptions(ctx context.Context, folderPath string) (sop.DatabaseOptions, er
 		return *dbOpts, nil
 	}
 
-	ba, err := os.ReadFile(fileName)
+	ba, err := pathsafety.ReadFile(fileName)
 	if err != nil {
 		return sop.DatabaseOptions{}, err
 	}
