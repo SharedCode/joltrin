@@ -13,6 +13,7 @@ import (
 
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/encoding"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 const (
@@ -70,14 +71,14 @@ func (tl *TransactionLog) Add(ctx context.Context, tid sop.UUID, commitFunction 
 		tl.tid = tid
 		filename := tl.format(tid)
 
-		f, err := os.Create(filename)
+		f, err := pathsafety.OpenFile(filename, os.O_CREATE|os.O_TRUNC|os.O_RDWR, 0o600)
 		if err != nil {
 			fio := NewFileIO()
 			baseFolder := tl.replicationTracker.formatActiveFolderEntity(logFolder)
 			if !fio.Exists(ctx, baseFolder) {
 				fio.MkdirAll(ctx, baseFolder, permission)
 			}
-			f, err = os.Create(filename)
+			f, err = pathsafety.OpenFile(filename, os.O_CREATE|os.O_TRUNC|os.O_RDWR, 0o600)
 			if err != nil {
 				return err
 			}
@@ -220,7 +221,7 @@ func (tl *TransactionLog) getOne(ctx context.Context) (string, sop.UUID, error) 
 func (tl *TransactionLog) getLogsDetails(tid sop.UUID) ([]sop.KeyValuePair[int, []byte], error) {
 
 	filename := tl.format(tid)
-	file, err := os.Open(filename)
+	file, err := pathsafety.Open(filename)
 	if err != nil {
 		return nil, err
 	}

@@ -2,7 +2,9 @@ package sop
 
 import (
 	"context"
+	cryptorand "crypto/rand"
 	log "log/slog"
+	"math/big"
 	"math/rand"
 	"sync"
 	"time"
@@ -10,7 +12,7 @@ import (
 
 var (
 	jitterMutex sync.Mutex
-	jitterRNG   = rand.New(rand.NewSource(time.Now().UnixNano()))
+	jitterRNG   *rand.Rand
 )
 
 // SetJitterRNG overrides the RNG used for sleep jitter. Useful for deterministic tests.
@@ -41,6 +43,9 @@ func RandomSleepWithUnit(ctx context.Context, unit time.Duration) {
 	sleepTime := func() time.Duration {
 		jitterMutex.Lock()
 		defer jitterMutex.Unlock()
+		if jitterRNG == nil {
+			return time.Duration(RandomIntn(5))
+		}
 		return time.Duration(jitterRNG.Intn(5))
 	}()
 
@@ -65,4 +70,13 @@ func Sleep(ctx context.Context, sleepTime time.Duration) {
 	sleep, cancel := context.WithTimeout(ctx, sleepTime)
 	defer cancel()
 	<-sleep.Done()
+}
+
+// RandomIntn returns a uniform random number in [0, n). n must be positive.
+func RandomIntn(n int) int {
+	v, err := cryptorand.Int(cryptorand.Reader, big.NewInt(int64(n)))
+	if err != nil {
+		panic(err)
+	}
+	return int(v.Int64())
 }

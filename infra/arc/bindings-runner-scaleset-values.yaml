@@ -14,6 +14,8 @@ template:
   spec:
     containers:
       - name: runner
+        securityContext:
+          allowPrivilegeEscalation: false
         image: ghcr.io/sharedcode/joltrin-bindings-builder:latest
         command: ["/home/runner/run.sh"]
         resources:

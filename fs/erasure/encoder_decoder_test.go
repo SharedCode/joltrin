@@ -312,3 +312,21 @@ func Test_detectBadShardsThenReconstruct_ErrorPaths(t *testing.T) {
 		t.Fatalf("expected verify error to propagate; got %v", dr2.Error)
 	}
 }
+
+func TestShardChecksumFormat(t *testing.T) {
+	e, err := NewErasure(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := e.ComputeShardMetadata(6, [][]byte{[]byte("abc")}, 0)
+	if len(got) != MetaDataSize || fmt.Sprintf("%x", got[1:]) != "ba7816bf8f01cfea414140de5dae2223" {
+		t.Fatalf("unexpected shard metadata %x", got)
+	}
+}
+
+func TestLegacyShardChecksum(t *testing.T) {
+	legacy := []byte{0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72}
+	if !matchesShardChecksum([]byte("abc"), legacy) || matchesShardChecksum([]byte("abd"), legacy) {
+		t.Fatal("legacy checksum mismatch")
+	}
+}

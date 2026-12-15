@@ -60,7 +60,7 @@ jobs:
     outputs:
       acr-login-server: ${{ steps.deploy.outputs.acrLoginServer }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Azure login (OIDC, no stored secret)
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
@@ -101,7 +101,7 @@ jobs:
     outputs:
       image-tag: ${{ steps.tag.outputs.image-tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Compute image tag
         id: tag

@@ -269,3 +269,13 @@ func TestParseVerdictErrorShowsLastLine(t *testing.T) {
 		t.Fatalf("error should clip long lines, got %v", err)
 	}
 }
+
+func TestGatePromptDoesNotJudgeReleaseExistence(t *testing.T) {
+	p := BuildGatePrompt("diff", nil)
+	if !strings.Contains(p, "Never report that a dependency version does not exist") {
+		t.Fatal("gate prompt must tell the reviewer not to judge whether a dependency release exists")
+	}
+	if !strings.Contains(p, "Never review the syntax or format of a lockfile") {
+		t.Fatal("gate prompt must tell the reviewer not to judge lockfile syntax")
+	}
+}

@@ -11,13 +11,13 @@ import (
 // ErrorRegistryStub extends RegistryStub allowing injection of an error on UpdateNoLocks after N successful calls.
 type ErrorRegistryStub struct {
 	RegistryStub
-	failAfter int32 // number of successful UpdateNoLocks calls before failing (-1 means never); set once at construction, read-only after
-	calls     atomic.Int32
+	failAfter int64 // number of successful UpdateNoLocks calls before failing (-1 means never); set once at construction, read-only after
+	calls     atomic.Int64
 	Err       error // error to return (defaults if nil)
 }
 
 func NewErrorRegistryStub(failAfter int, err error) *ErrorRegistryStub {
-	st := &ErrorRegistryStub{failAfter: int32(failAfter)}
+	st := &ErrorRegistryStub{failAfter: int64(failAfter)}
 	if err != nil {
 		st.Err = err
 	} else {

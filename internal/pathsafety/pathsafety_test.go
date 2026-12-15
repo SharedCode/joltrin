@@ -75,3 +75,58 @@ func TestRemoveAll_RemovesSafePath(t *testing.T) {
 		t.Fatalf("directory still exists after RemoveAll")
 	}
 }
+
+func TestFileOperationsRejectEscapingLinks(t *testing.T) {
+	dir := t.TempDir()
+	outside := filepath.Join(t.TempDir(), "secret")
+	if err := os.WriteFile(outside, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(outside, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ReadFile(link); err == nil {
+		t.Fatal("read outside directory")
+	}
+	if err := WriteFile(link, []byte("replace"), 0600); err == nil {
+		t.Fatal("wrote outside directory")
+	}
+	if b, err := os.ReadFile(outside); err != nil || string(b) != "keep" {
+		t.Fatalf("outside file: %s %v", b, err)
+	}
+}
+
+func TestWriteFileWithStorageMode(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "storelist.txt")
+	if err := WriteFile(path, []byte("store"), os.ModePerm|os.ModeSticky); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOpenFileRelativeSubdirAndSpecialBits(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	if err := os.Mkdir("sub", 0o700); err != nil {
+		t.Fatal(err)
+	}
+	f, err := OpenFile("sub/file.txt", os.O_WRONLY|os.O_CREATE, os.ModePerm|os.ModeSetuid|os.ModeSticky)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The file stays usable after OpenFile closed its Root.
+	if _, err := f.WriteString("ok"); err != nil {
+		t.Fatalf("write after OpenFile: %v", err)
+	}
+	f.Close()
+	info, err := os.Stat(filepath.Join("sub", "file.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
+		t.Fatalf("special mode bits were kept: %v", info.Mode())
+	}
+	if _, err := OpenFile(filepath.Join("sub", ".."), os.O_RDONLY, 0); err == nil {
+		t.Fatal("a final element of .. must be refused")
+	}
+}

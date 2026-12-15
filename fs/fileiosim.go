@@ -25,8 +25,8 @@ type fileIOSimulator struct {
 	lookup map[string][]byte
 	locker sync.Mutex
 	// The error flags are manipulated by tests concurrently; use atomics to avoid races.
-	errorOnSuffixNumber  atomic.Int32
-	errorOnSuffixNumber2 atomic.Int32
+	errorOnSuffixNumber  atomic.Int64
+	errorOnSuffixNumber2 atomic.Int64
 	resetFlag            atomic.Bool
 }
 
@@ -109,11 +109,11 @@ func (sim *fileIOSimulator) ReadDir(ctx context.Context, sourceDir string) ([]os
 
 // Test helpers for atomically setting error flags to avoid data races in tests.
 func (sim *fileIOSimulator) setErrorOnSuffixNumber(v int) {
-	sim.errorOnSuffixNumber.Store(int32(v))
+	sim.errorOnSuffixNumber.Store(int64(v))
 }
 
 func (sim *fileIOSimulator) setErrorOnSuffixNumber2(v int) {
-	sim.errorOnSuffixNumber2.Store(int32(v))
+	sim.errorOnSuffixNumber2.Store(int64(v))
 }
 
 func (sim *fileIOSimulator) setResetFlag(v bool) {
