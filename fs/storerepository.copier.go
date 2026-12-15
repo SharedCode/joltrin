@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/encoding"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // CopyToPassiveFolders copies store metadata (store list and per-store info) and registry
@@ -122,13 +123,13 @@ func copyFilesByExtension(ctx context.Context, sourceDir, targetDir, extension s
 
 // copyFile streams bytes from sourcePath to targetPath using io.Copy.
 func copyFile(sourcePath, targetPath string) error {
-	sourceFile, err := os.Open(sourcePath)
+	sourceFile, err := pathsafety.Open(sourcePath)
 	if err != nil {
 		return fmt.Errorf("error opening source file: %w", err)
 	}
 	defer sourceFile.Close()
 
-	targetFile, err := os.Create(targetPath)
+	targetFile, err := pathsafety.OpenFile(targetPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
 	if err != nil {
 		return fmt.Errorf("error creating target file: %w", err)
 	}

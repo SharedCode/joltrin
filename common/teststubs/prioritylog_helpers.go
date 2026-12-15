@@ -32,10 +32,10 @@ type FilePriorityLog struct {
 
 func (f *FilePriorityLog) IsEnabled() bool { return f.Enabled }
 func (f *FilePriorityLog) Add(ctx context.Context, tid sop.UUID, payload []byte) error {
-	if err := os.MkdirAll(f.logDir(), 0o755); err != nil {
+	if err := os.MkdirAll(f.logDir(), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(f.logDir(), tid.String()+".plg"), payload, 0o644)
+	return os.WriteFile(filepath.Join(f.logDir(), tid.String()+".plg"), payload, 0o600)
 }
 func (f *FilePriorityLog) Get(ctx context.Context, tid sop.UUID) ([]sop.RegistryPayload[sop.Handle], error) {
 	return nil, nil

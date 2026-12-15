@@ -36,6 +36,7 @@ import (
 	"github.com/ProtonMail/go-crypto/openpgp/packet"
 
 	"github.com/sharedcode/joltrin/v5/intent"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/taint"
 )
 
@@ -119,15 +120,15 @@ func pgpInit(dir string) error {
 	if err := os.MkdirAll(filepath.Dir(pub), 0o700); err != nil {
 		return err
 	}
-	if err := os.WriteFile(priv, pb.Bytes(), 0o600); err != nil {
+	if err := pathsafety.WriteFile(priv, pb.Bytes(), 0o600); err != nil {
 		return err
 	}
-	return os.WriteFile(pub, qb.Bytes(), 0o644)
+	return pathsafety.WriteFile(pub, qb.Bytes(), 0o600)
 }
 
 func loadPGPPrivate(dir string) (openpgp.EntityList, error) {
 	priv, _ := pgpPaths(dir)
-	f, err := os.Open(priv)
+	f, err := pathsafety.Open(priv)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil // OpenPGP is optional
 	}
@@ -216,7 +217,7 @@ type taintFile struct {
 }
 
 func loadBarrier(dir string) (*taint.Barrier, error) {
-	b, err := os.ReadFile(filepath.Join(dir, "server", "taint.json"))
+	b, err := pathsafety.ReadFile(filepath.Join(dir, "server", "taint.json"))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
 	}
@@ -264,7 +265,7 @@ func newGateway(dir string) (*gateway, error) {
 	if err != nil {
 		return nil, err
 	}
-	tok, err := os.ReadFile(filepath.Join(dir, "server", "gateway.token"))
+	tok, err := pathsafety.ReadFile(filepath.Join(dir, "server", "gateway.token"))
 	if err != nil {
 		return nil, fmt.Errorf("no gateway token (run init again): %w", err)
 	}
@@ -273,7 +274,15 @@ func newGateway(dir string) (*gateway, error) {
 		return nil, err
 	}
 	rec := filepath.Join(dir, "records")
-	if err := os.MkdirAll(rec, 0o700); err != nil {
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	if info, err := root.Lstat("records"); err == nil && !info.IsDir() {
+		return nil, fmt.Errorf("expected a records directory")
+	}
+	if err := root.MkdirAll("records", 0o700); err != nil {
 		return nil, err
 	}
 	bar, err := loadBarrier(dir)
@@ -436,11 +445,11 @@ func serveGateway(dir, addr string) error {
 
 func encryptFile(dir, path string) error {
 	_, pub := pgpPaths(dir)
-	pk, err := os.ReadFile(pub)
+	pk, err := pathsafety.ReadFile(pub)
 	if err != nil {
 		return fmt.Errorf("no public key (run pgp-init): %w", err)
 	}
-	plain, err := os.ReadFile(path)
+	plain, err := pathsafety.ReadFile(path)
 	if err != nil {
 		return err
 	}

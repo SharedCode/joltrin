@@ -48,12 +48,12 @@ func newFileIO(errorCode sop.ErrorCode) FileIO {
 // WriteFile writes data to a file, creating parent directories if needed, and
 // retries on transient errors using SOP's retry policy.
 func (dio defaultFileIO) WriteFile(ctx context.Context, name string, data []byte, perm os.FileMode) error {
-	if err := os.WriteFile(name, data, perm); err != nil {
+	if err := pathsafety.WriteFile(name, data, perm); err != nil {
 		dirPath := filepath.Dir(name)
 		// Ensure parent directories exist with sensible directory permissions.
 		if derr := dio.MkdirAll(ctx, dirPath, 0o755); derr == nil {
 			// Parent created (or already existed): retry write on transient errors.
-			return dio.retryIO(ctx, func(context.Context) error { return os.WriteFile(name, data, perm) })
+			return dio.retryIO(ctx, func(context.Context) error { return pathsafety.WriteFile(name, data, perm) })
 		}
 		// Parent creation failed: surface the original write error to the caller.
 		return err
@@ -66,7 +66,7 @@ func (dio defaultFileIO) ReadFile(ctx context.Context, name string) ([]byte, err
 	var ba []byte
 	err := dio.retryIO(ctx, func(context.Context) error {
 		var e error
-		ba, e = os.ReadFile(name)
+		ba, e = pathsafety.ReadFile(name)
 		return e
 	})
 	return ba, err

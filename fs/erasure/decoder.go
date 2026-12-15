@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"bytes"
 	"crypto/md5"
+	"crypto/sha256"
 	"fmt"
 	log "log/slog"
 )
@@ -77,8 +78,7 @@ func (e *Erasure) detectBadShardsThenReconstruct(shards [][]byte, shardsMetaData
 	corruptedShardsIndices := make([]int, 0, 2)
 	for i := range shards {
 		expectedChecksum := shardsMetaData[i][1:]
-		gotChecksum := md5.Sum(shards[i])
-		if !bytes.Equal(expectedChecksum, gotChecksum[:]) {
+		if !matchesShardChecksum(shards[i], expectedChecksum) {
 			corruptedShardsIndices = append(corruptedShardsIndices, i)
 			shards[i] = nil
 		}
@@ -120,4 +120,15 @@ func (e *Erasure) reconstructMissingShards(shards [][]byte) *DecodeResult {
 		r.Error = err
 	}
 	return &r
+}
+
+// Older shards have no version marker. Only try the legacy corruption
+// checksum when the current checksum fails. Neither authenticates data.
+func matchesShardChecksum(shard, expected []byte) bool {
+	sum := sha256.Sum256(shard)
+	if bytes.Equal(expected, sum[:MetaDataSize-1]) {
+		return true
+	}
+	legacy := md5.Sum(shard)
+	return bytes.Equal(expected, legacy[:])
 }

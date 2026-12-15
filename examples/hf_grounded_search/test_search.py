@@ -12,6 +12,7 @@ topic" from "answered by the docs", and the output shows where that breaks.
 """
 import tempfile
 import urllib.request
+from urllib.parse import quote
 from pathlib import Path
 
 import torch
@@ -48,10 +49,20 @@ NEAR_DOMAIN_PROBES = [
 # unrelated pull requests. Search over the live docs is what search.py does.
 FROZEN_COMMIT = "50ce42bf23913da56caa74b4dcb040663e2bfe34"
 FROZEN = Path(tempfile.mkdtemp(prefix="joltrin-hf-docs-"))
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("unexpected redirect for pinned corpus")
+
+
+opener = urllib.request.build_opener(NoRedirect())
 for name in search.CORPUS:
-    url = f"https://raw.githubusercontent.com/SharedCode/joltrin/{FROZEN_COMMIT}/{name}"
-    (FROZEN / name).parent.mkdir(parents=True, exist_ok=True)
-    (FROZEN / name).write_bytes(urllib.request.urlopen(url, timeout=30).read())
+    dest = (FROZEN / name).resolve()
+    if not dest.is_relative_to(FROZEN.resolve()):
+        raise ValueError(f"invalid corpus path: {name}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    url = f"https://raw.githubusercontent.com/SharedCode/joltrin/{FROZEN_COMMIT}/{quote(name)}"
+    with opener.open(url, timeout=30) as response:
+        dest.write_bytes(response.read())
 
 embed = search.Embedder()
 tmp = tempfile.TemporaryDirectory(prefix="joltrin-hf-test-")  # removed when the script exits
