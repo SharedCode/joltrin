@@ -3,7 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/tools/confighub"
 )
 
 // minBootstrapPasswordLen is the shortest root password accepted from the
@@ -25,8 +28,25 @@ func bootstrapRootFromEnv(getenv func(string) string, configPath string) (bool, 
 	if password == "" || password == "unset" {
 		return false, nil
 	}
-	if _, err := os.Stat(configPath); err == nil {
+	dir, name := filepath.Dir(configPath), filepath.Base(configPath)
+	if !filepath.IsLocal(name) || name == "." {
+		return false, fmt.Errorf("invalid config filename")
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return false, err
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return false, err
+	}
+	defer root.Close()
+	if info, err := root.Lstat(name); err == nil {
+		if !info.Mode().IsRegular() {
+			return false, fmt.Errorf("expected a regular config file")
+		}
 		return false, nil
+	} else if !os.IsNotExist(err) {
+		return false, err
 	}
 	if len(password) < minBootstrapPasswordLen {
 		return false, fmt.Errorf("JOLTRIN_ROOT_PASSWORD must be at least %d characters", minBootstrapPasswordLen)
@@ -35,7 +55,9 @@ func bootstrapRootFromEnv(getenv func(string) string, configPath string) (bool, 
 		return false, fmt.Errorf("seed root user: %w", err)
 	}
 	config.ConfigFile = configPath
-	if err := saveConfig(); err != nil {
+	if err := writeCurrentConfig(func(_ string, cfg confighub.Config) error {
+		return confighub.CreateConfig(root, name, cfg)
+	}); err != nil {
 		return false, fmt.Errorf("write config: %w", err)
 	}
 	return true, nil

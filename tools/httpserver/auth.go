@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -96,6 +97,13 @@ type signedAccessClaims struct {
 	TokenID   string `json:"jti"`
 }
 
+// Without a configured key, tokens are valid only for this process lifetime.
+var processSigningKey = sync.OnceValue(func() []byte {
+	key := make([]byte, 32)
+	rand.Read(key)
+	return key
+})
+
 func tokenSigningSecret() []byte {
 	if secret := strings.TrimSpace(os.Getenv("SOP_SESSION_SECRET")); secret != "" {
 		return []byte(secret)
@@ -103,7 +111,7 @@ func tokenSigningSecret() []byte {
 	if secret := strings.TrimSpace(config.SessionSecret); secret != "" {
 		return []byte(secret)
 	}
-	return []byte("sop-session-default-secret")
+	return processSigningKey()
 }
 
 func base64urlEncode(data []byte) string {
@@ -577,7 +585,9 @@ func requireAuth(next http.HandlerFunc) http.HandlerFunc {
 		log.Debug("requireAuth: checking auth token", "path", logsafe.V(r.URL.Path), "has_token", token != "")
 		if token == "" {
 			log.Warn("requireAuth: unauthenticated redirect", "path", logsafe.V(r.URL.Path), "reason", "missing session token", "method", r.Method)
-			http.Redirect(w, r, "/login?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
+			next := relativeRedirectOrDefault(r.URL.RequestURI(), "/")
+			login := url.URL{Path: "/login", RawQuery: url.Values{"next": {next}}.Encode()}
+			redirectLocal(w, login.String())
 			return
 		}
 
@@ -618,6 +628,14 @@ func parseRefreshRequest(r *http.Request) (string, error) {
 	return strings.TrimSpace(req.RefreshToken), nil
 }
 
+func secureSessionRequest(r *http.Request) bool {
+	host := r.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	return r.TLS != nil || !isLoopbackRequest(r) || !(strings.EqualFold(host, "localhost") || net.ParseIP(strings.Trim(host, "[]")).IsLoopback())
+}
+
 func setSessionCookies(w http.ResponseWriter, accessToken, refreshToken string, secure bool) {
 	accessTTL := sessionTTL()
 	if accessTTL <= 0 {
@@ -625,24 +643,30 @@ func setSessionCookies(w http.ResponseWriter, accessToken, refreshToken string, 
 	}
 	refreshTTL := defaultRefreshTTL
 
-	http.SetCookie(w, &http.Cookie{
+	access := &http.Cookie{
 		Name:     "sop_access_token",
 		Value:    accessToken,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   secure,
+		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   int(accessTTL.Seconds()),
-	})
-	http.SetCookie(w, &http.Cookie{
+	}
+	refresh := &http.Cookie{
 		Name:     "sop_refresh_token",
 		Value:    refreshToken,
 		Path:     "/",
 		HttpOnly: true,
-		Secure:   secure,
+		Secure:   true,
 		SameSite: http.SameSiteLaxMode,
 		MaxAge:   int(refreshTTL.Seconds()),
-	})
+	}
+	if !secure {
+		access.Secure = false
+		refresh.Secure = false
+	}
+	http.SetCookie(w, access)
+	http.SetCookie(w, refresh)
 }
 
 func handleRefresh(w http.ResponseWriter, r *http.Request) {
@@ -663,7 +687,7 @@ func handleRefresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	secure := r.TLS != nil
+	secure := secureSessionRequest(r)
 	setSessionCookies(w, accessToken, newRefreshToken, secure)
 
 	w.Header().Set("Content-Type", "application/json")
@@ -747,7 +771,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	secure := r.TLS != nil
+	secure := secureSessionRequest(r)
 	setSessionCookies(w, accessToken, refreshToken, secure)
 
 	w.Header().Set("Content-Type", "application/json")

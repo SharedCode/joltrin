@@ -4,7 +4,7 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"math/rand"
+
 	"strings"
 	"time"
 
@@ -207,17 +207,17 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 	countries := []string{"USA", "Canada", "UK", "Germany", "France", "Australia", "Japan"}
 
 	for i := 0; i < 50; i++ {
-		fn := firstNames[rand.Intn(len(firstNames))]
-		ln := lastNames[rand.Intn(len(lastNames))]
+		fn := firstNames[sop.RandomIntn(len(firstNames))]
+		ln := lastNames[sop.RandomIntn(len(lastNames))]
 		userID := uuid.New()
 
 		user := UserProfile{
 			FirstName: fn,
 			LastName:  ln,
 			Email:     fmt.Sprintf("%s.%s@example.com", fn, ln),
-			Country:   countries[rand.Intn(len(countries))],
-			Age:       18 + rand.Intn(60),
-			Gender:    []string{"Male", "Female"}[rand.Intn(2)],
+			Country:   countries[sop.RandomIntn(len(countries))],
+			Age:       18 + sop.RandomIntn(60),
+			Gender:    []string{"Male", "Female"}[sop.RandomIntn(2)],
 		}
 		users = append(users, struct {
 			ID      uuid.UUID
@@ -255,8 +255,8 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 				Name:        name,
 				Description: fmt.Sprintf("High quality %s", name),
 				Category:    cat,
-				Price:       float64(10 + rand.Intn(990)),
-				Stock:       rand.Intn(100),
+				Price:       float64(10 + sop.RandomIntn(990)),
+				Stock:       sop.RandomIntn(100),
 			}
 			products = append(products, struct {
 				ID   uuid.UUID
@@ -271,14 +271,14 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 
 	// 4. Generate Orders
 	for i := 0; i < 100; i++ {
-		user := users[rand.Intn(len(users))]
-		numItems := 1 + rand.Intn(5)
+		user := users[sop.RandomIntn(len(users))]
+		numItems := 1 + sop.RandomIntn(5)
 		items := make([]OrderItem, 0, numItems)
 		total := 0.0
 
 		for j := 0; j < numItems; j++ {
-			prod := products[rand.Intn(len(products))]
-			qty := 1 + rand.Intn(3)
+			prod := products[sop.RandomIntn(len(products))]
+			qty := 1 + sop.RandomIntn(3)
 			item := OrderItem{
 				ProductID: prod.ID.String(),
 				Quantity:  qty,
@@ -292,9 +292,9 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 
 		order := Order{
 			// UserID removed
-			OrderDate:   time.Now().Add(-time.Duration(rand.Intn(30*24)) * time.Hour), // Past 30 days
+			OrderDate:   time.Now().Add(-time.Duration(sop.RandomIntn(30*24)) * time.Hour), // Past 30 days
 			TotalAmount: total,
-			Status:      []string{"Pending", "Shipped", "Delivered", "Cancelled"}[rand.Intn(4)],
+			Status:      []string{"Pending", "Shipped", "Delivered", "Cancelled"}[sop.RandomIntn(4)],
 			Items:       items,
 		}
 

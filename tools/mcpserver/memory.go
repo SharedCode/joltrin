@@ -154,11 +154,11 @@ func (c *config) writeLessons(store *runbookstore.Store) {
 	c.writeMu.Lock()
 	defer c.writeMu.Unlock()
 	body := lessonsFile(lessonLines(store, c.log))
-	if err := os.MkdirAll(filepath.Dir(c.lessonsPath), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(c.lessonsPath), 0o700); err != nil {
 		return
 	}
 	tmp := c.lessonsPath + ".tmp"
-	if err := os.WriteFile(tmp, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(body), 0o600); err != nil {
 		return
 	}
 	_ = os.Rename(tmp, c.lessonsPath)

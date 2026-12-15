@@ -777,3 +777,63 @@ func TestSetUser_DuplicateUsername(t *testing.T) {
 		t.Fatal("SetUser() expected duplicate username error, got nil")
 	}
 }
+
+func TestSessionCookieTransport(t *testing.T) {
+	for _, tc := range []struct {
+		url, addr string
+		secure    bool
+	}{
+		{"http://localhost:8080", "127.0.0.1:1234", false},
+		{"https://localhost", "127.0.0.1:1234", true},
+		{"http://localhost", "192.0.2.2:1234", true},
+		{"http://service.example", "127.0.0.1:1234", true},
+	} {
+		r := httptest.NewRequest("GET", tc.url, nil)
+		r.RemoteAddr = tc.addr
+		w := httptest.NewRecorder()
+		setSessionCookies(w, "access", "refresh", secureSessionRequest(r))
+		cookies := w.Result().Cookies()
+		if len(cookies) != 2 {
+			t.Fatalf("got %d cookies", len(cookies))
+		}
+		for _, c := range cookies {
+			if c.Secure != tc.secure || !c.HttpOnly {
+				t.Errorf("%s from %s: %v", tc.url, tc.addr, c)
+			}
+		}
+	}
+}
+
+func TestUnconfiguredSigningKeyIsPrivateAndStable(t *testing.T) {
+	withCleanConfig(t)
+	t.Setenv("SOP_SESSION_SECRET", "")
+	key := tokenSigningSecret()
+	if len(key) < 32 || string(key) != string(tokenSigningSecret()) {
+		t.Fatal("expected a stable process key with at least 32 bytes")
+	}
+}
+
+func TestSecureSessionRequestHostForms(t *testing.T) {
+	cases := []struct {
+		host   string
+		remote string
+		secure bool
+	}{
+		{"localhost", "127.0.0.1:5000", false},
+		{"localhost:8080", "127.0.0.1:5000", false},
+		{"127.0.0.1", "127.0.0.1:5000", false},
+		{"[::1]", "[::1]:5000", false},
+		{"[::1]:8080", "[::1]:5000", false},
+		{"example.com", "127.0.0.1:5000", true},
+		{"example.com:8080", "127.0.0.1:5000", true},
+		{"localhost", "203.0.113.9:5000", true},
+	}
+	for _, c := range cases {
+		r := httptest.NewRequest("GET", "http://"+c.host+"/", nil)
+		r.Host = c.host
+		r.RemoteAddr = c.remote
+		if got := secureSessionRequest(r); got != c.secure {
+			t.Errorf("host %q remote %q: secure=%v, want %v", c.host, c.remote, got, c.secure)
+		}
+	}
+}

@@ -26,7 +26,7 @@ func main() {
 	fmt.Printf("Benchmarking Joltrin with %d items in %s\n", *count, *path)
 
 	// Ensure path exists
-	if err := os.MkdirAll(*path, 0755); err != nil {
+	if err := os.MkdirAll(*path, 0o700); err != nil {
 		fmt.Printf("Failed to create directory: %v\n", err)
 		os.Exit(1)
 	}

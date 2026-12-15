@@ -15,10 +15,13 @@
 package blocklog
 
 import (
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+
 	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
+
 	"sort"
 	"sync"
 	"time"
@@ -175,7 +178,7 @@ func Open(path string, opts ...Option) (*Log, error) {
 		// compacted keeps growing.
 		l.compactErr = l.rewrite(path)
 	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	f, err := pathsafety.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("blocklog: open %s: %w", path, err)
 	}
@@ -186,7 +189,7 @@ func Open(path string, opts ...Option) (*Log, error) {
 
 // load reads path into memory. It reports whether any line was dropped.
 func (l *Log) load(path string) (dropped bool, err error) {
-	f, err := os.Open(path)
+	f, err := pathsafety.Open(path)
 	if os.IsNotExist(err) {
 		return false, nil
 	}
@@ -227,10 +230,12 @@ func (l *Log) load(path string) (dropped bool, err error) {
 // rewrite replaces the file with the entries currently in memory.
 func (l *Log) rewrite(path string) error {
 	tmp := path + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	f, err := pathsafety.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return fmt.Errorf("blocklog: compact %s: %w", path, err)
 	}
+
+	defer os.Remove(tmp)
 	w := bufio.NewWriter(f)
 	enc := json.NewEncoder(w)
 	for _, e := range l.entries {
@@ -328,7 +333,7 @@ func (l *Log) reopenIfReplaced() error {
 	if err == nil && os.SameFile(held, cur) {
 		return nil
 	}
-	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	f, err := pathsafety.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
 		return fmt.Errorf("blocklog: reopen %s: %w", l.path, err)
 	}

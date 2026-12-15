@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // ErasureConfigEntry defines a single EC zone configuration.
@@ -97,7 +99,7 @@ func loadConfigInto(path string, cfg any) error {
 	if cfg == nil {
 		return fmt.Errorf("config target cannot be nil")
 	}
-	f, err := os.Open(path)
+	f, err := pathsafety.Open(path)
 	if err != nil {
 		return err
 	}
@@ -202,19 +204,32 @@ func SaveConfig(path string, cfg Config) error {
 	if path == "" {
 		path = ResolveConfigPath("")
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return fmt.Errorf("failed to create directory: %w", err)
 	}
-	f, err := os.Create(path)
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	return writeConfig(root, filepath.Base(path), cfg, os.O_TRUNC)
+}
+
+// CreateConfig never replaces an existing file during first-run setup.
+func CreateConfig(root *os.Root, name string, cfg Config) error {
+	return writeConfig(root, name, cfg, os.O_EXCL)
+}
+
+func writeConfig(root *os.Root, name string, cfg Config, mode int) error {
+	f, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|mode, 0o600)
 	if err != nil {
 		return fmt.Errorf("failed to create config file: %w", err)
 	}
-	defer f.Close()
-
 	encoder := json.NewEncoder(f)
 	encoder.SetIndent("", "    ")
 	if err := encoder.Encode(cfg); err != nil {
+		f.Close()
 		return fmt.Errorf("failed to write config file: %w", err)
 	}
-	return nil
+	return f.Close()
 }

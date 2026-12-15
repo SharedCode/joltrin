@@ -3,7 +3,9 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -74,4 +76,31 @@ func TestPathRelaxation(t *testing.T) {
 			t.Errorf("SaveConfig created new DB in root instead of reusing system_db subdir")
 		}
 	})
+}
+
+func TestValidatePathPreservesExistingFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, ".write_test")
+	if err := os.WriteFile(path, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest("GET", "/validate", nil)
+	q := req.URL.Query()
+	q.Set("path", dir)
+	req.URL.RawQuery = q.Encode()
+	handleValidatePath(httptest.NewRecorder(), req)
+	if b, err := os.ReadFile(path); err != nil || string(b) != "keep" {
+		t.Fatalf("file changed: %q %v", b, err)
+	}
+}
+
+func TestValidatePathRejectsRelativeAndDotDot(t *testing.T) {
+	for _, p := range []string{"relative/dir", "../escape", "/tmp/a/../../etc"} {
+		req := httptest.NewRequest("GET", "/api/config/validate-path?path="+url.QueryEscape(p), nil)
+		w := httptest.NewRecorder()
+		handleValidatePath(w, req)
+		if w.Code != http.StatusBadRequest {
+			t.Errorf("path %q: got status %d, want 400", p, w.Code)
+		}
+	}
 }
