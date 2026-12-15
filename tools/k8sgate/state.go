@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"time"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/tools/runbookstore"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
@@ -55,7 +57,7 @@ func (g *Gate) expiredLocked(traceID string) bool {
 func (g *Gate) openState() error {
 	var keep []stateRecord
 	dropped := false
-	raw, err := os.ReadFile(g.statePath)
+	raw, err := pathsafety.ReadFile(g.statePath)
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 	case err != nil:
@@ -103,7 +105,7 @@ func (g *Gate) openState() error {
 			return err
 		}
 	}
-	f, err := os.OpenFile(g.statePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	f, err := pathsafety.OpenFile(g.statePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
 	if err != nil {
 		return fmt.Errorf("k8sgate: %w", err)
 	}
@@ -114,11 +116,12 @@ func (g *Gate) openState() error {
 // rewriteState replaces the file with keep, through a temporary file so a crash
 // leaves either the old or the new content.
 func rewriteState(path string, keep []stateRecord) error {
-	tmp := path + ".tmp"
-	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+	f, err := os.CreateTemp(filepath.Dir(path), ".state-*")
 	if err != nil {
 		return fmt.Errorf("k8sgate: %w", err)
 	}
+	tmp := f.Name()
+	defer os.Remove(tmp)
 	w := bufio.NewWriter(f)
 	enc := json.NewEncoder(w)
 	for _, r := range keep {

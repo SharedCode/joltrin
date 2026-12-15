@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -133,10 +134,14 @@ func handleOIDCAuthorize(w http.ResponseWriter, r *http.Request) {
 
 	state := uuid.NewString()
 	nonce := uuid.NewString()
+	target, err := url.Parse(provider.AuthorizationURL(state, nonce))
+	if err != nil || target.Scheme != "https" || target.Hostname() == "" || target.User != nil || strings.Contains(target.Host, "\\") {
+		writeJSONError(w, http.StatusInternalServerError, "invalid provider authorization URL")
+		return
+	}
 	oidcStates.Store(state, providerID)
-
-	targetURL := provider.AuthorizationURL(state, nonce)
-	http.Redirect(w, r, targetURL, http.StatusFound)
+	w.Header().Set("Location", target.String())
+	w.WriteHeader(http.StatusFound)
 }
 
 func handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
@@ -190,7 +195,7 @@ func handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	secure := r.TLS != nil
+	secure := secureSessionRequest(r)
 	setSessionCookies(w, accessToken, refreshToken, secure)
 
 	// If browser HTML navigation, redirect to /app
@@ -261,7 +266,7 @@ func handleOIDCToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	secure := r.TLS != nil
+	secure := secureSessionRequest(r)
 	setSessionCookies(w, accessToken, refreshToken, secure)
 
 	w.Header().Set("Content-Type", "application/json")

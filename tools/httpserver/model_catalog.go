@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 type ModelCatalog struct {
@@ -43,7 +45,7 @@ func defaultLocalEmbedderOptions() []ModelCatalogOption {
 				continue
 			}
 			path := filepath.Join(dir, entry.Name())
-			data, err := os.ReadFile(path)
+			data, err := pathsafety.ReadFile(path)
 			if err != nil {
 				continue
 			}
@@ -187,7 +189,7 @@ func loadModelCatalog(configPath string) (bool, error) {
 	modelCatalog = defaultModelCatalog()
 
 	for _, path := range modelCatalogCandidatePaths(configPath) {
-		f, err := os.Open(path)
+		f, err := pathsafety.Open(path)
 		if err != nil {
 			if os.IsNotExist(err) {
 				continue

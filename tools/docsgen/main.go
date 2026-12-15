@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"html"
 	"html/template"
+	"io"
 	"os"
 	"path"
 	"path/filepath"
@@ -60,8 +61,22 @@ func main() {
 	}
 }
 
+func readDoc(docs *os.Root, name string) ([]byte, error) {
+	f, err := docs.Open(name)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return io.ReadAll(f)
+}
+
 func run(root, site string) error {
-	raw, err := os.ReadFile(filepath.Join(root, "docs", "nav.json"))
+	docs, err := os.OpenRoot(filepath.Join(root, "docs"))
+	if err != nil {
+		return err
+	}
+	defer docs.Close()
+	raw, err := readDoc(docs, "nav.json")
 	if err != nil {
 		return err
 	}
@@ -74,7 +89,7 @@ func run(root, site string) error {
 	var all []*page
 	for _, s := range nav {
 		for _, p := range s.Pages {
-			if p.Slug == "" || p.File == "" || bySlug[p.Slug] != nil {
+			if !filepath.IsLocal(p.Slug) || p.Slug == "." || filepath.Base(p.Slug) != p.Slug || p.File == "" || bySlug[p.Slug] != nil {
 				return fmt.Errorf("docs/nav.json: bad or duplicate page %+v", p)
 			}
 			p.Section = s.Section
@@ -94,9 +109,20 @@ func run(root, site string) error {
 	if err != nil {
 		return err
 	}
+	if err := os.MkdirAll(site, 0700); err != nil {
+		return err
+	}
+	out, err := os.OpenRoot(site)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+	if err := out.Mkdir("docs", 0700); err != nil && !os.IsExist(err) {
+		return err
+	}
 	// Render every page first: the sidebar shows every page's title.
 	for _, p := range all {
-		src, err := os.ReadFile(filepath.Join(root, "docs", p.File))
+		src, err := readDoc(docs, p.File)
 		if err != nil {
 			return fmt.Errorf("%s is listed in docs/nav.json: %w", p.File, err)
 		}
@@ -105,8 +131,8 @@ func run(root, site string) error {
 		}
 	}
 	for _, p := range all {
-		dir := filepath.Join(site, "docs", p.Slug)
-		if err := os.MkdirAll(dir, 0o755); err != nil {
+		dir := filepath.Join("docs", p.Slug)
+		if err := out.Mkdir(dir, 0o700); err != nil && !os.IsExist(err) {
 			return err
 		}
 		var buf bytes.Buffer
@@ -114,7 +140,15 @@ func run(root, site string) error {
 		if err := tpl.Execute(&buf, view{Page: p, Nav: nav, Repo: repoURL, URL: pageURL, LD: structuredData(p, pageURL)}); err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(dir, "index.html"), buf.Bytes(), 0o644); err != nil {
+		f, err := out.OpenFile(filepath.Join(dir, "index.html"), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0600)
+		if err != nil {
+			return err
+		}
+		if _, err := buf.WriteTo(f); err != nil {
+			f.Close()
+			return err
+		}
+		if err := f.Close(); err != nil {
 			return err
 		}
 		fmt.Println(siteURL + "/docs/" + p.Slug + "/")

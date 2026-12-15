@@ -6,10 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
+
 	"sort"
 	"strings"
 
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
@@ -67,7 +68,7 @@ type fileDoc struct {
 // LoadFile reads runbook definitions from the JSON file at path and registers
 // them in store. It returns the registered names, sorted. See Load.
 func LoadFile(store *Store, path string) ([]string, error) {
-	f, err := os.Open(path)
+	f, err := pathsafety.Open(path)
 	if err != nil {
 		return nil, err
 	}
