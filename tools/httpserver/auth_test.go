@@ -812,3 +812,28 @@ func TestUnconfiguredSigningKeyIsPrivateAndStable(t *testing.T) {
 		t.Fatal("expected a stable process key with at least 32 bytes")
 	}
 }
+
+func TestSecureSessionRequestHostForms(t *testing.T) {
+	cases := []struct {
+		host   string
+		remote string
+		secure bool
+	}{
+		{"localhost", "127.0.0.1:5000", false},
+		{"localhost:8080", "127.0.0.1:5000", false},
+		{"127.0.0.1", "127.0.0.1:5000", false},
+		{"[::1]", "[::1]:5000", false},
+		{"[::1]:8080", "[::1]:5000", false},
+		{"example.com", "127.0.0.1:5000", true},
+		{"example.com:8080", "127.0.0.1:5000", true},
+		{"localhost", "203.0.113.9:5000", true},
+	}
+	for _, c := range cases {
+		r := httptest.NewRequest("GET", "http://"+c.host+"/", nil)
+		r.Host = c.host
+		r.RemoteAddr = c.remote
+		if got := secureSessionRequest(r); got != c.secure {
+			t.Errorf("host %q remote %q: secure=%v, want %v", c.host, c.remote, got, c.secure)
+		}
+	}
+}
