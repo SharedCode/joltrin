@@ -20,7 +20,7 @@ jobs:
     env:
       JOLTRIN_BIN_DIR: ${{ github.workspace }}/.bin
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Require a pinned installer source
         run: |
           grep -Eq 'installer_commit=[0-9a-f]{40}' scripts/gate-action.sh
@@ -28,7 +28,7 @@ jobs:
           grep -Fq '$installer_commit/scripts/install.sh' scripts/gate-action.sh
           grep -Fq 'sha256sum -c -' scripts/gate-action.sh
           grep -Fq 'shasum -a 256 -c -' scripts/gate-action.sh
-      - uses: actions/setup-go@v7.1.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Build the binary the action will find
