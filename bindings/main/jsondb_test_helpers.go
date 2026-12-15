@@ -6,7 +6,6 @@ package main
 #include <stdlib.h>
 */
 import "C"
-import "unsafe"
 
 // Wrappers to allow testing C-exported functions from Go tests without cgo in test files
 
@@ -32,7 +31,7 @@ func GetContextErrorForTest(id int64) string {
 	// But wait, contextError implementation:
 	// return C.CString(ctx.Err().Error())
 	// So the caller owns it.
-	defer C.free(unsafe.Pointer(cStr))
+	defer freeString(cStr)
 	return C.GoString(cStr)
 }
 
@@ -41,179 +40,179 @@ func ContextErrorReturnsNilForTest(id int64) bool {
 	if cStr == nil {
 		return true
 	}
-	C.free(unsafe.Pointer(cStr))
+	freeString(cStr)
 	return false
 }
 
 func ManageTransactionForTest(ctxID int64, action int, payload string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 
 	res := manageTransaction(C.longlong(ctxID), C.int(action), cPayload)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func ManageDatabaseForTest(ctxID int64, action int, targetID string, payload string) string {
 	cTargetID := C.CString(targetID)
-	defer C.free(unsafe.Pointer(cTargetID))
+	defer freeString(cTargetID)
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 
 	res := manageDatabase(C.longlong(ctxID), C.int(action), cTargetID, cPayload)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func ManageBtreeForTest(ctxID int64, action int, payload string, payload2 string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res := manageBtree(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func NavigateBtreeForTest(ctxID int64, action int, payload string, payload2 string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res := navigateBtree(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func GetFromBtreeForTest(ctxID int64, action int, payload string, payload2 string) (string, string) {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res, errStr := getFromBtree(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 
 	r := ""
 	if res != nil {
 		r = C.GoString(res)
-		C.free(unsafe.Pointer(res))
+		freeString(res)
 	}
 	e := ""
 	if errStr != nil {
 		e = C.GoString(errStr)
-		C.free(unsafe.Pointer(errStr))
+		freeString(errStr)
 	}
 	return r, e
 }
 
 func GetBtreeItemCountForTest(payload string) (int64, string) {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 
 	count, errStr := getBtreeItemCount(cPayload)
 
 	e := ""
 	if errStr != nil {
 		e = C.GoString(errStr)
-		C.free(unsafe.Pointer(errStr))
+		freeString(errStr)
 	}
 	return int64(count), e
 }
 
 func GetStoreInfoForTest(payload string) (string, string) {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 
 	res, errStr := getStoreInfo(cPayload)
 
 	r := ""
 	if res != nil {
 		r = C.GoString(res)
-		C.free(unsafe.Pointer(res))
+		freeString(res)
 	}
 	e := ""
 	if errStr != nil {
 		e = C.GoString(errStr)
-		C.free(unsafe.Pointer(errStr))
+		freeString(errStr)
 	}
 	return r, e
 }
 
 func ManageSearchForTest(ctxID int64, action int, payload string, payload2 string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res := manageSearch(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func ManageVectorDBForTest(ctxID int64, action int, payload string, payload2 string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res := manageVectorDB(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func ManageModelStoreForTest(ctxID int64, action int, payload string, payload2 string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	res := manageModelStore(C.longlong(ctxID), C.int(action), cPayload, cPayload2)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func ManageLoggingForTest(level int, logPath string) string {
 	cLogPath := C.CString(logPath)
-	defer C.free(unsafe.Pointer(cLogPath))
+	defer freeString(cLogPath)
 	res := manageLogging(C.int(level), cLogPath)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func OpenRedisConnectionForTest(uri string) string {
 	cUri := C.CString(uri)
-	defer C.free(unsafe.Pointer(cUri))
+	defer freeString(cUri)
 	res := openRedisConnection(cUri)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
@@ -222,18 +221,18 @@ func CloseRedisConnectionForTest() string {
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func OpenCassandraConnectionForTest(payload string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	res := openCassandraConnection(cPayload)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
@@ -242,46 +241,46 @@ func CloseCassandraConnectionForTest() string {
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func IsUniqueBtreeForTest(payload string) string {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	res := isUniqueBtree(cPayload)
 	if res == nil {
 		return ""
 	}
-	defer C.free(unsafe.Pointer(res))
+	defer freeString(res)
 	return C.GoString(res)
 }
 
 func GetValuesForTest(ctxID int64, payload, payload2 string) (string, string) {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 	res, errStr := getValues(getContext(C.longlong(ctxID)), cPayload, cPayload2)
 
 	r := ""
 	if res != nil {
 		r = C.GoString(res)
-		C.free(unsafe.Pointer(res))
+		freeString(res)
 	}
 	e := ""
 	if errStr != nil {
 		e = C.GoString(errStr)
-		C.free(unsafe.Pointer(errStr))
+		freeString(errStr)
 	}
 	return r, e
 }
 
 func GetFromBtreeOutForTest(ctxID int64, action int, payload string, payload2 string) (string, string) {
 	cPayload := C.CString(payload)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 	cPayload2 := C.CString(payload2)
-	defer C.free(unsafe.Pointer(cPayload2))
+	defer freeString(cPayload2)
 
 	var cOut *C.char
 	var cErr *C.char
@@ -291,19 +290,19 @@ func GetFromBtreeOutForTest(ctxID int64, action int, payload string, payload2 st
 	r := ""
 	if cOut != nil {
 		r = C.GoString(cOut)
-		C.free(unsafe.Pointer(cOut))
+		freeString(cOut)
 	}
 	e := ""
 	if cErr != nil {
 		e = C.GoString(cErr)
-		C.free(unsafe.Pointer(cErr))
+		freeString(cErr)
 	}
 	return r, e
 }
 
 func GetBtreeItemCountOutForTest(btreeID string) (int64, string) {
 	cPayload := C.CString(btreeID)
-	defer C.free(unsafe.Pointer(cPayload))
+	defer freeString(cPayload)
 
 	var cCount C.longlong
 	var cErr *C.char
@@ -313,7 +312,7 @@ func GetBtreeItemCountOutForTest(btreeID string) (int64, string) {
 	e := ""
 	if cErr != nil {
 		e = C.GoString(cErr)
-		C.free(unsafe.Pointer(cErr))
+		freeString(cErr)
 	}
 	return int64(cCount), e
 }
@@ -332,11 +331,11 @@ func ManageTransactionRawForTest(ctxID int64, action int, payload string) string
 	var cPayload *C.char
 	if payload != "" {
 		cPayload = C.CString(payload)
-		defer C.free(unsafe.Pointer(cPayload))
+		defer freeString(cPayload)
 	}
 	res := manageTransaction(C.longlong(ctxID), C.int(action), cPayload)
 	if res != nil {
-		defer C.free(unsafe.Pointer(res))
+		defer freeString(res)
 		return C.GoString(res)
 	}
 	return ""

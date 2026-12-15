@@ -121,7 +121,7 @@ func parseMarkdownToTree(filePath string, defaultTitle string) *Section {
 
 	fmt.Printf("Crawling: %s\n", absPath)
 
-	source, err := os.ReadFile(absPath)
+	source, err := readLocalFile(absPath)
 	if err != nil {
 		return nil
 	}
@@ -357,11 +357,18 @@ func normalizeSourceURL(source string) string {
 		return strings.TrimSuffix(baseURL, "/")
 	}
 
-	resolved, err := url.JoinPath(baseURL, cleaned)
-	if err != nil {
-		return strings.TrimSuffix(baseURL, "/") + "/" + cleaned
+	parts := strings.Split(cleaned, "/")
+	for i, part := range parts {
+		if part == ".." || strings.Contains(part, "\\") {
+			return ""
+		}
+		parts[i] = url.PathEscape(part)
 	}
-	return resolved
+	base, err := url.Parse(baseURL)
+	if err != nil {
+		return ""
+	}
+	return base.JoinPath(parts...).String()
 }
 
 func normalizeSourceURLs(sources []string) []string {
@@ -874,7 +881,7 @@ func main() {
 	}
 
 	var systemPrompt string
-	personaBytes, err := os.ReadFile(filepath.Join(repoRoot, "ai", "OMNI_PERSONA.md"))
+	personaBytes, err := readLocalFile(filepath.Join(repoRoot, "ai", "OMNI_PERSONA.md"))
 	if err == nil {
 		systemPrompt = string(personaBytes)
 	}
@@ -888,7 +895,19 @@ func main() {
 
 	outData, _ := json.MarshalIndent(outObj, "", "  ")
 	outputPath := filepath.Join(repoRoot, "ai", "sop_base_knowledge.json")
-	os.WriteFile(outputPath, outData, 0644)
+	if err := os.WriteFile(outputPath, outData, 0600); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
 
 	fmt.Printf("Success! Compiled %d knowledge items and %d categories into %s\n", len(exportItems), len(categories), outputPath)
+}
+
+func readLocalFile(path string) ([]byte, error) {
+	root, err := os.OpenRoot(filepath.Dir(path))
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return root.ReadFile(filepath.Base(path))
 }

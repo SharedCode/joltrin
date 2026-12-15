@@ -180,3 +180,10 @@ def test_values_that_look_like_flags_never_reach_the_binary():
 def test_gate_refuses_runbooks_or_workflow_that_read_as_flags(runbooks, workflow):
     with pytest.raises(GateError):
         Gate(runbooks, workflow, runner=lambda args: Result("", "", 0))
+
+
+def test_environment_cannot_select_an_unrelated_executable(monkeypatch):
+    monkeypatch.setenv("JOLTRIN_BIN", "/bin/echo")
+    with pytest.raises(GateError) as rejected:
+        Gate("/r.json", "w").check("s", "plan")
+    assert "absolute path to sop-mcp-server" in str(rejected.value)

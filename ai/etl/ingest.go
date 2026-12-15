@@ -190,7 +190,7 @@ func IngestAgent(ctx context.Context, configPath, dataFile, targetAgentID string
 
 	if dataFile != "" {
 		fmt.Printf("Streaming data from %s...\n", dataFile)
-		f, err := os.Open(dataFile)
+		f, err := os.OpenInRoot(filepath.Dir(dataFile), filepath.Base(dataFile))
 		if err != nil {
 			return fmt.Errorf("failed to open data file: %w", err)
 		}

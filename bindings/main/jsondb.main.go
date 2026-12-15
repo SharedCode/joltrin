@@ -2,7 +2,8 @@ package main
 
 /*
 #include <stdio.h> // C.longlong
-#include <stdlib.h> // For free
+#include <stdlib.h>
+static inline void freeCString(char *s) { free(s); }
 */
 import "C"
 import (
@@ -12,7 +13,6 @@ import (
 	"os"
 	"sync"
 	"time"
-	"unsafe"
 
 	log "log/slog"
 
@@ -802,7 +802,7 @@ func (bo *BtreeOptions) extract(si *sop.StoreInfo) {
 //export freeString
 func freeString(cString *C.char) {
 	if cString != nil {
-		C.free(unsafe.Pointer(cString))
+		C.freeCString(cString)
 	}
 }
 

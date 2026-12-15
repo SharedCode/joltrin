@@ -2,11 +2,12 @@ package vector
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	log "log/slog"
 	"math"
-	"math/rand"
+	"math/big"
 	"time"
 
 	"github.com/sharedcode/joltrin/ai"
@@ -498,7 +499,7 @@ func (di *domainIndex[T]) phase2(ctx context.Context, currentVersion int64, suff
 
 		const maxSamples = 50000
 		var samples []ai.Item[T]
-		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+		limit := big.NewInt(int64(count))
 		sampleCount := maxSamples
 		if count < maxSamples {
 			sampleCount = count
@@ -510,7 +511,11 @@ func (di *domainIndex[T]) phase2(ctx context.Context, currentVersion int64, suff
 			}
 		} else {
 			for len(indices) < sampleCount {
-				idx := rng.Intn(count)
+				n, err := rand.Int(rand.Reader, limit)
+				if err != nil {
+					return nil, err
+				}
+				idx := int(n.Int64())
 				indices[idx] = struct{}{}
 			}
 		}

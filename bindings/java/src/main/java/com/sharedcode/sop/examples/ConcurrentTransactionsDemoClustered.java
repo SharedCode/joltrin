@@ -5,7 +5,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.security.SecureRandom;
 
 public class ConcurrentTransactionsDemoClustered {
 
@@ -57,7 +57,7 @@ public class ConcurrentTransactionsDemoClustered {
             int threadCount = 20;
             int itemsPerThread = 200;
             List<Thread> threads = new ArrayList<>();
-            Random rnd = new Random();
+            SecureRandom rnd = new SecureRandom();
 
             for (int i = 0; i < threadCount; i++) {
                 final int threadId = i;
@@ -89,7 +89,7 @@ public class ConcurrentTransactionsDemoClustered {
                             }
                         } catch (Exception ex) {
                             retryCount++;
-                            int delay = new Random().nextInt(400) + 100 * retryCount;
+                            int delay = rnd.nextInt(400) + 100 * retryCount;
                             System.out.println("Thread " + threadId + " conflict detected (Retry " + retryCount + "): " + ex.getMessage());
                             try {
                                 Thread.sleep(delay);

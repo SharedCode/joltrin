@@ -6,6 +6,8 @@ import asyncio
 import json
 import os
 import re
+import shutil
+import stat
 import subprocess
 from dataclasses import dataclass
 from typing import Callable, Optional, Sequence
@@ -76,12 +78,37 @@ def parse_decision(text: str) -> Decision:
     raise GateError(f"unknown decision {kind!r}")
 
 
+def _gate_executable() -> str:
+    configured = os.environ.get(BIN_ENV)
+    if configured:
+        if not os.path.isabs(configured) or os.path.basename(configured) not in (
+            "sop-mcp-server", "sop-mcp-server.exe"
+        ):
+            raise GateError(f"{BIN_ENV} must be an absolute path to sop-mcp-server")
+        path = configured
+    else:
+        path = shutil.which("sop-mcp-server")
+        if not path:
+            raise GateError(f"Install sop-mcp-server or set {BIN_ENV} to its path")
+    resolved = os.path.realpath(path)
+    try:
+        info = os.stat(resolved)
+    except OSError as exc:
+        raise GateError(f"Check {BIN_ENV}: {exc}") from exc
+    if not stat.S_ISREG(info.st_mode) or not os.access(resolved, os.X_OK):
+        raise GateError(f"{BIN_ENV} must point to an executable file")
+    if os.name == "posix" and (
+        info.st_uid not in (0, os.geteuid()) or info.st_mode & (stat.S_IWGRP | stat.S_IWOTH)
+    ):
+        raise GateError(f"Check ownership and write permissions on {resolved}")
+    return resolved
+
+
 def _process_runner(binary: Optional[str]) -> Runner:
     def run(args: Sequence[str]) -> Result:
-        exe = binary or os.environ.get(BIN_ENV) or "sop-mcp-server"
+        exe = binary or _gate_executable()
         try:
-            # The binary path is chosen by the integrator through an argument or JOLTRIN_BIN, not by end users. Arguments are a list, never a shell string.
-            done = subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
+            done = subprocess.run(
                 [exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace", check=False
             )
         except OSError as exc:

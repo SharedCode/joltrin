@@ -5,12 +5,14 @@ package prreview
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
-	"math/rand"
+	"math/big"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -425,7 +427,11 @@ func ReviewDiff(ctx context.Context, apiKey, model, prompt string) (string, erro
 		if retryAfter, ok := retryAfterDelay(headers, time.Now()); ok {
 			delay = retryAfter
 		}
-		jitter := time.Duration(rand.Int63n(int64(delay/2) + 1))
+		n, err := rand.Int(rand.Reader, big.NewInt(int64(delay/2)+1))
+		if err != nil {
+			return "", err
+		}
+		jitter := time.Duration(n.Int64())
 		timer := time.NewTimer(delay + jitter)
 		select {
 		case <-ctx.Done():
@@ -555,7 +561,7 @@ func PostComment(ctx context.Context, token, owner, repo string, prNumber int, b
 // OpenEventFile opens the file at GITHUB_EVENT_PATH (path), returning it for
 // ParseEvent to read. Callers are responsible for closing it.
 func OpenEventFile(path string) (*os.File, error) {
-	f, err := os.Open(path)
+	f, err := os.OpenInRoot(filepath.Dir(path), filepath.Base(path))
 	if err != nil {
 		return nil, fmt.Errorf("failed to open event payload %q: %w", path, err)
 	}
