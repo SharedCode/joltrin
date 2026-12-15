@@ -161,6 +161,7 @@
     @media print{.jx-aurora,.jx-type,.jx-gate,.jx-waves,.jx-marq,.jx-heat{display:none}}
   </style>
   <script>if(location.protocol==="https:"){var s=document.createElement("script");s.type="speculationrules";s.textContent='{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}';document.head.appendChild(s)}</script>
+  <link rel="stylesheet" href="/assets/reading.css">
 </head>
 <body class="bg-dark-950 text-slate-300 font-sans antialiased">
   <a href="#about" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
@@ -184,7 +185,7 @@
     <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div><svg class="jx-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs><linearGradient id="jx-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".30"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient><linearGradient id="jx-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06B6D4" stop-opacity=".24"/><stop offset="1" stop-color="#06B6D4" stop-opacity="0"/></linearGradient></defs></svg><div class="jx-waves" aria-hidden="true"><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg1)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg2)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg></div>
       <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1><p class="jx-type" aria-hidden="true"><span id="jx-t">DevOps and platform engineer</span></p>
-      <p class="mt-6 text-lg leading-relaxed text-slate-300">Joltrin has two founders. Gerardo Recinto wrote the first commit in 2015 and is the main author of the code. Gerard Louis Recinto is a DevOps and platform engineer who built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline.</p>
+      <p class="mt-6 text-lg leading-relaxed text-slate-300">Gerardo Recinto started the storage engine in 2015. Gerard Louis Recinto built the MCP and A2A servers, the Kubernetes admission gate and the release pipeline.</p>
       <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm"><a class="text-brand-400 underline hover:text-white py-1" href="#gerardo-recinto">Gerardo Recinto</a><a class="text-brand-400 underline hover:text-white py-1" href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
       <nav aria-label="Gerard Louis Recinto quick links" class="mt-8 flex flex-wrap items-center gap-3 text-sm no-print">
         <a class="btn inline-flex items-center px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition" href="#experience">Experience</a>
@@ -204,7 +205,7 @@
         </div>
       </div>
       <p class="mt-8 text-xl sm:text-2xl leading-relaxed text-slate-200">
-        I have spent my career building the automation that engineering teams depend on. Joltrin brings the same habits to AI agents: check the step before it runs, and say what to do first.
+        I build the pipelines teams use to ship software. When a deployment stops, I want to know what failed and what to do next. I built that feedback into Joltrin’s agent tools.
       </p>
     </section>
 
@@ -320,6 +321,8 @@
       <h3 id="work-h" class="text-xl font-bold text-white mb-2">Selected work</h3>
       <p class="text-sm text-slate-400 mb-4">Public repositories with CI. Each README covers what it does and how to run it.</p>
       <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <li class="folio-card"><a href="https://gerardrecinto.github.io/pbm-platform-lab/#try"><span class="folio-t">Trace a pharmacy claim</span><span class="folio-d">Move a refill forward one day. See which rule changes the answer and what the member pays.</span><span class="folio-m">Synthetic claims · Python · Argo CD</span></a></li>
+        <li class="folio-card"><a href="https://github.com/DSACMS/MedicareClaimsPricerSource/pulls?q=is%3Apr+author%3Agerardrecinto+is%3Amerged"><span class="folio-t">Medicare pricers</span><span class="folio-d">I fixed the directory links and removed macOS metadata from two pricer folders.</span><span class="folio-m">DSACMS · Two merged PRs</span></a></li>
         <li class="folio-card"><a href="https://gerardrecinto.github.io/saas-governance-kit/" rel="noopener noreferrer"><span class="folio-t">SaaS governance kit</span><span class="folio-d">SCIM 2.0 server, SAML and OIDC validators, Slack and GitHub audit clients, SOC 2 evidence report. Tested against a local test IdP and fixtures.</span><span class="folio-m">Python, Terraform, GitHub Actions</span></a></li>
         <li class="folio-card"><a href="https://gerardrecinto.github.io/airgap-platform-kit/" rel="noopener noreferrer"><span class="folio-t">Air-gap platform kit</span><span class="folio-d">Puppet and Hiera baseline aligned to a STIG subset, hardened Helm chart, Ansible, and a checksum-verified image bundle flow.</span><span class="folio-m">Puppet, Helm, Ansible, RKE2</span></a></li>
         <li class="folio-card"><a href="https://gerardrecinto.github.io/ai-delivery-observability-kit/" rel="noopener noreferrer"><span class="folio-t">AI delivery and observability kit</span><span class="folio-d">Multi-tenant OpenTelemetry config, per-tenant cost and quota code, and a canary promote or rollback gate. Runs against a mock server.</span><span class="folio-m">OpenTelemetry, Prometheus, Argo Rollouts</span></a></li>

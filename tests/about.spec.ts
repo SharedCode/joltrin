@@ -54,7 +54,9 @@ test.describe('About the founders', () => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#experience')).toContainText('Senior Engineer, DevOps and Platform Engineering, Qualcomm');
     const cards = page.locator('#work .folio-card a');
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(8);
+    await expect(cards.filter({ hasText: 'Trace a pharmacy claim' })).toHaveAttribute('href', 'https://gerardrecinto.github.io/pbm-platform-lab/#try');
+    await expect(cards.filter({ hasText: 'Medicare pricers' })).toHaveAttribute('href', /DSACMS\/MedicareClaimsPricerSource\/pulls/);
     for (const href of await cards.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href))) {
       expect(href).toMatch(/^https:\/\/(github\.com|gerardrecinto\.github\.io)\//);
     }

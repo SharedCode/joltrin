@@ -1,0 +1,41 @@
+/* Keep anchor targets below sticky navigation. */
+:where(main,article,section,h2,h3,[id]:target) { scroll-margin-top: 5.5rem; }
+:is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #071522;
+}
+h1,h2,h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+p a, li a { text-underline-offset: .22em; }
+:is(h2,h3,section):target { border-inline-start: 3px solid #34d399; padding-inline-start: .85rem; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    html::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      z-index: 9999;
+      pointer-events: none;
+      background: linear-gradient(90deg,#34d399,#67e8f9,#60a5fa);
+      transform-origin: left;
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+  nav a:hover,nav a:focus-visible { text-decoration: underline; text-underline-offset: .35em; }
+  .folio-card:focus-within { border-color: #34d399; }
+  #work .folio-card:hover { transform: translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root { scroll-behavior: auto !important; }
+  html::after, .folio-card, nav a { transition: none !important; }
+}
+@media (max-width: 480px) {
+  main :is(li,code,h2,h3) { overflow-wrap: anywhere; }
+  #root main :is(.flex,.grid) > * { min-width: 0; }
+  #root main .flex { flex-wrap: wrap; }
+  #root main { overflow-wrap: anywhere; }
+}
