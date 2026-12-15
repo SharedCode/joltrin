@@ -94,7 +94,7 @@ func RemoveAll(path string) error {
 // on purpose by mode.Perm(). Closing the Root does not close the returned
 // file, which has its own descriptor.
 func OpenFile(path string, flags int, mode os.FileMode) (*os.File, error) {
-	dir, name := filepath.Split(path)
+	dir, name := filepath.Split(filepath.FromSlash(path))
 	if dir == "" {
 		dir = "."
 	}

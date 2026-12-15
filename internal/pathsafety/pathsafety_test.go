@@ -110,7 +110,7 @@ func TestOpenFileRelativeSubdirAndSpecialBits(t *testing.T) {
 	if err := os.Mkdir("sub", 0o700); err != nil {
 		t.Fatal(err)
 	}
-	f, err := OpenFile(filepath.Join("sub", "file.txt"), os.O_WRONLY|os.O_CREATE, os.ModePerm|os.ModeSetuid|os.ModeSticky)
+	f, err := OpenFile("sub/file.txt", os.O_WRONLY|os.O_CREATE, os.ModePerm|os.ModeSetuid|os.ModeSticky)
 	if err != nil {
 		t.Fatal(err)
 	}
