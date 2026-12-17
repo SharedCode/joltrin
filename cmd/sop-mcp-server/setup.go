@@ -316,7 +316,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
 		return 1
 	case registered == 0:
-		fmt.Fprintln(out, "\nNo agent CLI found. Run without --apply to see the commands, or use --vscode or --cursor in a project folder.")
+		fmt.Fprintln(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor).\nSee the barrier now: sop-mcp-server demo\nConnect an agent later: install one, then run sop-mcp-server setup --apply\nVS Code or Cursor: run setup --vscode or setup --cursor inside a project folder.")
 		return 1
 	}
 	// The guards below are on by default. testguard sits in the places an agent
