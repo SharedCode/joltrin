@@ -98,3 +98,11 @@ Until then the status is informational only. Auto-merge, including the Dependabo
 ## Questions?
 
 Don't be shy to ask questions in the [Discussions](https://github.com/SharedCode/joltrin/discussions) tab. We are happy to help!
+
+## Sign-off and signed commits
+
+Every PR commit needs a DCO sign-off and a Verified signature. The "DCO sign-off and verified signatures" check fails the PR otherwise.
+
+    git commit -s -S -m "your message"
+
+Fix an existing branch with `git rebase --signoff -S origin/master` then force-push your own branch. Merge commits and bot commits skip the sign-off line but must still be Verified.

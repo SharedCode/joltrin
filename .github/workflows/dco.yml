@@ -1,0 +1,60 @@
+name: DCO and signed commits
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO sign-off and verified signatures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/pulls/$PR/commits" > commits.json
+          jq -s 'add' commits.json > all.json
+          fail=0
+          for i in $(jq 'range(0; length)' all.json); do
+            sha=$(jq -r ".[$i].sha" all.json)
+            short=${sha:0:7}
+            author=$(jq -r ".[$i].author.login // \"\"" all.json)
+            parents=$(jq ".[$i].parents | length" all.json)
+            verified=$(jq -r ".[$i].commit.verification.verified" all.json)
+            reason=$(jq -r ".[$i].commit.verification.reason" all.json)
+            msg=$(jq -r ".[$i].commit.message" all.json)
+
+            if [ "$verified" != "true" ]; then
+              echo "::error::$short is not a Verified signed commit ($reason)"
+              fail=1
+            fi
+
+            # Bots and merge commits carry no DCO sign-off.
+            if [ "$parents" -gt 1 ] || [[ "$author" == *"[bot]" ]]; then
+              continue
+            fi
+
+            if ! printf '%s\n' "$msg" | grep -Eiq "^Signed-off-by: .+ <.+@.+>$"; then
+              echo "::error::$short is missing a Signed-off-by line. Use git commit -s"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "See CONTRIBUTING.md: sign off with git commit -s and sign with git commit -S."
+            exit 1
+          fi
+          echo "All commits are signed off and verified."
