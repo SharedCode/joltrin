@@ -26,8 +26,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$REPO/pulls/$PR/commits" > commits.json
-          jq -s 'add' commits.json > all.json
+          gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[]' | jq -s '.' > all.json
           fail=0
           for i in $(jq 'range(0; length)' all.json); do
             sha=$(jq -r ".[$i].sha" all.json)
