@@ -23,8 +23,6 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
-
     const render = () => {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
@@ -118,13 +116,16 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
         ctx.shadowBlur = 0;
       });
 
-      animationFrameId = requestAnimationFrame(render);
     };
 
+    // The drawing depends only on nodes and particles, so draw when they change
+    // and when the canvas is resized, not on every frame.
     render();
+    const observer = new ResizeObserver(render);
+    observer.observe(canvas);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
     };
   }, [nodes, particles]);
 
