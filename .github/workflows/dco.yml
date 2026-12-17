@@ -26,6 +26,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::PR number is not numeric"; exit 1; }
           gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[]' | jq -s '.' > all.json
           errors=$(jq -r '
             .[] | .sha[0:7] as $s
