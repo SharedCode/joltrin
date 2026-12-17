@@ -1,0 +1,49 @@
+name: DCO and signed commits
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dco-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  dco:
+    name: DCO sign-off and verified signatures
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check every commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::PR number is not numeric"; exit 1; }
+          gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[]' | jq -s '.' > all.json
+          errors=$(jq -r '
+            .[] | .sha[0:7] as $s
+            | ((.parents | length) > 1 or ((.author.login // "") | endswith("[bot]"))) as $skip
+            | (.commit.message | test("(^|\n)Signed-off-by: [^\n]+ <[^\n]+@[^\n]+>[ \t\r]*(\n|$)"; "i")) as $signed
+            | if .commit.verification.verified != true
+              then "::error::\($s) is not a Verified signed commit (\(.commit.verification.reason))" else empty end,
+              if ($skip | not) and ($signed | not)
+              then "::error::\($s) is missing a Signed-off-by line. Use git commit -s" else empty end
+          ' all.json)
+          fail=0
+          if [ -n "$errors" ]; then
+            printf '%s\n' "$errors"
+            fail=1
+          fi
+          if [ "$fail" -ne 0 ]; then
+            echo "See CONTRIBUTING.md: sign off with git commit -s and sign with git commit -S."
+            exit 1
+          fi
+          echo "All commits are signed off and verified."
