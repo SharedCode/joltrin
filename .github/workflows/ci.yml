@@ -5,6 +5,11 @@ on:
     branches: [ master, main ]
   pull_request:
   workflow_dispatch:
+  # Merges made by the Dependabot auto-merge workflow use GITHUB_TOKEN, which
+  # does not trigger push runs. Without this, the badge keeps showing the last
+  # push run on master, even when that run was a macOS runner timeout.
+  schedule:
+    - cron: '17 9 * * *'
 
 permissions:
   contents: read
