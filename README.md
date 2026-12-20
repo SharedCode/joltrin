@@ -6,7 +6,7 @@
 
 # Joltrin
 
-**Independent, deterministic verification for AI agent actions.**
+<img src="docs/assets/hero-tagline.svg" alt="Independent, deterministic verification for AI agent actions." width="800" />
 
 <a href="https://joltrinhq.com/agents/"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1500&color=34D399&center=true&vCenter=true&width=760&height=44&lines=Blocks+a+risky+agent+step+until+the+safe+steps+are+recorded;MCP+server%2C+A2A+bridge+and+Kubernetes+admission+gate;Open+source+Go%2C+MIT+licensed;Try+the+barrier+in+your+browser%2C+no+install" alt="Typing animation: blocks a risky agent step until the safe steps are recorded" /></a>
 
