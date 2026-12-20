@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="90" viewBox="0 0 800 90" role="img" aria-labelledby="t">
+<title id="t">Independent, deterministic verification for AI agent actions</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="1" stop-color="#0e3a4a"/></linearGradient>
+<linearGradient id="r0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><linearGradient id="r1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><linearGradient id="r2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient><linearGradient id="r3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><linearGradient id="r4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+<clipPath id="frame"><rect width="800" height="90" rx="12"/></clipPath>
+<clipPath id="win"><rect x="0" y="24" width="800" height="56"/></clipPath>
+</defs>
+<style>
+.rl{font:600 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;opacity:0;animation:roleSlide 18s cubic-bezier(.2,.8,.2,1) infinite both}
+.still{display:none;font:600 24px -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#7dd3fc}
+@keyframes roleSlide{0%{opacity:0;transform:translateY(30px)}3.5%{opacity:1;transform:translateY(0)}17%{opacity:1;transform:translateY(0)}20.5%{opacity:0;transform:translateY(-30px)}100%{opacity:0;transform:translateY(-30px)}}
+@media (prefers-reduced-motion: reduce){.anim{display:none}.still{display:inline}*{animation:none!important}}
+</style>
+<g clip-path="url(#frame)"><rect width="800" height="90" fill="url(#bg)"/>
+<g class="anim" clip-path="url(#win)"><text x="400" y="62" text-anchor="middle" class="rl" style="fill:url(#r0);animation-delay:0.0s">Independent, deterministic verification for AI agent actions</text><text x="400" y="62" text-anchor="middle" class="rl" style="fill:url(#r1);animation-delay:3.6s">Blocks drop_prod_db until the backup steps are recorded</text><text x="400" y="62" text-anchor="middle" class="rl" style="fill:url(#r2);animation-delay:7.2s">The agent proposes. A separate verifier decides.</text><text x="400" y="62" text-anchor="middle" class="rl" style="fill:url(#r3);animation-delay:10.8s">The check and the commit are one call</text><text x="400" y="62" text-anchor="middle" class="rl" style="fill:url(#r4);animation-delay:14.4s">Open-source Go library and MCP server</text></g>
+<text class="still" x="400" y="62" text-anchor="middle">Independent, deterministic verification for AI agent actions</text>
+</g></svg>
