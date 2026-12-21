@@ -228,8 +228,12 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if err := json.NewDecoder(io.LimitReader(in, 1<<20)).Decode(&hi); err != nil {
 		return 0 // not a hook payload, nothing to judge
 	}
-	if hi.HookEventName == "Stop" && client == "claude" {
-		return hookStop(hi, errw)
+	if isFinishEvent(client, hi.HookEventName) {
+		code := hookStop(hi, errw)
+		if code == 0 && client == "codex" {
+			fmt.Fprintln(out, "{}") // Codex wants JSON on stdout when a Stop hook exits 0
+		}
+		return code
 	}
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
@@ -315,6 +319,19 @@ func hookWarn(out io.Writer, msg string) int {
 		},
 	})
 	return 0
+}
+
+// isFinishEvent is the event each client fires when the agent says it is done:
+// Stop for Claude Code and Codex, AfterAgent for Gemini CLI. Antigravity has
+// no such event, so it is covered by the git hook and CI instead.
+func isFinishEvent(client, event string) bool {
+	switch client {
+	case "claude", "codex":
+		return event == "Stop"
+	case "gemini":
+		return event == "AfterAgent"
+	}
+	return false
 }
 
 // hookStop runs testguard when the agent finishes. A blocked finding goes back

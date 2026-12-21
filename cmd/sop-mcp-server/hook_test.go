@@ -234,3 +234,102 @@ func TestHookStopIgnoresARelativeOrMissingFolder(t *testing.T) {
 		}
 	}
 }
+
+func TestHookFinishGuardWorksForCodexAndGemini(t *testing.T) {
+	dir := t.TempDir()
+	git := func(args ...string) {
+		t.Helper()
+		c := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@t"}, args...)...)
+		if b, err := c.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v %s", args, err, b)
+		}
+	}
+	git("init", "-q")
+	os.WriteFile(filepath.Join(dir, "a_test.go"), []byte("package a\n\nfunc TestA(t *testing.T) {}\n"), 0o644)
+	git("add", "-A")
+	git("commit", "-qm", "base")
+	cases := []struct{ client, event, otherEvent string }{
+		{"codex", "Stop", "PreToolUse"},
+		{"gemini", "AfterAgent", "Stop"},
+	}
+	for _, c := range cases {
+		payload := func(event string) string {
+			b, _ := json.Marshal(map[string]any{"hook_event_name": event, "cwd": dir})
+			return string(b)
+		}
+		var out, errw bytes.Buffer
+		if code := runHook([]string{"--client", c.client}, strings.NewReader(payload(c.event)), &out, &errw); code != 0 {
+			t.Fatalf("%s clean tree must pass, got %d %s", c.client, code, errw.String())
+		}
+		if c.client == "codex" && strings.TrimSpace(out.String()) != "{}" {
+			t.Errorf("codex Stop must print JSON on exit 0, got %q", out.String())
+		}
+		os.Remove(filepath.Join(dir, "a_test.go"))
+		errw.Reset()
+		if code := runHook([]string{"--client", c.client}, strings.NewReader(payload(c.event)), &out, &errw); code != 2 || !strings.Contains(errw.String(), "a_test.go") {
+			t.Fatalf("%s deleted test must block, got %d %s", c.client, code, errw.String())
+		}
+		errw.Reset()
+		if code := runHook([]string{"--client", c.client}, strings.NewReader(payload(c.otherEvent)), &out, &errw); code != 0 {
+			t.Errorf("%s: event %s is not a finish event and must not run testguard, got %d", c.client, c.otherEvent, code)
+		}
+		git("checkout", "--", "a_test.go")
+	}
+}
+
+func TestFinishGuardInstallKeepsOtherHooksAndOmitsMatcherForCodex(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("CODEX_HOME", filepath.Join(home, ".codex"))
+	os.MkdirAll(filepath.Join(home, ".codex"), 0o755)
+	os.WriteFile(filepath.Join(home, ".codex", "hooks.json"), []byte(`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"other"}]}]}}`), 0o600)
+	if _, err := installCodexFinishGuard("/bin/sop-mcp-server", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := installCodexFinishGuard("/bin/sop-mcp-server", nil); err != nil { // run twice
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(filepath.Join(home, ".codex", "hooks.json"))
+	var root map[string]map[string][]map[string]any
+	if err := json.Unmarshal(b, &root); err != nil {
+		t.Fatal(err)
+	}
+	stop := root["hooks"]["Stop"]
+	if len(stop) != 2 || !strings.Contains(string(b), `"command": "other"`) {
+		t.Fatalf("want the other hook plus one Joltrin hook, got %s", b)
+	}
+	for _, g := range stop {
+		if _, has := g["matcher"]; has {
+			t.Errorf("Stop takes no matcher: %s", b)
+		}
+	}
+	if _, err := installGeminiFinishGuard("/bin/sop-mcp-server", nil); err != nil {
+		t.Fatal(err)
+	}
+	g, _ := os.ReadFile(filepath.Join(home, ".gemini", "settings.json"))
+	if !strings.Contains(string(g), "AfterAgent") || !strings.Contains(string(g), "--client gemini") {
+		t.Errorf("gemini AfterAgent hook missing: %s", g)
+	}
+}
+
+func TestSetupApplyTurnsOnFinishGuardForCodexAndGemini(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("CODEX_HOME", filepath.Join(home, ".codex"))
+	rec := &recorder{have: map[string]bool{"claude": true, "codex": true, "gemini": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply")
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	for _, want := range []string{"Codex        on: testguard on the Stop event", "Gemini CLI   on: testguard on the AfterAgent event", "Antigravity  no finish event"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+	for _, f := range []string{filepath.Join(home, ".codex", "hooks.json"), filepath.Join(home, ".gemini", "settings.json")} {
+		if _, err := os.Stat(f); err != nil {
+			t.Errorf("not written: %v", err)
+		}
+	}
+}

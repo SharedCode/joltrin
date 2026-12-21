@@ -359,6 +359,29 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
 		}
 	}
+	// Codex and Gemini CLI have a finish event too, so testguard runs there
+	// without any flag. Antigravity has none, so it is covered by git and CI.
+	for _, g := range []struct {
+		idx     int
+		name    string
+		install func(string, []string) (string, error)
+		event   string
+	}{
+		{1, "Codex", installCodexFinishGuard, "Stop"},
+		{2, "Gemini CLI", installGeminiFinishGuard, "AfterAgent"},
+	} {
+		if outcomes[g.idx].skipped || outcomes[g.idx].err != nil || *noHook {
+			continue
+		}
+		if _, err := g.install(exe, nil); err != nil {
+			fmt.Fprintf(out, "  %-12s finish guard not installed: %v\n", g.name, err)
+		} else {
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event\n", g.name, g.event)
+		}
+	}
+	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {
+		fmt.Fprintln(out, "  Antigravity  no finish event to hook, covered by the git check and CI")
+	}
 	if path, err := repoHook(exe); err == nil {
 		fmt.Fprintf(out, "  %-12s on: testguard runs on every commit in this repo (%s)\n", "git", path)
 	} else {
