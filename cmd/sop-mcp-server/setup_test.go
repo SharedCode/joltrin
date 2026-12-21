@@ -506,17 +506,18 @@ func TestSetupApplyRegistersAntigravityOnlyWhereItsFolderExists(t *testing.T) {
 }
 
 func TestSetupApplyDoesNotWaitForeverOnAHungAgentCLI(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("uses a shell script as the fake agent")
-	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	bin := t.TempDir()
-	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte("#!/bin/sh\nsleep 30\n"), 0o755); err != nil {
+	name, script := "claude", "#!/bin/sh\nsleep 30\n"
+	if runtime.GOOS == "windows" {
+		name, script = "claude.bat", "@echo off\r\nping -n 30 127.0.0.1 >nul\r\n"
+	}
+	if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", bin+string(os.PathListSeparator)+"/usr/bin:/bin")
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	old := setupCommandTimeout
 	setupCommandTimeout = 300 * time.Millisecond
 	defer func() { setupCommandTimeout = old }()
