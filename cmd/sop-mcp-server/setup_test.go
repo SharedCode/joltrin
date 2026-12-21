@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -501,5 +502,30 @@ func TestSetupApplyRegistersAntigravityOnlyWhereItsFolderExists(t *testing.T) {
 	}
 	if !strings.Contains(out, "Antigravity") || !strings.Contains(out, "registered in") {
 		t.Errorf("output does not report Antigravity:\n%s", out)
+	}
+}
+
+func TestSetupApplyDoesNotWaitForeverOnAHungAgentCLI(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a shell script as the fake agent")
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte("#!/bin/sh\nsleep 30\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+"/usr/bin:/bin")
+	old := setupCommandTimeout
+	setupCommandTimeout = 300 * time.Millisecond
+	defer func() { setupCommandTimeout = old }()
+	start := time.Now()
+	err := runAgentCLI("claude", "mcp", "add")
+	if time.Since(start) > 10*time.Second {
+		t.Fatalf("waited %s on a hung CLI", time.Since(start))
+	}
+	if err == nil || !strings.Contains(err.Error(), "did not finish") {
+		t.Errorf("want an error that says claude did not finish, got %v", err)
 	}
 }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sop-mcp-server setup --apply` now gives each agent CLI 60 seconds. A CLI that waited on a login or a prompt used to hold setup forever. Setup now reports which command did not finish and prints it so you can run it yourself.
 - `sop-mcp-server setup --apply` now turns on testguard at finish time for Codex (`Stop` event) and Gemini CLI (`AfterAgent` event), not only Claude Code. Before this, those two agents got the MCP server but nothing that ran when they finished, so an edited-to-pass test went through unless a git commit hit the pre-commit hook. Antigravity has no finish event, and setup now says so. `docs/TESTGUARD.md` lists what each agent gets and adds that testguard does not catch an implementation hardcoded to pass a test.
 - `sop-mcp-server setup --apply` now registers Joltrin with Antigravity. It writes `mcp_config.json` in `~/.gemini/antigravity` and `~/.gemini/antigravity-cli` when those folders exist, keeps any other servers in the file, and skips Antigravity when it is not installed. The pre-tool hook for Antigravity was already supported.
 
