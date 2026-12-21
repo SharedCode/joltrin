@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `sop-mcp-server setup --apply` now registers Joltrin with Antigravity. It writes `mcp_config.json` in `~/.gemini/antigravity` and `~/.gemini/antigravity-cli` when those folders exist, keeps any other servers in the file, and skips Antigravity when it is not installed. The pre-tool hook for Antigravity was already supported.
+
 ## v5.17.0
 
 - Pages load faster. The homepage and agents page draw their icons from a 10 KB local bundle (3.4 KB gzipped) in place of the 446 KB Lucide script from unpkg, and every page serves Inter and JetBrains Mono from this site in place of Google Fonts. On a cold, throttled Slow 4G run the homepage loaded in 2.3 s instead of 2.8 s and transferred 429 KB instead of 522 KB, with 2 hosts instead of 5. Fonts and the arena files are cached for good, and same-site links are prefetched on hover in browsers that support it.

@@ -474,3 +474,32 @@ func TestSetupPrintChangesNothing(t *testing.T) {
 		t.Fatalf("exit %d, calls %v:\n%s", code, rec.calls, out)
 	}
 }
+
+func TestSetupApplyRegistersAntigravityOnlyWhereItsFolderExists(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	dir := filepath.Join(home, ".gemini", "antigravity-cli")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	existing := `{"mcpServers":{"other":{"command":"/bin/other"}}}`
+	if err := os.WriteFile(filepath.Join(dir, "mcp_config.json"), []byte(existing), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--no-hook")
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "mcp_config.json"))
+	if err != nil || !strings.Contains(string(b), `"joltrin"`) || !strings.Contains(string(b), `"other"`) {
+		t.Errorf("config should hold joltrin and keep the other server: %v %s", err, b)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".gemini", "antigravity")); err == nil {
+		t.Error("created an antigravity folder that was not there")
+	}
+	if !strings.Contains(out, "Antigravity") || !strings.Contains(out, "registered in") {
+		t.Errorf("output does not report Antigravity:\n%s", out)
+	}
+}

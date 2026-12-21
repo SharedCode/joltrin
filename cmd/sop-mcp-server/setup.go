@@ -311,12 +311,34 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s registered in %s\n", "Cursor", path)
 		registered++
 	}
+	// Antigravity reads MCP servers from mcp_config.json inside its own folder
+	// under ~/.gemini. Only folders that already exist are used, so nothing is
+	// created for a tool that is not installed.
+	if herr == nil {
+		var found bool
+		for _, d := range []string{"antigravity", "antigravity-cli"} {
+			if st, err := os.Stat(filepath.Join(home, ".gemini", d)); err != nil || !st.IsDir() {
+				continue
+			}
+			found = true
+			if path, err := installAntigravityConfig(filepath.Join(home, ".gemini", d), exe, env); err != nil {
+				fmt.Fprintf(out, "  %-12s failed: %v\n", "Antigravity", err)
+				failed = true
+			} else {
+				fmt.Fprintf(out, "  %-12s registered in %s\n", "Antigravity", path)
+				registered++
+			}
+		}
+		if !found {
+			fmt.Fprintf(out, "  %-12s antigravity is not installed here, skipped\n", "Antigravity")
+		}
+	}
 	switch {
 	case failed:
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
 		return 1
 	case registered == 0:
-		fmt.Fprintln(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor).\nSee the barrier now: sop-mcp-server demo\nConnect an agent later: install one, then run sop-mcp-server setup --apply\nVS Code or Cursor: run setup --vscode or setup --cursor inside a project folder.")
+		fmt.Fprintln(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: sop-mcp-server demo\nConnect an agent later: install one, then run sop-mcp-server setup --apply\nVS Code or Cursor: run setup --vscode or setup --cursor inside a project folder.")
 		return 1
 	}
 	// The guards below are on by default. testguard sits in the places an agent
