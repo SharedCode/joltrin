@@ -366,9 +366,10 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		name    string
 		install func(string, []string) (string, error)
 		event   string
+		trust   string
 	}{
-		{1, "Codex", installCodexFinishGuard, "Stop"},
-		{2, "Gemini CLI", installGeminiFinishGuard, "AfterAgent"},
+		{1, "Codex", installCodexFinishGuard, "Stop", "Trust it with /hooks in Codex."},
+		{2, "Gemini CLI", installGeminiFinishGuard, "AfterAgent", "Accept its hook trust prompt."},
 	} {
 		if outcomes[g.idx].skipped || outcomes[g.idx].err != nil || *noHook {
 			continue
@@ -376,7 +377,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		if _, err := g.install(exe, nil); err != nil {
 			fmt.Fprintf(out, "  %-12s finish guard not installed: %v\n", g.name, err)
 		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard on the %s event\n", g.name, g.event)
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event. %s\n", g.name, g.event, g.trust)
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {
