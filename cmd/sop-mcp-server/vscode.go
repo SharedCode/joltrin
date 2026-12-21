@@ -24,6 +24,12 @@ func installCursorConfig(dir, exe string, env []string) (string, error) {
 	return installMCPConfig(filepath.Join(dir, ".cursor", "mcp.json"), "mcpServers", false, exe, env)
 }
 
+// installAntigravityConfig adds Joltrin to dir/mcp_config.json, the file
+// Antigravity reads for MCP servers. It keys servers under "mcpServers".
+func installAntigravityConfig(dir, exe string, env []string) (string, error) {
+	return installMCPConfig(filepath.Join(dir, "mcp_config.json"), "mcpServers", false, exe, env)
+}
+
 func installMCPConfig(path, key string, withType bool, exe string, env []string) (string, error) {
 	cfg := map[string]any{}
 	if b, err := pathsafety.ReadFile(path); err == nil {
