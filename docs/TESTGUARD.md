@@ -36,6 +36,7 @@ Edited assertions when code changed too, looser tolerances and timeouts, new lin
 
 - A test body emptied or cut short with an early `return`.
 - A test hidden inside a block comment.
+- Code written to pass a test without doing the work, such as a function that returns the value the test expects. testguard checks tests and dropped checks, not whether the implementation is good. Review the diff and run the real behavior.
 - An expectation changed to match a variable instead of a literal. A check such as `if got != 3` is read as an assertion, so changing it to `!= -1` is caught.
 
 Review those in the diff.
@@ -44,7 +45,16 @@ Review those in the diff.
 
 1. In a clone, run `sop-mcp-server testguard --install-hook`. It adds a git pre-commit check, and every agent commits through git.
 2. Run it in CI so `git commit --no-verify` does not get around it. The repository's `testguard` workflow does this on each pull request.
-3. With Claude Code, `sop-mcp-server setup --apply` also installs a hook that runs testguard when the agent says it is done and sends the weakened test back to be fixed.
+3. `sop-mcp-server setup --apply` also installs a hook that runs testguard when the agent says it is done and sends the weakened test back to be fixed. It does this for each agent it finds:
+
+| Agent | Event | Status |
+| --- | --- | --- |
+| Claude Code | `Stop` | on by default |
+| Codex | `Stop` | on by default |
+| Gemini CLI | `AfterAgent` | on by default |
+| Antigravity | none | its hooks only cover tool calls, so use steps 1 and 2 |
+
+The Codex and Gemini events and their exit-code 2 behavior come from each vendor's hook docs. They are tested here with sample payloads, not yet with a live Codex or Gemini session. Run `sop-mcp-server status` to see what is on.
 
 There is no Copilot-specific integration. Copilot's changes are covered by the pre-commit hook and the CI check like any other author's.
 

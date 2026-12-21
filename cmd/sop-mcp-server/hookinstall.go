@@ -38,6 +38,36 @@ func installGeminiHook(exe string, args []string) (string, error) {
 	return path, installGeminiHookAt(path, command)
 }
 
+// installCodexFinishGuard runs testguard when Codex finishes a turn. The
+// Stop event has no matcher. Codex gives a hook one second by default, so the
+// git diff gets 30.
+func installCodexFinishGuard(exe string, args []string) (string, error) {
+	base := os.Getenv("CODEX_HOME")
+	if base == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", err
+		}
+		base = filepath.Join(home, ".codex")
+	}
+	path := filepath.Join(base, "hooks.json")
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "codex", managedHookFlag("codex")}, args...))
+	return path, addGroupedHook(path, "hooks", "Stop", "", "codex", command, windowsCommandLine(exe, append([]string{"hook", "--client", "codex", managedHookFlag("codex")}, args...)), 30, "Checking tests with Joltrin")
+}
+
+// installGeminiFinishGuard runs testguard on Gemini CLI's AfterAgent event,
+// which fires once per turn after the final response. A block there makes
+// Gemini retry the turn with the reason as the next prompt.
+func installGeminiFinishGuard(exe string, args []string) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	path := filepath.Join(home, ".gemini", "settings.json")
+	command := hookCommandLine(exe, append([]string{"hook", "--client", "gemini", managedHookFlag("gemini")}, args...))
+	return path, addGroupedHook(path, "hooks", "AfterAgent", "*", "gemini", command, "", 30000, "Checking tests with Joltrin")
+}
+
 func installAntigravityHook(exe string, args []string) (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -84,7 +114,11 @@ func addGroupedHook(path, rootKey, event, matcher, client, command, commandWindo
 	if status != "" {
 		handler["statusMessage"] = status
 	}
-	groups = append(groups, map[string]any{"matcher": matcher, "hooks": []any{handler}})
+	group := map[string]any{"hooks": []any{handler}}
+	if matcher != "" {
+		group["matcher"] = matcher
+	}
+	groups = append(groups, group)
 	config[event] = groups
 	root[rootKey] = config
 	return writeHookConfig(path, root)
