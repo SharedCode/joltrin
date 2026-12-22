@@ -258,7 +258,7 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('$0');
-    await expect(pricing).toContainText('$49');
+    await expect(pricing).toContainText('$9.99');
     await expect(pricing.getByRole('button', { name: /talk to us/i })).toBeVisible();
     await expect(pricing.getByRole('button', { name: /request pro/i })).toBeVisible();
     const text = (await pricing.innerText()).toLowerCase();
@@ -277,7 +277,7 @@ test.describe('Homepage', () => {
       await page.locator('#pricing').getByRole('button', { name: /request pro/i }).click();
       await expect(modal).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
-    await expect(modal).not.toContainText(/annual|\$490/i);
+    await expect(modal).not.toContainText(/annual|\$99\.90/i);
     await page.fill('#pro-team-name', 'example-team');
     await page.fill('#pro-admin-email', 'admin@example.test');
     return modal;

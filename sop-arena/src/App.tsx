@@ -383,7 +383,7 @@ export const App: React.FC = () => {
                       <span className="text-xs font-bold font-mono uppercase text-brand-400">Pro Edition</span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-brand-500/10 text-brand-400 font-mono">Teams</span>
                     </div>
-                    <div className="text-2xl font-black text-white">$49 <span className="text-xs font-normal text-slate-400">/ workspace / mo</span></div>
+                    <div className="text-2xl font-black text-white">$9.99 <span className="text-xs font-normal text-slate-400">/ workspace / mo</span></div>
                     <p className="text-xs text-slate-400">Multi-agent governance, encrypted replication, and team access controls.</p>
                     <ul className="text-xs space-y-2 text-slate-300 pt-2 border-t border-dark-850 font-mono">
                       <li className="flex items-start space-x-2"><Check className="w-3.5 h-3.5 text-brand-400 flex-shrink-0 mt-0.5" /><span>Multi-workspace agent policies</span></li>

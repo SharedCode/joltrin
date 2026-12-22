@@ -53,6 +53,8 @@ Production milestone for a design partner, proposed: one agent in their real wor
 
 ## Packaging and price
 
+Update 2026-12-22: Pro is now $9.99 per team per month. The notes below were written for $49.
+
 The spec proposes Pro at $49 per team per month. What can be said from evidence:
 
 - A card payment of $49 loses about 2.9% plus $0.30, roughly $1.72, at the standard published US rate (check current Stripe pricing). Net is about $47.
