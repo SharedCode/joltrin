@@ -216,19 +216,24 @@ test.describe('Private Intent walkthrough', () => {
 });
 
 test.describe('Finding Private Intent from the homepage', () => {
-  test('one banner above the header leads to Secure agents', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#secure-agents-btn');
-    await expect(strip).toBeVisible();
-    await expect(strip).toHaveAttribute('href', './secure-agents/');
-    await expect(strip).toContainText('Secure your agents');
+  test('the top banner offers Pro at $9.99 and opens the Pro form', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const strip = page.locator('#pro-price-btn');
+    await expect(strip).toContainText('Pro is now $9.99');
+    await strip.click();
+    await expect(page.locator('#pro-checkout-modal')).toBeVisible();
   });
 
-  test('the banner stays visible while scrolling', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('the banner scrolls away with the page', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
     await page.evaluate(() => window.scrollTo(0, 4000));
-    await page.waitForTimeout(300);
-    await expect(page.locator('#secure-agents-btn')).toBeInViewport();
+    await expect(page.locator('#pro-price-btn')).not.toBeInViewport();
+  });
+
+  test('the hero links to Secure agents and to the GitHub repo', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#hero-secure-link')).toHaveAttribute('href', './secure-agents/');
+    await expect(page.locator('#hero-star-link')).toHaveAttribute('href', 'https://github.com/SharedCode/joltrin');
   });
 });
 

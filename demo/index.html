@@ -754,8 +754,6 @@
       .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
       .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
     }
-    /* Keep the announcement a full-width row on touch devices too. */
-    header #secure-agents-btn { display: block; }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
@@ -835,11 +833,12 @@
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
+  <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+    <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Buy now</span> <span aria-hidden="true">&#8250;</span>
+  </button>
+
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
-  <a id="secure-agents-btn" href="./secure-agents/" onclick="track('secure_agents_top_click')" class="block bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition">
-    <span class="font-semibold text-white">Secure your agents</span><span class="text-slate-400 hidden sm:inline"> &middot; Keep secrets out of agent context, block risky actions until you approve</span> <span aria-hidden="true">&#8250;</span>
-  </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
@@ -909,7 +908,7 @@
 
         <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline font-mono text-slate-400">$49/mo</span>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline font-mono text-slate-400">$9.99/mo</span>
         </button>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
@@ -948,7 +947,7 @@
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
       <a href="./about/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">About the founders</a>
       <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
-      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $49/mo</button>
+      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
       <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
@@ -1009,6 +1008,16 @@
                class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
               <span>Meet the founders</span>
             </a>
+            <a id="hero-secure-link" href="./secure-agents/" onclick="track('secure_agents_hero_click')"
+               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
+              Secure your agents
+            </a>
+            <span class="relative inline-block rounded-full" data-fx="beam">
+              <a id="hero-star-link" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" onclick="track('star_click')"
+                 class="block px-4 py-2 rounded-full border border-dark-700 bg-dark-950 text-slate-200 hover:text-white font-medium text-sm transition">
+                <span aria-hidden="true">&#9733;</span> Star on GitHub
+              </a>
+            </span>
           </div>
           <p id="hero-vs" class="mt-6 text-sm text-slate-300">Policy engines check one request. Guardrails mostly check one call at a time. Joltrin checks that the steps before it happened, with no model call and no server. <a href="#compare" class="text-brand-300 underline underline-offset-4">See the side-by-side</a></p>
           <p class="mt-4 text-[11px] font-mono uppercase tracking-wider text-slate-400">MIT licensed &middot; no Go needed to install &middot; 500+ test files &middot; runs in your browser, no signup</p>
@@ -1771,7 +1780,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </details>
         <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
           <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $49 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
+          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
         </details>
       </div>
     </section>
@@ -1828,7 +1837,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
               <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400">Pro</h3>
               <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-black bg-brand-400 rounded-full px-2 py-0.5">For teams</span>
             </div>
-            <div class="mb-2"><span class="text-3xl font-extrabold text-white font-mono">$49</span> <span class="text-xs text-slate-500 font-mono">per month, per team</span></div>
+            <div class="mb-2"><span class="text-3xl font-extrabold text-white font-mono">$9.99</span> <span class="text-xs text-slate-500 font-mono">per month, per team</span></div>
             <p class="text-xs text-slate-300 mb-4">For teams that let agents touch real systems. Write the rules once as policy, and keep a hash-chained record of every allow and block, so you can answer "who let the agent do that?" in minutes.</p>
             <ul class="space-y-2 text-xs text-slate-300 mb-6">
               <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Everything in open source</span></li>
@@ -1972,7 +1981,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
               </label>
               <select id="inq-tier" name="tier" onchange="handleTierChange(this.value)"
                       class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                <option value="pro">Pro ($49/mo team governance)</option>
+                <option value="pro">Pro ($9.99/mo team governance)</option>
                 <option value="enterprise" selected>Enterprise (SSO, RBAC &amp; SLAs)</option>
                 <option value="hosted">Hosted Cloud (Waitlist)</option>
                 <option value="not_sure">Not sure / Evaluating options</option>
@@ -2590,7 +2599,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           </div>
           <h3 class="text-xl font-bold text-white">Request Pro</h3>
           <p class="text-xs text-slate-400 mt-1">
-            One set of rules in front of every agent your team runs. $49 per month, per team.
+            One set of rules in front of every agent your team runs. $9.99 per month, per team.
           </p>
         </div>
 
@@ -3127,7 +3136,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       const submitText = document.getElementById('submit-btn-text');
       if (tier === 'pro') {
         if (extras) extras.classList.add('hidden');
-        if (submitText) submitText.innerText = 'Start Pro ($49/mo)';
+        if (submitText) submitText.innerText = 'Start Pro ($9.99/mo)';
       } else if (tier === 'hosted') {
         if (extras) extras.classList.remove('hidden');
         if (submitText) submitText.innerText = 'Join Hosted Cloud Waitlist';
@@ -3341,7 +3350,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
             <span>Online checkout isn't available on this site yet</span>
           </div>
           <p class="text-slate-300 leading-relaxed">
-            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $49/month plan directly.
+            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $9.99/month plan directly.
           </p>
           <div class="pt-1 flex items-center justify-between">
             <a href="#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
