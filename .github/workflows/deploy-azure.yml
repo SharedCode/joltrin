@@ -75,10 +75,16 @@ jobs:
       - name: Deploy Bicep stack (infra only; image stays whatever it already is)
         id: deploy
         run: |
+          # Azure rejects a changed start date on an existing budget, so reuse the one it already has.
+          start=$(az consumption budget show -g "$RESOURCE_GROUP" --budget-name joltrin-monthly-budget --query timePeriod.startDate -o tsv 2>/dev/null | cut -c1-10 || true)
+          # Without containerImage the template deploys its placeholder, so reuse the running image.
+          image=$(az containerapp show -g "$RESOURCE_GROUP" -n "$CONTAINER_APP_NAME" --query 'properties.template.containers[0].image' -o tsv 2>/dev/null || true)
           az deployment group create \
             -g "$RESOURCE_GROUP" \
             -f infra/azure/main.bicep \
             -p infra/azure/main.parameters.json \
+            ${start:+-p budgetStartDate="$start"} \
+            ${image:+-p containerImage="$image"} \
             -p alertEmail="${{ secrets.ALERT_EMAIL }}" \
             -p stripeSecretKey="${{ secrets.STRIPE_SECRET_KEY }}" \
             -p stripeWebhookSecret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
