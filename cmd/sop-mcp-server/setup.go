@@ -368,7 +368,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
 		return 1
 	case registered == 0:
-		fmt.Fprintln(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: sop-mcp-server demo\nConnect an agent later: install one, then run sop-mcp-server setup --apply\nVS Code or Cursor: run setup --vscode or setup --cursor inside a project folder.")
+		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s setup --apply\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe))
 		return 1
 	}
 	// The guards below are on by default. testguard sits in the places an agent
@@ -424,7 +424,8 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s Joltrin approved\n", "Cursor")
 		}
 	}
-	fmt.Fprintln(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: sop-mcp-server status")
+	// The installer does not change PATH, so a bare command name would not be found.
+	fmt.Fprintf(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: %s status\n", shellQuote(exe))
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
 	if !*enforce {
 		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again with --enforce.")
