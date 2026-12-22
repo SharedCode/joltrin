@@ -530,3 +530,19 @@ func TestSetupApplyDoesNotWaitForeverOnAHungAgentCLI(t *testing.T) {
 		t.Errorf("want an error that says claude did not finish, got %v", err)
 	}
 }
+
+func TestSetupNextStepsRunWithoutTheBinaryOnPath(t *testing.T) {
+	const exe = "/opt/joltrin/sop-mcp-server"
+	for _, c := range []struct {
+		have map[string]bool
+		want string
+	}{
+		{nil, exe + " setup --apply"},
+		{map[string]bool{"claude": true}, exe + " status"},
+	} {
+		_, out, _ := setup(t, exe, &recorder{have: c.have}, "--apply")
+		if !strings.Contains(out, c.want) {
+			t.Errorf("next step must use the installed path, want %q:\n%s", c.want, out)
+		}
+	}
+}
