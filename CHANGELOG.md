@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v5.18.0
+
+- Joltrin Pro is $9.99 per team per month. The homepage banner says so and opens the Pro form.
+- The homepage hero has Secure your agents and Star on GitHub buttons.
+- The Azure deploy keeps the existing budget start date and the running image, so a redeploy no longer fails or swaps in the placeholder.
+- A newer production promotion replaces one still waiting for approval.
 - `sop-mcp-server setup --apply` now turns on testguard at finish time for Codex (`Stop` event) and Gemini CLI (`AfterAgent` event), not only Claude Code. Before this, those two agents got the MCP server but nothing that ran when they finished, so an edited-to-pass test went through unless a git commit hit the pre-commit hook. Antigravity has no finish event, and setup now says so. `docs/TESTGUARD.md` lists what each agent gets and adds that testguard does not catch an implementation hardcoded to pass a test.
 - `sop-mcp-server setup --apply` now registers Joltrin with Antigravity. It writes `mcp_config.json` in `~/.gemini/antigravity` and `~/.gemini/antigravity-cli` when those folders exist, keeps any other servers in the file, and skips Antigravity when it is not installed. The pre-tool hook for Antigravity was already supported.
 
