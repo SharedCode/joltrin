@@ -30,7 +30,7 @@ for (const path of pages) {
 test('the install panel and the agent gate figure get a running border light', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/', { waitUntil: 'load' });
-  await expect(page.locator('[data-fx="beam"] > .fx-ring')).toHaveCount(1);
+  await expect(page.locator('[data-fx="beam"] > .fx-ring')).toHaveCount(2);
   await page.goto('/about/', { waitUntil: 'load' });
   await expect(page.locator('.jx-gate > .fx-ring')).toHaveCount(1);
 });

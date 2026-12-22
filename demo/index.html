@@ -754,8 +754,6 @@
       .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
       .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
     }
-    /* Keep the announcement a full-width row on touch devices too. */
-    header #secure-agents-btn { display: block; }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
@@ -835,11 +833,12 @@
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
+  <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+    <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Buy now</span> <span aria-hidden="true">&#8250;</span>
+  </button>
+
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
-  <a id="secure-agents-btn" href="./secure-agents/" onclick="track('secure_agents_top_click')" class="block bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition">
-    <span class="font-semibold text-white">Secure your agents</span><span class="text-slate-400 hidden sm:inline"> &middot; Keep secrets out of agent context, block risky actions until you approve</span> <span aria-hidden="true">&#8250;</span>
-  </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
@@ -1009,6 +1008,16 @@
                class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
               <span>Meet the founders</span>
             </a>
+            <a id="hero-secure-link" href="./secure-agents/" onclick="track('secure_agents_hero_click')"
+               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
+              Secure your agents
+            </a>
+            <span class="relative inline-block rounded-full" data-fx="beam">
+              <a id="hero-star-link" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" onclick="track('star_click')"
+                 class="block px-4 py-2 rounded-full border border-dark-700 bg-dark-950 text-slate-200 hover:text-white font-medium text-sm transition">
+                <span aria-hidden="true">&#9733;</span> Star on GitHub
+              </a>
+            </span>
           </div>
           <p id="hero-vs" class="mt-6 text-sm text-slate-300">Policy engines check one request. Guardrails mostly check one call at a time. Joltrin checks that the steps before it happened, with no model call and no server. <a href="#compare" class="text-brand-300 underline underline-offset-4">See the side-by-side</a></p>
           <p class="mt-4 text-[11px] font-mono uppercase tracking-wider text-slate-400">MIT licensed &middot; no Go needed to install &middot; 500+ test files &middot; runs in your browser, no signup</p>
