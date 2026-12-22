@@ -2,10 +2,9 @@
 
 ## Unreleased
 
-- The commands `setup` prints as next steps now use the full path to the binary. The installer does not change `PATH`, so `sop-mcp-server status` was not found on a new machine.
-
 ## v5.18.0
 
+- The commands `setup` prints as next steps now use the full path to the binary. The installer does not change `PATH`, so `sop-mcp-server status` was not found on a new machine.
 - Joltrin Pro is $9.99 per team per month. The homepage banner says so and opens the Pro form.
 - The homepage hero has Secure your agents and Star on GitHub buttons.
 - The Azure deploy keeps the existing budget start date and the running image, so a redeploy no longer fails or swaps in the placeholder.
