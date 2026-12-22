@@ -224,10 +224,19 @@ test.describe('Finding Private Intent from the homepage', () => {
     await expect(page.locator('#pro-checkout-modal')).toBeVisible();
   });
 
-  test('the banner scrolls away with the page', async ({ page }) => {
+  test('the banner follows the page down', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    await page.evaluate(() => window.scrollTo(0, 4000));
-    await expect(page.locator('#pro-price-btn')).not.toBeInViewport();
+    for (const y of [800, 4000, 1_000_000]) {
+      await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+      await expect(page.locator('#pro-price-btn')).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+  test('a section link lands below the sticky header and banner', async ({ page }) => {
+    await page.goto('/#compare', { waitUntil: 'load' });
+    await expect.poll(() => page.evaluate(() =>
+      document.querySelector('#compare-h')!.getBoundingClientRect().top -
+      document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 
   test('the hero links to Secure agents and to the GitHub repo', async ({ page }) => {

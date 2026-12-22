@@ -754,6 +754,13 @@
       .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
       .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
     }
+    /* The header holds the price banner, so it is taller: keep menus, anchors and the story clear of it. */
+    #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+    .js-story .story-stage { padding-top: 7rem; }
+    @media (min-width: 1280px) {
+      section[id] { scroll-margin-top: 9.5rem; }
+      .js-story .story-stage { padding-top: 9.5rem; }
+    }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
@@ -833,12 +840,12 @@
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="scroll-progress" aria-hidden="true"></div>
 
-  <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-    <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Buy now</span> <span aria-hidden="true">&#8250;</span>
-  </button>
-
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
+    <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
+    <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Buy now</span> <span aria-hidden="true">&#8250;</span>
+    </button>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
