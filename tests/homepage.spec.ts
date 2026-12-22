@@ -641,3 +641,12 @@ for (const width of [1280, 1440, 1920]) {
     expect(a.x >= b.x + b.width || a.y >= b.y + b.height).toBe(true);
   });
 }
+
+test('on a phone the last two hero buttons share a row', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/', { waitUntil: 'load' });
+  const secure = (await page.locator('#hero-secure-link').boundingBox())!;
+  const star = (await page.locator('#hero-star-link').boundingBox())!;
+  expect(Math.abs(secure.y - star.y)).toBeLessThan(5);
+  expect(star.x + star.width).toBeLessThanOrEqual(375);
+});
