@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 )
 
@@ -53,6 +55,34 @@ var agentCLIs = []agentCLI{
 		return []string{"mcp", "add", "--scope", "user", "joltrin", exe}
 	}, nil},
 }
+
+// runAgentCLI runs one agent CLI for setup and returns its output with any error.
+func runAgentCLI(name string, args ...string) error {
+	switch name {
+	case "claude", "codex", "gemini", "cursor-agent", "code":
+	default:
+		return fmt.Errorf("unsupported setup command %q", name)
+	}
+	// An agent CLI that waits for a login or a prompt would hold setup
+	// forever, so each call gets a limit.
+	ctx, cancel := context.WithTimeout(context.Background(), setupCommandTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.WaitDelay = 2 * time.Second // a child that keeps the output pipe open must not hold setup
+	b, err := cmd.CombinedOutput()
+	if ctx.Err() == context.DeadlineExceeded {
+		return fmt.Errorf("%s did not finish in %s, so setup stopped waiting. Run it yourself: %s", name, setupCommandTimeout, commandLine(name, args))
+	}
+	if err != nil {
+		if msg := strings.TrimSpace(string(b)); msg != "" {
+			return fmt.Errorf("%w: %s", err, msg)
+		}
+	}
+	return err
+}
+
+// setupCommandTimeout is how long setup waits for each agent CLI.
+var setupCommandTimeout = 60 * time.Second
 
 // shellQuote leaves a plain path alone and single-quotes anything else.
 func shellQuote(s string) string {
@@ -420,21 +450,7 @@ func setupMain(args []string, out, errw io.Writer) int {
 	}
 	// The CLIs run at the same time, so their output is held back and shown
 	// only when one fails. On success each of them just repeats "added".
-	run := func(name string, args ...string) error {
-		switch name {
-		case "claude", "codex", "gemini", "cursor-agent", "code":
-		default:
-			return fmt.Errorf("unsupported setup command %q", name)
-		}
-		b, err := exec.Command(name, args...).CombinedOutput()
-		if err != nil {
-			if msg := strings.TrimSpace(string(b)); msg != "" {
-				return fmt.Errorf("%w: %s", err, msg)
-			}
-		}
-		return err
-	}
-	return runSetup(args, out, errw, exe, exec.LookPath, run)
+	return runSetup(args, out, errw, exe, exec.LookPath, runAgentCLI)
 }
 
 // addToVSCodeUser registers the server in the VS Code user profile with
