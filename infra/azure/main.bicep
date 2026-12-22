@@ -34,6 +34,9 @@ param alertEmail string
 @description('Monthly cost budget in USD before the 100% alert fires.')
 param monthlyBudgetUsd int = 25
 
+@description('Budget start date. Pass the existing one on redeploy, Azure does not allow changing it.')
+param budgetStartDate string = utcNow('yyyy-MM-01')
+
 @secure()
 @description('Stripe secret key. Stored in Key Vault, never in source control or plain env vars.')
 param stripeSecretKey string = ''
@@ -157,6 +160,7 @@ module budget 'modules/budget.bicep' = {
     appName: appName
     alertEmail: alertEmail
     monthlyBudgetUsd: monthlyBudgetUsd
+    budgetStartDate: budgetStartDate
   }
 }
 
