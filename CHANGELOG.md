@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Pro banner on the homepage now stays at the top while you scroll, and shows `/mo` on phones. The phone menu scrolls instead of running past the bottom of the screen.
+
 ## v5.18.0
 
 - The commands `setup` prints as next steps now use the full path to the binary. The installer does not change `PATH`, so `sop-mcp-server status` was not found on a new machine.
