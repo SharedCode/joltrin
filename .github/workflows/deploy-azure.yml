@@ -80,12 +80,15 @@ jobs:
           start=${start:0:10}
           # Without containerImage the template deploys its placeholder, so reuse the running image.
           image=$(az containerapp list -g "$RESOURCE_GROUP" --query "[?name=='$CONTAINER_APP_NAME'].properties.template.containers[0].image | [0]" -o tsv)
+          # An array keeps each value as one argument, whatever it contains.
+          reuse=()
+          if [[ -n "$start" ]]; then reuse+=(-p "budgetStartDate=$start"); fi
+          if [[ -n "$image" ]]; then reuse+=(-p "containerImage=$image"); fi
           az deployment group create \
             -g "$RESOURCE_GROUP" \
             -f infra/azure/main.bicep \
             -p infra/azure/main.parameters.json \
-            ${start:+-p budgetStartDate="$start"} \
-            ${image:+-p containerImage="$image"} \
+            "${reuse[@]}" \
             -p alertEmail="${{ secrets.ALERT_EMAIL }}" \
             -p stripeSecretKey="${{ secrets.STRIPE_SECRET_KEY }}" \
             -p stripeWebhookSecret="${{ secrets.STRIPE_WEBHOOK_SECRET }}" \
