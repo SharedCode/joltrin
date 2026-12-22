@@ -303,7 +303,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                   onChange={handleChange}
                   className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none"
                 >
-                  <option value="pro">Pro ($49/mo team governance)</option>
+                  <option value="pro">Pro ($9.99/mo team governance)</option>
                   <option value="enterprise">Enterprise (SSO, RBAC &amp; SLAs)</option>
                   <option value="hosted">Hosted Cloud (Waitlist)</option>
                   <option value="not_sure">Not sure / Evaluating options</option>

@@ -2,6 +2,8 @@
 
 Status: proposal. Nothing here is shipped. Self-serve checkout is switched off on the public site, and Pro Governance is offered to design partners by request (see [MONETIZATION_AND_TIERS.md](MONETIZATION_AND_TIERS.md)).
 
+Update 2026-12-22: Pro is now $9.99 per team per month. The analysis below was written when it was $49.
+
 ## The idea
 
 Offer a free trial to everyone, then charge a small recurring amount, and test a lower entry price than $49 per team per month.

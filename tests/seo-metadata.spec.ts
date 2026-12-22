@@ -45,7 +45,7 @@ test.describe('Search and link-preview metadata', () => {
       expect(data.license).toContain('MIT');
       // Only the open source core is priced here. Pro is not self-serve, so it is not listed as an offer.
       expect(data.offers.price).toBe('0');
-      expect(JSON.stringify(data)).not.toMatch(/aggregateRating|review|\$49/i);
+      expect(JSON.stringify(data)).not.toMatch(/aggregateRating|review|\$9\.99/i);
     });
   }
 });
