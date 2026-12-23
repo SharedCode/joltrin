@@ -239,6 +239,21 @@ test.describe('Finding Private Intent from the homepage', () => {
       document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 
+  test('the rule under the story verdict stays inside its column', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'load' });
+    const verdict = page.locator('.story-verdict');
+    await page.evaluate(() => {
+      const story = document.querySelector('.story-stage')!.parentElement!;
+      window.scrollTo({ top: story.getBoundingClientRect().bottom + window.scrollY - window.innerHeight, behavior: 'instant' });
+    });
+    await expect(verdict).toHaveAttribute('data-decision', 'allowed');
+    const gap = await verdict.evaluate((el) =>
+      document.querySelector('.story-card')!.getBoundingClientRect().left -
+      (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el, '::after').width)));
+    expect(gap).toBeGreaterThan(0);
+  });
+
   test('the hero links to Secure agents and to the GitHub repo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#hero-secure-link')).toHaveAttribute('href', './secure-agents/');

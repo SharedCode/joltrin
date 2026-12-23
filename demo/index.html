@@ -654,7 +654,7 @@
     .story-verdict span { display: block; }
     .story-verdict .v-block { color: #f43f5e; }
     .story-verdict .v-allow { color: #10b981; }
-    .story-verdict[data-decision] { width: 8ch; }
+    .story-verdict[data-decision] { width: min(8ch, 100%); }
     .story-verdict[data-decision]::after { content: ""; position: absolute; left: 0; bottom: -0.12em; width: 100%; height: 3px; background: var(--story-decision-color); transform: scaleX(0); transform-origin: left; pointer-events: none; }
     .story-verdict[data-decision="blocked"] { --story-decision-color: #f43f5e; }
     .story-verdict[data-decision="allowed"] { --story-decision-color: #10b981; }
