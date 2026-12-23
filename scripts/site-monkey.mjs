@@ -127,9 +127,11 @@ export async function monkey(base, { seed = Date.now() % 100000, clicks = 15, ma
     if (ours ? status === 0 || status >= 400 : GONE.has(status)) {
       add('broken link', from, `${status || 'no answer'} ${href}`);
     } else if (ours && link.hash.length > 1) {
-      const id = decodeURIComponent(link.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const id = decodeURIComponent(link.hash.slice(1));
       // Ids that only script creates are written as '#id' or id = '…' somewhere in the page.
-      if (!new RegExp(`(id|name)\\s*=\\s*["']?${id}(["'\\s>/]|$)|["'#]${id}["']`).test(body)) add('missing anchor', from, href);
+      // Plain string checks, so nothing from a URL is ever read as a pattern.
+      const written = [`id="${id}"`, `id='${id}'`, `id=${id} `, `id=${id}>`, `name="${id}"`, `"${id}"`, `'${id}'`, `#${id}"`, `#${id}'`];
+      if (!written.some((form) => body.includes(form))) add('missing anchor', from, href);
     }
   }
   return { seed, pages: seen.size, links: links.size, findings: [...findings].sort() };

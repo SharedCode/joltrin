@@ -56,7 +56,7 @@ jobs:
           CODE: ${{ steps.walk.outputs.code }}
           REPORT: ${{ runner.temp }}/monkey.md
         run: |
-          gh label create site-monkey --description "Found by the nightly site monkey" --color d93f0b 2>/dev/null || true
+          gh label create site-monkey --description "Found by the nightly site monkey" --color d93f0b --force
           issue=$(gh issue list --label site-monkey --state open --json number -q '.[0].number // empty')
           if [ "$CODE" = 1 ]; then
             if [ -n "$issue" ]; then
