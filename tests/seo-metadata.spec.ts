@@ -50,6 +50,22 @@ test.describe('Search and link-preview metadata', () => {
   }
 });
 
+test.describe('Search result text', () => {
+  // Longer text is cut off in search results, usually mid-sentence.
+  for (const path of ['/', '/private-intent/', '/btree/', '/arena/', '/pilot/', '/secure-agents/']) {
+    test(`${path} title and description fit`, async ({ page }) => {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      const html = await (await page.request.get(path)).text();
+      const title = /<title>([^<]*)<\/title>/.exec(html)![1].replace(/&amp;/g, '&');
+      expect(title.length, title).toBeLessThanOrEqual(60);
+      const named = page.locator('meta[name="title"]');
+      if (await named.count()) expect((await named.getAttribute('content'))!.length).toBeLessThanOrEqual(60);
+      const description = await page.locator('meta[name="description"]').getAttribute('content');
+      expect(description!.length, description!).toBeLessThanOrEqual(160);
+    });
+  }
+});
+
 test.describe('Page weight', () => {
   for (const path of PAGES) {
     test(`${path} does not ship an oversized header logo`, async ({ page, request }) => {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Page descriptions and two titles on the main pages are short enough that search results no longer cut them off.
 - The Get Joltrin panel now names Antigravity among the agents the installer connects, and links the one-file Claude Desktop bundle for Mac, Windows and Linux.
 - The comparison table shows download sizes next to OPA, Temporal and Argo, with versions and how to check them in the comparison doc. Size claims now match the released v5.18.0 build, about 6 MB compressed.
 - The `sop-mcp-server` release binary no longer links the Redis and Cassandra clients, which it never used. On macOS amd64 it goes from 17.5 MB to 12.2 MB, and the gzipped download from 6.6 MB to 4.8 MB. Takes effect with the next release.
