@@ -172,6 +172,9 @@ test.describe('Get Joltrin', () => {
     const page = await context.newPage();
     await page.goto('/#get-joltrin');
     await expect(page.locator('#install-cmd code')).toHaveText(powershell);
+    await page.goto('/secure-agents/#get-joltrin');
+    await expect(page.locator('#install-cmd code')).toHaveText(powershell);
+    await expect(page.locator('#install-label')).toContainText('Windows PowerShell');
     await context.close();
   });
 });
