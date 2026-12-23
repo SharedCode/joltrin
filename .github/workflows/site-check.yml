@@ -54,6 +54,10 @@ jobs:
           npm ci || npm install
           npm run build
 
+      - name: Test the docs generator and the links on published pages
+        working-directory: ./tools/docsgen
+        run: GOWORK=off go test ./...
+
       - name: Check the page stylesheets are up to date
         run: |
           scripts/build-css.sh

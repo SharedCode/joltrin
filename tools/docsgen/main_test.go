@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"html/template"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -85,5 +88,38 @@ func TestDescFromNavSurvivesRender(t *testing.T) {
 	}
 	if q.Desc != "First paragraph." {
 		t.Errorf("desc = %q, want the first paragraph", q.Desc)
+	}
+}
+
+// A relative link in a published page must name a file that exists. A link such
+// as ../kubernetes-gate/ is a 404 both on the site and on GitHub.
+func TestPublishedPagesLinkOnlyToFilesThatExist(t *testing.T) {
+	nav, err := os.ReadFile("../../docs/nav.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files := regexp.MustCompile(`"file":\s*"([^"]+)"`).FindAllSubmatch(nav, -1)
+	if len(files) == 0 {
+		t.Fatal("no pages found in docs/nav.json")
+	}
+	link := regexp.MustCompile(`\]\(([^)\s]+)`)
+	fence := regexp.MustCompile("(?s)```.*?```")
+	code := regexp.MustCompile("`[^`\n]*`")
+	for _, f := range files {
+		page := filepath.Join("../../docs", string(f[1]))
+		src, err := os.ReadFile(page)
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := code.ReplaceAll(fence.ReplaceAll(src, nil), nil)
+		for _, m := range link.FindAllSubmatch(text, -1) {
+			dest, _, _ := strings.Cut(string(m[1]), "#")
+			if dest == "" || strings.Contains(dest, "://") || strings.HasPrefix(dest, "mailto:") || strings.HasPrefix(dest, "/") {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(filepath.Dir(page), dest)); err != nil {
+				t.Errorf("%s links to %s, which does not exist", f[1], m[1])
+			}
+		}
 	}
 }

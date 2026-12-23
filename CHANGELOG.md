@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed three links on the "stop an agent dropping a database" guide that led to 404 pages.
 - The homepage has one Get Joltrin button. A click copies the install command for your system and shows where to paste it. The Get Joltrin button on the secure agents page does the same instead of opening the README.
 - The green line under the homepage story verdict no longer runs into the runbook card.
 - The Pro banner on the homepage now stays at the top while you scroll, and shows `/mo` on phones. The phone menu scrolls instead of running past the bottom of the screen.

@@ -58,9 +58,9 @@ Run `take_backup`, then `validate_backup`, with the same command. Each returns `
   ```
 
   Pin a release tag or a commit instead of `master` once you rely on it. Steps recorded earlier in the same run count, because they share a session (the run id by default).
-- **An AI agent over MCP:** run `sop-mcp-server` as the agent's tool server, so the agent's own calls go through the barrier. See [Getting started](../getting-started/).
-- **Kubernetes:** the [admission gate](../kubernetes-gate/) refuses a delete until the runbook step is recorded.
-- **Python, Swift, Rust:** see [Agent protocols](../agent-protocols/).
+- **An AI agent over MCP:** run `sop-mcp-server` as the agent's tool server, so the agent's own calls go through the barrier. See [Getting started](GETTING_STARTED.md).
+- **Kubernetes:** the [admission gate](KUBERNETES_GATE.md) refuses a delete until the runbook step is recorded.
+- **Python, Swift, Rust:** see [Agent protocols](AGENT_PROTOCOLS.md).
 
 ## What it does not do
 
