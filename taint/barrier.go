@@ -170,8 +170,12 @@ func (b *Barrier) Check(ctx context.Context, call Call) (Verdict, error) {
 	if !ok {
 		reason = ReasonNotInspectable
 	} else {
-		matches = b.reg.ScanViews(views...)
 		for _, v := range views {
+			found, complete := b.reg.scanDeep(v)
+			matches = append(matches, found...)
+			if !complete {
+				reason, ok = ReasonNotInspectable, false
+			}
 			matches = append(matches, ScanKeyMaterial(v)...)
 		}
 		matches = dedupMatches(matches)
