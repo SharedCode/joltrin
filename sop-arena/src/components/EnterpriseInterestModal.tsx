@@ -134,6 +134,8 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
     navigator.clipboard.writeText(text).then(() => {
       setCopiedSummary(true);
       setTimeout(() => setCopiedSummary(false), 2500);
+    }, () => {
+      window.prompt('Copy your inquiry:', text);
     });
   };
 

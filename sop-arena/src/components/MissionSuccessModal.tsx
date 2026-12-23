@@ -26,6 +26,8 @@ export const MissionSuccessModal: React.FC<MissionSuccessModalProps> = ({
     const text = `I just survived the Joltrin Distributed Systems Disaster with a ${metrics.reliabilityScore.toFixed(1)}% reliability score and 0 dropped writes! Try it: https://joltrinhq.com/arena/`;
     navigator.clipboard.writeText(text).then(() => {
       alert('Challenge link copied to clipboard!');
+    }, () => {
+      window.prompt('Copy your challenge link:', text);
     });
   };
 

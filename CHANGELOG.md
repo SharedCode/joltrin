@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A nightly site monkey walks every page of joltrinhq.com, checks links and anchors, clicks buttons, and opens a GitHub issue when something breaks.
+- The arena copy buttons now show the text to copy when the browser denies clipboard access, instead of doing nothing.
 - Fixed three links on the "stop an agent dropping a database" guide that led to 404 pages.
 - The homepage has one Get Joltrin button. A click copies the install command for your system and shows where to paste it. The Get Joltrin button on the secure agents page does the same instead of opening the README.
 - The green line under the homepage story verdict no longer runs into the runbook card.
