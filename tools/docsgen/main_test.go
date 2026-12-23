@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -94,7 +95,13 @@ func TestDescFromNavSurvivesRender(t *testing.T) {
 // A relative link in a published page must name a file that exists. A link such
 // as ../kubernetes-gate/ is a 404 both on the site and on GitHub.
 func TestPublishedPagesLinkOnlyToFilesThatExist(t *testing.T) {
-	nav, err := os.ReadFile("../../docs/nav.json")
+	// Anchor on this source file so the paths hold wherever the test is started from.
+	_, self, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the test source file")
+	}
+	docs := filepath.Join(filepath.Dir(self), "..", "..", "docs")
+	nav, err := os.ReadFile(filepath.Join(docs, "nav.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +113,7 @@ func TestPublishedPagesLinkOnlyToFilesThatExist(t *testing.T) {
 	fence := regexp.MustCompile("(?s)```.*?```")
 	code := regexp.MustCompile("`[^`\n]*`")
 	for _, f := range files {
-		page := filepath.Join("../../docs", string(f[1]))
+		page := filepath.Join(docs, string(f[1]))
 		src, err := os.ReadFile(page)
 		if err != nil {
 			t.Fatal(err)
