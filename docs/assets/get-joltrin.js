@@ -20,7 +20,7 @@
     : windows ? 'Open PowerShell, paste, press Enter.'
     : 'Open Terminal, paste, press Enter.';
 
-  function open() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+  function showPanel() { panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
   function selected() {
     try {
       var r = document.createRange(); r.selectNodeContents(cmd);
@@ -31,11 +31,11 @@
 
   btn.hidden = false;
   if (location.hash !== '#get-joltrin') panel.hidden = true;
-  else open();
-  addEventListener('hashchange', function () { if (location.hash === '#get-joltrin') open(); });
+  else showPanel();
+  addEventListener('hashchange', function () { if (location.hash === '#get-joltrin') showPanel(); });
 
   btn.addEventListener('click', function () {
-    open();
+    showPanel();
     try { window.plausible('get_joltrin'); } catch (e) {}
     if (!navigator.clipboard || !navigator.clipboard.writeText) { selected(); return; }
     navigator.clipboard.writeText(cmd.textContent.trim()).then(function () {
