@@ -9,6 +9,9 @@ const platforms = [
   { name: 'Windows Command Prompt (CMD)', id: 'mcp-command-cmd', command: `powershell -NoProfile -ExecutionPolicy Bypass -Command "${powershell}"` },
 ];
 
+// Playwright's Desktop Chrome reports Windows, so say Mac where the shell command is expected.
+test.use({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/140 Safari/537.36' });
+
 for (const width of [375, 1440]) {
   test.describe(`Hero terminal instructions, ${width}px`, () => {
     test.use({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
@@ -19,7 +22,7 @@ for (const width of [375, 1440]) {
         } });
       });
       for (const platform of platforms) {
-        await page.goto('/#start');
+        await page.goto('/#get-joltrin');
         const link = page.locator('#quickstart-platforms').getByRole('link', { name: platform.name, exact: true });
         await link.focus();
         await page.keyboard.press('Enter');
@@ -52,7 +55,7 @@ test.describe('Hero install order', () => {
         writeText: async (value: string) => { (window as Window & { copiedInstall?: string }).copiedInstall = value; },
       } });
     });
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     await expect(page.locator('#install-cmd')).toHaveText(shell);
     const installTop = (await page.locator('#install-cmd').boundingBox())!.y;
     const goTop = (await page.locator('#quickstart-cmd').boundingBox())!.y;
@@ -68,7 +71,7 @@ test.describe('Hero install order', () => {
   });
 
   test('the first screen says what to ask the agent after installing', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     const next = page.locator('#after-install');
     await expect(next).toBeVisible();
     await expect(next).toContainText('drop_prod_db');
@@ -81,7 +84,7 @@ const firstRunControls = ['#quickstart-platforms a', '#install-copy', '#quicksta
 
 test('first-run controls are at least 24px tall', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
+  await page.goto('/#get-joltrin');
   for (const selector of firstRunControls) {
     for (const el of await page.locator(selector).all()) {
       const box = (await el.boundingBox())!;
@@ -94,7 +97,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test('first-run controls are at least 44px tall', async ({ page, browserName }) => {
     test.skip(browserName === 'firefox', 'Firefox does not support mobile emulation');
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     for (const selector of firstRunControls) {
       for (const el of await page.locator(selector).all()) {
         const box = (await el.boundingBox())!;
@@ -109,7 +112,7 @@ test.describe('copy buttons say what happened', () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
     });
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     await page.locator('#install-copy').click();
     await expect(page.locator('#copy-status')).toHaveText('Install command copied.');
     await expect(page.locator('#install-copy')).toHaveText('Copied');
@@ -120,7 +123,7 @@ test.describe('copy buttons say what happened', () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
     });
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     await page.locator('#install-copy').click();
     await expect(page.locator('#copy-status')).toContainText('The command is selected');
     expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('install.sh | sh');
@@ -130,9 +133,48 @@ test.describe('copy buttons say what happened', () => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => { throw new Error('denied'); } } });
     });
-    await page.goto('/');
+    await page.goto('/#get-joltrin');
     await page.locator('#quickstart-copy').click();
     await expect(page.locator('#copy-status')).toContainText('The command is selected');
     expect(await page.evaluate(() => window.getSelection()?.toString())).toContain('go run github.com');
+  });
+});
+
+test.describe('Get Joltrin', () => {
+  const stub = () => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      writeText: async (value: string) => { (window as Window & { copiedInstall?: string }).copiedInstall = value; },
+    } });
+  };
+  for (const path of ['/', '/secure-agents/']) {
+    test(`${path} hides the command until one click copies it`, async ({ page }) => {
+      await page.addInitScript(stub);
+      await page.goto(path);
+      await expect(page.locator('#install-cmd')).toBeHidden();
+      await page.getByRole('button', { name: 'Get Joltrin' }).click();
+      await expect(page.locator('#install-cmd')).toBeVisible();
+      await expect(page.locator('#get-status')).toContainText('Install command copied.');
+      const copied = await page.evaluate(() => (window as Window & { copiedInstall?: string }).copiedInstall);
+      expect(copied).toBe((await page.locator('#install-cmd').innerText()).trim());
+      expect(copied).toContain('scripts/install.');
+    });
+    test(`${path} shows the command without JavaScript`, async ({ browser }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(path);
+      await expect(page.locator('#install-cmd')).toContainText('install.sh | sh');
+      await expect(page.locator('#get-joltrin')).toBeHidden();
+      await context.close();
+    });
+  }
+  test('a Windows visitor gets the PowerShell command', async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140' });
+    const page = await context.newPage();
+    await page.goto('/#get-joltrin');
+    await expect(page.locator('#install-cmd code')).toHaveText(powershell);
+    await page.goto('/secure-agents/#get-joltrin');
+    await expect(page.locator('#install-cmd code')).toHaveText(powershell);
+    await expect(page.locator('#install-label')).toContainText('Windows PowerShell');
+    await context.close();
   });
 });

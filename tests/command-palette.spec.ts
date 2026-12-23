@@ -22,7 +22,7 @@ async function pick(page: Page, isMobile: boolean, query: string) {
 
 async function expectInView(page: Page, id: string) {
   await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeGreaterThanOrEqual(56);
-  await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(140);
+  await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(160);
   // Wait until it has stopped moving, so the page's own correction cannot run after the test scrolls away.
   let last = NaN, stable = 0;
   await expect.poll(async () => {

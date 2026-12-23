@@ -508,7 +508,7 @@ test.describe('Homepage', () => {
       (window as any).__events = [];
       (window as any).plausible = (name: string) => (window as any).__events.push(name);
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#get-joltrin', { waitUntil: 'domcontentloaded' });
     const btn = page.locator('#quickstart-copy');
     await btn.scrollIntoViewIfNeeded();
     await btn.click();
