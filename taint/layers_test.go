@@ -109,3 +109,17 @@ func BenchmarkCheckLargeEncoded(b *testing.B) {
 		reg.check(b, attacker(args))
 	}
 }
+
+// Separate gzip streams with other bytes between them are each read, and reading
+// one does not change the bytes the next is read from.
+func TestSeparateGzipStreamsAreAllRead(t *testing.T) {
+	data := []byte("head ")
+	for _, part := range []string{"first ordinary part", "second ordinary part", fixtureSecret} {
+		data = append(append(data, gz(part)...), " between "...)
+	}
+	before := string(data)
+	out, ok := expandGzip(data)
+	if !ok || string(data) != before || !strings.Contains(string(out), fixtureSecret) {
+		t.Fatalf("ok=%v unchanged=%v found=%v", ok, string(data) == before, strings.Contains(string(out), fixtureSecret))
+	}
+}
