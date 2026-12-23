@@ -51,6 +51,8 @@ export const Header: React.FC<HeaderProps> = ({
       setCopied(true);
       sounds.playCommit();
       setTimeout(() => setCopied(false), 2000);
+    }, () => {
+      window.prompt('Copy this link:', url);
     });
   };
 

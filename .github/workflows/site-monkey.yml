@@ -1,0 +1,74 @@
+# Walks every page of joltrinhq.com each night at desktop and phone width, checks
+# links and #anchors, clicks buttons in a random order, and keeps one GitHub issue
+# open while something is broken. It sends only GET and HEAD requests.
+name: Site monkey
+
+on:
+  schedule:
+    - cron: '23 9 * * *' # 1:23 AM Pacific
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/site-monkey*', '.github/workflows/site-monkey.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  monkey:
+    name: Walk the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Check the monkey catches a broken page
+        run: node --test scripts/site-monkey.test.mjs
+
+      - name: Walk joltrinhq.com
+        id: walk
+        env:
+          MONKEY_REPORT: ${{ runner.temp }}/monkey.md
+        run: |
+          code=0
+          node scripts/site-monkey.mjs https://joltrinhq.com/ || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ -f "$MONKEY_REPORT" ] && cat "$MONKEY_REPORT" >> "$GITHUB_STEP_SUMMARY"
+          # A crash says nothing about the site, so fail here and leave the issue alone.
+          [ "$code" -le 1 ]
+
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CODE: ${{ steps.walk.outputs.code }}
+          REPORT: ${{ runner.temp }}/monkey.md
+        run: |
+          gh label create site-monkey --description "Found by the nightly site monkey" --color d93f0b 2>/dev/null || true
+          issue=$(gh issue list --label site-monkey --state open --json number -q '.[0].number // empty')
+          if [ "$CODE" = 1 ]; then
+            if [ -n "$issue" ]; then
+              gh issue edit "$issue" --body-file "$REPORT"
+              gh issue comment "$issue" --body "Still broken in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            else
+              gh issue create --title "Site monkey found problems on joltrinhq.com" --label site-monkey --assignee gerardrecinto --body-file "$REPORT"
+            fi
+          elif [ -n "$issue" ]; then
+            gh issue close "$issue" --comment "The last run found nothing broken."
+          fi
+
+      - name: Fail the run when something is broken
+        if: github.event_name != 'pull_request' && steps.walk.outputs.code == '1'
+        run: exit 1
