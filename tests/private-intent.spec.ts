@@ -248,8 +248,10 @@ test.describe('Finding Private Intent from the homepage', () => {
       window.scrollTo({ top: story.getBoundingClientRect().bottom + window.scrollY - window.innerHeight, behavior: 'instant' });
     });
     await expect(verdict).toHaveAttribute('data-decision', 'allowed');
-    const over = await verdict.evaluate((el) => parseFloat(getComputedStyle(el, '::after').width) - el.parentElement!.clientWidth);
-    expect(over).toBeLessThanOrEqual(1);
+    const gap = await verdict.evaluate((el) =>
+      document.querySelector('.story-card')!.getBoundingClientRect().left -
+      (el.getBoundingClientRect().left + parseFloat(getComputedStyle(el, '::after').width)));
+    expect(gap).toBeGreaterThan(0);
   });
 
   test('the hero links to Secure agents and to the GitHub repo', async ({ page }) => {
