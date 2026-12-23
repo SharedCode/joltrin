@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The `sop-mcp-server` release binary no longer links the Redis and Cassandra clients, which it never used. On macOS amd64 it goes from 17.5 MB to 12.2 MB, and the gzipped download from 6.6 MB to 4.8 MB. Takes effect with the next release.
 - A nightly site monkey walks every page of joltrinhq.com, checks links and anchors, clicks buttons, and opens a GitHub issue when something breaks.
 - The arena copy buttons now show the text to copy when the browser denies clipboard access, instead of doing nothing.
 - Fixed three links on the "stop an agent dropping a database" guide that led to 404 pages.
