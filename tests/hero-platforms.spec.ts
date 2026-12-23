@@ -171,7 +171,7 @@ test.describe('Get Joltrin', () => {
     const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140' });
     const page = await context.newPage();
     await page.goto('/#get-joltrin');
-    await expect(page.locator('#install-cmd')).toHaveText(powershell);
+    await expect(page.locator('#install-cmd code')).toHaveText(powershell);
     await context.close();
   });
 });

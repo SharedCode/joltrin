@@ -4,7 +4,9 @@
 (function () {
   var btn = document.getElementById('get-joltrin');
   var panel = document.getElementById('get-panel');
-  var cmd = document.getElementById('install-cmd');
+  var pre = document.getElementById('install-cmd');
+  // Write into the <code> child when there is one, so the markup stays as it was.
+  var cmd = pre && (pre.querySelector('code') || pre);
   var status = document.getElementById('get-status');
   if (!btn || !panel || !cmd || !status) return;
 
