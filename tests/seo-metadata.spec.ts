@@ -58,6 +58,8 @@ test.describe('Search result text', () => {
       const html = await (await page.request.get(path)).text();
       const title = /<title>([^<]*)<\/title>/.exec(html)![1].replace(/&amp;/g, '&');
       expect(title.length, title).toBeLessThanOrEqual(60);
+      const named = page.locator('meta[name="title"]');
+      if (await named.count()) expect((await named.getAttribute('content'))!.length).toBeLessThanOrEqual(60);
       const description = await page.locator('meta[name="description"]').getAttribute('content');
       expect(description!.length, description!).toBeLessThanOrEqual(160);
     });
