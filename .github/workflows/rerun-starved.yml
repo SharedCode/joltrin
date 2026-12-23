@@ -1,0 +1,40 @@
+name: Rerun jobs that never got a runner
+
+# GitHub sometimes cancels a macOS job before any runner picks it up ("The job
+# was not acquired by Runner of type hosted"). The run turns red with zero steps
+# executed, and so does the CI badge. Rerun those runs, and only those: any job
+# that reached a runner and failed stays failed.
+on:
+  workflow_run:
+    workflows: [ "CI", "Interop example commands", "Redis example commands" ]
+    types: [ completed ]
+    branches: [ master ]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Rerun if every failed job never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          starved=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
+            [.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled")]
+            | length > 0 and all(.runner_name == null or .runner_name == "")
+          ')
+          if [ "$starved" != "true" ]; then
+            echo "A job ran and failed, or nothing failed. Leaving the run as it is."
+            exit 0
+          fi
+          gh run rerun "$RUN_ID" --failed --repo "$REPO"
