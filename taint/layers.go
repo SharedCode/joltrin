@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"io"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -109,12 +110,12 @@ func isHex(r rune) bool {
 // header is tried, so a fake one placed first cannot hide a real one after it.
 // It reports false when there is too much to read or too many headers to try.
 func expandGzip(data []byte) ([]byte, bool) {
-	out := data
+	var found []byte // what the streams held, kept apart from data, which is only read
 	var total, tries int
 	for at := 0; ; {
 		i := bytes.Index(data[at:], []byte(gzipMagic))
 		if i < 0 {
-			return out, true
+			return slices.Concat(data, found), true
 		}
 		at += i
 		if tries++; tries > maxGzipHeaders {
@@ -127,7 +128,7 @@ func expandGzip(data []byte) ([]byte, bool) {
 			if total += len(plain); total > MaxArgBytes {
 				return nil, false
 			}
-			out = append(append(out[:len(out):len(out)], 0), plain...)
+			found = append(append(found, 0), plain...)
 		}
 		at += len(gzipMagic)
 	}
