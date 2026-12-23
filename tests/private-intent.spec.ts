@@ -625,7 +625,7 @@ test.describe('Touch targets on the homepage', () => {
   });
 
   test('the Copy button is a full size target that stays inside its code box', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/#get-joltrin', { waitUntil: 'domcontentloaded' });
     await settled(page);
     const copy = page.locator('#quickstart-copy');
     await copy.scrollIntoViewIfNeeded();

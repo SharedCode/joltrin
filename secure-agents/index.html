@@ -63,6 +63,7 @@
 
   <style>
     body { background: #07090E; }
+    #get-joltrin[hidden], #get-panel[hidden] { display: none; }
     a:focus-visible, button:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
     .run { background:#0B0F17; border:1px solid #1e293b; border-radius:.75rem; padding:1.25rem; overflow-x:auto; font-size:.8125rem; line-height:1.7; }
     .run .l { opacity:0; animation: rise .4s ease-out forwards; white-space:pre-wrap; color:#e2e8f0; }
@@ -101,10 +102,16 @@
       <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Agent security</p>
       <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">An agent that can use a secret without ever reading it.</h1>
       <p class="mt-6 text-lg leading-relaxed text-slate-300">AI agents read files, call tools and write to logs. Anything they can read, they can leak. Joltrin puts two controls in front of that: a Taint Barrier that checks every tool call before it runs, and pgpkit, which seals a secret with OpenPGP and ASCII armor so the agent only ever holds ciphertext.</p>
-      <p class="mt-6 flex flex-wrap gap-3">
-        <a href="https://github.com/SharedCode/joltrin#readme" class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition">Get Joltrin</a>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition cursor-pointer">Get Joltrin</button>
         <a href="../agents/" class="inline-flex items-center px-5 py-3 rounded-lg border border-dark-700 text-white hover:border-brand-400 transition">Try the barrier in your browser</a>
-      </p>
+      </div>
+      <p id="get-status" class="mt-3 text-sm text-brand-400" role="status" aria-live="polite"></p>
+      <div id="get-panel" class="mt-3">
+        <pre id="install-cmd" tabindex="0" aria-label="Install command" class="rounded-lg bg-dark-950 border border-dark-700 p-3 font-mono text-sm text-slate-200 whitespace-pre-wrap break-all">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
+        <p class="mt-2 text-sm text-slate-400">No Go needed. It downloads one binary, checks its checksum and registers it with the agent CLIs it finds. It does not use sudo. Windows, or want other options? <a href="../docs/#mcp-command" class="underline text-brand-400">See the docs</a>.</p>
+      </div>
+      <script src="/assets/get-joltrin.js"></script>
     </section>
 
     <section aria-labelledby="run" class="mb-14">
