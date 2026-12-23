@@ -767,6 +767,8 @@
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
     #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
+    #desktop-bundle a { display: inline-block; padding: 0.25rem 0.15rem; }
+    @media (pointer: coarse) { #desktop-bundle a { padding: 0.9rem 0.4rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
     @media (pointer: coarse) {
       #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { min-height: 44px; padding-inline: 6px; }
@@ -1012,7 +1014,8 @@
                 <a href="./docs/#mcp-command-powershell" class="underline text-brand-400 hover:text-brand-300">Windows PowerShell</a>
                 <a href="./docs/#mcp-command-cmd" class="underline text-brand-400 hover:text-brand-300">Windows Command Prompt (CMD)</a>
               </p>
-              <p class="mt-2 text-xs text-slate-400">It downloads one binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot) or Cursor, whichever are installed. It does not use sudo.</p>
+              <p class="mt-2 text-xs text-slate-400">It downloads one binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor or Antigravity, whichever are installed. It does not use sudo.</p>
+              <p id="desktop-bundle" class="mt-2 text-xs text-slate-400">Claude Desktop? Skip the terminal: download the bundle and open it. <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb">Mac bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb">Windows bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb">Linux bundle</a></p>
               <p id="after-install" class="mt-2 text-xs text-slate-300">Then restart your agent and ask: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run. Some models decline a destructive task before calling anything. That is the model, not Joltrin, and <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">the browser demo</a> shows the barrier with no agent at all.</p>
             </div>
             <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mt-6 mb-1.5">Have Go? Run the demo from source (Go 1.26.12+)</p>
@@ -1410,7 +1413,7 @@
       <!-- Test with your own agent -->
       <div id="test-your-agent" class="mt-6 p-4 rounded-xl bg-dark-950 border border-dark-800 text-xs">
         <span class="text-white font-bold block text-sm mb-1">Test it with your own AI agent</span>
-        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot) and Cursor, whichever are installed. No Go needed.</p>
+        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
         <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex</pre>

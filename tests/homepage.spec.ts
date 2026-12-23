@@ -650,3 +650,11 @@ test('on a phone the last two hero buttons share a row', async ({ page }) => {
   expect(Math.abs(secure.y - star.y)).toBeLessThan(5);
   expect(star.x + star.width).toBeLessThanOrEqual(375);
 });
+
+test('the install panel names every agent setup connects and offers the desktop bundle', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Get Joltrin' }).click();
+  const panel = page.locator('#get-panel');
+  await expect(panel).toContainText('Cursor or Antigravity');
+  await expect(panel.locator('#desktop-bundle a')).toHaveCount(3);
+});
