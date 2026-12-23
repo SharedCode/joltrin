@@ -1,3 +1,5 @@
+//go:build !joltrin_slim
+
 package governance
 
 import (

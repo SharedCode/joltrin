@@ -53,7 +53,7 @@ jobs:
             ext=""
             if [ "$os" = "windows" ]; then ext=".exe"; fi
             CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" \
-              go build -trimpath -ldflags="-s -w" -o "dist/sop-mcp-server-${os}-${arch}${ext}" ./cmd/sop-mcp-server
+              go build -tags joltrin_slim -trimpath -ldflags="-s -w" -o "dist/sop-mcp-server-${os}-${arch}${ext}" ./cmd/sop-mcp-server
           done
           # A gzipped copy of each Unix binary, about 60% smaller to download. The raw
           # binaries stay, so installers from earlier releases keep working. -n leaves
