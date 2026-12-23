@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The green line under the homepage story verdict no longer runs into the runbook card.
 - The Pro banner on the homepage now stays at the top while you scroll, and shows `/mo` on phones. The phone menu scrolls instead of running past the bottom of the screen.
 
 ## v5.18.0
