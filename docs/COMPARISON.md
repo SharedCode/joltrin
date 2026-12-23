@@ -27,6 +27,19 @@ Neither part executes the operation for you or confirms it finished. Enforcement
 | Replay protection, expiry, revocation | Private Intent: yes, with in-memory state. Kubernetes gate: expiry of a trace with `--trace-ttl`, no replay protection or revocation. Rest of the barrier: no | You build it | You build it | You build it | Partly, through workflow design |
 | Maturity | Young project | Widely used, large community | Widely used | Newer, with published formal analysis work | Widely used |
 
+## Download size, checked 2026-12-23
+
+The size of the command line tool each project publishes for macOS on Apple silicon, read from its latest GitHub release with `gh release view <tag> -R <repo> --json assets`. These tools do different jobs, so this says what you wait for on install and nothing about speed or features.
+
+| Tool | Release | Asset | Size |
+|---|---|---|---|
+| Joltrin MCP server | v5.18.0 | `sop-mcp-server-darwin-arm64.gz` | 5.8 MiB |
+| Temporal CLI | v1.11.0 | `temporal_cli_1.11.0_darwin_arm64.tar.gz` | 34.5 MiB |
+| Gatekeeper `gator` | v3.24.0 | `gator-v3.24.0-darwin-arm64.tar.gz` | 39 MiB |
+| Kyverno CLI | v1.20.0 | `kyverno-cli_v1.20.0_darwin_arm64.tar.gz` | 43.7 MiB |
+| OPA | v1.23.3 | `opa_darwin_arm64` (uncompressed) | 60.2 MiB |
+| Argo CLI | v4.1.8 | `argo-darwin-arm64.gz` | 76.5 MiB |
+
 ## Runtime guards for coding agents, checked 2026-12-02
 
 These products check an agent's calls as they happen. The columns come from each vendor's own pages, linked below, not from a test run here. "Not stated" means the pages I read do not say, which is not the same as "no".
