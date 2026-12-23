@@ -1,17 +1,23 @@
-# Walks every page of joltrinhq.com each night at desktop and phone width, checks
+# Walks every page of joltrinhq.com all night, every 5 minutes (the fastest schedule
+# GitHub allows), at desktop and phone width, checks
 # links and #anchors, clicks buttons in a random order, and keeps one GitHub issue
 # open while something is broken. It sends only GET and HEAD requests.
 name: Site monkey
 
 on:
   schedule:
-    - cron: '23 9 * * *' # 1:23 AM Pacific
+    - cron: '*/5 5-13 * * *' # 9 PM to 6 AM Pacific standard time. GitHub may delay or skip runs.
   workflow_dispatch:
   pull_request:
     paths: ['scripts/site-monkey*', '.github/workflows/site-monkey.yml']
 
 permissions:
   contents: read
+
+# A run takes about 4 minutes. A slow one is left to finish, not overlapped.
+concurrency:
+  group: site-monkey-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
 
 jobs:
   monkey:
@@ -58,15 +64,26 @@ jobs:
         run: |
           gh label create site-monkey --description "Found by the nightly site monkey" --color d93f0b --force
           issue=$(gh issue list --label site-monkey --state open --json number -q '.[0].number // empty')
+          # The findings are the lines inside the report's code block.
+          findings() { tr -d '\r' < "$1" | sed -n '/^```$/,/^```$/p'; }
           if [ "$CODE" = 1 ]; then
             if [ -n "$issue" ]; then
-              gh issue edit "$issue" --body-file "$REPORT"
-              gh issue comment "$issue" --body "Still broken in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              gh issue view "$issue" --json body -q .body > "$RUNNER_TEMP/old.md"
+              # Only speak up when something changed, or every run would send a notification.
+              if [ "$(findings "$RUNNER_TEMP/old.md")" != "$(findings "$REPORT")" ]; then
+                gh issue edit "$issue" --body-file "$REPORT"
+                gh issue comment "$issue" --body "The findings changed in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+              fi
             else
               gh issue create --title "Site monkey found problems on joltrinhq.com" --label site-monkey --assignee gerardrecinto --body-file "$REPORT"
             fi
           elif [ -n "$issue" ]; then
-            gh issue close "$issue" --comment "The last run found nothing broken."
+            # Clicks are random, so a clean run can simply have missed the bug.
+            # Close only after replaying the run that reported it.
+            seed=$(gh issue view "$issue" --json body -q .body | grep -oE 'MONKEY_SEED=[0-9]+' | head -1 | cut -d= -f2)
+            if MONKEY_SEED="$seed" node scripts/site-monkey.mjs https://joltrinhq.com/; then
+              gh issue close "$issue" --comment "Replayed the failing run and found nothing broken."
+            fi
           fi
 
       - name: Fail the run when something is broken
