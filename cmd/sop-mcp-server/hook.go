@@ -516,15 +516,15 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 // inLineOrder returns the rules that match, in the order their commands appear.
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
 func inLineOrder(rules []hookRule, command string) []hookRule {
-	at := map[string]int{}
 	var found []hookRule
 	for _, r := range rules {
-		if m := r.re.FindStringIndex(command); m != nil {
-			at[r.Match] = m[0]
+		if r.re.MatchString(command) {
 			found = append(found, r)
 		}
 	}
-	slices.SortStableFunc(found, func(a, b hookRule) int { return at[a.Match] - at[b.Match] })
+	slices.SortStableFunc(found, func(a, b hookRule) int {
+		return a.re.FindStringIndex(command)[0] - b.re.FindStringIndex(command)[0]
+	})
 	return found
 }
 
