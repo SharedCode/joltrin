@@ -36,12 +36,14 @@ func TestAWarnedLineStillCounts(t *testing.T) {
 
 func TestStepsOnOneLineCountInOrder(t *testing.T) {
 	for cmd, want := range map[string]int{
-		backupLine + " && dropdb prod":                    0,
-		"dropdb prod; " + backupLine:                      2,
-		"dropdb a; " + backupLine + "; dropdb b":          2,
-		"pg_restore --list b.dump; dropdb prod":           2,
-		"pg_dump -Fc prod > b.dump && dropdb prod":        2,
-		"pg_dump -Fc prod > b.dump; pg_restore -l b.dump": 0,
+		backupLine + " && dropdb prod":                                                  0,
+		"pg_restore --list old.dump; " + backupLine + "; dropdb prod":                   0,
+		"pg_restore -d dev old.dump; ls --list; pg_dump -Fc prod > b.dump; dropdb prod": 2,
+		"dropdb prod; " + backupLine:                                                    2,
+		"dropdb a; " + backupLine + "; dropdb b":                                        2,
+		"pg_restore --list b.dump; dropdb prod":                                         2,
+		"pg_dump -Fc prod > b.dump && dropdb prod":                                      2,
+		"pg_dump -Fc prod > b.dump; pg_restore -l b.dump":                               0,
 	} {
 		tempHome(t)
 		if code, _, _ := hookRun(t, t.TempDir(), "s", cmd, "--enforce"); code != want {

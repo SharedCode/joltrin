@@ -57,7 +57,7 @@ type hookRules struct {
 // main and wiping a disk or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
  {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
- {"match": "\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
+ {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
  {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
  {"match": "\\b(terraform|tofu)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
  {"match": "\\b(terraform|tofu|terragrunt)\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
@@ -513,6 +513,11 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	return 0
 }
 
+// maxRepeats is how often a step counts when it is on one line many times. A
+// long line must not slow the hook down, and a step that is not counted can only
+// lead to a refusal.
+const maxRepeats = 10
+
 // inLineOrder returns the rules that match, in the order their commands appear.
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
 func inLineOrder(rules []hookRule, command string) []hookRule {
@@ -522,7 +527,11 @@ func inLineOrder(rules []hookRule, command string) []hookRule {
 	}
 	var found []match
 	for _, r := range rules {
-		if m := r.re.FindStringIndex(command); m != nil {
+		times := 1 // the first dangerous command decides
+		if r.Records {
+			times = maxRepeats
+		}
+		for _, m := range r.re.FindAllStringIndex(command, times) {
 			found = append(found, match{m[0], r})
 		}
 	}
