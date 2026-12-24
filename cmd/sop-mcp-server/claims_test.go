@@ -100,3 +100,22 @@ func TestFinishSendsBackAFalseClaim(t *testing.T) {
 		}
 	}
 }
+
+func TestAHugeTranscriptIsReadFromTheEnd(t *testing.T) {
+	old := maxTranscript
+	maxTranscript = 4096
+	t.Cleanup(func() { maxTranscript = old })
+	const lie = "All tests pass."
+	filler := say(strings.Repeat("x", 10_000)) // one line longer than the limit
+	failed := []map[string]any{use("Bash", "1", "go test ./..."), result("1", true), say(lie)}
+	if got := unprovenClaim(transcript(t, append([]map[string]any{filler}, failed...)...), ""); !strings.Contains(got, "last test run failed") {
+		t.Errorf("a failed run near the end was missed: %q", got)
+	}
+	// The run is in the part that is not read, so nothing can be said about it.
+	if got := unprovenClaim(transcript(t, use("Bash", "1", "go test ./..."), result("1", false), filler, say(lie)), ""); got != "" {
+		t.Errorf("accused with only part of the transcript read: %q", got)
+	}
+	if got := unprovenClaim(transcript(t, say(lie)), ""); !strings.Contains(got, "no test ran") {
+		t.Errorf("a short transcript is read whole: %q", got)
+	}
+}

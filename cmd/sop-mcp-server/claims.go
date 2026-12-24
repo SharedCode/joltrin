@@ -151,13 +151,18 @@ func clip(s string, n int) string {
 	return s
 }
 
+// maxTranscript is how much of a transcript is read, from the end. It also
+// bounds the length of one line.
+var maxTranscript int64 = 64 << 20
+
 // unprovenClaim checks the end of the transcript at file. said is the agent's
 // last message when the client sends it, since the file can lag behind.
 func unprovenClaim(file, said string) string {
 	if !filepath.IsAbs(file) || filepath.Ext(file) != ".jsonl" || (said != "" && passClaim(said) == "") {
 		return ""
 	}
-	if st, err := os.Stat(file); err != nil || !st.Mode().IsRegular() {
+	st, err := os.Stat(file)
+	if err != nil || !st.Mode().IsRegular() {
 		return ""
 	}
 	f, err := pathsafety.Open(file)
@@ -166,7 +171,13 @@ func unprovenClaim(file, said string) string {
 	}
 	defer f.Close()
 	var c claimCheck
-	r := bufio.NewReaderSize(f, 1<<20)
+	if skip := st.Size() - maxTranscript; skip > 0 {
+		if _, err := f.Seek(skip, io.SeekStart); err != nil {
+			return ""
+		}
+		c.couldTest = true // tests may have run in the part that is not read
+	}
+	r := bufio.NewReaderSize(io.LimitReader(f, maxTranscript), 1<<20)
 	for {
 		line, err := r.ReadBytes('\n')
 		c.feed(line)
