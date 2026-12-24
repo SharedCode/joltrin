@@ -47,9 +47,9 @@ for (const width of [375, 1440]) {
       await installMeasurement(page);
       await page.goto('/', { waitUntil: 'load' });
       // The violet button in the Pricing section and the violet badge in Durable memory, both long on the page.
-      const link = page.locator('#pricing').getByRole('button', { name: 'Tell us what you need' });
+      const button = page.locator('#pricing').getByRole('button', { name: 'Tell us what you need' });
       const badge = page.locator('#durable-memory .text-accent-violet').first();
-      for (const target of [link, badge]) {
+      for (const target of [button, badge]) {
         await target.scrollIntoViewIfNeeded();
         // Wait for this element's real reveal transition to finish, without
         // disabling motion or hiding the text that the existing axe scan checks.
@@ -66,12 +66,12 @@ for (const width of [375, 1440]) {
         // Cards inside the section fade in after it, so let the last one settle.
         await expect.poll(async () => (await snapshot(target)).ratio).toBeGreaterThanOrEqual(5.5);
       }
-      await link.scrollIntoViewIfNeeded();
-      await link.hover();
-      expect((await snapshot(link)).ratio, JSON.stringify(await snapshot(link))).toBeGreaterThanOrEqual(5.5);
-      await link.focus();
-      await expect(link).toBeFocused();
-      expect((await snapshot(link)).ratio).toBeGreaterThanOrEqual(5.5);
+      await button.scrollIntoViewIfNeeded();
+      await button.hover();
+      expect((await snapshot(button)).ratio, JSON.stringify(await snapshot(button))).toBeGreaterThanOrEqual(5.5);
+      await button.focus();
+      await expect(button).toBeFocused();
+      expect((await snapshot(button)).ratio).toBeGreaterThanOrEqual(5.5);
     });
 
     test('private-intent controls are readable on their first enabled frame and while interacting', async ({ page }) => {

@@ -1297,7 +1297,7 @@ barrier -&gt; ALLOWED</pre>
       </div>
       <pre id="team-log" tabindex="0" role="log" aria-label="Agent log" aria-live="polite" class="p-4 rounded-xl bg-dark-950 border border-dark-750 text-xs font-mono text-slate-300 overflow-x-auto min-h-[16rem] whitespace-pre-wrap"></pre>
       <p class="text-xs text-slate-500 mt-3">Replays the output of <code>go run ./examples/agent_team</code>. The tools are stubs and the checks are real. A <code>result:</code> line is what an agent gets back when a step is blocked on order: the rule, the missing state, and the steps that would establish it.</p>
-      <div id="agent-feedback" class="mt-6 grid gap-5 lg:grid-cols-2 items-center p-5 rounded-xl bg-dark-950 border border-dark-750">
+      <div id="agent-feedback" class="mt-6 p-5 rounded-xl bg-dark-950 border border-dark-750">
         <div>
           <h3 class="text-lg font-bold text-white">A block is feedback, not a dead end</h3>
           <p class="text-slate-400 text-sm mt-2 leading-relaxed">
@@ -1308,7 +1308,6 @@ barrier -&gt; ALLOWED</pre>
           </p>
           <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md#does-the-agent-act-on-the-block-feedback" class="inline-block mt-3 text-sm font-mono text-brand-400 hover:text-brand-300 underline underline-offset-4">Read the agent test results</a>
         </div>
-        <img src="./assets/agent-follows-feedback.gif" width="672" height="630" loading="lazy" alt="Terminal replay: an agent is blocked on drop_prod_db, follows established_by_steps to validate_backup, is blocked again, follows it to take_backup, then runs validate_backup and drop_prod_db" class="w-full rounded-lg border border-dark-750" />
       </div>
     </section>
     <script>
@@ -1582,7 +1581,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <dt class="font-semibold text-white">Demonstrated</dt>
         <dd>The barrier in your browser, compiled to WebAssembly, recorded runs with real agents over MCP, and the MCP server's HTTP mode and the Kubernetes admission gate running in a local Kubernetes cluster, checked by hand and not in CI. The tools in the demos are stubs, so they show the checks and not live systems. Run <code class="text-slate-200">go run ./examples/sealed_secret</code> to watch a scripted agent use a sealed, signed secret it cannot read, get blocked when it tries to send the key out, and have a forged message refused.</dd>
         <dt class="font-semibold text-white">Measured</dt>
-        <dd>On an Apple M4 with a native arm64 build, the precedence check takes about 30 ns when a step is allowed and about 250 ns when it is blocked, a Taint Barrier check of a 4 KiB tool call takes about 0.5 ms, and pgpkit encrypts and signs 4 KiB in about 0.3 ms. The install is a download of about 5 MB that unpacks to about 13 MB. Numbers vary by hardware, and the benchmark commands are in the README.</dd>
+        <dd>On an Apple M4 with a native arm64 build, the precedence check takes about 30 ns when a step is allowed and about 250 ns when it is blocked, a Taint Barrier check of a 4 KiB tool call takes about 0.5 ms, and pgpkit encrypts and signs 4 KiB in about 0.3 ms. The install is a download of about 5 MB that unpacks to about 12 MB. Numbers vary by hardware, and the benchmark commands are in the README.</dd>
       </dl>
     </section>
 

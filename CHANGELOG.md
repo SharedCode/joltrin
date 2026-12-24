@@ -9,6 +9,7 @@
 - The engine demos on the homepage sit with the engine, and the setup steps open on click.
 - The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
 - The download size on the site and in the README is the one of v5.19.0: about 5 MB, was 6.
+- Removed an animated GIF from the homepage that replayed the same story as the demo. It is still in the barrier test doc.
 
 ## v5.19.0
 
