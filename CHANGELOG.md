@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## v5.19.0
 
+- `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
 - `sop-mcp-server status` now tries each installed hook on a sample command and says when one is not working, for example because its program was moved. Before, it said "on" because the settings file had a line for it. It also lists the Codex, Gemini CLI and Antigravity hooks.
 - An agent can no longer switch Joltrin off to get past a block. The hook refuses `setup --warn`, removing the MCP server, deleting `~/.joltrin`, and taking the hook out of the settings. You can still do all of it yourself. Run `setup` again to cover edits in Claude Code.
 - An agent in Claude Code that says the tests pass is sent back when no test ran in the session, or when the last run failed. The transcript is read on your machine and nothing is sent anywhere.
@@ -13,13 +14,12 @@
 - A runbook step can now say `"by": "person"`. An agent is refused at that step until a person confirms it with `sop-mcp-server confirm` in their own terminal, so an agent can no longer approve its own work.
 - Four runbooks for actions that can hurt people are built in: shutting down a critical system, silencing an alarm, sending a medication order and sending a public alert. Each one needs a person. They check order and a person's yes, nothing medical.
 - Joltrin now teaches the agent on every block, with nothing to turn on. The command hook gives each missing step in order with a command that does it, and both the hook and the MCP server remember blocks in `~/.joltrin` and tell the next session. `setup --lessons off` stops it.
-- `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
 - One agent that failed to register no longer leaves the others without guards. `setup` used to stop there and install no hooks at all.
 - The Taint Barrier now catches a registered value sent as base64 twice, base64 of hex, or gzip then base64, up to three layers. Before, these were allowed. Data too large to decompress and inspect is blocked.
 - Page descriptions and two titles on the main pages are short enough that search results no longer cut them off.
 - The Get Joltrin panel now names Antigravity among the agents the installer connects, and links the one-file Claude Desktop bundle for Mac, Windows and Linux.
 - The comparison table shows download sizes next to OPA, Temporal and Argo, with versions and how to check them in the comparison doc. Size claims now match the released v5.18.0 build, about 6 MB compressed.
-- The `sop-mcp-server` release binary no longer links the Redis and Cassandra clients, which it never used. On macOS amd64 it goes from 17.5 MB to 12.2 MB, and the gzipped download from 6.6 MB to 4.8 MB. Takes effect with the next release.
+- The `sop-mcp-server` release binary no longer links the Redis and Cassandra clients, which it never used. On macOS amd64 it goes from 17.5 MB to 12.2 MB, and the gzipped download from 6.6 MB to 4.8 MB.
 - A nightly site monkey walks every page of joltrinhq.com, checks links and anchors, clicks buttons, and opens a GitHub issue when something breaks.
 - The arena copy buttons now show the text to copy when the browser denies clipboard access, instead of doing nothing.
 - Fixed three links on the "stop an agent dropping a database" guide that led to 404 pages.
