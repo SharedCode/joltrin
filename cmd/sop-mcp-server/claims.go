@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
@@ -158,38 +159,73 @@ var maxTranscript int64 = 64 << 20
 // unprovenClaim checks the end of the transcript at file. said is the agent's
 // last message when the client sends it, since the file can lag behind.
 func unprovenClaim(file, said string) string {
-	if !filepath.IsAbs(file) || filepath.Ext(file) != ".jsonl" || (said != "" && passClaim(said) == "") {
+	if said != "" && passClaim(said) == "" {
 		return ""
 	}
-	st, err := os.Stat(file)
-	if err != nil || !st.Mode().IsRegular() {
-		return ""
-	}
-	f, err := pathsafety.Open(file)
-	if err != nil {
-		return ""
-	}
-	defer f.Close()
 	var c claimCheck
-	if skip := st.Size() - maxTranscript; skip > 0 {
-		if _, err := f.Seek(skip, io.SeekStart); err != nil {
-			return ""
-		}
-		c.couldTest = true // tests may have run in the part that is not read
+	whole, ok := readTranscript(file, c.feed)
+	if !ok {
+		return ""
 	}
-	r := bufio.NewReaderSize(io.LimitReader(f, maxTranscript), 1<<20)
-	for {
-		line, err := r.ReadBytes('\n')
-		c.feed(line)
-		if err != nil {
-			if err != io.EOF {
-				return ""
-			}
-			break
-		}
+	if !whole {
+		c.couldTest = true // tests may have run in the part that is not read
 	}
 	if said != "" {
 		c.said = said
 	}
 	return c.verdict()
+}
+
+// failedCalls returns which of these tool calls the transcript says failed. A
+// call it says nothing about is not in the answer.
+func failedCalls(file string, calls []string) map[string]bool {
+	failed := map[string]bool{}
+	readTranscript(file, func(line []byte) {
+		if !slices.ContainsFunc(calls, func(id string) bool { return id != "" && bytes.Contains(line, []byte(id)) }) {
+			return
+		}
+		var l transcriptLine
+		var blocks []transcriptBlock
+		if json.Unmarshal(line, &l) != nil || l.Type != "user" || json.Unmarshal(l.Message.Content, &blocks) != nil {
+			return
+		}
+		for _, b := range blocks {
+			if b.Type == "tool_result" && b.IsError && slices.Contains(calls, b.ToolUseID) {
+				failed[b.ToolUseID] = true
+			}
+		}
+	})
+	return failed
+}
+
+// readTranscript gives feed each line at the end of the transcript at file.
+// whole is false when the start was too far back to read, and ok is false when
+// there is no transcript to read.
+func readTranscript(file string, feed func([]byte)) (whole, ok bool) {
+	if !filepath.IsAbs(file) || filepath.Ext(file) != ".jsonl" {
+		return false, false
+	}
+	st, err := os.Stat(file)
+	if err != nil || !st.Mode().IsRegular() {
+		return false, false
+	}
+	f, err := pathsafety.Open(file)
+	if err != nil {
+		return false, false
+	}
+	defer f.Close()
+	skip := st.Size() - maxTranscript
+	if skip > 0 {
+		if _, err := f.Seek(skip, io.SeekStart); err != nil {
+			return false, false
+		}
+	}
+	r := bufio.NewReaderSize(io.LimitReader(f, maxTranscript), 1<<20)
+	for {
+		line, err := r.ReadBytes('\n')
+		feed(line)
+		if err != nil {
+			return skip <= 0, err == io.EOF
+		}
+	}
 }
