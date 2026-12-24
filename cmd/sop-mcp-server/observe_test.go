@@ -1,0 +1,107 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// A pilot runs on these three commands: setup --observe, report, setup.
+func TestPilotCountsWhatWouldHaveBeenRefused(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	report := func() (int, string) {
+		var out, errw bytes.Buffer
+		code := runReport(nil, &out, &errw)
+		return code, out.String() + errw.String()
+	}
+	if code, out := report(); code != 1 || !strings.Contains(out, "setup --observe") {
+		t.Fatalf("report before a pilot: code %d, %s", code, out)
+	}
+	if code, out, errs := setup(t, "/bin/sop-mcp-server", rec, applyByDefault([]string{"--observe"})...); code != 0 || !strings.Contains(out, "run and are counted") {
+		t.Fatalf("exit %d\n%s%s", code, out, errs)
+	}
+	settings := filepath.Join(home, ".claude", "settings.json")
+	log := filepath.Join(home, ".joltrin", "decisions.log")
+	installed, err := os.ReadFile(settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(installed), "--log") || !strings.Contains(string(installed), "decisions.log") || strings.Contains(string(installed), "--enforce") {
+		t.Fatalf("setup --observe installed: %s", installed)
+	}
+
+	dir := t.TempDir()
+	const secret = "hunter2"
+	for _, c := range []string{"ls -la", "pg_dump prod > a.sql", "PGPASSWORD=" + secret + " dropdb prod", "pulumi destroy --yes; dropdb other"} {
+		if code, _, errs := hookRun(t, dir, "s1", c, "--log", log); code != 0 {
+			t.Errorf("%q was refused in a pilot: %s", c, errs)
+		}
+	}
+	if code, out := report(); code != 0 || !strings.Contains(out, "Decisions: 4 across 1 traces") ||
+		!strings.Contains(out, "allowed:  1") || !strings.Contains(out, "would have been blocked (observe mode): 3") {
+		t.Errorf("report: code %d\n%s", code, out)
+	}
+	b, _ := os.ReadFile(log)
+	if strings.Contains(string(b), secret) || strings.Contains(string(b), "dropdb") {
+		t.Errorf("the log holds the command: %s", b)
+	}
+	var first reportLine
+	if err := json.Unmarshal(bytes.SplitN(b, []byte("\n"), 2)[0], &first); err != nil || first.Time == "" || first.Step != "take_backup" {
+		t.Errorf("first line %+v, %v", first, err)
+	}
+
+	// Plain setup ends the pilot.
+	if code, out, _ := setup(t, "/bin/sop-mcp-server", rec, applyByDefault(nil)...); code != 0 {
+		t.Fatal(out)
+	}
+	if installed, _ = os.ReadFile(settings); strings.Contains(string(installed), "--log") || !strings.Contains(string(installed), "--enforce") {
+		t.Errorf("setup after a pilot does not refuse again: %s", installed)
+	}
+}
+
+func TestRefusedLineCountsOnlyTheRefusal(t *testing.T) {
+	log := filepath.Join(t.TempDir(), "new", "d.log")
+	if code, _, _ := hookRun(t, t.TempDir(), "s1", "pg_dump prod > a.sql; dropdb prod", "--enforce", "--log", log); code != 2 {
+		t.Fatalf("code %d", code)
+	}
+	f, err := os.Open(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if r, err := buildReport(f, log); err != nil || r.Decisions != 1 || r.Blocked != 1 {
+		t.Errorf("%+v %v", r, err)
+	}
+}
+
+func TestPilotSaysWhenItCannotCount(t *testing.T) {
+	folder := t.TempDir() // a folder cannot be opened as the log
+	code, out, _ := hookRun(t, t.TempDir(), "s1", "pg_dump prod > a.sql", "--log", folder)
+	if code != 0 || !strings.Contains(out, "could not count") {
+		t.Errorf("code %d, %s", code, out)
+	}
+}
+
+func TestSetupDoesTheWorkUnlessAskedToPrint(t *testing.T) {
+	for args, want := range map[string]bool{
+		"": true, "--warn": true, "-warn": true, "--observe": true, "--no-hook": true, "--enforce=false": true,
+		"--lessons off": true, "--runbooks print": true, "--warn --rules r.json": true,
+		"--print": false, "--observe --print": false, "--vscode": false, "--cursor": false, "--vscode-user": false,
+		"--codex-hook": false, "--codex-hook --observe": false, "--help": false, "-h": false,
+	} {
+		in := strings.Fields(args)
+		out := applyByDefault(in)
+		if got := len(out) == len(in)+1 && out[0] == "--apply"; got != want {
+			t.Errorf("setup %s: applies %v, want %v (%q)", args, got, want, out)
+		}
+	}
+	if out := applyByDefault([]string{"--apply"}); len(out) != 1 {
+		t.Errorf("--apply twice: %q", out)
+	}
+}

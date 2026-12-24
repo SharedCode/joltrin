@@ -70,7 +70,15 @@ func TestReportFailsClearly(t *testing.T) {
 		t.Errorf("empty log: code %d, %q", code, e.String())
 	}
 	e.Reset()
-	if code := runReport(nil, &o, &e); code != 2 {
-		t.Errorf("no args: code %d", code)
+	if code := runReport([]string{"a", "b"}, &o, &e); code != 2 || !strings.Contains(e.String(), "usage") {
+		t.Errorf("two files: code %d, %q", code, e.String())
+	}
+	// With no file it reads the pilot's log, and says how to start one.
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	e.Reset()
+	if code := runReport(nil, &o, &e); code != 1 || !strings.Contains(e.String(), "setup --observe") {
+		t.Errorf("no pilot yet: code %d, %q", code, e.String())
 	}
 }

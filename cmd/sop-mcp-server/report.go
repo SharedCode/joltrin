@@ -3,21 +3,64 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
+	"time"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 // reportLine is the part of a decision log line the report reads.
 type reportLine struct {
+	Time      string `json:"ts,omitempty"`
 	Event     string `json:"event"`
 	Workflow  string `json:"workflow"`
 	Trace     string `json:"trace_id"`
 	Step      string `json:"step"`
 	Outcome   string `json:"outcome"`
-	BlockedBy string `json:"blocked_by"`
+	BlockedBy string `json:"blocked_by,omitempty"`
+	Missing   string `json:"missing_state,omitempty"`
+}
+
+// pilotLog is where "setup --observe" counts, and what "report" reads by default.
+func pilotLog() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(home, ".joltrin", "decisions.log"), nil
+}
+
+// logDecisions adds one line per decision to file, in the format the MCP server
+// writes with SOP_DECISION_LOG. One write for all of them keeps two agents that
+// work at the same time from mixing their lines.
+func logDecisions(file string, ds ...reportLine) error {
+	if file == "" || len(ds) == 0 {
+		return nil
+	}
+	var b []byte
+	for _, d := range ds {
+		d.Time = time.Now().UTC().Format(time.RFC3339Nano)
+		l, err := json.Marshal(d)
+		if err != nil {
+			return err
+		}
+		b = append(append(b, l...), '\n')
+	}
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		return err
+	}
+	f, err := pathsafety.OpenFile(file, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(b)
+	return errors.Join(err, f.Close())
 }
 
 type reportCount struct {
@@ -106,15 +149,28 @@ func sortedCounts(m map[string]int) []reportCount {
 
 func runReport(args []string, out, errw io.Writer) int {
 	if isHelp(args) {
-		fmt.Fprintln(out, "usage: sop-mcp-server report [--json] LOGFILE\nSummarize a SOP_DECISION_LOG file: steps allowed, steps the barrier blocked or would have blocked in observe mode, and which rules and steps caused them.")
+		fmt.Fprintln(out, "usage: sop-mcp-server report [--json] [LOGFILE]\nSummarize what setup --observe counted, or a SOP_DECISION_LOG file: steps allowed, steps the barrier blocked or would have blocked in observe mode, and which rules and steps caused them.")
 		return 0
 	}
 	args, asJSON := popFlag(args, "--json")
-	if len(args) != 1 {
-		fmt.Fprintln(errw, "usage: sop-mcp-server report [--json] LOGFILE")
+	if len(args) > 1 {
+		fmt.Fprintln(errw, "usage: sop-mcp-server report [--json] [LOGFILE]")
 		return 2
 	}
+	pilot := len(args) == 0
+	if pilot {
+		file, err := pilotLog()
+		if err != nil {
+			fmt.Fprintln(errw, "sop-mcp-server report:", err)
+			return 1
+		}
+		args = []string{file}
+	}
 	f, err := os.Open(args[0])
+	if pilot && errors.Is(err, os.ErrNotExist) {
+		fmt.Fprintln(errw, "sop-mcp-server report: nothing counted yet. Run sop-mcp-server setup --observe, restart your agent and use it as usual. A command is counted when it matches a guard, like a backup or a database drop.")
+		return 1
+	}
 	if err != nil {
 		fmt.Fprintf(errw, "sop-mcp-server report: %v\nSet SOP_DECISION_LOG to a file path and run an agent first.\n", err)
 		return 1

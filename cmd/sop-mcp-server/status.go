@@ -172,6 +172,8 @@ func writeStatus(env statusEnv, out io.Writer) int {
 		guard("Claude Code hooks", problem)
 	case preOn && stopOn && strings.Contains(pre, " --enforce"):
 		guard("Claude Code hooks", "on, refusing risky Bash commands")
+	case preOn && stopOn && strings.Contains(pre, " --log "):
+		guard("Claude Code hooks", "on, observing: risky Bash commands run and are counted. See them with report, refuse them with setup")
 	case preOn && stopOn:
 		guard("Claude Code hooks", "on, warning about risky Bash commands (run setup again without --warn to refuse them)")
 	case preOn || stopOn:
