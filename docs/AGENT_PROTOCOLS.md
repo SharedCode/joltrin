@@ -38,7 +38,7 @@ curl localhost:8087/.well-known/agent-card.json
 go run ./cmd/sop-a2a-bridge -agent-url http://localhost:8087
 ```
 
-## Wiring `sop-mcp-server` into Claude
+### Wiring `sop-mcp-server` into Claude
 
 `cmd/sop-mcp-server` speaks JSON-RPC over stdio and evaluates the barrier policies below (`verify`'s `CheckSafety`) before `execute_step` is allowed to commit; a blocked step comes back as `input-required`, not a crash. Point either Claude client at the command:
 
@@ -74,7 +74,7 @@ Swap `"command"/"args"` for a prebuilt binary once you've run `go build -o sop-m
 claude mcp add --transport stdio joltrin -- go run ./cmd/sop-mcp-server
 ```
 
-## Wiring `sop-a2a-agent` into Claude (via `sop-a2a-bridge`)
+### Wiring `sop-a2a-agent` into Claude (via `sop-a2a-bridge`)
 
 Claude doesn't speak A2A natively, MCP is the protocol its clients actually implement, so reaching an A2A agent means bridging the two, not writing an A2A client into Claude itself. `tools/a2abridge` is that bridge: an MCP server that resolves a running `sop-a2a-agent`'s card and re-exposes its `execute_step` skill as an MCP tool of the same name, translating each call into a real A2A task delegation over the wire and translating the resulting task state (`completed` / `input-required` / `failed`) back into an MCP tool result. It's built on the official `a2aclient` SDK package, not a hand-rolled JSON-RPC client, and it's covered by its own integration tests (`tools/a2abridge/bridge_test.go`) that drive the full MCP -> bridge -> real A2A wire protocol -> executor round trip, including the blocked, allowed, and remote-failure paths.
 
@@ -105,7 +105,7 @@ go run ./cmd/sop-a2a-bridge -agent-url http://localhost:8087
 claude mcp add --transport stdio joltrin-a2a -- go run ./cmd/sop-a2a-bridge -agent-url http://localhost:8087
 ```
 
-## Barrier policies `verify` enforces
+### Barrier policies `verify` enforces
 
 `verify` is a general-purpose explicit-state precondition/postcondition graph (`Step`, `SafetyRule`, `ReachabilityRule` in `verify/verify.go`) with no built-in notion of databases, clusters, or money. Every state is an opaque string, so a barrier policy for any category of risky action is defined the same way: name the states that must hold, name the step that establishes the dangerous one, and let `CheckSafety` gate it. This repo ships three concrete runbooks in `tools/runbookstore` built on that same generic mechanism, one per risky-action category, plus the generic out-of-order rejection that applies to all of them:
 

@@ -220,12 +220,7 @@ func render(p *page, src []byte, byFile map[string]*page) error {
 		return err
 	}
 	// A code block that scrolls must be reachable by keyboard.
-	// Wide code and tables scroll sideways on a phone. tabindex lets a keyboard reach and scroll them.
-	p.Body = template.HTML(strings.NewReplacer(
-		"<pre>", `<pre tabindex="0">`,
-		"<table>", `<div class="wide" tabindex="0"><table>`,
-		"</table>", "</table></div>",
-	).Replace(buf.String()))
+	p.Body = template.HTML(strings.ReplaceAll(buf.String(), "<pre>", `<pre tabindex="0">`))
 	return nil
 }
 
@@ -297,7 +292,7 @@ const pageTemplate = `<!DOCTYPE html>
 @media(prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e2e8f0;--mut:#94a3b8;--line:#1e293b;--acc:#7aa7ff;--code:#111a30;--side:#0e1428}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:4.5rem}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc)}a:focus-visible,summary:focus-visible,input:focus-visible,.wide:focus-visible,pre:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{position:sticky;top:0;z-index:5;display:flex;gap:1rem;align-items:center;padding:.7rem 1.25rem;background:var(--bg);border-bottom:1px solid var(--line)}
 header .brand{font-weight:700;color:var(--fg);text-decoration:none}header .sp{flex:1}
 header a.link{color:var(--mut);text-decoration:none;font-size:.95rem}header a.link:hover{color:var(--fg)}
@@ -309,7 +304,7 @@ aside a:hover{background:var(--line)}aside a[aria-current=page]{background:var(-
 #q{width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}
 main{padding:2rem clamp(1rem,4vw,3rem) 4rem;min-width:0}article{max-width:48rem;overflow-wrap:break-word}
 article h1{font-size:2rem;line-height:1.2;margin:.2rem 0 1rem}article h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line)}
-article img{max-width:100%;height:auto}.wide{overflow-x:auto;margin:1rem 0}article table{border-collapse:collapse}
+article img{max-width:100%;height:auto}article table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
 article th,article td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left}article th{background:var(--side)}
 code{background:var(--code);padding:.1em .35em;border-radius:4px;font-size:.88em}
 pre{background:var(--code);padding:1rem;border-radius:8px;overflow:auto;border:1px solid var(--line)}pre code{background:none;padding:0}

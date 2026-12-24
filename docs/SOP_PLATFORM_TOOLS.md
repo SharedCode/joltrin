@@ -99,7 +99,7 @@ Under the hood, we've exposed powerful new API capabilities that leverage the st
 *   **Scripting Engine**: A Turing-complete JSON-based scripting language that allows the creation of complex data pipelines (Filter -> Project -> Join -> Sort) that run close to the data. Use the `POST /api/scripts/execute` endpoint to invoke these scripts from any language (Python, C#, Java, etc.), treating them like server-side Stored Procedures.
 *   **Intermediate Staging (Results Caching)**: Scripts can dynamically create "Temporary B-Trees" (using `open_store` with `create: true, transient: true`) to store the results of multi-stage queries. This allows you to materialize the output of a complex `join`, index it on the fly, and use it as a highly efficient source for subsequent `select` operations - mimicking the "Create Temp Table" pattern in SQL optimization.
 
-### Example: Optimization with Temporary Stores
+#### Example: Optimization with Temporary Stores
 This pattern is useful when you need to perform multiple heavy aggregations (e.g., `SUM`, `COUNT`) on a dataset and then join those results with another table. Instead of running the aggregation twice or doing a nested loop, you materialize it once.
 
 ```json
