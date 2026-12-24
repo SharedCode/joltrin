@@ -32,6 +32,27 @@ agent. The steps already allowed for <session> are kept in a small file.
 type gateState struct {
 	Workflow string   `json:"workflow"`
 	Steps    []string `json:"steps"`
+	// Calls has the agent's id of the tool call that did each step, for the
+	// command hook. It is empty for steps saved without one.
+	Calls []string `json:"calls,omitempty"`
+}
+
+// call is the id saved for step i, or "".
+func (st gateState) call(i int) string {
+	if len(st.Calls) != len(st.Steps) {
+		return ""
+	}
+	return st.Calls[i]
+}
+
+// with returns the state after one more step.
+func (st gateState) with(step, call string) gateState {
+	next := gateState{Workflow: st.Workflow}
+	for i, s := range st.Steps {
+		next.Steps, next.Calls = append(next.Steps, s), append(next.Calls, st.call(i))
+	}
+	next.Steps, next.Calls = append(next.Steps, step), append(next.Calls, call)
+	return next
 }
 
 // gateResult is the machine-readable form of "gate --json".
@@ -63,25 +84,34 @@ func gateFile(dir, session string) string { return filepath.Join(dir, session+".
 // file is an empty trace. Steps that the runbook no longer accepts are an
 // error, because carrying on would hide that the rules changed under the run.
 func loadGateTrace(path, workflow string, wf *verify.Workflow) (*verify.Trace, []string, error) {
-	data, err := pathsafety.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return verify.NewTrace(), nil, nil
-	}
+	st, err := loadGateState(path, workflow)
 	if err != nil {
 		return nil, nil, err
-	}
-	var st gateState
-	if err := json.Unmarshal(data, &st); err != nil {
-		return nil, nil, fmt.Errorf("saved state %s is not valid JSON: %w", path, err)
-	}
-	if st.Workflow != workflow {
-		return nil, nil, fmt.Errorf("session was recorded for workflow %q, not %q; use another session or --reset", st.Workflow, workflow)
 	}
 	trace, err := replaySteps(wf, st.Steps)
 	if err != nil {
 		return nil, nil, err
 	}
 	return trace, st.Steps, nil
+}
+
+// loadGateState reads a session file. One that is not there yet has no steps.
+func loadGateState(path, workflow string) (gateState, error) {
+	st := gateState{Workflow: workflow}
+	data, err := pathsafety.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return st, nil
+	}
+	if err != nil {
+		return st, err
+	}
+	if err := json.Unmarshal(data, &st); err != nil {
+		return st, fmt.Errorf("saved state %s is not valid JSON: %w", path, err)
+	}
+	if st.Workflow != workflow {
+		return st, fmt.Errorf("session was recorded for workflow %q, not %q; use another session or --reset", st.Workflow, workflow)
+	}
+	return st, nil
 }
 
 // replaySteps rebuilds the trace of steps that passed before.

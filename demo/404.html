@@ -25,28 +25,91 @@
       });
     })();
   </script>
-  <title>Redirecting to Joltrin...</title>
+  <title>Page not found | Joltrin</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; color: #0f172a; background: radial-gradient(60rem 40rem at 10% -10%, #d1fae5, transparent 60%), radial-gradient(50rem 40rem at 110% 60%, #ede9fe, transparent 60%), #f8fafc; font: 400 1rem/1.6 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    a { color: #065f46; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid #059669; outline-offset: 3px; border-radius: 6px; }
+    .brand { display: inline-flex; align-items: center; gap: .6rem; padding: 1.25rem; font-weight: 700; font-size: 1.125rem; color: inherit; text-decoration: none; }
+    main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { margin: 0 0 1.5rem; font-size: clamp(2.25rem, 8vw, 3.75rem); line-height: 1.05; letter-spacing: -.03em; }
+    ol { list-style: none; margin: 0; padding: 1.5rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 1.25rem; box-shadow: 0 20px 50px -30px #0f172a66; }
+    ol li { position: relative; padding: 0 0 1.5rem 1.75rem; }
+    ol li:last-child { padding-bottom: 0; }
+    ol li::before { content: ""; position: absolute; left: 0; top: .5rem; width: .7rem; height: .7rem; border-radius: 50%; background: #64748b; }
+    ol li:not(:last-child)::after { content: ""; position: absolute; left: .3rem; top: 1.4rem; bottom: -.3rem; width: 2px; background: #e2e8f0; }
+    ol .no::before { background: #dc2626; }
+    ol .yes::before { background: #059669; }
+    ol b { display: block; }
+    code { font: 500 .9rem/1.5 'JetBrains Mono', ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+    .go { display: inline-block; margin-top: .5rem; padding: .7rem 1.4rem; border-radius: 999px; background: #10b981; color: #000; font-weight: 700; text-decoration: none; transition: background .15s, transform .15s; }
+    .go:hover { background: #34d399; }
+    .go:active { transform: scale(.97); }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1.75rem; }
+    nav a, .tell a { display: inline-block; padding: .4rem 0; }
+    .tell { margin-top: 1rem; font-size: .9rem; color: #475569; }
+    @media (prefers-reduced-motion: no-preference) {
+      ol li { animation: step .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+      ol li:nth-child(2) { animation-delay: .35s; }
+      ol li:nth-child(3) { animation-delay: .7s; }
+      ol .no::before { animation: stop .5s .5s backwards; }
+      @keyframes step { from { opacity: 0; transform: translateY(10px); } }
+      @keyframes stop { from { box-shadow: 0 0 0 0 #dc262699; } to { box-shadow: 0 0 0 14px #dc262600; } }
+    }
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/"><img src="/logo-mark.png" alt="" width="28" height="28">Joltrin</a></header>
+  <main>
+    <h1>That page is not here.</h1>
+    <ol>
+      <li><b>You opened</b><code id="path">a page that does not exist</code></li>
+      <li class="no"><b>Joltrin blocks it</b>Nothing lives at this address. It may have moved, or the link has a typo.</li>
+      <li class="yes"><b>Do this instead</b><a class="go" id="go" href="/">Go to the homepage</a></li>
+    </ol>
+    <nav aria-label="Popular pages">
+      <a href="/docs/">Docs</a>
+      <a href="/#compare">Compare tools</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/agents/">Agents</a>
+      <a href="/secure-agents/">Secure agents</a>
+      <a href="/private-intent/">Private Intent</a>
+    </nav>
+    <p class="tell">Did a link on our site bring you here? <a href="https://github.com/SharedCode/joltrin/issues/new">Tell us</a> and we will fix it.</p>
+  </main>
   <script>
-    (function() {
-      var path = window.location.pathname.toLowerCase();
-      var isGithubPages = window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io');
-      var prefix = isGithubPages ? '/joltrin' : '';
-      if (path.includes('/arena')) {
-        window.location.replace(prefix + '/arena/');
-      } else if (path.includes('/agents')) {
-        window.location.replace(prefix + '/agents/');
-      } else {
-        window.location.replace(prefix + '/');
+    (function () {
+      // The words of the address, each with a space in front, so " pro " is not "protocol".
+      var path = location.pathname;
+      try { path = decodeURIComponent(path); } catch (e) { /* show it as it came */ }
+      if (path !== '/404' && path !== '/404.html') {
+        document.getElementById('path').textContent = path.length > 80 ? path.slice(0, 80) + '...' : path;
+      }
+      var words = ' ' + path.toLowerCase().split(/[^a-z0-9]+/).join(' ') + ' ';
+      var near = [
+        [/^ +docs? /, '/docs/', 'Open the docs'],
+        [/ (guide|reference|changelog|api) /, '/docs/', 'Open the docs'],
+        [/ (private|intent|pgp)/, '/private-intent/', 'Open Private Intent'],
+        [/ (secur|secret|pii )/, '/secure-agents/', 'Open Secure agents'],
+        [/ b ?tree/, '/btree/', 'Open the B-tree challenge'],
+        [/ (arena|game)/, '/arena/', 'Open the Arena'],
+        [/ (pric|pro |plans? |buy |enterprise)/, '/#pricing', 'See pricing'],
+        [/ (compar|vs |alternativ)/, '/#compare', 'Compare tools'],
+        [/ (install|setup|download|start|quickstart)/, '/#get-joltrin', 'Get Joltrin'],
+        [/ pilot/, '/pilot/', 'Open the pilot worksheet'],
+        [/ (about|founder|team)/, '/about/', 'Meet the founders'],
+        [/ (agent|mcp |barrier)/, '/agents/', 'Open Agents']
+      ].filter(function (n) { return n[0].test(words); })[0];
+      if (near) {
+        var go = document.getElementById('go');
+        go.href = near[1];
+        go.textContent = near[2];
       }
     })();
-  </script>
-</head>
-<body style="background:#070a13; color:#94a3b8; font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif; text-align:center; padding-top:20vh;">
-  <p>Redirecting to <a id="home-link" href="/joltrin/" style="color:#00f2fe; text-decoration:none; font-weight:600;">Joltrin</a>...</p>
-  <script>
-    if (!(window.location.hostname === 'github.io' || window.location.hostname.endsWith('.github.io'))) {
-      document.getElementById('home-link').setAttribute('href', '/');
-    }
   </script>
 </body>
 </html>

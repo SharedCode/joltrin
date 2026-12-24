@@ -8,6 +8,7 @@
 - `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
 - The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
 - Deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, and flushing Redis, now wait for a person. So do `git push --mirror` and `find ~ -exec rm`. `aws s3 rm` on part of a bucket, or with `--dryrun`, runs as before.
+- In Claude Code, a step whose command failed no longer counts. Before, a `pg_dump` that stopped with an error still counted as a backup, and `dropdb` was then allowed. The hook reads the result from the session transcript on your machine, and tells the agent which step failed.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
@@ -15,6 +16,7 @@
 - The Arena says it is a simulation. Before, it said the engine behind it was the one that runs in production.
 - On the Arena map no card covers another, and a worker you add never takes the number of one still running.
 - Small gray text on the Arena is easier to read, and wide tables in the docs can be scrolled with the keyboard.
+- A link to a page that does not exist now says so and offers the closest page. Before, it sent you to the homepage with no explanation.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
