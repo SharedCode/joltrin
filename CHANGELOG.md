@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Taint Barrier now catches a registered value sent as base64 twice, base64 of hex, or gzip then base64, up to three layers. Before, these were allowed. Data too large to decompress and inspect is blocked.
 - Page descriptions and two titles on the main pages are short enough that search results no longer cut them off.
 - The Get Joltrin panel now names Antigravity among the agents the installer connects, and links the one-file Claude Desktop bundle for Mac, Windows and Linux.
 - The comparison table shows download sizes next to OPA, Temporal and Argo, with versions and how to check them in the comparison doc. Size claims now match the released v5.18.0 build, about 6 MB compressed.

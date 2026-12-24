@@ -309,15 +309,31 @@ func (r *Registry) scan(text []byte) []Match {
 // Scan reports the registered values found in text, after Normalize and with
 // percent-decoding applied up to twice. It is what Check runs on each call.
 func (r *Registry) Scan(text string) []Match {
+	out, _ := r.scanDeep(text)
+	return out
+}
+
+// scanDeep is Scan, and also reports whether every layer of the text could be
+// looked through.
+func (r *Registry) scanDeep(text string) ([]Match, bool) {
 	seen := map[string]bool{}
 	var out []Match
-	cur := text
-	for pass := 0; pass < 3; pass++ {
-		for _, m := range r.scan([]byte(Normalize(cur))) {
+	look := func(t string) {
+		for _, m := range r.scan([]byte(Normalize(t))) {
 			if !seen[m.ValueID] {
 				seen[m.ValueID] = true
 				out = append(out, m)
 			}
+		}
+	}
+	complete := true
+	cur := text
+	for pass := 0; pass < 3; pass++ {
+		look(cur)
+		layers, ok := decodedLayers(cur)
+		complete = complete && ok
+		for _, l := range layers {
+			look(l)
 		}
 		next := percentDecode(cur)
 		if next == cur {
@@ -326,7 +342,7 @@ func (r *Registry) Scan(text string) []Match {
 		cur = next
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ValueID < out[j].ValueID })
-	return out
+	return out, complete
 }
 
 // ScanViews is Scan over several texts, with each value reported once.
