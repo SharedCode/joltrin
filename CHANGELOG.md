@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- On Windows, the commands Joltrin prints for you to copy now run in Command Prompt and PowerShell. They were in single quotes, which Command Prompt does not read and PowerShell does not run.
+- An agent in Claude Code that says the tests pass is sent back when no test ran in the session, or when the last run failed. The transcript is read on your machine and nothing is sent anywhere.
 - testguard now catches a cheat the agent already committed, for example with `--no-verify`. The Claude Code finish check compares with the commit the session started from, not only with uncommitted changes.
 - testguard now blocks code that answers the test instead of doing the work, such as `if a == 2 && b == 3 { return 5 }` when a test has that case.
 - `terraform destroy`, `kubectl delete namespace`, a force push over `main` or `master`, and `rm -rf` on `/`, `~` or `$HOME` now wait for a person to approve, with nothing to set up. Before, only database commands had a rule. `setup --warn` warns instead.
@@ -24,6 +24,7 @@
 - The homepage has one Get Joltrin button. A click copies the install command for your system and shows where to paste it. The Get Joltrin button on the secure agents page does the same instead of opening the README.
 - The green line under the homepage story verdict no longer runs into the runbook card.
 - The Pro banner on the homepage now stays at the top while you scroll, and shows `/mo` on phones. The phone menu scrolls instead of running past the bottom of the screen.
+- On Windows, the commands Joltrin prints for you to copy now run in Command Prompt and PowerShell. They were in single quotes, which Command Prompt does not read and PowerShell does not run.
 
 ## v5.18.0
 
