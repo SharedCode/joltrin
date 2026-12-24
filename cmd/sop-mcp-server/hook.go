@@ -49,6 +49,8 @@ type hookRule struct {
 	// session's folder has main or master checked out.
 	OnMain bool `json:"on_main,omitempty"`
 	re     *regexp.Regexp
+	// builtIn rules name a program, so they count only when it is the one that runs.
+	builtIn bool
 }
 
 type hookRules struct {
@@ -108,7 +110,7 @@ func loadHookRules(path string) ([]hookRule, error) {
 		if err != nil {
 			return nil, fmt.Errorf("rule %d: %w", i+1, err)
 		}
-		r.re = re
+		r.re, r.builtIn = re, path == ""
 	}
 	return hr.Rules, nil
 }
@@ -574,6 +576,9 @@ func inLineOrder(rules []hookRule, command string) []hookRule {
 			times = maxRepeats
 		}
 		for _, m := range r.re.FindAllStringIndex(command, times) {
+			if r.Records && r.builtIn && onlyMentioned(command, m[0], m[1]) {
+				continue
+			}
 			found = append(found, match{m[0], r})
 		}
 	}
