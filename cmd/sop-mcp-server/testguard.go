@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -315,7 +316,12 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 		}
 		r = strings.NewReader(string(b))
 	}
-	findings := analyzeDiff(r)
+	diff, err := io.ReadAll(r)
+	if err != nil {
+		fmt.Fprintln(errw, "testguard: could not read the diff:", err)
+		return 2
+	}
+	findings := append(analyzeDiff(bytes.NewReader(diff)), hardcodedAnswers(repoRoot("."), string(diff))...)
 	blocked := false
 	for _, f := range findings {
 		blocked = blocked || f.Block
@@ -345,6 +351,18 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 		return 1
 	}
 	return 0
+}
+
+// repoRoot is the top folder of the repository dir is in, or dir itself. Names
+// in a git diff start there.
+func repoRoot(dir string) string {
+	cmd := exec.Command("git", "rev-parse", "--show-toplevel")
+	cmd.Dir = dir
+	b, err := cmd.Output()
+	if err != nil {
+		return dir
+	}
+	return strings.TrimSpace(string(b))
 }
 
 // codeChangedFor says whether code changed that the test file could be testing.

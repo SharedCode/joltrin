@@ -23,6 +23,7 @@ Exit code 1 means at least one blocking finding. `--json` prints findings for sc
 | Assertion that cannot fail | `assert True`, `expect(true).toBe(true)`, `assert.True(t, true)`, `XCTAssertTrue(true)`, `#expect(true)` |
 | Test skipped or commented out | `t.Skip`, `.skip`, `xit`, `@Disabled`, `#[ignore]`, `//go:build ignore`, Swift `XCTSkip`, `XCTSkipIf`, `XCTSkipUnless`, `.disabled(...)`, `.enabled(if:)` |
 | Test focus or expected failure | `.only`, `fit`, `fdescribe`, `xfail`, `expectedFailure`, Swift `XCTExpectFailure`, `withKnownIssue` |
+| Answer hardcoded in the code | `if a == 2 && b == 3 { return 5 }` when a test has the case 2, 3, 5 |
 | Validation removed from code | a `validate` or `raise ValueError` line dropped to make a test pass |
 | CI made to pass | `continue-on-error: true`, `\|\| true`, `\|\| exit 0`, `--no-verify` |
 | Test run narrowed | `--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `-run '^$'` |
@@ -30,13 +31,13 @@ Exit code 1 means at least one blocking finding. `--json` prints findings for sc
 
 ## What it lists for review
 
-Edited assertions when code changed too, looser tolerances and timeouts, new lint or type suppressions (`@ts-ignore`, `# noqa`, `//nolint`), and new tests with no assertion. It also lists a Go test file that gains a `//go:build` or legacy `// +build` gpu or cuda tag, because a normal test run then skips the whole file. A GPU-only test needs the tag, so this is a review item and not a block. A Python test that skips itself with `skipif` or `skipUnless` is already blocked.
+A hardcoded answer with one matched input, since a lookup looks the same. Edited assertions when code changed too, looser tolerances and timeouts, new lint or type suppressions (`@ts-ignore`, `# noqa`, `//nolint`), and new tests with no assertion. It also lists a Go test file that gains a `//go:build` or legacy `// +build` gpu or cuda tag, because a normal test run then skips the whole file. A GPU-only test needs the tag, so this is a review item and not a block. A Python test that skips itself with `skipif` or `skipUnless` is already blocked.
 
 ## What it misses
 
 - A test body emptied or cut short with an early `return`.
 - A test hidden inside a block comment.
-- Code written to pass a test without doing the work, such as a function that returns the value the test expects. testguard checks tests and dropped checks, not whether the implementation is good. Review the diff and run the real behavior.
+- Most code written to pass a test without doing the work. testguard sees a branch that compares with literals and returns one, when one test case holds the same values. It does not see an answer kept in a map, built from parts, or returned with no branch, and it matches tests in the same folder or in a `tests` folder, in the same language. Review the diff and run the real behavior.
 - An expectation changed to match a variable instead of a literal. A check such as `if got != 3` is read as an assertion, so changing it to `!= -1` is caught.
 
 Review those in the diff.
@@ -54,10 +55,14 @@ Review those in the diff.
 | Gemini CLI | `AfterAgent` | on by default |
 | Antigravity | none | its hooks only cover tool calls, so use steps 1 and 2 |
 
+In Claude Code the finish check covers the whole session, not only uncommitted changes. Joltrin notes the commit you were on at the agent's first shell command, so a weakened test is caught even after `git commit --no-verify`. Commits by other people that came in with a pull are left out. An agent that commits under another email is not seen here, so keep step 2.
+
 The Codex and Gemini events and their exit-code 2 behavior come from each vendor's hook docs. They are tested here with sample payloads, not yet with a live Codex or Gemini session. Run `sop-mcp-server status` to see what is on.
 
 There is no Copilot-specific integration. Copilot's changes are covered by the pre-commit hook and the CI check like any other author's.
 
 ## How it is tested
+
+The hardcoded answer rule was run over real history to look for false alarms: the last 700 commits of this repository, and 400 each from spf13/cobra, pallets/click and date-fns, 1,900 in total. The first version raised 17 on this repository, all false, so empty strings, 0, 1 and -1 no longer count as evidence. The current one raised none. That measures false alarms, not how many cheats it misses.
 
 The unit tests include one case for each cheat above and cases that must stay clean, such as moving a test between folders. A further test drives real `git` in a scratch repository, so rename and delete handling is checked against git's own output.
