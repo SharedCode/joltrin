@@ -91,7 +91,8 @@
       }
       var words = ' ' + path.toLowerCase().split(/[^a-z0-9]+/).join(' ') + ' ';
       var near = [
-        [/^  ?docs? | (guide|reference|changelog|api) /, '/docs/', 'Open the docs'],
+        [/^ +docs? /, '/docs/', 'Open the docs'],
+        [/ (guide|reference|changelog|api) /, '/docs/', 'Open the docs'],
         [/ (private|intent|pgp)/, '/private-intent/', 'Open Private Intent'],
         [/ (secur|secret|pii )/, '/secure-agents/', 'Open Secure agents'],
         [/ b ?tree/, '/btree/', 'Open the B-tree challenge'],

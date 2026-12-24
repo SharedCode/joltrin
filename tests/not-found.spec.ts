@@ -14,6 +14,8 @@ test.describe('A link to a page that does not exist', () => {
     ['/docs/agent-protocol/', '/docs/'],
     ['/doc/', '/docs/'],
     ['/docs/private-intnt/', '/docs/'],
+    ['/api/reference', '/docs/'],
+    ['/old/docs-for-agents', '/agents/'],
     ['/privateintent/', '/private-intent/'],
     ['/security', '/secure-agents/'],
     ['/agent/', '/agents/'],
