@@ -148,18 +148,22 @@ func hookStateFile(dir, session, workflow string) string {
 }
 
 // needsPerson reports whether step can only be reached through a step that a
-// person confirms.
-func needsPerson(wf *verify.Workflow, step verify.StepID, seen []verify.StepID) bool {
-	if slices.Contains(seen, step) {
-		return false
-	}
-	if wf.Steps[step].ByPerson {
-		return true
-	}
-	for _, state := range wf.Steps[step].Requires {
-		for _, id := range wf.StepsThatEstablish(state) {
-			if needsPerson(wf, id, append(seen, step)) {
-				return true
+// person confirms. It visits each step once, so steps that require each other
+// in a circle end, and steps that share requirements stay fast.
+func needsPerson(wf *verify.Workflow, step verify.StepID) bool {
+	seen := map[verify.StepID]bool{step: true}
+	for todo := []verify.StepID{step}; len(todo) > 0; {
+		s := wf.Steps[todo[0]]
+		todo = todo[1:]
+		if s.ByPerson {
+			return true
+		}
+		for _, state := range s.Requires {
+			for _, id := range wf.StepsThatEstablish(state) {
+				if !seen[id] {
+					seen[id] = true
+					todo = append(todo, id)
+				}
 			}
 		}
 	}
@@ -212,7 +216,7 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
-		if needsPerson(wf, verify.StepID(step), nil) {
+		if needsPerson(wf, verify.StepID(step)) {
 			// The confirmation is used up, and the next one starts from the top.
 			for _, id := range given {
 				if err := confirm.Default().Use(workflow, session, string(id)); err != nil {
