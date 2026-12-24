@@ -45,10 +45,11 @@ func installClaudeHook(exe string, hookArgs []string) error {
 		hooks = map[string]any{}
 	}
 	cmd := commandLine(exe, append([]string{"hook"}, hookArgs...))
-	// PreToolUse checks Bash commands against the runbook order. Stop runs
+	// PreToolUse checks Bash commands against the runbook order, and edits only
+	// for taking Joltrin out of an agent's settings. Stop runs
 	// testguard when the agent says it is done, so an edited-to-pass test is
 	// sent back to the agent instead of reaching a commit.
-	for _, ev := range []struct{ name, matcher string }{{"PreToolUse", "Bash"}, {"Stop", ""}} {
+	for _, ev := range []struct{ name, matcher string }{{"PreToolUse", "Bash|Edit|MultiEdit|Write"}, {"Stop", ""}} {
 		existing, _ := hooks[ev.name].([]any)
 		var kept []any
 		for _, e := range existing {

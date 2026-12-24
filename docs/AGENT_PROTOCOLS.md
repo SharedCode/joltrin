@@ -132,6 +132,12 @@ Each command writes to that client's user hook configuration and keeps unrelated
 
 The hook only inspects shell command text that the client passes to its shell tool. It does not detect whether the user's natural-language request actually authorized a command. It does not cover direct file edits, actions in other MCP servers, scripts after launch, obfuscated commands, or OS path-resolution surprises. Use platform permissions and sandboxing as well. A user-submitted [Gemini CLI report](https://github.com/google-gemini/gemini-cli/issues/16595) describes an attempted deletion after the prompt "list files"; a [Codex report](https://github.com/openai/codex/issues/42355) describes `git clean` removing an ignored parent directory; a [Claude Code report](https://github.com/anthropics/claude-code/issues/24210) describes an attempted deletion after an ambiguous message, and another reports [an unrequested database drop](https://github.com/anthropics/claude-code/issues/45463); an [Antigravity CLI report](https://github.com/google-antigravity/antigravity-cli/issues/459) describes recursive deletion after a Windows reserved-name path. These are user reports, not independently reproduced results. They illustrate why command-level rules should be narrow and paired with the client's own controls.
 
+### An agent cannot switch it off
+
+The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn` or `--no-hook`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
+
+It reads commands and edits, so a script that does the same is not seen. If you need that, keep the settings in a file the agent's user cannot write, such as [Claude Code managed settings](https://code.claude.com/docs/en/settings).
+
 ### The barrier is optional
 
 Joltrin only stands in front of what you list. Over MCP it checks the steps an agent sends through `execute_step`. In the hook, a shell command that matches no rule passes straight through, and with `--warn` even a matching one only warns. If you give an agent no tool that can drop a database or delete a table, there is nothing for the barrier to guard, and it stays out of the way. Whether to add it, and where, is your call as the developer.

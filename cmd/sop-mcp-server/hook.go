@@ -105,7 +105,15 @@ type hookInput struct {
 	LastMessage    string `json:"last_assistant_message"`
 	stateDir       string
 	ToolInput      struct {
-		Command string `json:"command"`
+		Command   string `json:"command"`
+		FilePath  string `json:"file_path"`
+		Content   string `json:"content"`
+		OldString string `json:"old_string"`
+		NewString string `json:"new_string"`
+		Edits     []struct {
+			OldString string `json:"old_string"`
+			NewString string `json:"new_string"`
+		} `json:"edits"`
 	} `json:"tool_input"`
 }
 
@@ -390,6 +398,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		}
 		return code
 	}
+	if switchesOffByEdit(hi) {
+		return hookBlockForClient(out, errw, client, tamperMsg)
+	}
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
 	}
@@ -401,6 +412,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	reads := text && !strings.Contains(hi.ToolInput.Command, ">")
 	if !reads && confirmByAgentRE.MatchString(hi.ToolInput.Command) {
 		return hookBlockForClient(out, errw, client, confirmByAgentMsg)
+	}
+	if !reads && tamperRE.MatchString(hi.ToolInput.Command) {
+		return hookBlockForClient(out, errw, client, tamperMsg)
 	}
 	rules, rerr := loadHookRules(rulesFile)
 	if rerr != nil {
