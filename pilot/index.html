@@ -25,22 +25,23 @@
       });
     })();
   </script>
-  <title>Pilot Worksheet | Joltrin</title>
-  <meta name="description" content="Turn an observe-mode pilot into a number for your team. Enter counts from sop-mcp-server report and your cost estimates. Nothing is uploaded." />
+  <title>Try Joltrin without blocking anything | Joltrin</title>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="description" content="See which risky commands your AI agent runs before Joltrin refuses any. Three commands, counts stay on your machine, and a number for your team." />
   <link rel="canonical" href="https://joltrinhq.com/pilot/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joltrinhq.com/pilot/" />
-  <meta property="og:title" content="Pilot Worksheet | Joltrin" />
-  <meta property="og:description" content="Turn an observe-mode pilot into a number you can take to your team." />
+  <meta property="og:title" content="Try Joltrin without blocking anything" />
+  <meta property="og:description" content="See which risky commands your AI agent runs, before Joltrin refuses any." />
   <meta property="og:image" content="https://joltrinhq.com/pilot/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Joltrin" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://joltrinhq.com/pilot/" />
-  <meta name="twitter:title" content="Pilot Worksheet | Joltrin" />
-  <meta name="twitter:description" content="Turn an observe-mode pilot into a number you can take to your team." />
+  <meta name="twitter:title" content="Try Joltrin without blocking anything" />
+  <meta name="twitter:description" content="See which risky commands your AI agent runs, before Joltrin refuses any." />
   <meta name="twitter:image" content="https://joltrinhq.com/pilot/og-image.png" />
   <meta name="twitter:image:alt" content="Joltrin" />
 
@@ -53,22 +54,42 @@
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Pilot Worksheet",
+    "name": "Try Joltrin without blocking anything",
     "url": "https://joltrinhq.com/pilot/",
-    "description": "A worksheet that turns observe-mode pilot counts and the reader's own cost estimates into a monthly figure."
+    "description": "How to run a Joltrin pilot that refuses nothing, and a worksheet that turns its counts and your own cost estimates into a monthly figure."
   }
   </script>
 
   <style>
-    body { background: #07090E; }
-    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    html { color-scheme: dark; --panel: #0B0F17; --line: #22304E; --line-2: #334155; --good: #6ee7b7; --bad: #fb7185; --text: #cbd5e1; --dim: #94a3b8; }
+    /* The same light values as the homepage and the About page. */
+    @media (prefers-color-scheme: light) {
+      html { color-scheme: light; --panel: #fff; --line: #e2e4e9; --line-2: #a0a8b4; --good: #047857; --bad: #be123c; --text: #333842; --dim: #535b69;
+        --c-fg: 24 28 36; --c-slate-200: 24 28 36; --c-slate-300: 51 56 66; --c-slate-400: 83 91 105; --c-slate-500: 99 108 122;
+        --c-dark-950: 244 245 248; --c-dark-900: 255 255 255; --c-dark-850: 250 250 252; --c-dark-800: 226 228 233; --c-dark-700: 208 212 220; --c-dark-600: 160 168 180; }
+      .text-brand-400 { color: #065f46; }
+    }
+    body { background: rgb(var(--c-dark-950, 7 9 14)); }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, pre:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
+    @media (prefers-color-scheme: light) { :is(a, button, input, textarea, summary, pre):focus-visible { outline-color: #047857; } }
+    .pl-h2 { color: rgb(var(--c-fg, 255 255 255)); font-size: clamp(1.4rem, 3.5vw, 1.75rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+    .pl-steps > li { position: relative; padding: 0 0 2.5rem 3.25rem; }
+    .pl-steps > li::before { content: attr(data-n); position: absolute; left: 0; top: -.1rem; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; background: #10b981; color: #000; font-weight: 800; }
+    .pl-steps > li:not(:last-child)::after { content: ''; position: absolute; left: calc(1.125rem - 1px); top: 2.6rem; bottom: .5rem; width: 2px; background: var(--line); }
+    .pl-cmd { position: relative; margin: 1rem 0 .75rem; }
+    .pl-cmd pre { padding: 3.25rem 1rem 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--panel); color: rgb(var(--c-slate-200, 226 232 240)); font: 500 .8rem/1.65 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (min-width: 640px) { .pl-cmd.pl-one pre { padding: 1rem 6.5rem 1rem 1rem; } }
+    .pl-cmd button { position: absolute; top: .4rem; right: .4rem; min-width: 76px; min-height: 40px; padding: .3rem .9rem; border: 1px solid var(--line-2); border-radius: .5rem; background: var(--panel); color: rgb(var(--c-slate-200, 226 232 240)); font-size: .8rem; font-weight: 600; }
+    .pl-cmd button:hover { border-color: #10b981; }
+    .pl-note { color: var(--dim); font-size: .875rem; line-height: 1.6; }
+    details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: .9rem; text-decoration: underline; }
     .field { display: block; }
-    .field span { display: block; font-size: 0.875rem; color: #e2e8f0; margin-bottom: 0.25rem; }
-    .field small { display: block; font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem; }
-    .field input { width: 100%; background: #0B0F17; border: 1px solid #334155; border-radius: 0.5rem; padding: 0.625rem 0.75rem; color: #fff; font: inherit; min-height: 44px; }
-    .field input[aria-invalid="true"] { border-color: #f43f5e; }
-    .steps { list-style: decimal; }
-    .err { color: #fb7185; }
+    .field span { display: block; font-size: 0.875rem; color: rgb(var(--c-slate-200, 226 232 240)); margin-bottom: 0.25rem; }
+    .field small { display: block; font-size: 0.75rem; color: var(--dim); margin-top: 0.25rem; }
+    .field :is(input, textarea) { width: 100%; background: var(--panel); border: 1px solid var(--line-2); border-radius: 0.5rem; padding: 0.625rem 0.75rem; color: rgb(var(--c-fg, 255 255 255)); font: inherit; min-height: 44px; }
+    .field textarea { font: 500 .85rem/1.5 'JetBrains Mono', monospace; min-height: 8.5rem; resize: vertical; }
+    .field input[aria-invalid="true"] { border-color: var(--bad); }
+    .err { color: var(--bad); } .ok { color: var(--good); }
     #result[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
   </style>
@@ -97,37 +118,64 @@
 
   <main id="pilot" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
     <section aria-labelledby="page-title" class="mb-12">
-      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">Pilot worksheet</p>
-      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">What would the pilot have stopped?</h1>
-      <p class="mt-6 text-lg leading-relaxed text-slate-300">Run the barrier in observe mode on real agent traffic, then enter what it logged. The page multiplies your counts by your own cost estimates. It has no built-in numbers, and nothing you type leaves your browser.</p>
+      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">Try Joltrin without blocking anything</h1>
+      <p class="mt-6 text-lg leading-relaxed text-slate-300">Your AI agent keeps working as it does today. Risky commands still run, and Joltrin counts them. After a week or two you know what it would have refused, and you decide.</p>
     </section>
 
     <section aria-labelledby="scope" class="mb-12">
-      <h2 id="scope" class="text-xl font-bold text-white mb-4">Scope the pilot first</h2>
-      <ol class="space-y-4 leading-relaxed pl-5 steps">
-        <li>Pick one runbook for one agent. A pilot that covers everything proves nothing.</li>
-        <li>Write the success number down before you start, for example "fewer than N would-have-blocked steps a week by day 14".</li>
-        <li>Set <code class="font-mono text-sm">SOP_MODE=observe</code> and <code class="font-mono text-sm">SOP_DECISION_LOG=/path/decisions.log</code>. Nothing is blocked; steps that would be are logged.</li>
-        <li>After the pilot, run <code class="font-mono text-sm">sop-mcp-server report /path/decisions.log</code> and copy the counts below.</li>
-        <li>Decide who signs off, and what result means enforce mode, a longer pilot, or stop.</li>
+      <h2 id="scope" class="sr-only">Run the pilot</h2>
+      <ol class="pl-steps">
+        <li data-n="1">
+          <h3 class="pl-h2">Start counting</h3>
+          <p class="mt-3 leading-relaxed">Paste this in a terminal on a machine where you use Claude Code, then restart the agent.</p>
+          <div class="pl-cmd"><pre id="c-start" tabindex="0" role="region" aria-label="Commands to start a pilot on macOS and Linux">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | JOLTRIN_NO_SETUP=1 sh
+~/.joltrin/bin/sop-mcp-server setup --observe</pre><button type="button" data-copy="c-start">Copy</button></div>
+          <p class="pl-note">Write down now what result would make you turn it on, and who decides.</p>
+          <details class="text-slate-300"><summary>On Windows, or with Codex, Gemini CLI or Antigravity</summary>
+            <p class="mt-2 text-sm">Windows, in PowerShell:</p>
+            <div class="pl-cmd"><pre id="c-win" tabindex="0" role="region" aria-label="Commands to start a pilot on Windows">$env:JOLTRIN_NO_SETUP='1'; irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex
+&amp; "$HOME\.joltrin\bin\sop-mcp-server.exe" setup --observe</pre><button type="button" data-copy="c-win">Copy</button></div>
+            <p class="mt-4 text-sm">The commands above count for Claude Code. Run one more for each other agent you use:</p>
+            <div class="pl-cmd pl-one"><pre id="c-codex" tabindex="0" role="region" aria-label="Command to count in Codex">~/.joltrin/bin/sop-mcp-server setup --codex-hook --observe</pre><button type="button" data-copy="c-codex">Copy</button></div>
+            <p class="pl-note">For Gemini CLI use <code>--gemini-hook</code>, for Antigravity <code>--antigravity-hook</code>.</p>
+          </details>
+        </li>
+        <li data-n="2">
+          <h3 class="pl-h2">Work as usual for a week or two</h3>
+          <p class="mt-3 leading-relaxed">Joltrin counts backups and risky commands: dropping a database, destroying infrastructure, deleting a bucket or a Kubernetes namespace, force pushing over main.</p>
+          <p class="pl-note mt-3">The counts stay in <code>~/.joltrin/decisions.log</code> on your machine, and the command itself is not saved. The agent is still told what it skipped. Two things still stop it: saying it is done after weakening a test, and trying to switch Joltrin off.</p>
+        </li>
+        <li data-n="3">
+          <h3 class="pl-h2">See what it would have refused</h3>
+          <div class="pl-cmd pl-one"><pre id="c-report" tabindex="0" role="region" aria-label="Command to see the counts">~/.joltrin/bin/sop-mcp-server report</pre><button type="button" data-copy="c-report">Copy</button></div>
+          <label class="field mt-4"><span>Paste what it printed</span><textarea id="paste" spellcheck="false" autocomplete="off" placeholder="Decisions: ..."></textarea><small>It fills in the first two numbers below. Nothing you type leaves your browser.</small></label>
+          <p id="pasted" role="status" class="mt-2 text-sm"></p>
+        </li>
+        <li data-n="4">
+          <h3 class="pl-h2">Turn it on</h3>
+          <p class="mt-3 leading-relaxed">From here the same commands are refused until the safe steps are done, or a person approves.</p>
+          <div class="pl-cmd pl-one"><pre id="c-on" tabindex="0" role="region" aria-label="Command to start refusing">~/.joltrin/bin/sop-mcp-server setup</pre><button type="button" data-copy="c-on">Copy</button></div>
+          <p class="pl-note">For the other agents, run their command from step 1 again without <code>--observe</code>.</p>
+        </li>
       </ol>
     </section>
 
     <section aria-labelledby="inputs" class="mb-12">
-      <h2 id="inputs" class="text-xl font-bold text-white mb-4">Your numbers</h2>
+      <h2 id="inputs" class="pl-h2 mb-2">What is that worth to your team?</h2>
+      <p class="mb-6 text-slate-300">Your counts times your own estimates. The page has no numbers of its own.</p>
       <form id="worksheet" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <label class="field"><span>Decisions logged</span><input id="decisions" type="number" inputmode="numeric" min="1" step="1" /><small>"Decisions" line of the report</small></label>
-        <label class="field"><span>Would have been blocked</span><input id="blocked" type="number" inputmode="numeric" min="0" step="1" /><small>"would have been blocked" line of the report</small></label>
-        <label class="field"><span>Pilot length in days</span><input id="days" type="number" inputmode="numeric" min="1" step="1" /><small>Calendar days the log covers</small></label>
+        <label class="field"><span>Decisions logged</span><input id="decisions" type="number" inputmode="numeric" min="1" step="1" /><small>From the report</small></label>
+        <label class="field"><span>Would have been blocked</span><input id="blocked" type="number" inputmode="numeric" min="0" step="1" /><small>From the report</small></label>
+        <label class="field"><span>Pilot length in days</span><input id="days" type="number" inputmode="numeric" min="1" step="1" /><small>Days since you started counting</small></label>
         <label class="field"><span>Share that would have done real damage, %</span><input id="share" type="number" inputmode="decimal" min="0" max="100" step="any" /><small>Your judgment after reading the blocked steps</small></label>
         <label class="field"><span>Cost of one such incident, $</span><input id="cost" type="number" inputmode="decimal" min="0" step="any" /><small>Recovery time, lost data, customer impact: your estimate</small></label>
-        <label class="field"><span>Monthly cost of adopting it, $</span><input id="adopt" type="number" inputmode="decimal" min="0" step="any" /><small>Engineer time to write runbooks and review blocks</small></label>
+        <label class="field"><span>Monthly cost of adopting it, $</span><input id="adopt" type="number" inputmode="decimal" min="0" step="any" /><small>Engineer time to review what it refuses and write your own rules</small></label>
       </form>
       <p id="error" role="alert" class="mt-4 text-sm err" hidden></p>
     </section>
 
     <section id="result" aria-labelledby="out" class="mb-12" hidden>
-      <h2 id="out" class="text-xl font-bold text-white mb-4">What your numbers say</h2>
+      <h2 id="out" class="pl-h2 mb-4">What your numbers say</h2>
       <dl class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-dark-800 border border-dark-800 rounded-xl overflow-hidden text-sm">
         <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Would-have-blocked rate</dt><dd id="o-rate" class="mt-1 text-slate-200"></dd></div>
         <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Would-have-blocked per 30 days</dt><dd id="o-month" class="mt-1 text-slate-200"></dd></div>
@@ -135,16 +183,16 @@
         <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Exposure avoided per 30 days</dt><dd id="o-usd" class="mt-1 text-slate-200"></dd></div>
         <div class="bg-dark-900 p-4 sm:col-span-2"><dt class="font-mono text-xs uppercase text-slate-400">Against the monthly cost of adopting it</dt><dd id="o-net" class="mt-1 text-slate-200"></dd></div>
       </dl>
-      <p class="mt-4 text-sm text-slate-400 border-l-2 border-dark-700 pl-4">This is your own estimate multiplied out. It is not a measured result, and it counts only what the log recorded, not steps an agent ran outside the server. A short pilot may not show rare incidents.</p>
+      <p class="mt-4 text-sm text-slate-400 border-l-2 border-dark-700 pl-4">This is your own estimate multiplied out. It is not a measured result, and it counts only what the log recorded, not what an agent ran in a script or another tool. A short pilot may not show rare incidents.</p>
       <p class="mt-4"><button id="copy" type="button" class="btn inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition">Copy as text</button> <span id="copied" role="status" class="text-sm text-slate-400" style="margin-left:0.75rem"></span></p>
     </section>
 
     <section aria-labelledby="next" class="border-t border-dark-800 pt-10">
-      <h2 id="next" class="text-xl font-bold text-white mb-3">Need the counts?</h2>
-      <p class="mb-6">Watch the barrier block a database drop, then see how observe mode and the report work.</p>
+      <h2 id="next" class="pl-h2 mb-3">Not ready to install?</h2>
+      <p class="mb-6">Watch the agent barrier stop a database drop in your browser first.</p>
       <div class="flex flex-wrap items-center gap-4">
         <a href="../agents/" class="btn inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition">Try the agent barrier</a>
-        <a href="https://github.com/SharedCode/joltrin/blob/master/docs/OPERATIONS.md" class="text-brand-400 underline hover:text-white py-2" rel="noopener noreferrer">Observe mode and the report</a>
+        <a href="../docs/agent-protocols/#try-it-without-blocking-anything" class="text-brand-400 underline hover:text-white py-2">How the counting works</a>
       </div>
     </section>
   </main>
@@ -202,6 +250,32 @@
       }
 
       ids.forEach(function (i) { el[i].addEventListener('input', update); });
+
+      // The report as people see it, or with --json.
+      function readReport(t) {
+        try { var j = JSON.parse(t); if (j && j.decisions >= 0) return { decisions: j.decisions, blocked: j.observed || 0 }; } catch (e) { /* not JSON */ }
+        var d = /^\s*Decisions:\s*(\d+)/m.exec(t), b = /would have been blocked \(observe mode\):\s*(\d+)/.exec(t);
+        return d ? { decisions: Number(d[1]), blocked: b ? Number(b[1]) : 0 } : null;
+      }
+      var paste = document.getElementById('paste'), pasted = document.getElementById('pasted');
+      paste.addEventListener('input', function () {
+        var got = paste.value.trim() ? readReport(paste.value) : null;
+        pasted.className = 'mt-2 text-sm ' + (got ? 'ok' : 'err');
+        pasted.textContent = got
+          ? 'Got it: ' + n0.format(got.blocked) + ' of ' + n0.format(got.decisions) + ' would have been refused. Fill in the rest below.'
+          : paste.value.trim() ? 'No counts found. Paste everything the report printed, starting at "Decisions:".' : '';
+        if (got) { el.decisions.value = got.decisions; el.blocked.value = got.blocked; update(); }
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (b) {
+        b.addEventListener('click', function () {
+          var pre = document.getElementById(b.getAttribute('data-copy'));
+          var say = function (m) { b.textContent = m; setTimeout(function () { b.textContent = 'Copy'; }, 2000); };
+          var select = function () { getSelection().selectAllChildren(pre); say('Selected'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(function () { say('Copied'); }, select);
+          else select();
+        });
+      });
       document.getElementById('worksheet').addEventListener('submit', function (e) { e.preventDefault(); });
       document.getElementById('copy').addEventListener('click', function () {
         var done = function (m) { document.getElementById('copied').textContent = m; };
