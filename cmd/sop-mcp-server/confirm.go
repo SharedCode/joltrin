@@ -51,8 +51,17 @@ func confirmHint(file string) func(workflow, run, step string) string {
 }
 
 func runConfirm(args []string, in *os.File, out, errw io.Writer) int {
-	fi, err := in.Stat()
-	return confirmStep(args, in, err == nil && fi.Mode()&os.ModeCharDevice != 0, confirm.Default(), out, errw)
+	return confirmStep(args, in, isTerminal(in), confirm.Default(), out, errw)
+}
+
+// isTerminal says whether a person can be typing into f. A pipe, a file, or
+// anything that cannot be read says no, and confirm then refuses.
+func isTerminal(f *os.File) bool {
+	fi, err := f.Stat()
+	if err != nil {
+		return false
+	}
+	return fi.Mode()&os.ModeCharDevice != 0
 }
 
 func confirmStep(args []string, in io.Reader, terminal bool, store *confirm.Store, out, errw io.Writer) int {

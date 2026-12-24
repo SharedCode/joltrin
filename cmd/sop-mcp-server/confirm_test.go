@@ -158,6 +158,28 @@ func TestConfirmHintNamesYourRunbookFile(t *testing.T) {
 	}
 }
 
+func TestConfirmRefusesAPipeAndAClosedInput(t *testing.T) {
+	tempHome(t)
+	args := []string{"alarm-silence", "r", "confirm-someone-is-watching"}
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _ = pw.WriteString(args[2] + "\n")
+	pw.Close()
+	var out, errw bytes.Buffer
+	if code := runConfirm(args, pr, &out, &errw); code != 1 {
+		t.Errorf("a pipe confirmed the step: exit %d", code)
+	}
+	pr.Close() // Stat now fails
+	if code := runConfirm(args, pr, &out, &errw); code != 1 {
+		t.Errorf("an unreadable input confirmed the step: exit %d", code)
+	}
+	if confirm.Default().Given(args[0], args[1], args[2]) {
+		t.Error("a confirmation was kept")
+	}
+}
+
 const alarmRules = `{"rules":[
  {"match":"check-emergencies","workflow":"alarm-silence","step":"check-no-live-emergency","records":true},
  {"match":"amtool\\s+silence\\s+add","workflow":"alarm-silence","step":"silence-alarm"}]}`
