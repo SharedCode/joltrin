@@ -130,3 +130,22 @@ func TestPublishedPagesLinkOnlyToFilesThatExist(t *testing.T) {
 		}
 	}
 }
+
+// Every table gets one wrapper that a keyboard can scroll. Raw HTML in a doc is
+// dropped and code is escaped, so neither can leave a wrapper open.
+func TestTablesGetOneBalancedWrapper(t *testing.T) {
+	src := "# T\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<table class=\"x\"><tr><td>raw</td></tr></table>\n\n`<table>` and `</table>`\n\n| c |\n|---|\n| 3 |\n"
+	p := &page{}
+	if err := render(p, []byte(src), map[string]*page{}); err != nil {
+		t.Fatal(err)
+	}
+	body := string(p.Body)
+	for tag, want := range map[string]int{
+		`<div class="wide" tabindex="0"><table>`: 2, "</table></div>": 2,
+		"<table": 2, "</table>": 2, "<div": 2, "</div>": 2, "&lt;table&gt;": 1,
+	} {
+		if got := strings.Count(body, tag); got != want {
+			t.Errorf("%q: got %d, want %d in\n%s", tag, got, want, body)
+		}
+	}
+}

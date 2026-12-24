@@ -17,7 +17,7 @@ Neither part executes the operation for you or confirms it finished. Enforcement
 
 ## Comparison
 
-| | Joltrin | OPA / Gatekeeper | Kyverno | Cedar | Workflow engines (Temporal, Argo) |
+| What it does | Joltrin | OPA / Gatekeeper | Kyverno | Cedar | Workflow engines (Temporal, Argo) |
 |---|---|---|---|---|---|
 | Main job | Refuse a step until earlier steps are recorded | General policy decisions over input and data | Kubernetes-native policies as YAML | Authorization: may this principal do this action on this resource | Run steps in order and retry them |
 | Where it enforces | Where you call it: MCP tool, admission webhook | Anywhere you call it. Gatekeeper is the Kubernetes admission integration | Kubernetes admission | Anywhere you call it | Inside the engine, because it runs the steps |
@@ -46,7 +46,7 @@ The Joltrin row was updated on 2026-12-24 for v5.19.0.
 
 These products check an agent's calls as they happen. The columns come from each vendor's own pages, linked below, not from a test run here. "Not stated" means the pages I read do not say, which is not the same as "no".
 
-| | Joltrin | [Microsoft Agent Governance Toolkit](https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit/) | [JFrog Agent Guard](https://jfrog.com/blog/agent-guard-control-ai-assets-before-they-become-shadow-ai/) | [Arcjet agent guards](https://arcjet.com/learn/prevent-irreversible-ai-agent-actions) |
+| What it does | Joltrin | [Microsoft Agent Governance Toolkit](https://opensource.microsoft.com/blog/2026/04/02/introducing-the-agent-governance-toolkit/) | [JFrog Agent Guard](https://jfrog.com/blog/agent-guard-control-ai-assets-before-they-become-shadow-ai/) | [Arcjet agent guards](https://arcjet.com/learn/prevent-irreversible-ai-agent-actions) |
 |---|---|---|---|---|
 | What it checks | Whether the steps a risky call depends on are already recorded | Each MCP tool call against policy before it runs | Which AI assets, MCP servers first, an agent may use, from project allow and deny policies | Each action against policy before it runs, such as blocking DROP and DELETE from a database tool |
 | Policy language | Runbook of steps and required states | YAML, OPA Rego or Cedar | Allow and deny lists from the JFrog AI Catalog | Not stated |
@@ -61,7 +61,7 @@ What this means: all three check a call against a rule. Joltrin's rule is about 
 
 The columns come from each vendor's own pages, linked below, not from a test run here. "Not stated" means the pages I read do not say, which is not the same as "no".
 
-| | Joltrin | [NVIDIA NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/v0.25.0/configure-guardrails/guardrail-catalog/tool-calling) | [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | [Claude Code hooks and permissions](https://code.claude.com/docs/en/hooks) |
+| What it does | Joltrin | [NVIDIA NeMo Guardrails](https://docs.nvidia.com/nemo/guardrails/v0.25.0/configure-guardrails/guardrail-catalog/tool-calling) | [OpenAI Agents SDK](https://developers.openai.com/api/docs/guides/agents/guardrails-approvals) | [Claude Code hooks and permissions](https://code.claude.com/docs/en/hooks) |
 |---|---|---|---|---|
 | What it checks | Whether the steps a risky call depends on are already recorded | Tool calls and tool results at the request and response boundary. A call must name a declared tool and match its JSON Schema, and a [judge model](https://docs.nvidia.com/nemo/guardrails/latest/configure-guardrails/guardrail-catalog/tool-safety-check) can check a tool's arguments | Input, output and tool guardrails that run automatically, and approvals for tools flagged as needing them | Permission rules, and `PreToolUse` hooks that run before a tool executes and can deny it |
 | Where it runs | Where you call it: MCP tool, client hook, `gate` command, Kubernetes webhook | In your application's guardrails layer. The rails do not run the tools, your app does | In the SDK's run loop | Inside Claude Code |

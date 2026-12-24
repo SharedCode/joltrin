@@ -437,20 +437,23 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	for _, g := range []struct {
 		idx     int
 		name    string
+		client  string
 		install func(string, []string) (string, error)
-		event   string
 		trust   string
 	}{
-		{1, "Codex", installCodexFinishGuard, "Stop", "Trust it with /hooks in Codex."},
-		{2, "Gemini CLI", installGeminiFinishGuard, "AfterAgent", "Accept its hook trust prompt."},
+		{1, "Codex", "codex", installCodexFinishGuard, "Trust it with /hooks in Codex."},
+		{2, "Gemini CLI", "gemini", installGeminiFinishGuard, "Accept its hook trust prompt."},
 	} {
 		if outcomes[g.idx].skipped || outcomes[g.idx].err != nil || *noHook {
 			continue
 		}
-		if _, err := g.install(exe, nil); err != nil {
+		if path, err := g.install(exe, nil); err != nil {
 			fmt.Fprintf(out, "  %-12s finish guard not installed: %v\n", g.name, err)
 		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard on the %s event. %s\n", g.name, g.event, g.trust)
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event. %s\n", g.name, hookEvents[g.client].finish, g.trust)
+			if eventHook(readJSON(path), g.client, hookEvents[g.client].command) == "" {
+				fmt.Fprintf(out, "  %-12s %s\n", "", commandsNotChecked(g.client, shellQuote(exe)))
+			}
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {

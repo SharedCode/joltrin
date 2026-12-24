@@ -4,6 +4,7 @@
 
 - Only running a step counts as doing it. Before, `which pg_dump`, `pg_dump --version`, `apt install pg_dump` or a comment that named it counted as a backup, and `dropdb` was then allowed.
 - The quickstart container runs on Apple silicon Macs and other arm64 machines. Before, `docker run` stopped with "no matching manifest".
+- Wide tables in the docs can be scrolled with the keyboard, and their headings are in order for screen readers. The page for a bad link follows your light or dark setting.
 - A command split over lines with a backslash is checked like the same command on one line. Before, `terraform \` with `destroy` on the next line ran without a question.
 - `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
 - The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
@@ -15,6 +16,7 @@
 - On macOS, agents that start at the same moment no longer fail to open a log that does not exist yet.
 - An agent can no longer switch off refusing with `setup -warn`, `-no-hook` or `--enforce=false`. Only `--warn` and `--no-hook` were caught.
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
+- `status` says when Codex or Gemini CLI has only the check at the end. Before, it said "warning about risky commands" there, and nothing was checking them. `setup` now prints the command that turns the check on.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
 - `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
 - The Arena says it is a simulation. Before, it said the engine behind it was the one that runs in production.
