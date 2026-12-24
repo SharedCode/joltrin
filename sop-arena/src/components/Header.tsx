@@ -211,6 +211,7 @@ export const Header: React.FC<HeaderProps> = ({
             href="https://github.com/sharedcode/joltrin"
             target="_blank"
             rel="noopener noreferrer"
+            aria-label="GitHub"
             className="hidden md:flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-semibold text-xs transition shadow-md shadow-brand-500/20"
           >
             <GithubIcon className="w-4 h-4 text-black" />

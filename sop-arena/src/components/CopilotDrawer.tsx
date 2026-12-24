@@ -55,7 +55,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({ isOpen, onClose })
                   }`}
                 >
                   <span className="truncate pr-2">{qa.question}</span>
-                  <ChevronRight className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-accent-cyan' : 'text-slate-600'}`} />
+                  <ChevronRight className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-accent-cyan' : 'text-slate-400'}`} />
                 </button>
               );
             })}
@@ -86,7 +86,7 @@ export const CopilotDrawer: React.FC<CopilotDrawerProps> = ({ isOpen, onClose })
         </div>
 
         {/* Footer Note */}
-        <div className="pt-2 text-center text-[10px] font-mono text-slate-500">
+        <div className="pt-2 text-center text-[10px] font-mono text-slate-400">
           Deterministic architectural explainer based on the open-source Joltrin engine specification.
         </div>
 

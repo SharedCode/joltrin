@@ -30,7 +30,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
             {metrics.reliabilityScore.toFixed(1)}%
           </span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">Composite SLA</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">Composite SLA</span>
       </div>
 
       {/* 2. Real-time Throughput (TPS) */}
@@ -45,7 +45,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
           </span>
           <span className="text-[10px] text-slate-400 font-mono">ops/s</span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">Total: {(metrics.totalTransactions / 1000).toFixed(1)}k</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">Total: {(metrics.totalTransactions / 1000).toFixed(1)}k</span>
       </div>
 
       {/* 3. Consistency Invariant */}
@@ -59,7 +59,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
             {metrics.consistencyRate.toFixed(2)}%
           </span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">0 Dropped Writes</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">0 Dropped Writes</span>
       </div>
 
       {/* 4. Sub-Millisecond Latency */}
@@ -74,7 +74,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
           </span>
           <span className="text-[10px] text-slate-400 font-mono">ms</span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">p99: {metrics.p99LatencyMs.toFixed(2)}ms</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">p99: {metrics.p99LatencyMs.toFixed(2)}ms</span>
       </div>
 
       {/* 5. Swarm & Shard Capacity */}
@@ -89,7 +89,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
           </span>
           <span className="text-[10px] text-slate-400 font-mono">workers</span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">{metrics.activeStorageNodes}/4 Storage Shards</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">{metrics.activeStorageNodes}/4 Storage Shards</span>
       </div>
 
       {/* 6. Self-Healing & Redistribution */}
@@ -104,7 +104,7 @@ export const MetricsGrid: React.FC<MetricsGridProps> = ({ metrics }) => {
           </span>
           <span className="text-[10px] text-slate-400 font-mono">tasks</span>
         </div>
-        <span className="text-[9px] font-mono text-slate-500 block mt-0.5">Auto-redistributed</span>
+        <span className="text-[11px] font-mono text-slate-400 block mt-0.5">Auto-redistributed</span>
       </div>
 
     </div>

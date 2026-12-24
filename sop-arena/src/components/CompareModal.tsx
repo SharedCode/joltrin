@@ -48,13 +48,13 @@ export const CompareModal: React.FC<CompareModalProps> = ({ isOpen, onClose }) =
             {/* Fragile Chain Diagram */}
             <div className="bg-dark-900 rounded-xl p-3 border border-dark-800 font-mono text-[11px] space-y-2 text-slate-400">
               <div className="p-2 rounded bg-dark-850 border border-dark-700 text-center text-white">Application Code</div>
-              <div className="text-center text-slate-600">↓ (TCP Roundtrip #1)</div>
+              <div className="text-center text-slate-400">↓ (TCP Roundtrip #1)</div>
               <div className="p-2 rounded bg-dark-850 border border-dark-700 text-center text-amber-300">Redis (Distributed Locks)</div>
-              <div className="text-center text-slate-600">↓ (TCP Roundtrip #2)</div>
+              <div className="text-center text-slate-400">↓ (TCP Roundtrip #2)</div>
               <div className="p-2 rounded bg-dark-850 border border-dark-700 text-center text-purple-300">RabbitMQ / Kafka (Task Queue)</div>
-              <div className="text-center text-slate-600">↓ (TCP Roundtrip #3)</div>
+              <div className="text-center text-slate-400">↓ (TCP Roundtrip #3)</div>
               <div className="p-2 rounded bg-dark-850 border border-dark-700 text-center text-blue-300">PostgreSQL / Cassandra (DB)</div>
-              <div className="text-center text-slate-600">↓ (Failover Glue)</div>
+              <div className="text-center text-slate-400">↓ (Failover Glue)</div>
               <div className="p-2 rounded bg-dark-850 border border-rose-500/40 text-center text-rose-300">ZooKeeper / Custom Retries</div>
             </div>
 

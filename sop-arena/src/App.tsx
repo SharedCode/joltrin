@@ -219,7 +219,7 @@ export const App: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-1">
                 <div className="flex items-center space-x-2 text-xs font-bold text-white uppercase tracking-wider font-mono">
                   <Layers className="w-4 h-4 text-brand-400" />
-                  <span>Live Distributed Systems Topology</span>
+                  <span>Simulated Cluster Map</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -246,7 +246,7 @@ export const App: React.FC = () => {
                 selectedNodeId={selectedNodeId}
                 onSelectNode={(node) => setSelectedNodeId(node.id)}
               />
-              <p className="sm:hidden text-[10px] text-slate-500 font-mono px-1">← scroll to see the full topology →</p>
+              <p className="sm:hidden text-[10px] text-slate-400 font-mono px-1">← scroll to see the full topology →</p>
             </div>
 
             {/* Control Panel & Real-time Event Stream (2 Columns) */}
@@ -342,7 +342,7 @@ export const App: React.FC = () => {
                   Take This Resilience Into Your Production AI Agent Fleets
                 </h2>
                 <p className="text-slate-300 text-sm leading-relaxed">
-                  The same engine running this simulation runs in production as a high-performance Go daemon or embedded WebAssembly library. Give your autonomous agents durable memory, instant crash recovery, and security barriers before they act.
+                  The Arena is a simulation, so you can break things safely. The real engine is a Go library that also compiles to WebAssembly. It gives your agents durable memory, crash recovery, and checks before they act.
                 </p>
               </div>
 
@@ -469,7 +469,7 @@ export const App: React.FC = () => {
             <p className="text-xs text-slate-400 max-w-md leading-relaxed">
               Stress-test distributed transactions, swarm compute, and erasure-coded storage in real time with zero external dependencies.
             </p>
-            <p className="text-[11px] text-slate-500 font-mono">
+            <p className="text-[11px] text-slate-400 font-mono">
               Open source core under MIT
             </p>
           </div>
@@ -491,7 +491,7 @@ export const App: React.FC = () => {
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 border-t border-dark-850 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 font-mono">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 border-t border-dark-850 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-400 font-mono">
           <div>© 2026 Joltrin Authors &amp; SharedCode. One engine for data and compute.</div>
           <div>Sub-millisecond ACID Latency • Zero Glue Overhead</div>
         </div>

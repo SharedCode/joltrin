@@ -86,7 +86,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             <Flame className="w-4 h-4 text-brand-400" />
             <span>Interactive Missions</span>
           </h2>
-          <span className="text-[10px] text-slate-500 font-mono">Select to start simulation</span>
+          <span className="text-[10px] text-slate-400 font-mono">Select to start simulation</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             disabled={isScenarioRunning}
             className={`px-4 py-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition transform active:scale-95 shadow-lg ${
               isScenarioRunning
-                ? 'bg-dark-800 text-slate-500 cursor-not-allowed border border-dark-700'
+                ? 'bg-dark-800 text-slate-400 cursor-not-allowed border border-dark-700'
                 : 'bg-gradient-to-r from-brand-600 via-brand-500 to-accent-cyan text-black hover:opacity-95 shadow-brand-500/25 ring-1 ring-brand-400/50'
             }`}
           >
@@ -110,7 +110,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             disabled={isScenarioRunning}
             className={`px-4 py-3 rounded-xl font-bold text-xs flex items-center justify-center space-x-2 transition transform active:scale-95 border ${
               isScenarioRunning
-                ? 'bg-dark-800 text-slate-500 cursor-not-allowed border-dark-700'
+                ? 'bg-dark-800 text-slate-400 cursor-not-allowed border-dark-700'
                 : 'bg-dark-850 hover:bg-dark-800 text-accent-cyan border-accent-cyan/40 hover:border-accent-cyan shadow-sm shadow-accent-cyan/10'
             }`}
           >
@@ -126,7 +126,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 font-mono">
             Live Chaos & Swarm Injections
           </h3>
-          <span className="text-[10px] text-slate-500 font-mono">Test fault tolerance</span>
+          <span className="text-[10px] text-slate-400 font-mono">Test fault tolerance</span>
         </div>
 
         {/* Workload Ingestion Slider/Buttons */}
@@ -223,7 +223,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <div className="flex justify-end pt-1">
           <button
             onClick={onReset}
-            className="py-1 text-[11px] font-mono text-slate-500 hover:text-slate-300 flex items-center space-x-1 transition"
+            className="py-1 text-[11px] font-mono text-slate-400 hover:text-slate-300 flex items-center space-x-1 transition"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Reset System Baseline</span>

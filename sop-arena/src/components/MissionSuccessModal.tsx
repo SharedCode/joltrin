@@ -72,15 +72,15 @@ export const MissionSuccessModal: React.FC<MissionSuccessModalProps> = ({
         {/* Mission Stats Breakdown */}
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-dark-950 p-3 rounded-xl border border-dark-800">
-            <span className="text-[10px] text-slate-500 font-mono block">Reliability Score</span>
+            <span className="text-[10px] text-slate-400 font-mono block">Reliability Score</span>
             <span className="text-xl font-bold font-mono text-brand-400">{metrics.reliabilityScore.toFixed(1)}%</span>
           </div>
           <div className="bg-dark-950 p-3 rounded-xl border border-dark-800">
-            <span className="text-[10px] text-slate-500 font-mono block">ACID Consistency</span>
+            <span className="text-[10px] text-slate-400 font-mono block">ACID Consistency</span>
             <span className="text-xl font-bold font-mono text-accent-cyan">{metrics.consistencyRate.toFixed(2)}%</span>
           </div>
           <div className="bg-dark-950 p-3 rounded-xl border border-dark-800">
-            <span className="text-[10px] text-slate-500 font-mono block">Dropped Writes</span>
+            <span className="text-[10px] text-slate-400 font-mono block">Dropped Writes</span>
             <span className="text-xl font-bold font-mono text-white">0</span>
           </div>
         </div>
