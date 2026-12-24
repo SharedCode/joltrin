@@ -57,7 +57,8 @@ type hookRules struct {
 
 // defaultHookRules covers the built-in runbooks for shell commands: dropping a
 // database, destroying infrastructure, deleting a namespace, force pushing over
-// main and wiping a disk or home folder. Replace them with --rules.
+// main, deleting a whole bucket, cloud project, table or repo, and wiping a disk
+// or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
  {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
  {"match": "\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(export|backups\\s+create)\\b|\\baz\\s+sql\\s+db\\s+export\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+create\\b", "workflow": "db-maintenance", "step": "take_backup", "records": true},
@@ -75,9 +76,14 @@ const defaultHookRules = `{"rules":[
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s((--delete|-d)\\s([^\\n;|&]*\\s)?|:)(refs/heads/)?(main|master)([\\s\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\s+push(\\s+-\\S+)*(\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*(\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?)?(\\s+-\\S+)*|\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?(\\s+-\\S+)*\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*)\\s*([;|&)\\n]|$)", "workflow": "overwrite-main", "step": "force-push-main", "on_main": true},
+ {"match": "\\baws\\b[^\\n;|&]*\\ss3\\s+rb\\b[^\\n;|&]*\\s--force\\b|\\baws\\b[^\\n;|&]*\\ss3\\s+rm((\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive|(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?)(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s*([;|&#)\\\"'\\n]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\baws\\b[^\\n;|&]*\\s(dynamodb\\s+delete-table|kms\\s+schedule-key-deletion)\\b|\\bgcloud\\b[^\\n;|&]*\\sprojects\\s+delete\\b|\\baz\\s+(group|storage\\s+account)\\s+delete\\b|\\baz\\s+keyvault\\s+(delete|purge)\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\b(gsutil\\b[^\\n;|&]*|gcloud\\s+storage)\\s+rm\\s([^\\n;|&]*\\s)?((-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\\s([^\\n;|&]*\\s)?[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?|[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?\\s([^\\n;|&]*\\s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive))([\\s\\\"';|&)]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "(?i:\\bredis-cli\\b[^\\n;|&]*\\s(flushall|flushdb))([\\s\\\"';|&)]|$)|\\bgh\\s+repo\\s+delete\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s--mirror([\\s\\\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"},
  {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"']?/(Users|home|etc|usr|var|boot|System|Library|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']?([\\s\"';|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
- {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*-delete\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
+ {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*(-delete|-exec(dir)?\\s+(sudo\\s+)?rm)\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
 ]}`
 
 func loadHookRules(path string) ([]hookRule, error) {
