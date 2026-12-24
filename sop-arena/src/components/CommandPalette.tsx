@@ -103,7 +103,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     >
       <div className="w-full max-w-lg bg-dark-900 border border-dark-700 rounded-2xl shadow-2xl overflow-hidden">
         <div className="flex items-center px-4 border-b border-dark-800">
-          <Search className="w-4 h-4 text-slate-500 shrink-0" />
+          <Search className="w-4 h-4 text-slate-400 shrink-0" />
           <input
             autoFocus
             type="text"
@@ -112,13 +112,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={handleInputKeydown}
             autoComplete="off"
-            className="w-full bg-transparent px-3 py-3.5 text-sm text-white placeholder-slate-500 focus:outline-none font-mono"
+            className="w-full bg-transparent px-3 py-3.5 text-sm text-white placeholder-slate-400 focus:outline-none font-mono"
           />
-          <kbd className="text-[10px] text-slate-500 border border-dark-700 rounded px-1.5 py-0.5 font-mono shrink-0">ESC</kbd>
+          <kbd className="text-[10px] text-slate-400 border border-dark-700 rounded px-1.5 py-0.5 font-mono shrink-0">ESC</kbd>
         </div>
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <div className="px-4 py-6 text-center text-sm text-slate-500 font-mono">No matches</div>
+            <div className="px-4 py-6 text-center text-sm text-slate-400 font-mono">No matches</div>
           ) : (
             filtered.map((cmd, i) => (
               <button
@@ -131,7 +131,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 }`}
               >
                 <span>{cmd.label}</span>
-                <span className="text-[10px] text-slate-500 font-mono uppercase">{cmd.hint}</span>
+                <span className="text-[10px] text-slate-400 font-mono uppercase">{cmd.hint}</span>
               </button>
             ))
           )}

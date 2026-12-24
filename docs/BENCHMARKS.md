@@ -2,7 +2,7 @@
 
 What is measured in this repository, how to reproduce it, and what the numbers do not show.
 
-### Engineering ROI, Verified in This Repo
+## Engineering ROI, Verified in This Repo
 
 What is verified in this repo is the infrastructure cost this architecture removes (see [For Investors](INVESTORS.md) for business status):
 

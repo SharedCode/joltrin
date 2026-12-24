@@ -12,6 +12,9 @@
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
 - `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
+- The Arena says it is a simulation. Before, it said the engine behind it was the one that runs in production.
+- On the Arena map no card covers another, and a worker you add never takes the number of one still running.
+- Small gray text on the Arena is easier to read, and wide tables in the docs can be scrolled with the keyboard.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.

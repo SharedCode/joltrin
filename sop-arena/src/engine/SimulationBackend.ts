@@ -2,6 +2,11 @@ import { TopologyNode, SystemMetrics, LogEntry, JobParticle, DataRecord, LogCate
 import { SopBackendInterface, SopBackendListener } from './SopBackendInterface';
 import { sounds } from './SoundEffects';
 
+const MAX_WORKERS = 10;
+
+// Workers stand in two columns of five on the map, so no card covers another.
+const workerSlot = (n: number) => ({ x: n % 2 === 1 ? 51 : 69, y: 20 + Math.floor((n - 1) / 2) * 17 });
+
 export class SimulationBackend implements SopBackendInterface {
   private listener: SopBackendListener | null = null;
   private timer: number | null = null;
@@ -71,8 +76,8 @@ export class SimulationBackend implements SopBackendInterface {
         load: 45,
         activeTasks: 180,
         capacity: 50000,
-        x: 12,
-        y: 48,
+        x: 10,
+        y: 54,
         memoryMb: 128,
         roleDescription: 'Edge API Ingestion point'
       },
@@ -85,24 +90,24 @@ export class SimulationBackend implements SopBackendInterface {
         load: 38,
         activeTasks: 350,
         capacity: 100000,
-        x: 35,
-        y: 48,
+        x: 30,
+        y: 54,
         memoryMb: 256,
         roleDescription: 'Zero-master ACID coordinator & OCC latch'
       },
       // Compute Workers (Top Right / Middle Right)
-      { id: 'worker-1', type: 'worker', name: 'Agent Worker 01', status: 'healthy', load: 52, activeTasks: 42, capacity: 500, x: 62, y: 16, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
-      { id: 'worker-2', type: 'worker', name: 'Agent Worker 02', status: 'healthy', load: 48, activeTasks: 39, capacity: 500, x: 62, y: 34, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
-      { id: 'worker-3', type: 'worker', name: 'Agent Worker 03', status: 'healthy', load: 60, activeTasks: 51, capacity: 500, x: 62, y: 52, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
-      { id: 'worker-4', type: 'worker', name: 'Agent Worker 04', status: 'healthy', load: 44, activeTasks: 36, capacity: 500, x: 62, y: 70, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
-      { id: 'worker-5', type: 'worker', name: 'Agent Worker 05', status: 'healthy', load: 38, activeTasks: 28, capacity: 500, x: 62, y: 86, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
-      { id: 'worker-6', type: 'worker', name: 'Agent Worker 06', status: 'healthy', load: 55, activeTasks: 45, capacity: 500, x: 74, y: 48, memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-1', type: 'worker', name: 'Agent Worker 01', status: 'healthy', load: 52, activeTasks: 42, capacity: 500, ...workerSlot(1), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-2', type: 'worker', name: 'Agent Worker 02', status: 'healthy', load: 48, activeTasks: 39, capacity: 500, ...workerSlot(2), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-3', type: 'worker', name: 'Agent Worker 03', status: 'healthy', load: 60, activeTasks: 51, capacity: 500, ...workerSlot(3), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-4', type: 'worker', name: 'Agent Worker 04', status: 'healthy', load: 44, activeTasks: 36, capacity: 500, ...workerSlot(4), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-5', type: 'worker', name: 'Agent Worker 05', status: 'healthy', load: 38, activeTasks: 28, capacity: 500, ...workerSlot(5), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
+      { id: 'worker-6', type: 'worker', name: 'Agent Worker 06', status: 'healthy', load: 55, activeTasks: 45, capacity: 500, ...workerSlot(6), memoryMb: 512, roleDescription: 'Swarm Task Processing' },
 
       // B-Tree Storage Shards (Far Right)
-      { id: 'store-1', type: 'storage', name: 'B-Tree Shard #01', status: 'healthy', load: 62, activeTasks: 120, capacity: 2000, x: 88, y: 18, memoryMb: 1024, shards: ['Keys 000-249', 'Erasure Parity A'] },
-      { id: 'store-2', type: 'storage', name: 'B-Tree Shard #02', status: 'healthy', load: 58, activeTasks: 110, capacity: 2000, x: 88, y: 38, memoryMb: 1024, shards: ['Keys 250-499', 'Erasure Parity B'] },
-      { id: 'store-3', type: 'storage', name: 'B-Tree Shard #03', status: 'healthy', load: 64, activeTasks: 125, capacity: 2000, x: 88, y: 60, memoryMb: 1024, shards: ['Keys 500-749', 'Erasure Parity C'] },
-      { id: 'store-4', type: 'storage', name: 'B-Tree Shard #04', status: 'healthy', load: 54, activeTasks: 95, capacity: 2000, x: 88, y: 82, memoryMb: 1024, shards: ['Keys 750-999', 'Erasure Parity D'] },
+      { id: 'store-1', type: 'storage', name: 'B-Tree Shard #01', status: 'healthy', load: 62, activeTasks: 120, capacity: 2000, x: 90, y: 20, memoryMb: 1024, shards: ['Keys 000-249', 'Erasure Parity A'] },
+      { id: 'store-2', type: 'storage', name: 'B-Tree Shard #02', status: 'healthy', load: 58, activeTasks: 110, capacity: 2000, x: 90, y: 41, memoryMb: 1024, shards: ['Keys 250-499', 'Erasure Parity B'] },
+      { id: 'store-3', type: 'storage', name: 'B-Tree Shard #03', status: 'healthy', load: 64, activeTasks: 125, capacity: 2000, x: 90, y: 62, memoryMb: 1024, shards: ['Keys 500-749', 'Erasure Parity C'] },
+      { id: 'store-4', type: 'storage', name: 'B-Tree Shard #04', status: 'healthy', load: 54, activeTasks: 95, capacity: 2000, x: 90, y: 83, memoryMb: 1024, shards: ['Keys 750-999', 'Erasure Parity D'] },
     ];
   }
 
@@ -136,8 +141,10 @@ export class SimulationBackend implements SopBackendInterface {
   }
 
   public addWorker() {
-    const nextIdx = this.nodes.filter(n => n.type === 'worker').length + 1;
-    if (nextIdx > 10) {
+    // The lowest free number, so a new worker never takes the id or place of one still running.
+    let nextIdx = 1;
+    while (this.nodes.some(n => n.id === `worker-${nextIdx}`)) nextIdx++;
+    if (nextIdx > MAX_WORKERS) {
       this.addLog('SWARM', 'warn', 'Maximum worker swarm capacity reached.');
       return;
     }
@@ -149,8 +156,7 @@ export class SimulationBackend implements SopBackendInterface {
       load: 10,
       activeTasks: 0,
       capacity: 500,
-      x: 62 + (nextIdx % 2 === 0 ? 12 : 0),
-      y: Math.min(90, 15 + (nextIdx - 1) * 12),
+      ...workerSlot(nextIdx),
       memoryMb: 512,
       roleDescription: 'Swarm Task Processing'
     };

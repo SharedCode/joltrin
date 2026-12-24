@@ -31,7 +31,7 @@ export const EventLogStream: React.FC<EventLogStreamProps> = ({ logs, onClearLog
         <div className="flex items-center space-x-2">
           <Terminal className="w-4 h-4 text-brand-400" />
           <h2 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
-            Live Distributed Event Stream
+            Simulated Event Stream
           </h2>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-dark-800 text-slate-400 font-mono">
             {logs.length} events
@@ -57,7 +57,7 @@ export const EventLogStream: React.FC<EventLogStreamProps> = ({ logs, onClearLog
           {onClearLogs && (
             <button
               onClick={onClearLogs}
-              className="p-1.5 text-slate-500 hover:text-slate-300 ml-1 transition"
+              className="p-1.5 text-slate-400 hover:text-slate-300 ml-1 transition"
               title="Clear event stream"
             >
               <Trash2 className="w-3 h-3" />
@@ -72,7 +72,7 @@ export const EventLogStream: React.FC<EventLogStreamProps> = ({ logs, onClearLog
         className="flex-grow overflow-y-auto space-y-1.5 font-mono text-[11px] leading-relaxed text-slate-300 pr-2 terminal-scroll"
       >
         {filteredLogs.length === 0 ? (
-          <div className="text-slate-600 text-center py-10">// No events matching filter.</div>
+          <div className="text-slate-400 text-center py-10">// No events matching filter.</div>
         ) : (
           filteredLogs.map((log) => {
             let badgeColor = 'bg-dark-800 text-slate-400';
@@ -94,8 +94,8 @@ export const EventLogStream: React.FC<EventLogStreamProps> = ({ logs, onClearLog
 
             return (
               <div key={log.id} className="flex items-start space-x-2 py-0.5 hover:bg-dark-850/50 rounded px-1 transition">
-                <span className="text-[10px] text-slate-500 flex-shrink-0 select-none">{log.timestamp}</span>
-                <span className={`text-[9px] px-1.5 py-0.2 rounded font-bold uppercase flex-shrink-0 select-none ${badgeColor}`}>
+                <span className="text-[10px] text-slate-400 flex-shrink-0 select-none">{log.timestamp}</span>
+                <span className={`text-[11px] px-1.5 py-0.2 rounded font-bold uppercase flex-shrink-0 select-none ${badgeColor}`}>
                   {log.category}
                 </span>
                 <span className={`flex-grow break-words ${textColor}`}>{log.message}</span>
@@ -106,14 +106,14 @@ export const EventLogStream: React.FC<EventLogStreamProps> = ({ logs, onClearLog
       </div>
 
       {/* Auto-scroll toggle indicator */}
-      <div className="pt-2 mt-2 border-t border-dark-800 flex items-center justify-between text-[10px] font-mono text-slate-500">
+      <div className="pt-2 mt-2 border-t border-dark-800 flex items-center justify-between text-[10px] font-mono text-slate-400">
         <span className="flex items-center space-x-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span>
           <span>Observability telemetry streaming in 60fps</span>
         </span>
         <button
           onClick={() => setAutoScroll(!autoScroll)}
-          className={`hover:text-slate-300 flex items-center space-x-1 ${autoScroll ? 'text-brand-400' : 'text-slate-500'}`}
+          className={`hover:text-slate-300 flex items-center space-x-1 ${autoScroll ? 'text-brand-400' : 'text-slate-400'}`}
         >
           <ArrowDown className="w-3 h-3" />
           <span>Auto-scroll {autoScroll ? 'ON' : 'OFF'}</span>

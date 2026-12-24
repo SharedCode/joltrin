@@ -148,7 +148,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
   };
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-dark-800 shadow-2xl">
+    <div tabIndex={0} role="region" aria-label="Cluster map, scrolls sideways" className="w-full overflow-x-auto rounded-2xl border border-dark-800 shadow-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">
     <div className="relative h-[480px] min-w-[960px] bg-dark-900 overflow-hidden">
 
       {/* Background Subtle Grid */}
@@ -161,7 +161,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
       />
 
       {/* Layer Labels */}
-      <div className="absolute top-4 left-6 z-10 flex items-center space-x-6 text-[10px] font-mono uppercase tracking-wider text-slate-500 pointer-events-none">
+      <div className="absolute top-4 left-6 z-10 flex items-center space-x-6 text-[10px] font-mono uppercase tracking-wider text-slate-400 pointer-events-none">
         <span className="flex items-center space-x-1.5"><Activity className="w-3.5 h-3.5 text-blue-400" /><span>1. Ingestion Tier</span></span>
         <span className="flex items-center space-x-1.5"><Sparkles className="w-3.5 h-3.5 text-brand-400" /><span>2. Joltrin Unified Engine</span></span>
         <span className="flex items-center space-x-1.5"><Cpu className="w-3.5 h-3.5 text-accent-cyan" /><span>3. Swarm Compute</span></span>
@@ -203,6 +203,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
           return (
             <div
               key={node.id}
+              data-node={node.id}
               onClick={() => onSelectNode && onSelectNode(node)}
               style={{
                 left: `${node.x}%`,
@@ -211,7 +212,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
               }}
               className={`absolute cursor-pointer rounded-xl border p-2.5 transition-all duration-300 hover:scale-105 select-none ${borderClass} ${glowClass} ${
                 isSelected ? 'ring-2 ring-brand-400 scale-105' : ''
-              } ${node.type === 'coordinator' ? 'w-44' : 'w-36 sm:w-40'}`}
+              } ${node.type === 'coordinator' ? 'w-44' : 'w-40'}`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <div className="flex items-center space-x-1.5 truncate">
@@ -237,7 +238,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
               </div>
 
               {/* Mini Status / Load Metric */}
-              <div className="text-[9px] font-mono text-slate-400 flex items-center justify-between mb-1">
+              <div className="text-[11px] font-mono text-slate-400 flex items-center justify-between mb-1">
                 <span>{isFailed ? 'FAILED' : isRecovering ? 'RECOVERING' : `${node.activeTasks} tasks`}</span>
                 <span>{node.load}% load</span>
               </div>
@@ -259,7 +260,7 @@ export const TopologyGraph: React.FC<TopologyGraphProps> = ({
               </div>
 
               {node.shards && (
-                <div className="mt-1 pt-1 border-t border-dark-800/80 flex items-center justify-between text-[8px] font-mono text-slate-400 truncate">
+                <div className="mt-1 pt-1 border-t border-dark-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400 truncate">
                   <span className="truncate">{node.shards[0]}</span>
                   <span className="text-accent-cyan">EC:OK</span>
                 </div>
