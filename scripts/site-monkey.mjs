@@ -69,7 +69,7 @@ export async function monkey(base, { seed = Date.now() % 100000, clicks = 15, ma
           const info = await page.evaluate(() => ({
             hrefs: [...document.querySelectorAll('a[href]')].map((a) => a.href),
             title: document.title.trim(),
-            wide: document.documentElement.scrollWidth - window.innerWidth,
+            wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           }));
           if (!info.title) add('no title', url, profile);
           if (info.wide > 1) add('sideways scroll', url, `${profile}: ${info.wide}px too wide`);
@@ -91,7 +91,13 @@ export async function monkey(base, { seed = Date.now() % 100000, clicks = 15, ma
             // A click that fails because something covers the button is normal here.
             await button.click({ timeout: 1000 }).catch(() => {});
             await page.waitForTimeout(100);
-            if (new URL(page.url()).pathname !== new URL(url).pathname) await page.goto(url, { timeout: 30000 });
+            if (new URL(page.url()).pathname !== new URL(url).pathname) {
+              await page.goto(url, { timeout: 30000 });
+              continue;
+            }
+            // Not innerWidth: on a phone it grows with the content, so it hides the problem.
+            const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            if (wide > 1 && info.wide <= 1) add('sideways scroll', url, `${profile}, ${step}`);
           }
         } catch (error) {
           add('page failed', url, `${profile}: ${error.message.split('\n')[0]}`);

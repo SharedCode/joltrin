@@ -302,7 +302,7 @@ aside h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:va
 aside ul{list-style:none;margin:0;padding:0}aside a{display:block;padding:.25rem .5rem;border-radius:6px;color:var(--fg);text-decoration:none;font-size:.93rem}
 aside a:hover{background:var(--line)}aside a[aria-current=page]{background:var(--acc);color:var(--bg);font-weight:600}
 #q{width:100%;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem}
-main{padding:2rem clamp(1rem,4vw,3rem) 4rem;min-width:0}article{max-width:48rem}
+main{padding:2rem clamp(1rem,4vw,3rem) 4rem;min-width:0}article{max-width:48rem;overflow-wrap:break-word}
 article h1{font-size:2rem;line-height:1.2;margin:.2rem 0 1rem}article h2{margin-top:2.2rem;padding-top:.4rem;border-top:1px solid var(--line)}
 article img{max-width:100%;height:auto}article table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}
 article th,article td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left}article th{background:var(--side)}
