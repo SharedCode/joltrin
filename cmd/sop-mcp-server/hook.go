@@ -352,7 +352,8 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
 	}
-	reads := onlyText(hi.ToolInput.Command) && !strings.Contains(hi.ToolInput.Command, ">")
+	text := onlyText(hi.ToolInput.Command)
+	reads := text && !strings.Contains(hi.ToolInput.Command, ">")
 	if !reads && confirmByAgentRE.MatchString(hi.ToolInput.Command) {
 		return hookBlockForClient(out, errw, client, confirmByAgentMsg)
 	}
@@ -364,7 +365,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		fmt.Fprintln(errw, "joltrin hook: rules not loaded, command not checked:", rerr)
 		return 0
 	}
-	if onlyText(hi.ToolInput.Command) {
+	if text {
 		return 0
 	}
 	session := hi.SessionID
