@@ -123,28 +123,33 @@ What this checker is, precisely, matters more than what it sounds like it might 
 The MCP barrier only checks operations an agent sends through `execute_step`. To check matching shell commands before they run, install the optional pre-tool hook for Codex, Gemini CLI, or Antigravity:
 
 ```bash
-sop-mcp-server setup --codex-hook --enforce
-sop-mcp-server setup --gemini-hook --enforce
-sop-mcp-server setup --antigravity-hook --enforce
+sop-mcp-server setup --codex-hook
+sop-mcp-server setup --gemini-hook
+sop-mcp-server setup --antigravity-hook
 ```
 
-Each command writes to that client's user hook configuration and keeps unrelated entries. Without `--enforce`, a matching command is reported but still runs. Built-in rules cover the database example; other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
+Each command writes to that client's user hook configuration and keeps unrelated entries. A matching command is refused until its steps ran. With `--warn` it is reported but still runs. Built-in rules cover the database example; other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
 
 The hook only inspects shell command text that the client passes to its shell tool. It does not detect whether the user's natural-language request actually authorized a command. It does not cover direct file edits, actions in other MCP servers, scripts after launch, obfuscated commands, or OS path-resolution surprises. Use platform permissions and sandboxing as well. A user-submitted [Gemini CLI report](https://github.com/google-gemini/gemini-cli/issues/16595) describes an attempted deletion after the prompt "list files"; a [Codex report](https://github.com/openai/codex/issues/42355) describes `git clean` removing an ignored parent directory; a [Claude Code report](https://github.com/anthropics/claude-code/issues/24210) describes an attempted deletion after an ambiguous message, and another reports [an unrequested database drop](https://github.com/anthropics/claude-code/issues/45463); an [Antigravity CLI report](https://github.com/google-antigravity/antigravity-cli/issues/459) describes recursive deletion after a Windows reserved-name path. These are user reports, not independently reproduced results. They illustrate why command-level rules should be narrow and paired with the client's own controls.
 
 ### The barrier is optional
 
-Joltrin only stands in front of what you list. Over MCP it checks the steps an agent sends through `execute_step`. In the hook, a shell command that matches no rule passes straight through, and without `--enforce` even a matching one only warns. If you give an agent no tool that can drop a database or delete a table, there is nothing for the barrier to guard, and it stays out of the way. Whether to add it, and where, is your call as the developer.
+Joltrin only stands in front of what you list. Over MCP it checks the steps an agent sends through `execute_step`. In the hook, a shell command that matches no rule passes straight through, and with `--warn` even a matching one only warns. If you give an agent no tool that can drop a database or delete a table, there is nothing for the barrier to guard, and it stays out of the way. Whether to add it, and where, is your call as the developer.
 
 ## Run the server with memory and your own runbooks
 
 ### Let the server remember what blocked
 
-Register it with `--lessons` (it sets `SOP_LESSONS_DIR`, which Claude Code and Codex support; for the Gemini CLI set that variable in its settings file) and the server records each block once per run and tells the next agent when it connects. It also keeps a short `LESSONS.md` there that you can add to a `CLAUDE.md` (`@~/.joltrin/LESSONS.md`) or point an `AGENTS.md` at.
+Memory is on from the first run. The server and the command hook record each block once per run in `~/.joltrin`, and the server tells the next agent when it connects. It also keeps a short `LESSONS.md` there that you can add to a `CLAUDE.md` (`@~/.joltrin/LESSONS.md`) or point an `AGENTS.md` at.
+
+To use another folder, or to turn memory off:
 
 ```bash
-"$HOME/.joltrin/bin/sop-mcp-server" setup --apply --lessons "$HOME/.joltrin"
+"$HOME/.joltrin/bin/sop-mcp-server" setup --apply --lessons /path/to/folder
+"$HOME/.joltrin/bin/sop-mcp-server" setup --apply --lessons off
 ```
+
+This sets `SOP_LESSONS_DIR`, which Claude Code and Codex support. For the Gemini CLI, set that variable in its settings file. The `http` server is shared by a team, so its memory stays off until you set the variable. The log holds step names, state names and hashed run ids, not your commands or data.
 
 A blocked `execute_step` also carries the matching lesson in `lesson`, next to `why`, so the agent learns the reason and the order that worked at the moment it is refused. Agents can also ask for the full list with the `read_lessons` tool, which exists only while memory is on. That helps with clients that do not show a server's startup instructions to the model, which the Gemini CLI did not in my test.
 
@@ -152,7 +157,7 @@ A blocked `execute_step` also carries the matching lesson in `lesson`, next to `
 
 Whenever there are lessons, the instructions and `LESSONS.md` also open with one rule about claims: a step is done only if `execute_step` reported it committed in this run, and an agent that is unsure should say so and check. A precondition block is what an agent hits when it acts as if a step ran that did not, so the rule sits next to those lessons. It is a prompt, not a check; the barrier is what enforces it.
 
-It is off by default and advice only: the barrier still checks every call, so history never unlocks a step. Lessons name only steps and states from your runbook, and they expire after 30 days or when the runbook changes. Servers that share a folder all keep recording, but each one only sees what the others recorded after it restarts.
+It is advice only: the barrier still checks every call, so history never unlocks a step. Lessons name only steps and states from your runbook, and they expire after 30 days or when the runbook changes. Servers that share a folder all keep recording, but each one only sees what the others recorded after it restarts.
 
 ### Use your own runbooks
 
@@ -222,7 +227,7 @@ The binary builds for Linux, macOS and Windows. The CLI route is the one that wo
 | `sop-mcp-server version` | Print the version. A published binary reports its release tag, and a build from a working copy reports `dev`. |
 | `sop-mcp-server help` | Print the commands. |
 
-Environment variables: `SOP_RUNBOOKS` serves your own runbooks instead of the example, and `SOP_LESSONS_DIR` turns on memory of earlier blocks. `JOLTRIN_DEMO_PAUSE` sets the pause between steps in `go run ./examples/verify_barrier` (`0` removes it).
+Environment variables: `SOP_RUNBOOKS` serves your own runbooks instead of the example, and `SOP_LESSONS_DIR` picks the folder for the memory of earlier blocks (`off` turns it off). `JOLTRIN_DEMO_PAUSE` sets the pause between steps in `go run ./examples/verify_barrier` (`0` removes it).
 
 Exit codes are the same everywhere: 0 for success, 1 for a failure, and 2 for a usage error such as an unknown command. An unknown command no longer starts a server.
 

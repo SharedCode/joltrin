@@ -20,7 +20,8 @@ import (
 // blocked in earlier runs and tells the next agent, in two places. The MCP
 // server instructions reach any MCP client when a session starts. A markdown
 // file can be added to a CLAUDE.md or AGENTS.md for agents that read one. Both
-// carry the same short lines. It is off unless WithMemory is used, and it is
+// carry the same short lines. The library leaves it off unless WithMemory is
+// used; the sop-mcp-server command turns it on. It is
 // advisory: the barrier checks every call exactly as before.
 
 const (
@@ -146,6 +147,41 @@ func (c *config) lessonFor(workflow, step string, wf *verify.Workflow, v *verify
 	}
 	return strings.TrimPrefix(lessonLine(workflow, wf, s), "- ")
 }
+
+// Teacher lets a caller outside the MCP server, such as the command hook, share
+// the same memory: what it blocks shows up in the next agent's lessons.
+type Teacher struct {
+	store *runbookstore.Store
+	cfg   *config
+}
+
+// NewTeacher returns a Teacher that records in log and keeps lessonsPath up to
+// date. A nil log is allowed and remembers nothing.
+func NewTeacher(store *runbookstore.Store, log *blocklog.Log, lessonsPath string) *Teacher {
+	return &Teacher{store: store, cfg: &config{log: log, lessonsPath: lessonsPath}}
+}
+
+// Blocked records a block and returns how many runs had hit it before this call.
+func (t *Teacher) Blocked(workflow, run, step string, wf *verify.Workflow, v *verify.Violation) int {
+	if t.cfg.log == nil {
+		return 0
+	}
+	s, _ := t.cfg.log.Summary(workflow, t.cfg.version(wf), verify.StepID(step), v.Rule, v.MissingState)
+	t.cfg.recordRun(workflow, run, wf)
+	t.cfg.recordBlock(t.store, workflow, run, step, wf, v)
+	return s.Runs
+}
+
+// Allowed records that a step went through, which counts as a recovery if the
+// same run was blocked on it before.
+func (t *Teacher) Allowed(workflow, run, step string, wf *verify.Workflow) {
+	t.cfg.recordRun(workflow, run, wf)
+	t.cfg.recordRecovery(workflow, run, step, wf)
+}
+
+// FixOrder returns the steps to run, in order, to establish state, or nil when
+// the runbook does not have one clear path to it.
+func FixOrder(wf *verify.Workflow, state verify.State) []verify.StepID { return fixOrder(wf, state) }
 
 func (c *config) writeLessons(store *runbookstore.Store) {
 	if c.log == nil || c.lessonsPath == "" {

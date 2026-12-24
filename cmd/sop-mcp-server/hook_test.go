@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -331,6 +332,94 @@ func TestSetupApplyTurnsOnFinishGuardForCodexAndGemini(t *testing.T) {
 	for _, f := range []string{filepath.Join(home, ".codex", "hooks.json"), filepath.Join(home, ".gemini", "settings.json")} {
 		if _, err := os.Stat(f); err != nil {
 			t.Errorf("not written: %v", err)
+		}
+	}
+}
+
+func TestHookTeachesTheStepsAndTheNextSession(t *testing.T) {
+	dir, lessons := t.TempDir(), t.TempDir()
+	_, _, first := hookRun(t, dir, "a1", "dropdb prod", "--enforce", "--lessons", lessons)
+	backup, check := strings.Index(first, "pg_dump -Fc"), strings.Index(first, "pg_restore --list")
+	if backup < 0 || check < backup {
+		t.Fatalf("the block must give a command for each step, backup first: %s", first)
+	}
+	if strings.Contains(first, "already blocked") {
+		t.Fatalf("nothing was blocked before this: %s", first)
+	}
+	// A step that is done is not asked for again.
+	hookRun(t, dir, "a1", "pg_dump -Fc prod > b.dump", "--enforce", "--lessons", lessons)
+	if _, _, again := hookRun(t, dir, "a1", "dropdb prod", "--enforce", "--lessons", lessons); strings.Contains(again, "pg_dump") || !strings.Contains(again, "pg_restore --list") {
+		t.Fatalf("want only the check that is left: %s", again)
+	}
+	if _, _, second := hookRun(t, dir, "a2", "dropdb prod", "--enforce", "--lessons", lessons); !strings.Contains(second, "already blocked in 1 session") {
+		t.Fatalf("the next session was not taught: %s", second)
+	}
+	b, err := os.ReadFile(filepath.Join(lessons, "LESSONS.md"))
+	if err != nil || !strings.Contains(string(b), "before drop_prod_db, run take_backup, then validate_backup") {
+		t.Fatalf("lessons file: %v\n%s", err, b)
+	}
+}
+
+func TestHookBlocksWithoutMemory(t *testing.T) {
+	notADir := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(notADir, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	for _, lessons := range []string{"off", notADir} {
+		if code, _, errs := hookRun(t, t.TempDir(), "m1", "dropdb prod", "--enforce", "--lessons", lessons); code != 2 || !strings.Contains(errs, "Run first") {
+			t.Errorf("--lessons %s: code %d, %s", lessons, code, errs)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(home, ".joltrin")); err == nil {
+		t.Error("memory was off but ~/.joltrin was created")
+	}
+	if _, err := os.Stat("LESSONS.md"); err == nil {
+		t.Error("memory was off but LESSONS.md was written in the current folder")
+	}
+}
+
+func TestLessonsDirDefaultsToHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	for set, want := range map[string]string{"": filepath.Join(home, ".joltrin"), "off": "", "/x": "/x"} {
+		if got, chosen := lessonsDir(func(string) string { return set }); got != want || chosen != (set != "") {
+			t.Errorf("SOP_LESSONS_DIR=%q gave %q, chosen %v", set, got, chosen)
+		}
+	}
+}
+
+// One agent that fails to register once left every other agent without guards.
+func TestSetupGuardsTheRestWhenOneAgentFails(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	rec := &recorder{have: map[string]bool{"claude": true, "gemini": true}, fail: map[string]error{"gemini": errors.New("boom")}}
+	code, out, _ := setup(t, "/opt/joltrin/sop-mcp-server", rec, "--apply")
+	if code != 1 || !strings.Contains(out, "Some registrations failed") {
+		t.Errorf("the failure must still be reported: code %d\n%s", code, out)
+	}
+	b, err := os.ReadFile(filepath.Join(home, ".claude", "settings.json"))
+	if err != nil || !strings.Contains(string(b), "hook --enforce") {
+		t.Fatalf("Claude Code was left without its guards: %v\n%s", err, b)
+	}
+}
+
+func TestSetupRefusesByDefaultAndWarnsOnRequest(t *testing.T) {
+	for _, tt := range []struct {
+		args    []string
+		enforce bool
+	}{{[]string{"--apply"}, true}, {[]string{"--apply", "--warn"}, false}} {
+		home := t.TempDir()
+		t.Setenv("HOME", home)
+		t.Setenv("USERPROFILE", home)
+		setup(t, "/opt/joltrin/sop-mcp-server", &recorder{have: map[string]bool{"claude": true}}, tt.args...)
+		b, _ := os.ReadFile(filepath.Join(home, ".claude", "settings.json"))
+		if strings.Contains(string(b), "--enforce") != tt.enforce {
+			t.Errorf("setup %v wrote:\n%s", tt.args, b)
 		}
 	}
 }

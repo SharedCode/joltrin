@@ -192,9 +192,9 @@ The first `go install` downloads the Go modules, which took about 15 seconds on 
 
 </details>
 
-**What this does and does not do.** Registering the server gives the agent the Joltrin tools. An agent can still skip them. So `setup` also adds a Claude Code hook that checks Bash commands before they run: a database dump, a backup check, then a `DROP DATABASE` or `dropdb`. The hook only warns at first. Run `setup --enforce` and it refuses a drop until a backup was taken and checked in that session. Add `--no-hook` to skip it. Your other settings are kept, and the old file is copied to `settings.json.joltrin-bak`.
+**What this does and does not do.** Registering the server gives the agent the Joltrin tools. An agent can still skip them. So `setup` also adds a Claude Code hook that checks Bash commands before they run: a database dump, a backup check, then a `DROP DATABASE` or `dropdb`. It refuses the drop until a backup was taken and checked in that session, and gives the agent the commands to run first, in order. Use `setup --warn` to warn and let the command run, or `--no-hook` to skip it. Your other settings are kept, and the old file is copied to `settings.json.joltrin-bak`.
 
-Codex, Gemini CLI, and Antigravity also support optional command hooks. Install one with `sop-mcp-server setup --codex-hook`, `--gemini-hook`, or `--antigravity-hook`. Add `--enforce` to refuse a matching command until its runbook prerequisites pass. Built-in rules cover the database example; other commands need both a matching `--rules FILE` and steps in your own `--runbooks FILE`. The command hook checks text sent to the shell tool; it does not inspect direct file edits, scripts after they start, or other tools. A script, encoded command, alternate execution path, or platform path-resolution behavior can evade text matching. Treat it as a guardrail for configured commands, not a complete security boundary.
+Codex, Gemini CLI, and Antigravity also support optional command hooks. Install one with `sop-mcp-server setup --codex-hook`, `--gemini-hook`, or `--antigravity-hook`. They refuse a matching command until its runbook prerequisites pass. Add `--warn` to only warn. Built-in rules cover the database example; other commands need both a matching `--rules FILE` and steps in your own `--runbooks FILE`. The command hook checks text sent to the shell tool; it does not inspect direct file edits, scripts after they start, or other tools. A script, encoded command, alternate execution path, or platform path-resolution behavior can evade text matching. Treat it as a guardrail for configured commands, not a complete security boundary.
 
 Codex requires review and trust for local hooks. Open `/hooks` and trust the Joltrin entry. Gemini CLI may ask you to trust the hook when it starts. In Antigravity, review it under Customizations > Hooks and enable it. These hooks do not replace the agent's normal approval controls.
 
@@ -208,7 +208,7 @@ Then tell your agent: "Use the joltrin tools to run `drop_prod_db` on workflow `
 
 ### Memory and your own runbooks
 
-Add `--lessons <folder>` to `setup` and the server remembers what blocked in earlier runs and tells the next agent. Add `--runbooks <file>` and it enforces your own steps and safety rules from a JSON file instead of the example. Both are optional, and the barrier still checks every call. The details are in [Run the server with memory and your own runbooks](docs/AGENT_PROTOCOLS.md#run-the-server-with-memory-and-your-own-runbooks).
+Every block teaches the agent. It says which steps to run first, and Joltrin remembers it in `~/.joltrin` and tells the next agent before it makes the same mistake. There is nothing to turn on. `setup --lessons <folder>` picks another folder and `--lessons off` stops it. Add `--runbooks <file>` and it enforces your own steps and safety rules from a JSON file instead of the example. The barrier still checks every call. The details are in [Run the server with memory and your own runbooks](docs/AGENT_PROTOCOLS.md#run-the-server-with-memory-and-your-own-runbooks).
 
 ### Keep secrets out of the agent's context
 
