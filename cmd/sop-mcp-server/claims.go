@@ -177,7 +177,9 @@ func unprovenClaim(file, said string) string {
 }
 
 // failedCalls returns which of these tool calls the transcript says failed. A
-// call it says nothing about is not in the answer.
+// call it says nothing about is not in the answer. A line that is not valid JSON
+// is skipped and the lines after it still count. With no transcript to read the
+// answer is empty, so a step counts the way it does for agents that send none.
 func failedCalls(file string, calls []string) map[string]bool {
 	failed := map[string]bool{}
 	readTranscript(file, func(line []byte) {

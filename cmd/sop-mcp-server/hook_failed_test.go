@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -68,5 +70,29 @@ func TestStepsWithNoRecordOfHowTheyEndedCount(t *testing.T) {
 	var out, errw bytes.Buffer
 	if code := runHook([]string{"--state-dir", dir, "--enforce"}, bytes.NewReader(in), &out, &errw); code != 0 {
 		t.Errorf("an older session was refused: %s", errw.String())
+	}
+}
+
+func TestFailedCallsReadsPastBrokenLines(t *testing.T) {
+	good := transcript(t, result("a", true), result("b", false), result("c", true))
+	data, err := os.ReadFile(good)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.SplitAfter(string(data), "\n")
+	broken := `{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"c","is_err` + "\n"
+	notBlocks := `{"type":"user","message":{"content":"a b c"}}` + "\n"
+	file := filepath.Join(t.TempDir(), "s.jsonl")
+	if err := os.WriteFile(file, []byte(broken+lines[0]+notBlocks+"\x00\n"+lines[1]+broken+lines[2]+broken[:40]), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	got := failedCalls(file, []string{"a", "b", "c", "", "never"})
+	if len(got) != 2 || !got["a"] || !got["c"] {
+		t.Errorf("got %v, want a and c", got)
+	}
+	for _, none := range []string{"", "relative.jsonl", filepath.Join(t.TempDir(), "gone.jsonl"), t.TempDir()} {
+		if got := failedCalls(none, []string{"a"}); len(got) != 0 {
+			t.Errorf("%q: got %v, want none", none, got)
+		}
 	}
 }
