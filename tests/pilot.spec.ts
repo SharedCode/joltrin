@@ -85,4 +85,21 @@ test.describe('Pilot worksheet', () => {
     }
     expect(bg).toEqual(['rgb(244, 245, 248)', 'rgb(7, 9, 14)']);
   });
+
+  for (const [name, clipboard] of [['refused', 'rejects'], ['missing', 'none']] as const) {
+    test(`Copy selects the command when the clipboard is ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addInitScript((mode) => {
+        const value = mode === 'none' ? undefined : { writeText: () => Promise.reject(new Error('denied')) };
+        Object.defineProperty(navigator, 'clipboard', { value, configurable: true });
+      }, clipboard);
+      await page.goto('/pilot/', { waitUntil: 'domcontentloaded' });
+      const button = page.locator('[data-copy="c-report"]');
+      await button.click();
+      await expect(button).toHaveText('Selected');
+      expect(await page.evaluate(() => String(getSelection()))).toContain('sop-mcp-server report');
+      expect(errors).toEqual([]);
+    });
+  }
 });
