@@ -109,7 +109,12 @@ func quoteFor(goos, s string) string {
 		return s
 	}
 	if goos == "windows" && s != "" && !strings.ContainsAny(s, "\"$`!\r\n") {
-		// A backslash right before the closing quote would escape it, so those are doubled.
+		// The last quote has to close the argument. Windows reads \\" as one
+		// backslash and a closing quote, and \" as a quote inside the text, so
+		// the backslashes at the end are doubled: C:\Jane Doe\ is written
+		// "C:\Jane Doe\\" and arrives as C:\Jane Doe\.
+		// https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments
+		// TestPrintedCommandRunsInWindowsShells checks it in both shells.
 		end := s[len(strings.TrimRight(s, `\`)):]
 		return `"` + s + end + `"`
 	}
