@@ -31,7 +31,7 @@ Commands that match no rule pass straight through.
   --enforce   a blocked command is refused (exit 2) until its earlier steps ran
 
 --rules FILE     JSON mapping commands to runbook steps (default: built-in rules)
---runbooks FILE  runbooks to check against (default: the built-in db-maintenance)
+--runbooks FILE  runbooks to check against (default: the built-in ones)
 --lessons DIR    folder that remembers blocks and teaches the next session (default: ~/.joltrin, off to stop)
 --client NAME    hook protocol: claude (default), codex, gemini, antigravity
 `
@@ -53,12 +53,20 @@ type hookRules struct {
 	Rules []hookRule `json:"rules"`
 }
 
-// defaultHookRules covers the built-in db-maintenance runbook: dump before
-// verify before drop. Add your own with --rules.
+// defaultHookRules covers the built-in runbooks for shell commands: dropping a
+// database, destroying infrastructure, deleting a namespace, force pushing over
+// main and wiping a disk or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
- {"match":"\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot","workflow":"db-maintenance","step":"take_backup","records":true,"example":"pg_dump -Fc DBNAME > backup.dump"},
- {"match":"\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b","workflow":"db-maintenance","step":"validate_backup","records":true,"example":"pg_restore --list backup.dump"},
- {"match":"(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b","workflow":"db-maintenance","step":"drop_prod_db"}
+ {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
+ {"match": "\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
+ {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
+ {"match": "\\b(terraform|tofu)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
+ {"match": "\\b(terraform|tofu|terragrunt)\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
+ {"match": "\\bkubectl\\b[^\\n;|&]*\\bget\\s[^\\n;|&]*(-n\\b|--namespace|-A\\b|--all-namespaces)", "workflow": "namespace-delete", "step": "list-what-is-in-it", "records": true, "example": "kubectl get all -n NAME"},
+ {"match": "\\bkubectl\\b[^\\n;|&]*\\bdelete\\s+(-\\S+\\s+)*(ns|namespaces?)\\b", "workflow": "namespace-delete", "step": "delete-namespace"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\bfetch\\b", "workflow": "overwrite-main", "step": "fetch-latest", "records": true, "example": "git fetch origin"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"}
 ]}`
 
 func loadHookRules(path string) ([]hookRule, error) {
@@ -173,7 +181,7 @@ func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepI
 
 // hookDecide checks one step for a session, recording it when allowed. It
 // returns the reason a step is blocked, or "" when it is allowed.
-func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
+func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflow, step, action string) (blocked string, err error) {
 	store, names, err := newStore(storeFile)
 	if err != nil {
 		return "", err
@@ -210,21 +218,28 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	// No shell command stands for a person's confirmation, so a given one is
 	// taken here. It is not saved with the session: a session can last all day,
 	// and a yes to one command is not a yes to the next.
-	given := confirm.Default().Apply(wf, trace, workflow, session)
+	// The confirmation is for this exact command in this folder. A yes to
+	// deleting one namespace must not delete another.
+	run, people := session, personSteps(wf, verify.StepID(step))
+	if len(people) > 0 {
+		sum := sha256.Sum256([]byte(action))
+		run += "-" + hex.EncodeToString(sum[:4])
+	}
+	given := confirm.Default().Apply(wf, trace, workflow, run)
 	for _, id := range given {
 		_ = wf.CheckAndCommit(trace, id)
 	}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
-		if people := personSteps(wf, verify.StepID(step)); len(people) > 0 {
+		if len(people) > 0 {
 			// The confirmation is used up, and the next one starts from the top. One
 			// given for some other step in this runbook stays.
 			for _, id := range given {
 				if !slices.Contains(people, id) {
 					continue
 				}
-				if err := confirm.Default().Use(workflow, session, string(id)); err != nil {
+				if err := confirm.Default().Use(workflow, run, string(id)); err != nil {
 					return "", err
 				}
 			}
@@ -236,13 +251,18 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	if !errors.As(cerr, &v) {
 		return "", cerr
 	}
-	return teachBlock(rules, storeFile, wf, workflow, session, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
+	for _, id := range people {
+		if err := confirm.Default().Ask(workflow, run, string(id), action); err != nil {
+			return "", err
+		}
+	}
+	return teachBlock(rules, storeFile, wf, workflow, run, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
 }
 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
 // each step still to run in order with a command that does it, and whether
 // earlier sessions made the same mistake.
-func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, session, step string, done []string, v *verify.Violation, earlier int) string {
+func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, run, step string, done []string, v *verify.Violation, earlier int) string {
 	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
 	order := mcpserver.FixOrder(wf, v.MissingState)
 	clear := len(order) > 0
@@ -256,7 +276,7 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 		}
 		text := string(id)
 		if wf.Steps[id].ByPerson {
-			first = append(first, text+" ("+confirmHint(storeFile)(workflow, session, text)+")")
+			first = append(first, text+" ("+confirmHint(storeFile)(workflow, run, text)+")")
 			continue
 		}
 		if ex := exampleFor(rules, workflow, text); ex != "" {
@@ -381,7 +401,14 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if !r.re.MatchString(hi.ToolInput.Command) {
 			continue
 		}
-		blocked, err := hookDecide(rules, lessons, runbooks, stateDir, session, r.Workflow, r.Step)
+		books := runbooks
+		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
+			books = "" // a default rule goes with a built-in runbook
+		}
+		blocked, err := hookDecide(rules, lessons, books, stateDir, session, r.Workflow, r.Step, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		if err != nil && r.Records {
+			continue // it only notes progress, so there is nothing to refuse
+		}
 		if err != nil {
 			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
 			if !enforce {
@@ -399,6 +426,16 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return hookWarnForClient(out, client, blocked+" Warn only: the command ran. Run setup again without --warn to refuse it.")
 	}
 	return 0
+}
+
+// hasWorkflow is true for a file that does not load, so the caller reports why.
+func hasWorkflow(file, workflow string) bool {
+	store, _, err := newStore(file)
+	if err != nil {
+		return true
+	}
+	_, ok := store.Workflow(workflow)
+	return ok
 }
 
 func isShellTool(name string) bool {

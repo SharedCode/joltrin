@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `terraform destroy`, `kubectl delete namespace`, a force push over `main` or `master`, and `rm -rf` on `/`, `~` or `$HOME` now wait for a person to approve, with nothing to set up. Before, only database commands had a rule. `setup --warn` warns instead.
 - One agent session can now use rules from more than one runbook. Before, the first one it touched made every other one fail for the rest of the session.
 - The command hook no longer refuses a command that only searches for, prints or commits text about a risky one, such as `grep "DROP DATABASE"` or a commit message that mentions `dropdb`. For the same reason `echo pg_dump` no longer counts as taking a backup.
 - A runbook step can now say `"by": "person"`. An agent is refused at that step until a person confirms it with `sop-mcp-server confirm` in their own terminal, so an agent can no longer approve its own work.

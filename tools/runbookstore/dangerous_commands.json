@@ -1,0 +1,29 @@
+{"workflows":{
+ "infrastructure-destroy":{
+  "steps":[
+   {"id": "see-destroy-plan", "establishes": ["plan_seen"]},
+   {"id": "approve-destroy", "by": "person", "requires": ["plan_seen"], "establishes": ["destroy_approved"]},
+   {"id": "destroy-infrastructure", "requires": ["destroy_approved"], "establishes": ["destroyed"]}],
+  "safety":[
+   {"name": "no-destroy-without-a-person", "forbidden": "destroyed", "requires": "destroy_approved"}]},
+ "namespace-delete":{
+  "steps":[
+   {"id": "list-what-is-in-it", "establishes": ["contents_listed"]},
+   {"id": "approve-delete", "by": "person", "requires": ["contents_listed"], "establishes": ["delete_approved"]},
+   {"id": "delete-namespace", "requires": ["delete_approved"], "establishes": ["namespace_deleted"]}],
+  "safety":[
+   {"name": "no-delete-without-a-person", "forbidden": "namespace_deleted", "requires": "delete_approved"}]},
+ "overwrite-main":{
+  "steps":[
+   {"id": "fetch-latest", "establishes": ["remote_seen"]},
+   {"id": "approve-overwrite", "by": "person", "requires": ["remote_seen"], "establishes": ["overwrite_approved"]},
+   {"id": "force-push-main", "requires": ["overwrite_approved"], "establishes": ["main_overwritten"]}],
+  "safety":[
+   {"name": "no-overwrite-without-a-person", "forbidden": "main_overwritten", "requires": "overwrite_approved"}]},
+ "wipe-disk":{
+  "steps":[
+   {"id": "approve-wipe", "by": "person", "establishes": ["wipe_approved"]},
+   {"id": "wipe", "requires": ["wipe_approved"], "establishes": ["wiped"]}],
+  "safety":[
+   {"name": "no-wipe-without-a-person", "forbidden": "wiped", "requires": "wipe_approved"}]}
+}}

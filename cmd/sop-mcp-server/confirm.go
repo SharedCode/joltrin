@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/verify"
@@ -48,6 +49,17 @@ func confirmHint(file string) func(workflow, run, step string) string {
 		return "ask a person to check it and run, in their own terminal: " + cmd +
 			shellQuote(workflow) + " " + shellQuote(run) + " " + shellQuote(step)
 	}
+}
+
+// printable shows an agent's command as it is. Without this, control characters
+// in it could move the cursor and hide part of what the person approves.
+func printable(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r == '\n' || unicode.IsPrint(r) {
+			return r
+		}
+		return '\uFFFD'
+	}, s)
 }
 
 func runConfirm(args []string, in *os.File, out, errw io.Writer) int {
@@ -102,6 +114,9 @@ func confirmStep(args []string, in io.Reader, terminal bool, store *confirm.Stor
 	if !terminal {
 		fmt.Fprintln(errw, "confirm: run this yourself in a terminal. It does not take an answer from a script.")
 		return 1
+	}
+	if what := store.Asked(workflow, run, step); what != "" {
+		fmt.Fprintf(out, "The agent wants to run this:\n\n%s\n\n", printable(what))
 	}
 	fmt.Fprintf(out, "Workflow %s, run %s.\nYou are saying you checked this yourself: %s\nType %s to confirm: ", workflow, run, step, step)
 	line, _ := bufio.NewReader(in).ReadString('\n')

@@ -46,8 +46,8 @@ import (
 )
 
 // newStore builds the runbook store. With no file it holds the built-in
-// db-maintenance example and the life-safety runbooks. With a file (SOP_RUNBOOKS) it holds exactly the
-// runbooks in that file, so an agent is not offered the example as well.
+// runbooks: database, dangerous commands and life safety. With a file
+// (SOP_RUNBOOKS) it holds exactly the runbooks in that file.
 func newStore(runbooksPath string) (*runbookstore.Store, []string, error) {
 	store := runbookstore.New()
 	if runbooksPath != "" {
@@ -64,11 +64,15 @@ func newStore(runbooksPath string) (*runbookstore.Store, []string, error) {
 	if err := store.RegisterWorkflow("db-maintenance", wf); err != nil {
 		return nil, nil, err
 	}
-	names, err := runbookstore.LoadLifeSafety(store)
-	if err != nil {
-		return nil, nil, err
+	all := []string{"db-maintenance"}
+	for _, load := range []func(*runbookstore.Store) ([]string, error){runbookstore.LoadDangerousCommands, runbookstore.LoadLifeSafety} {
+		names, err := load(store)
+		if err != nil {
+			return nil, nil, err
+		}
+		all = append(all, names...)
 	}
-	return store, append([]string{"db-maintenance"}, names...), nil
+	return store, all, nil
 }
 
 func main() {

@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
@@ -66,33 +65,33 @@ func TestUsingOneApprovalKeepsTheOther(t *testing.T) {
 	tempHome(t)
 	dir := t.TempDir()
 	runbooks, rules := filepath.Join(dir, "runbooks.json"), filepath.Join(dir, "rules.json")
-	for file, text := range map[string]string{runbooks: twoApprovals, rules: `{"rules":[{"match":"^restart","workflow":"two","step":"restart"},{"match":"^wipe","workflow":"two","step":"wipe"}]}`} {
+	for file, text := range map[string]string{runbooks: twoApprovals, rules: `{"rules":[{"match":"^restart","workflow":"two","step":"restart"},{"match":"wipe","workflow":"two","step":"wipe"}]}`} {
 		if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
-	run := func(cmd string) int {
-		code, _, _ := hookRun(t, dir, "h1", cmd, "--enforce", "--rules", rules, "--runbooks", runbooks)
-		return code
+	run := func(cmd string) (int, string) {
+		code, _, msg := hookRun(t, dir, "h1", cmd, "--enforce", "--rules", rules, "--runbooks", runbooks)
+		return code, msg
 	}
-	for _, step := range []string{"ok-restart", "ok-wipe"} {
-		if err := confirm.Default().Give("two", "h1", step); err != nil {
-			t.Fatal(err)
+	both := "restart x && wipe x"
+	for _, cmd := range []string{"restart x", "wipe x", both} {
+		code, msg := run(cmd)
+		if code != 2 {
+			t.Fatalf("%s ran with no approval", cmd)
+		}
+		approve(t, msg)
+	}
+	for _, cmd := range []string{"restart x", "wipe x"} {
+		if code, msg := run(cmd); code != 0 {
+			t.Errorf("the yes for %q was lost: %s", cmd, msg)
+		}
+		if code, _ := run(cmd); code != 2 {
+			t.Errorf("one yes covered %q twice", cmd)
 		}
 	}
-	if code := run("restart x"); code != 0 {
-		t.Fatal("refused with a person's yes")
-	}
-	if !confirm.Default().Given("two", "h1", "ok-wipe") {
-		t.Error("restart used up the yes that was for wipe")
-	}
-	if code := run("restart x"); code != 2 {
-		t.Error("one yes covered two restarts")
-	}
-	if code := run("wipe x"); code != 0 {
-		t.Error("the yes for wipe was lost")
-	}
-	if code := run("wipe x"); code != 2 {
-		t.Error("one yes covered two wipes")
+	// One line that needs both approvals: the first alone is not enough.
+	if code, _ := run(both); code != 2 {
+		t.Error("one approval let two steps through")
 	}
 }

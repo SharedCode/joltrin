@@ -15,8 +15,9 @@ func TestNewStoreDefaultsToTheBuiltInRunbooks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	const dangerous = "infrastructure-destroy,namespace-delete,overwrite-main,wipe-disk,"
 	const lifeSafety = "alarm-silence,critical-system-maintenance,medication-order,public-emergency-alert"
-	if strings.Join(names, ",") != "db-maintenance,"+lifeSafety || len(store.WorkflowNames()) != len(names) {
+	if strings.Join(names, ",") != "db-maintenance,"+dangerous+lifeSafety || len(store.WorkflowNames()) != len(names) {
 		t.Errorf("names=%v store=%v", names, store.WorkflowNames())
 	}
 }
