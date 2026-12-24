@@ -63,10 +63,9 @@ func gateFile(dir, session string) string { return filepath.Join(dir, session+".
 // file is an empty trace. Steps that the runbook no longer accepts are an
 // error, because carrying on would hide that the rules changed under the run.
 func loadGateTrace(path, workflow string, wf *verify.Workflow) (*verify.Trace, []string, error) {
-	trace := verify.NewTrace()
 	data, err := pathsafety.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return trace, nil, nil
+		return verify.NewTrace(), nil, nil
 	}
 	if err != nil {
 		return nil, nil, err
@@ -78,13 +77,23 @@ func loadGateTrace(path, workflow string, wf *verify.Workflow) (*verify.Trace, [
 	if st.Workflow != workflow {
 		return nil, nil, fmt.Errorf("session was recorded for workflow %q, not %q; use another session or --reset", st.Workflow, workflow)
 	}
-	for _, s := range st.Steps {
-		trace.ConfirmByPerson(verify.StepID(s)) // it passed when it was saved
-		if err := wf.CheckAndCommit(trace, verify.StepID(s)); err != nil {
-			return nil, nil, fmt.Errorf("saved step %q no longer passes the runbook (%v); use another session or --reset", s, err)
-		}
+	trace, err := replaySteps(wf, st.Steps)
+	if err != nil {
+		return nil, nil, err
 	}
 	return trace, st.Steps, nil
+}
+
+// replaySteps rebuilds the trace of steps that passed before.
+func replaySteps(wf *verify.Workflow, steps []string) (*verify.Trace, error) {
+	trace := verify.NewTrace()
+	for _, s := range steps {
+		trace.ConfirmByPerson(verify.StepID(s)) // it passed when it was saved
+		if err := wf.CheckAndCommit(trace, verify.StepID(s)); err != nil {
+			return nil, fmt.Errorf("saved step %q no longer passes the runbook (%v); use another session or --reset", s, err)
+		}
+	}
+	return trace, nil
 }
 
 // saveGateState writes the session file atomically so a crash cannot leave half
