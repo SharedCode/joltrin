@@ -121,6 +121,7 @@ type hookInput struct {
 	Cwd            string `json:"cwd"`
 	StopHookActive bool   `json:"stop_hook_active"`
 	ToolName       string `json:"tool_name"`
+	ToolUseID      string `json:"tool_use_id"`
 	TranscriptPath string `json:"transcript_path"`
 	LastMessage    string `json:"last_assistant_message"`
 	stateDir       string
@@ -221,9 +222,10 @@ func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepI
 // several commands, and a refused line runs none of them, so nothing is saved
 // until the whole line has been checked.
 type hookLine struct {
-	steps map[string][]string // session file to the steps done, once this line ran
-	yeses map[personYes]bool
-	save  []func() error
+	call, transcript string               // the agent's id for this command, and its record of the earlier ones
+	states           map[string]gateState // session file to the steps done, once this line ran
+	yeses            map[personYes]bool
+	save             []func() error
 }
 
 // personYes is one confirmation a person gave.
@@ -245,15 +247,40 @@ func (l *hookLine) commit() error {
 	return nil
 }
 
-// set notes that the session file at path will hold these steps.
-func (l *hookLine) set(dir, path, workflow string, steps []string) {
-	if l.steps == nil {
-		l.steps = map[string][]string{}
+// set notes that the session file at path will hold this state.
+func (l *hookLine) set(dir, path string, st gateState) {
+	if l.states == nil {
+		l.states = map[string]gateState{}
 	}
-	l.steps[path] = steps
-	l.save = append(l.save, func() error {
-		return saveGateState(dir, path, gateState{Workflow: workflow, Steps: steps})
-	})
+	l.states[path] = st
+	l.save = append(l.save, func() error { return saveGateState(dir, path, st) })
+}
+
+// withoutFailed takes out the steps whose command failed, and the steps that
+// needed them. The hook runs before a command, so it saves a step without
+// knowing how the command ends. The next time, the transcript says. failed has
+// the names of the steps whose own command failed.
+func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateState, failed []string) {
+	if len(st.Calls) == 0 || l.transcript == "" {
+		return st, nil
+	}
+	bad := failedCalls(l.transcript, st.Calls)
+	if len(bad) == 0 {
+		return st, nil
+	}
+	kept.Workflow = st.Workflow
+	trace := verify.NewTrace()
+	for i, step := range st.Steps {
+		if bad[st.call(i)] {
+			failed = append(failed, step)
+			continue
+		}
+		trace.ConfirmByPerson(verify.StepID(step))
+		if wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
+			kept = kept.with(step, st.call(i))
+		}
+	}
+	return kept, failed
 }
 
 // hookDecide checks one step for a session, and notes in line what to save when
@@ -277,15 +304,17 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 		}
 	}
 	path := hookStateFile(stateDir, session, workflow)
-	trace, saved, err := loadGateTrace(path, workflow, wf)
-	if err != nil {
-		return "", err
-	}
-	if steps, ok := line.steps[path]; ok { // an earlier command on this line
-		saved = steps
-		if trace, err = replaySteps(wf, steps); err != nil {
+	var failed []string
+	saved, ok := line.states[path] // an earlier command on this line
+	if !ok {
+		if saved, err = loadGateState(path, workflow); err != nil {
 			return "", err
 		}
+		saved, failed = line.withoutFailed(wf, saved)
+	}
+	trace, err := replaySteps(wf, saved.Steps)
+	if err != nil {
+		return "", err
 	}
 	// Memory is a help, never a gate: if it cannot be opened the check still runs.
 	dir, _ := lessonsDir(func(k string) string {
@@ -324,7 +353,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 			return nil
 		})
 		if len(people) == 0 {
-			line.set(stateDir, path, workflow, append(slices.Clone(saved), step))
+			line.set(stateDir, path, saved.with(step, line.call))
 			return "", nil
 		}
 		// The confirmation is used up, and the next one starts from the top. One
@@ -337,7 +366,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 				line.yeses[personYes{workflow, run, string(id)}] = true
 			}
 		}
-		line.set(stateDir, path, workflow, nil)
+		line.set(stateDir, path, gateState{Workflow: workflow})
 		return "", nil
 	}
 	var v *verify.Violation
@@ -351,7 +380,14 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	earlier := 0
 	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
-	return teachBlock(rules, storeFile, wf, workflow, run, step, saved, v, earlier), nil
+	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, saved.Steps, v, earlier)
+	slices.Sort(failed)
+	for _, id := range slices.Compact(failed) {
+		if !slices.Contains(saved.Steps, id) {
+			blocked += " You ran " + id + " in this session, but its command failed, so it does not count."
+		}
+	}
+	return blocked, nil
 }
 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
@@ -505,7 +541,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return 0
 	}
 	session := hi.session()
-	line, warning := &hookLine{}, ""
+	line, warning := &hookLine{call: hi.ToolUseID, transcript: hi.TranscriptPath}, ""
 	for _, r := range inLineOrder(rules, joined) {
 		if r.OnMain && !onMain(hi.Cwd) {
 			continue
