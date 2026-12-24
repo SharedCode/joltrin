@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The quickstart container runs on Apple silicon Macs and other arm64 machines. Before, `docker run` stopped with "no matching manifest".
+- A command split over lines with a backslash is checked like the same command on one line. Before, `terraform \` with `destroy` on the next line ran without a question.
 - `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
 - The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
 - Deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, and flushing Redis, now wait for a person. So do `git push --mirror` and `find ~ -exec rm`. `aws s3 rm` on part of a bucket, or with `--dryrun`, runs as before.
