@@ -289,11 +289,14 @@ func TestOneSessionCanUseTwoRunbooks(t *testing.T) {
 // what it asks, and types the step name.
 func approve(t *testing.T, msg string) {
 	t.Helper()
-	m := regexp.MustCompile(` confirm ((?:--runbooks \S+ )?\S+ \S+ [\w-]+)`).FindStringSubmatch(msg)
+	m := regexp.MustCompile(` confirm (?:--runbooks (?:["']([^"']+)["']|(\S+)) )?(\S+ \S+ [\w-]+)`).FindStringSubmatch(msg)
 	if m == nil {
 		t.Fatalf("no confirm command in %q", msg)
 	}
-	args := strings.Fields(m[1])
+	args := strings.Fields(m[3])
+	if runbooks := m[1] + m[2]; runbooks != "" {
+		args = append([]string{"--runbooks", runbooks}, args...)
+	}
 	var out, errw bytes.Buffer
 	if code := confirmStep(args, strings.NewReader(args[len(args)-1]+"\n"), true, confirm.Default(), &out, &errw); code != 0 {
 		t.Fatalf("confirm %v: %d %s", args, code, errw.String())

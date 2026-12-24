@@ -23,7 +23,7 @@ func installPreCommitHook(hooksDir, exe string) (string, error) {
 		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s testguard --staged", path, shellQuote(exe))
 	}
 	script := "#!/bin/sh\n" + preCommitMarker + "\n" +
-		shellQuote(exe) + " testguard --staged || {\n" +
+		quoteFor("sh", exe) + " testguard --staged || {\n" +
 		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
 		"  exit 1\n}\n"
 	if err := os.MkdirAll(hooksDir, 0o700); err != nil {

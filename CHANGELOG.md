@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- On Windows, the commands Joltrin prints for you to copy now run in Command Prompt and PowerShell. They were in single quotes, which Command Prompt does not read and PowerShell does not run.
 - testguard now catches a cheat the agent already committed, for example with `--no-verify`. The Claude Code finish check compares with the commit the session started from, not only with uncommitted changes.
 - testguard now blocks code that answers the test instead of doing the work, such as `if a == 2 && b == 3 { return 5 }` when a test has that case.
 - `terraform destroy`, `kubectl delete namespace`, a force push over `main` or `master`, and `rm -rf` on `/`, `~` or `$HOME` now wait for a person to approve, with nothing to set up. Before, only database commands had a rule. `setup --warn` warns instead.

@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -84,17 +85,31 @@ func runAgentCLI(name string, args ...string) error {
 // setupCommandTimeout is how long setup waits for each agent CLI.
 var setupCommandTimeout = 60 * time.Second
 
-// shellQuote leaves a plain path alone and single-quotes anything else.
-func shellQuote(s string) string {
+// shellQuote quotes an argument for the shell of this machine.
+func shellQuote(s string) string { return quoteFor(runtime.GOOS, s) }
+
+// quoteFor leaves a plain path alone and quotes anything else. On Windows a
+// plain path has backslashes: PowerShell does not run a quoted path, and Command
+// Prompt does not read single quotes, so a path with a space gets double ones.
+// Text a shell would expand, or that would end the double quotes, keeps the
+// single ones.
+func quoteFor(goos, s string) string {
+	plain := "_/.:=@%+-"
+	if goos == "windows" {
+		plain += `\~`
+	}
 	safe := s != ""
 	for _, r := range s {
-		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("_/.:=@%+-", r)) {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune(plain, r)) {
 			safe = false
 			break
 		}
 	}
 	if safe {
 		return s
+	}
+	if goos == "windows" && s != "" && !strings.ContainsAny(s, "\"$`!\r\n") && !strings.HasSuffix(s, `\`) {
+		return `"` + s + `"`
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
