@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. The replies in it are checked against the real hook on every change. The scroll story, the block result section and repeated buttons are gone, and the engine demos sit with the engine.
+- The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
+
 ## v5.19.0
 
 - `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
