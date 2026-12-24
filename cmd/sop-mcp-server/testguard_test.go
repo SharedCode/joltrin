@@ -152,9 +152,13 @@ func TestTestguardValidationWordsInPageText(t *testing.T) {
 	for line, blocked := range map[string]bool{
 		"            Try to drop it before the backup is validated and watch it refuse.": false,
 		"            required":                                             true,
+		"            required disabled readonly autofocus":                 true,
+		"            'The email is invalid',":                              true,
+		"            ? mail.ok : mail is invalid || the rest":              true,
+		"            The team's backup is required, and it's checked.":     false,
 		"  <input name=\"mail\" type=\"email\" required>":                  true,
 		"  if (!mail.validity.valid) { throw new Error('invalid mail'); }": true,
-		"  throw invalid":                                                  true,
+		"  throw invalid": true,
 	} {
 		for file, want := range map[string]bool{"site/index.html": blocked, "site/form.js": true} {
 			d := "--- a/" + file + "\n+++ b/" + file + "\n@@ -1,2 +1 @@\n-" + line + "\n"
