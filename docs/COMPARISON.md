@@ -31,9 +31,11 @@ Neither part executes the operation for you or confirms it finished. Enforcement
 
 The size of the command line tool each project publishes for macOS on Apple silicon, read from its latest GitHub release with `gh release view <tag> -R <repo> --json assets`. These tools do different jobs, so this says what you wait for on install and nothing about speed or features.
 
+The Joltrin row was updated on 2026-12-24 for v5.19.0.
+
 | Tool | Release | Asset | Size |
 |---|---|---|---|
-| Joltrin MCP server | v5.18.0 | `sop-mcp-server-darwin-arm64.gz` | 5.8 MiB |
+| Joltrin MCP server | v5.19.0 | `sop-mcp-server-darwin-arm64.gz` | 4.3 MiB |
 | Temporal CLI | v1.11.0 | `temporal_cli_1.11.0_darwin_arm64.tar.gz` | 34.5 MiB |
 | Gatekeeper `gator` | v3.24.0 | `gator-v3.24.0-darwin-arm64.tar.gz` | 39 MiB |
 | Kyverno CLI | v1.20.0 | `kyverno-cli_v1.20.0_darwin_arm64.tar.gz` | 43.7 MiB |

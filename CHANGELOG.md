@@ -6,6 +6,10 @@
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
+- The engine demos on the homepage sit with the engine, and the setup steps open on click.
+- The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
+- The download size on the site and in the README is the one of v5.19.0: about 5 MB, was 6.
+- Removed an animated GIF from the homepage that replayed the same story as the demo. It is still in the barrier test doc.
 
 ## v5.19.0
 

@@ -128,20 +128,21 @@ test.describe('Homepage', () => {
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#test-your-agent');
-    await expect(section).toContainText('Or drive it from LangGraph');
+    await section.getByText('Or drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
     await expect(section).toContainText("BLOCKED missing backup_validated, run first: ['validate_backup']");
     await expect(section.getByRole('link', { name: 'Source and setup' })).toHaveAttribute('href', /examples\/langgraph_agent$/);
   });
 
-  test('four live experiences are linked right after the hero', async ({ page }) => {
+  test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const strip = page.locator('#live-experiences');
-    await expect(strip.locator('a')).toHaveCount(4);
+    await expect(strip.locator('a')).toHaveCount(3);
     await expect(strip.locator('a[href="#under-the-hood"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./agents/"]')).toBeVisible();
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('durable-memory')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {
@@ -167,16 +168,12 @@ test.describe('Homepage', () => {
     await expect(log).toContainText('"missing_state":"recovery_confirmed"');
   });
 
-  test('agent feedback callout explains the structured block and shows the replay', async ({ page }) => {
+  test('agent feedback callout explains the structured block and links the test results', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const callout = page.locator('#agent-feedback');
     await expect(callout).toContainText('A block is feedback, not a dead end');
     await expect(callout).toContainText('which rule tripped');
     await expect(callout.getByRole('link', { name: /agent test results/i })).toHaveAttribute('href', /AGENT_BARRIER_TESTS\.md#does-the-agent-act-on-the-block-feedback/);
-    const img = callout.locator('img');
-    await img.scrollIntoViewIfNeeded();
-    await expect(img).toBeVisible();
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
   });
 
   test('Docs is in the header, the mobile menu, and the footer, and points at /docs/', async ({ page }) => {
