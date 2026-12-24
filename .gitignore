@@ -291,3 +291,6 @@ ai/agent/agent
 linkedin-assets/
 LINKEDIN_JOLTRIN_LAUNCH.md
 STRIPE_SETUP_PROGRESS.md
+
+# go build run inside the folder leaves this
+/cmd/sop-mcp-server/sop-mcp-server
