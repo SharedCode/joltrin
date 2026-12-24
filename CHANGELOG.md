@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The quickstart container runs on Apple silicon Macs and other arm64 machines. Before, `docker run` stopped with "no matching manifest".
 - `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
 - The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
