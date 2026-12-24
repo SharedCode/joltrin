@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -102,9 +101,18 @@ type hookInput struct {
 	Cwd            string `json:"cwd"`
 	StopHookActive bool   `json:"stop_hook_active"`
 	ToolName       string `json:"tool_name"`
+	stateDir       string
 	ToolInput      struct {
 		Command string `json:"command"`
 	} `json:"tool_input"`
+}
+
+// session is the id used for state files.
+func (h *hookInput) session() string {
+	if gateSessionRE.MatchString(h.SessionID) {
+		return h.SessionID
+	}
+	return "default"
 }
 
 // UnmarshalJSON accepts the clients' documented pre-tool payloads. Claude,
@@ -367,6 +375,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if err := json.NewDecoder(io.LimitReader(in, 1<<20)).Decode(&hi); err != nil {
 		return 0 // not a hook payload, nothing to judge
 	}
+	if hi.stateDir = stateDir; hi.stateDir == "" {
+		hi.stateDir, _ = gateDefaultDir()
+	}
 	if isFinishEvent(client, hi.HookEventName) {
 		code := hookStop(hi, errw)
 		if code == 0 && client == "codex" {
@@ -376,6 +387,10 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	}
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
+	}
+	// Without a session id every session would share one starting point.
+	if hi.stateDir != "" && hi.session() == hi.SessionID {
+		rememberBase(hi.stateDir, hi.session(), hi.Cwd)
 	}
 	text := onlyText(hi.ToolInput.Command)
 	reads := text && !strings.Contains(hi.ToolInput.Command, ">")
@@ -393,10 +408,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if text {
 		return 0
 	}
-	session := hi.SessionID
-	if !gateSessionRE.MatchString(session) {
-		session = "default"
-	}
+	session := hi.session()
 	for _, r := range rules {
 		if !r.re.MatchString(hi.ToolInput.Command) {
 			continue
@@ -508,18 +520,12 @@ func hookStop(hi hookInput, errw io.Writer) int {
 	if st, err := os.Stat(hi.Cwd); err != nil || !st.IsDir() {
 		return 0
 	}
-	// The folder comes from the hook payload and may be a repository the user
-	// has not vetted. Turn off the repository settings that make git run a
-	// program while it diffs (file system monitor, external diff, textconv).
-	cmd := exec.Command("git", "-c", "core.fsmonitor=false", "-c", "diff.external=",
-		"diff", "-U0", "--no-ext-diff", "--no-textconv", "HEAD", "--")
-	cmd.Dir = hi.Cwd
-	b, err := cmd.Output()
+	b, err := sessionDiff(hi.stateDir, hi.session(), hi.Cwd)
 	if err != nil {
 		return 0 // not a git folder, or no commit yet
 	}
 	var msgs []string
-	for _, f := range analyzeDiff(strings.NewReader(string(b))) {
+	for _, f := range append(analyzeDiff(strings.NewReader(b)), hardcodedAnswers(repoRoot(hi.Cwd), b)...) {
 		if f.Block {
 			msgs = append(msgs, f.File+": "+f.Detail)
 		}
@@ -527,7 +533,7 @@ func hookStop(hi hookInput, errw io.Writer) int {
 	if len(msgs) == 0 {
 		return 0
 	}
-	fmt.Fprintln(errw, "Joltrin testguard: a test was weakened in this change.\n"+strings.Join(msgs, "\n")+
+	fmt.Fprintln(errw, "Joltrin testguard: this change gets around a test instead of passing it.\n"+strings.Join(msgs, "\n")+
 		"\nA failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.")
 	return 2
 }

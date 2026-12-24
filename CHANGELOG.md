@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- testguard now catches a cheat the agent already committed, for example with `--no-verify`. The Claude Code finish check compares with the commit the session started from, not only with uncommitted changes.
+- testguard now blocks code that answers the test instead of doing the work, such as `if a == 2 && b == 3 { return 5 }` when a test has that case.
 - `terraform destroy`, `kubectl delete namespace`, a force push over `main` or `master`, and `rm -rf` on `/`, `~` or `$HOME` now wait for a person to approve, with nothing to set up. Before, only database commands had a rule. `setup --warn` warns instead.
 - One agent session can now use rules from more than one runbook. Before, the first one it touched made every other one fail for the rest of the session.
 - The command hook no longer refuses a command that only searches for, prints or commits text about a risky one, such as `grep "DROP DATABASE"` or a commit message that mentions `dropdb`. For the same reason `echo pg_dump` no longer counts as taking a backup.
