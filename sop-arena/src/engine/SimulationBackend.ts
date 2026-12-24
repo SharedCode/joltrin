@@ -5,7 +5,7 @@ import { sounds } from './SoundEffects';
 const MAX_WORKERS = 10;
 
 // Workers stand in two columns of five on the map, so no card covers another.
-const workerSlot = (n: number) => ({ x: n % 2 === 1 ? 51 : 69, y: 20 + Math.floor((n - 1) / 2) * 17 });
+const workerSlot = (n: number) => ({ x: n % 2 === 1 ? 51 : 69, y: Math.min(88, 20 + Math.floor((n - 1) / 2) * 17) });
 
 export class SimulationBackend implements SopBackendInterface {
   private listener: SopBackendListener | null = null;
