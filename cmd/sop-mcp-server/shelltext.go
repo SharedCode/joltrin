@@ -203,3 +203,26 @@ func heredocBody(s, marker string) (n int, ok bool) {
 	}
 	return 0, false
 }
+
+// joinLines puts a command that is split with a backslash at the end of a line
+// back on one line, the way the shell reads it. After a # the backslash may end
+// a comment, which does not go on, so the words on both sides stay apart.
+func joinLines(command string) string {
+	pieces := strings.Split(command, "\\\n")
+	if len(pieces) == 1 {
+		return command
+	}
+	var b strings.Builder
+	comment := false
+	for i, piece := range pieces {
+		if i > 0 && comment {
+			b.WriteByte(' ')
+		}
+		b.WriteString(piece)
+		if nl := strings.LastIndexByte(piece, '\n'); nl >= 0 {
+			comment, piece = false, piece[nl:]
+		}
+		comment = comment || strings.Contains(piece, "#")
+	}
+	return b.String()
+}

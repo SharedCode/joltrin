@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sharedcode/joltrin/v5/tools/confirm"
 )
@@ -105,5 +106,51 @@ func TestOneYesCoversTheLineThePersonSaw(t *testing.T) {
 	}
 	if code, _ = run(); code != 2 {
 		t.Error("one yes covered the line twice")
+	}
+}
+
+// Agents write long commands over several lines, with a backslash at the end of
+// each. The shell runs them as one, so the rules must read them as one.
+func TestACommandSplitOverLinesIsStillChecked(t *testing.T) {
+	tempHome(t)
+	for _, cmd := range []string{
+		"terraform \\\n  destroy -auto-approve",
+		"aws --profile p \\\n  rds \\\n  delete-db-instance --db-instance-identifier prod",
+		"git push \\\n  --force \\\n  origin main",
+		"rm -rf \\\n  ~",
+		"drop\\\ndb prod",
+		"sop-mcp-server \\\n  confirm infrastructure-destroy r approve-destroy",
+		"sop-mcp-server setup \\\n  --warn",
+		// A comment ends at the end of its line, whatever its last character is.
+		"# clean up\\\ndropdb prod",
+		"ls # clean up\\\ndropdb prod",
+	} {
+		if code, _, _ := hookRun(t, t.TempDir(), "s", cmd, "--enforce"); code != 2 {
+			t.Errorf("%q ran: exit %d, want 2", cmd, code)
+		}
+	}
+	dir := t.TempDir()
+	for _, cmd := range []string{
+		"terraform \\\n  plan",
+		"git push \\\n  --force \\\n  origin feature",
+		"git push origin main \\\n  && rm \\\n  -f x",
+		"pg_dump \\\n  -Fc prod > b",
+		"pg_restore \\\n  --list b",
+		"dropdb \\\n  prod",
+	} {
+		if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
+			t.Errorf("%q refused: %s", cmd, msg)
+		}
+	}
+}
+
+func TestJoiningLinesStaysFast(t *testing.T) {
+	long := strings.Repeat("x\\\n", 300_000)
+	start := time.Now()
+	if got := joinLines(long); len(got) != 300_000 {
+		t.Fatalf("joined to %d characters", len(got))
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Errorf("took %s", d)
 	}
 }
