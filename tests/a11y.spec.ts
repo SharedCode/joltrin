@@ -10,7 +10,7 @@ import { waitForWasmReady } from './helpers/wasm-lifecycle';
 const require = createRequire(import.meta.url);
 const axePath: string = process.env.AXE_PATH || require.resolve('axe-core/axe.min.js');
 
-const PAGES = ['/', '/private-intent/', '/agents/', '/btree/', '/about/', '/pilot/', '/secure-agents/', '/docs/', '/docs/getting-started/', '/docs/testguard/', '/404.html'];
+const PAGES = ['/', '/private-intent/', '/agents/', '/btree/', '/about/', '/pilot/', '/secure-agents/', '/docs/', '/docs/getting-started/', '/docs/testguard/', '/docs/agent-protocols/', '/docs/comparison/', '/404.html'];
 
 for (const scheme of ['dark', 'light'] as const) {
   test.describe(`Accessibility, ${scheme} theme`, () => {

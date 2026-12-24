@@ -74,7 +74,7 @@ Yes for the decision semantics, and the evidence is in the code: `verify` and th
 
 ## Options
 
-| | A. Self-hosted | B. Managed service | C. Hybrid |
+| Question | A. Self-hosted | B. Managed service | C. Hybrid |
 | --- | --- | --- | --- |
 | What | Customers run the server next to their agents. | Customers call a Joltrin endpoint that holds their workflows and traces. | Customers run the barrier locally. An optional hosted control plane stores runbooks, audit and metrics. |
 | Works today | Mostly. stdio and A2A over HTTP exist. | No. | No. |
