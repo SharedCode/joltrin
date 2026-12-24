@@ -12,6 +12,11 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	// The test binary also stands in for sop-mcp-server, so a test can run an
+	// installed hook for real, through a shell, as an agent does.
+	if len(os.Args) > 1 && os.Args[1] == "hook" {
+		os.Exit(runHook(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
+	}
 	// setup writes to the home folder, so tests never see the real one.
 	home, err := os.MkdirTemp("", "joltrin-home")
 	if err != nil {

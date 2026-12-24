@@ -12,13 +12,16 @@ import (
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
-// status answers one question after setup: is Joltrin on? It only reads files,
-// starts no agent, and needs no network, so it is quick and safe to run often.
+// status answers one question after setup: is Joltrin on? It reads files and
+// tries the installed hooks on sample text. It starts no agent and needs no
+// network, so it is quick and safe to run often.
 
 type statusEnv struct {
 	home, cwd string
 	getenv    func(string) string
 	hooksDir  func() (string, error)
+	// runHook tries an installed hook. nil skips that.
+	runHook func(args []string, payload string) (int, string)
 }
 
 func realStatusEnv() (statusEnv, error) {
@@ -30,7 +33,7 @@ func realStatusEnv() (statusEnv, error) {
 	if err != nil {
 		return statusEnv{}, err
 	}
-	return statusEnv{home: home, cwd: cwd, getenv: os.Getenv, hooksDir: func() (string, error) {
+	return statusEnv{home: home, cwd: cwd, getenv: os.Getenv, runHook: realRunHook(), hooksDir: func() (string, error) {
 		b, err := exec.Command("git", "rev-parse", "--git-path", "hooks").Output()
 		if err != nil {
 			return "", err
@@ -105,7 +108,7 @@ func runStatus(args []string, out, errw io.Writer) int {
 }
 
 func writeStatus(env statusEnv, out io.Writer) int {
-	on := 0
+	on, broken := 0, false
 	line := func(name, msg string, ok bool) {
 		if ok {
 			on++
@@ -134,7 +137,8 @@ func writeStatus(env statusEnv, out io.Writer) int {
 
 	fmt.Fprintln(out, "\nGuards:")
 	guard := func(name, msg string) { fmt.Fprintf(out, "  %-18s %s\n", name, msg) }
-	settings := readJSON(filepath.Join(env.home, ".claude", "settings.json"))
+	settingsFile := filepath.Join(env.home, ".claude", "settings.json")
+	settings := readJSON(settingsFile)
 	hooks, _ := settings["hooks"].(map[string]any)
 	cmdOf := func(event string) (string, bool) {
 		entries, _ := hooks[event].([]any)
@@ -155,15 +159,33 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	}
 	pre, preOn := cmdOf("PreToolUse")
 	_, stopOn := cmdOf("Stop")
+	problem := ""
+	if preOn && stopOn {
+		problem = env.hookProblem("claude", pre)
+	}
 	switch {
+	case notJSON(settingsFile):
+		broken = true
+		guard("Claude Code hooks", settingsFile+" is not valid JSON, so no hook runs. Fix it, then run setup")
+	case problem != "":
+		broken = true
+		guard("Claude Code hooks", problem)
 	case preOn && stopOn && strings.Contains(pre, " --enforce"):
 		guard("Claude Code hooks", "on, refusing risky Bash commands")
 	case preOn && stopOn:
 		guard("Claude Code hooks", "on, warning about risky Bash commands (run setup again without --warn to refuse them)")
 	case preOn || stopOn:
+		broken = true
 		guard("Claude Code hooks", "only partly installed. Run setup again")
 	default:
 		guard("Claude Code hooks", "off. Run setup")
+	}
+	for _, h := range env.otherHooks() {
+		msg, ok := env.otherHook(h)
+		if msg != "" {
+			guard(h.name, msg)
+		}
+		broken = broken || !ok
 	}
 	if dir, err := env.hooksDir(); err != nil {
 		guard("git pre-commit", "not a git repository here")
@@ -185,6 +207,10 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	fmt.Fprintln(out)
 	if on == 0 {
 		fmt.Fprintln(out, "Joltrin is not set up. Run: sop-mcp-server setup")
+		return 1
+	}
+	if broken {
+		fmt.Fprintln(out, "Joltrin is registered, but a guard above is not working. Fix that line first.")
 		return 1
 	}
 	fmt.Fprintf(out, "Joltrin is registered with %d agent(s). To see it block something, run: sop-mcp-server demo\n", on)

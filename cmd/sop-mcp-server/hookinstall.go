@@ -128,7 +128,7 @@ func hookCommandLine(exe string, args []string) string {
 	if runtime.GOOS == "windows" {
 		return windowsCommandLine(exe, args)
 	}
-	return commandLine(exe, args)
+	return commandLine(shellQuote(exe), args)
 }
 
 func windowsCommandLine(exe string, args []string) string {
