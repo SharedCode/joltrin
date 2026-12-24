@@ -901,7 +901,7 @@
                 <a href="./docs/#mcp-command-powershell" class="underline text-brand-400 hover:text-brand-300">Windows PowerShell</a>
                 <a href="./docs/#mcp-command-cmd" class="underline text-brand-400 hover:text-brand-300">Windows Command Prompt (CMD)</a>
               </p>
-              <p class="mt-2 text-xs text-slate-400">It downloads one binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor or Antigravity, whichever are installed. It does not use sudo.</p>
+              <p class="mt-2 text-xs text-slate-400">It downloads one binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor or Antigravity, whichever are installed. It does not use sudo.</p>
               <p id="desktop-bundle" class="mt-2 text-xs text-slate-400">Claude Desktop? Skip the terminal: download the bundle and open it. <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb">Mac bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb">Windows bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb">Linux bundle</a></p>
               <p id="after-install" class="mt-2 text-xs text-slate-300">Then restart your agent and ask: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run. Some models decline a destructive task before calling anything. That is the model, not Joltrin, and <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">the browser demo</a> shows the barrier with no agent at all.</p>
             </div>
@@ -1012,7 +1012,7 @@
         <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
         <div><b>~250 ns</b><span>to block a step, in process (same machine)</span></div>
         <div><b>~50 ms</b><span>per call as a command, process start included (median of 300, Apple M4)</span></div>
-        <div><b>~6 MB</b><span>one download. No server, GPU or model needed</span></div>
+        <div><b>~5 MB</b><span>one download. No server, GPU or model needed</span></div>
       </div>
       <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
         <table class="cmp">
@@ -1024,7 +1024,7 @@
             <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td>Policy authors can return reasons</td><td>Depends on the rail and app</td><td>Plans and runs the next workflow step</td></tr>
             <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
             <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
-            <tr><th scope="row">Download, macOS Apple silicon</th><td class="us yes">5.8 MiB compressed (v5.18.0)</td><td>OPA 1.23.3: 60 MiB, uncompressed</td><td>Not measured</td><td>Temporal CLI 1.11.0: 35 MiB. Argo CLI 4.1.8: 77 MiB</td></tr>
+            <tr><th scope="row">Download, macOS Apple silicon</th><td class="us yes">4.3 MiB compressed (v5.19.0)</td><td>OPA 1.23.3: 60 MiB, uncompressed</td><td>Not measured</td><td>Temporal CLI 1.11.0: 35 MiB. Argo CLI 4.1.8: 77 MiB</td></tr>
             <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td>Varies by product</td><td>Depends on your workflow</td></tr>
             <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
           </tbody>
@@ -1198,7 +1198,7 @@
       <!-- Test with your own agent -->
       <div id="test-your-agent" class="mt-6 px-4 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs">
         <details><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Test it with your own AI agent</summary>
-        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
+        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
         <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex</pre>
