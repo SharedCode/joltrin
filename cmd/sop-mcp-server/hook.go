@@ -45,7 +45,10 @@ type hookRule struct {
 	Records bool `json:"records,omitempty"`
 	// Example is a command that does this step, shown to an agent that skipped it.
 	Example string `json:"example,omitempty"`
-	re      *regexp.Regexp
+	// OnMain is for a command that names no branch: the rule counts only when the
+	// session's folder has main or master checked out.
+	OnMain bool `json:"on_main,omitempty"`
+	re     *regexp.Regexp
 }
 
 type hookRules struct {
@@ -71,6 +74,7 @@ const defaultHookRules = `{"rules":[
  {"match": "\\bgit\\b[^\\n;|&]*\\bfetch\\b", "workflow": "overwrite-main", "step": "fetch-latest", "records": true, "example": "git fetch origin"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s((--delete|-d)\\s([^\\n;|&]*\\s)?|:)(refs/heads/)?(main|master)([\\s\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\bgit\\s+push(\\s+-\\S+)*(\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*(\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?)?(\\s+-\\S+)*|\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?(\\s+-\\S+)*\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*)\\s*([;|&)\\n]|$)", "workflow": "overwrite-main", "step": "force-push-main", "on_main": true},
  {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"},
  {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"']?/(Users|home|etc|usr|var|boot|System|Library|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']?([\\s\"';|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
  {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*-delete\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
@@ -495,6 +499,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	session := hi.session()
 	line, warning := &hookLine{}, ""
 	for _, r := range inLineOrder(rules, hi.ToolInput.Command) {
+		if r.OnMain && !onMain(hi.Cwd) {
+			continue
+		}
 		books := runbooks
 		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
 			books = "" // a default rule goes with a built-in runbook
@@ -531,6 +538,15 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return hookWarnForClient(out, client, warning)
 	}
 	return 0
+}
+
+// onMain is true when the folder has main or master checked out.
+func onMain(cwd string) bool {
+	if !filepath.IsAbs(cwd) {
+		return false
+	}
+	branch, err := gitIn(cwd, "symbolic-ref", "--short", "-q", "HEAD")
+	return err == nil && (branch == "main" || branch == "master")
 }
 
 // maxRepeats is how often a step counts when it is on one line many times. A
