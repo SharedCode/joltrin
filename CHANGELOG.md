@@ -1,24 +1,26 @@
 # Changelog
 
-## Unreleased
+## v5.20.0
 
-- Only running a step counts as doing it. Before, `which pg_dump`, `pg_dump --version`, `apt install pg_dump` or a comment that named it counted as a backup, and `dropdb` was then allowed.
-- The quickstart container runs on Apple silicon Macs and other arm64 machines. Before, `docker run` stopped with "no matching manifest".
-- Wide tables in the docs can be scrolled with the keyboard, and their headings are in order for screen readers. The page for a bad link follows your light or dark setting.
-- A command split over lines with a backslash is checked like the same command on one line. Before, `terraform \` with `destroy` on the next line ran without a question.
-- `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
+- `setup --observe` is for a pilot: nothing is refused, and `sop-mcp-server report` shows what would have been. Before, `SOP_MODE=observe` and `SOP_DECISION_LOG` did nothing for the command hook, so a pilot still refused commands and its report was empty.
 - The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
 - Deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, and flushing Redis, now wait for a person. So do `git push --mirror` and `find ~ -exec rm`. `aws s3 rm` on part of a bucket, or with `--dryrun`, runs as before.
 - In Claude Code, a step whose command failed no longer counts. Before, a `pg_dump` that stopped with an error still counted as a backup, and `dropdb` was then allowed. The hook reads the result from the session transcript on your machine, and tells the agent which step failed.
+- Only running a step counts as doing it. Before, `which pg_dump`, `pg_dump --version`, `apt install pg_dump` or a comment that named it counted as a backup, and `dropdb` was then allowed.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
-- `setup --observe` is for a pilot: nothing is refused, and `sop-mcp-server report` shows what would have been. Before, `SOP_MODE=observe` and `SOP_DECISION_LOG` did nothing for the command hook, so a pilot still refused commands and its report was empty.
+- Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
+- A command split over lines with a backslash is checked like the same command on one line. Before, `terraform \` with `destroy` on the next line ran without a question.
+- `git push -f` with no branch name is refused when you are on `main` or `master`. On any other branch it runs as before.
+- An agent can no longer switch off refusing with `setup -warn`, `-no-hook` or `--enforce=false`. Only `--warn` and `--no-hook` were caught.
+- `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
+- A line with two dangerous commands asks for two approvals. It asked for three or more.
+- `status` says when Codex or Gemini CLI has only the check at the end. Before, it said "warning about risky commands" there, and nothing was checking them. `setup` now prints the command that turns the check on.
 - `setup --warn`, `--no-hook`, `--lessons`, `--rules` and `--runbooks` do the setup. Before, they printed the commands and changed nothing unless you added `--apply`. `--print` still only prints.
 - On macOS, agents that start at the same moment no longer fail to open a log that does not exist yet.
-- An agent can no longer switch off refusing with `setup -warn`, `-no-hook` or `--enforce=false`. Only `--warn` and `--no-hook` were caught.
-- Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
-- `status` says when Codex or Gemini CLI has only the check at the end. Before, it said "warning about risky commands" there, and nothing was checking them. `setup` now prints the command that turns the check on.
-- A line with two dangerous commands asks for two approvals. It asked for three or more.
-- `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
+- testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
+- `testguard --base main` compares with where your branch started. A test that was added to main later was reported as one you deleted.
+- The quickstart container runs on Apple silicon Macs and other arm64 machines. Before, `docker run` stopped with "no matching manifest".
+- Wide tables in the docs can be scrolled with the keyboard, and their headings are in order for screen readers. The page for a bad link follows your light or dark setting.
 - The Arena says it is a simulation. Before, it said the engine behind it was the one that runs in production.
 - On the Arena map no card covers another, and a worker you add never takes the number of one still running.
 - Small gray text on the Arena is easier to read.
@@ -26,8 +28,6 @@
 - The About page is new: both founders side by side, how the project got here, and no repeated text. It follows your light or dark setting.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
-- testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
-- `testguard --base main` compares with where your branch started. A test that was added to main later was reported as one you deleted.
 - The engine demos on the homepage sit with the engine, and the setup steps open on click.
 - The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
 - On phones the sound button is on the right, where it covers less text.
