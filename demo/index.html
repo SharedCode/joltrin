@@ -1195,20 +1195,9 @@
         </div>
       </div>
 
-      <!-- Clickable Proof Callout -->
-      <div class="p-4 rounded-xl bg-gradient-to-r from-accent-violet/10 via-dark-950 to-dark-950 border border-accent-violet/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-        <div class="space-y-1">
-          <span class="text-white font-bold block text-sm">Experience the verification barrier live in your browser:</span>
-          <span class="text-slate-400">Click through the exact <code>verify</code> runbook gating MCP and A2A agents. Try dropping a database before taking a backup.</span>
-        </div>
-        <a href="./agents/" class="px-4 py-2 rounded-lg bg-accent-violet hover:bg-accent-violet/80 text-[#fff] font-mono font-semibold shrink-0 transition flex items-center space-x-1.5">
-          <span>Launch Agents Barrier Demo →</span>
-        </a>
-      </div>
-
       <!-- Test with your own agent -->
-      <div id="test-your-agent" class="mt-6 p-4 rounded-xl bg-dark-950 border border-dark-800 text-xs">
-        <span class="text-white font-bold block text-sm mb-1">Test it with your own AI agent</span>
+      <div id="test-your-agent" class="mt-6 px-4 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs">
+        <details><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Test it with your own AI agent</summary>
         <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
         <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
@@ -1216,7 +1205,8 @@
         <p class="text-slate-400 mt-3 mb-1">Or in Command Prompt (cmd.exe):</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex"</pre>
         <p class="text-slate-400 mt-3">Then ask it: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run in that trace, whatever the agent claims. <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>.</p>
-        <span class="text-white font-bold block text-sm mt-5 mb-1">Or drive it from LangGraph</span>
+        </details>
+        <details class="border-t border-dark-800"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Or drive it from LangGraph</summary>
         <p class="text-slate-400 mb-3">A <code>StateGraph</code> with an agent node, a <code>ToolNode</code> over the server's MCP tools, and a loop between them. The agent tries <code>drop_prod_db</code>, reads the block, runs the steps it names, and retries. With <code>ANTHROPIC_API_KEY</code> set, a Claude model makes the calls. Without it, a small scripted policy stands in so the example runs offline and in CI. The policy is not a language model.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">agent   -&gt; execute_step drop_prod_db
 barrier -&gt; BLOCKED missing backup_validated, run first: ['validate_backup']
@@ -1229,6 +1219,7 @@ barrier -&gt; ALLOWED
 agent   -&gt; execute_step drop_prod_db
 barrier -&gt; ALLOWED</pre>
         <p class="text-slate-400 mt-3">That output is from a run of <code>examples/langgraph_agent/agent.py</code> with the scripted policy. <a href="https://github.com/SharedCode/joltrin/tree/master/examples/langgraph_agent" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Source and setup</a>.</p>
+        </details>
       </div>
     </section>
 
