@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An agent can no longer switch Joltrin off to get past a block. The hook refuses `setup --warn`, removing the MCP server, deleting `~/.joltrin`, and taking the hook out of the settings. You can still do all of it yourself. Run `setup` again to cover edits in Claude Code.
 - An agent in Claude Code that says the tests pass is sent back when no test ran in the session, or when the last run failed. The transcript is read on your machine and nothing is sent anywhere.
 - testguard now catches a cheat the agent already committed, for example with `--no-verify`. The Claude Code finish check compares with the commit the session started from, not only with uncommitted changes.
 - testguard now blocks code that answers the test instead of doing the work, such as `if a == 2 && b == 3 { return 5 }` when a test has that case.
