@@ -144,6 +144,26 @@ func TestACommandSplitOverLinesIsStillChecked(t *testing.T) {
 	}
 }
 
+// The wanted lines are what bash makes of them.
+func TestJoinLines(t *testing.T) {
+	for in, want := range map[string]string{
+		"a b":                            "a b",
+		"a \\\n b":                       "a  b",
+		"drop\\\ndb":                     "dropdb",
+		"a # one\nb\nte\\\nrraform":      "a # one\nb\nterraform",
+		"a # one\\\nb":                   "a # one b",
+		"a # one\\\nb\\\nc":              "a # one b c",
+		"a # one\\\nb\nte\\\nrraform":    "a # one b\nterraform",
+		"a\nb # two\\\ndropdb":           "a\nb # two dropdb",
+		"a \\\r\n b":                     "a \\\r\n b",
+		"te\\\nrraform # x\nrm \\\n -rf": "terraform # x\nrm  -rf",
+	} {
+		if got := joinLines(in); got != want {
+			t.Errorf("joinLines(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestJoiningLinesStaysFast(t *testing.T) {
 	long := strings.Repeat("x\\\n", 300_000)
 	start := time.Now()

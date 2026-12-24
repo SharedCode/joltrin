@@ -219,10 +219,11 @@ func joinLines(command string) string {
 			b.WriteByte(' ')
 		}
 		b.WriteString(piece)
-		if nl := strings.LastIndexByte(piece, '\n'); nl >= 0 {
-			comment, piece = false, piece[nl:]
-		}
-		comment = comment || strings.Contains(piece, "#")
+		// Only the last line of the piece goes on. A comment on an earlier line
+		// ended with that line.
+		lastLine := piece[strings.LastIndexByte(piece, '\n')+1:]
+		startsLine := len(lastLine) < len(piece)
+		comment = strings.Contains(lastLine, "#") || comment && !startsLine
 	}
 	return b.String()
 }
