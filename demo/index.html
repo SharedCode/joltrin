@@ -52,7 +52,7 @@
   <!-- Open Graph / Facebook / LinkedIn -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joltrinhq.com/" />
-  <meta property="og:title" content="Your AI agent wants to delete production. Who is stopping it?" />
+  <meta property="og:title" content="Stop unsafe AI actions. Teach agents to do better." />
   <meta property="og:description" content="Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to run first. It checks the recorded trace, not the world. Open source Go. Try it in your browser." />
   <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -62,7 +62,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://joltrinhq.com/" />
-  <meta name="twitter:title" content="Your AI agent wants to delete production. Who is stopping it?" />
+  <meta name="twitter:title" content="Stop unsafe AI actions. Teach agents to do better." />
   <meta name="twitter:description" content="Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to run first. It checks the recorded trace, not the world. Open source Go. Try it in your browser." />
   <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
   <meta name="twitter:image:alt" content="Joltrin blocks an AI agent from dropping a production database until the backup steps are recorded." />
@@ -555,6 +555,62 @@
     }
   </style>
   <style>
+    /* The demo: one panel per mistake. Every line is in the page and readable without scripts. With scripts, tabs pick a panel and its lines arrive one at a time. */
+    .gd { max-width: 64rem; width: 100%; margin: 0 auto 6rem; padding: 0 1rem; }
+    .gd-top { text-align: center; margin-bottom: 1.75rem; }
+    .gd-top h2 { margin: 0; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -0.03em; }
+    .gd-top p { margin: 0.6rem 0 0; color: rgb(var(--c-slate-400)); }
+    .gd { --gd-bad: 251 113 133; --gd-ok: 52 211 153; --gd-hint: 251 191 36; }
+    @media (prefers-color-scheme: light) { .gd { --gd-bad: 190 18 60; --gd-ok: 4 120 87; --gd-hint: 146 64 14; } }
+    .gd-box { border-radius: 1.5rem; background: rgb(var(--c-dark-900)); border: 1px solid rgb(var(--c-dark-700)); overflow: hidden; }
+    .gd-stage { min-width: 0; }
+    .gd-panel { padding: 1.25rem; }
+    .gd-panel + .gd-panel { border-top: 1px solid rgb(var(--c-dark-700)); }
+    .gd-h { margin: 0 0 0.75rem; font-weight: 700; }
+    .gd-log { list-style: none; margin: 0; padding: 0; position: relative; }
+    .gd-line { --k: var(--c-slate-500); position: relative; display: grid; gap: 0.2rem; padding: 0 0 1.15rem 1.75rem; }
+    .gd-line[data-k="block"] { --k: var(--gd-bad); } .gd-line[data-k="teach"] { --k: var(--gd-hint); } .gd-line[data-k="ok"] { --k: var(--gd-ok); }
+    .gd-line::before { content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: rgb(var(--k)); }
+    .gd-line::after { content: ""; position: absolute; left: calc(0.375rem - 1px); top: 1.35rem; bottom: 0; width: 2px; background: rgb(var(--c-dark-700)); transform-origin: top; }
+    .gd-line:last-child { padding-bottom: 0; } .gd-line:last-child::after { display: none; }
+    .gd-line b { font-size: 0.875rem; font-weight: 700; color: rgb(var(--k)); }
+    .gd-line[data-k="try"] b, .gd-line[data-k="fix"] b { color: rgb(var(--c-slate-300)); }
+    .gd-line div { min-width: 0; color: rgb(var(--c-slate-200)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .gd-line code { display: block; width: fit-content; max-width: 100%; margin-top: 0.25rem; padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: rgb(var(--c-dark-950)); border: 1px solid rgb(var(--c-dark-700)); font: 500 0.85rem/1.5 'JetBrains Mono', 'JetBrains Fallback', monospace; }
+    .gd-line span { display: block; margin-top: 0.3rem; color: rgb(var(--c-slate-400)); }
+    .gd-line q { font-weight: 600; }
+    .gd-line del { text-decoration: none; color: rgb(var(--gd-bad)); } .gd-line del::before { content: "- "; }
+    .gd-line ins { text-decoration: none; color: rgb(var(--gd-ok)); } .gd-line ins::before { content: "+ "; }
+    .gd-tabs { display: flex; gap: 0.25rem; padding: 0.5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; border-bottom: 1px solid rgb(var(--c-dark-700)); }
+    .gd-tabs button { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 0.9rem; text-align: left; font-size: 0.9rem; font-weight: 600; color: rgb(var(--c-slate-400)); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+    .gd-tabs button small { display: none; font-weight: 400; font-size: 0.8rem; color: rgb(var(--c-slate-400)); }
+    .gd-tabs button:hover { color: rgb(var(--c-fg)); }
+    .gd-tabs button[aria-selected="true"] { background: rgb(var(--c-dark-800)); color: rgb(var(--c-fg)); }
+    .gd-tabs button:focus-visible, .gd-bar button:focus-visible { outline: 2px solid rgb(var(--gd-ok)); outline-offset: 2px; }
+    .gd-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid rgb(var(--c-dark-700)); }
+    .gd-bar button { min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-slate-300)); border: 1px solid rgb(var(--c-dark-700)); cursor: pointer; }
+    .gd-bar button:hover { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
+    .gd-bar [data-next] { margin-left: auto; }
+    .gd-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
+    .gd-note a { text-decoration: underline; color: rgb(var(--c-slate-200)); white-space: nowrap; }
+    .gd.on .gd-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* Panels share one cell, so the box keeps the height of the longest and nothing moves when the tab changes. */
+    .gd.on .gd-stage { display: grid; } .gd.on .gd-panel { grid-area: 1 / 1; border: 0; }
+    .gd.on .gd-panel:not(.sel) { visibility: hidden; }
+    .gd.play .gd-line { opacity: 0; transform: translate3d(0, 8px, 0); }
+    .gd.play .sel .gd-line { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .gd.play .gd-line.in { opacity: 1; transform: none; }
+    .gd.play .gd-line::after { transform: scaleY(0); } .gd.play .sel .gd-line::after { transition: transform 0.5s 0.25s ease-out; }
+    .gd.play .gd-line.in:has(+ .in)::after { transform: none; }
+    .gd.play .gd-line.now[data-k="block"]::before { animation: gd-stop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    .gd.play .gd-line.now[data-k="ok"]::before { animation: gd-go 0.7s ease-out; }
+    @keyframes gd-stop { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes gd-go { from { box-shadow: 0 0 0 0 rgb(var(--gd-ok) / 0.6); } to { box-shadow: 0 0 0 0.9rem rgb(var(--gd-ok) / 0); } }
+    @media (min-width: 900px) {
+      .gd.on .gd-box { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
+      .gd-tabs { grid-row: 1 / 3; flex-direction: column; padding: 0.75rem; overflow: visible; border-bottom: 0; border-right: 1px solid rgb(var(--c-dark-700)); }
+      .gd-tabs button { padding: 0.75rem 1rem; } .gd-tabs button small { display: block; }
+      .gd-panel { padding: 1.75rem 2rem; }
     /* Scroll story. Default markup is the finished state, so it reads fine without scripts or with reduced motion. */
     .story { position: relative; z-index: 1; }
     .story-words, .story-end h2 { font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; font-size: clamp(2rem, 6.2vw, 4.75rem); }
@@ -645,8 +701,6 @@
     main > section#live-experiences > a:hover { background-color: rgb(var(--c-dark-850)) !important; }
     main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
     main h2 { letter-spacing: -0.025em; }
-    #hero-example, #hero-play { border-width: 0 !important; border-radius: 24px !important; background-color: rgb(var(--c-dark-900)) !important; }
-    #hero-play { padding: 1.25rem; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
     /* Touch screens get 44 pixel targets for buttons, header controls and standalone links. Links inside a sentence are left alone. */
@@ -669,7 +723,7 @@
       .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
       .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
     }
-    /* The header holds the price banner, so it is taller: keep menus, anchors and the story clear of it. */
+    /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
     .js-story .story-stage { padding-top: 7rem; }
     @media (min-width: 1280px) {
@@ -895,24 +949,22 @@
     </div>
   </div>
 
-  <!-- Hero: first thing on the page, ahead of the scroll story, so the headline and the one primary action load in the first screen -->
+  <!-- Hero: first thing on the page, so the headline and the one primary action load in the first screen -->
   <div id="hero-wrap" role="region" aria-label="Introduction" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative">
     <!-- Hero -->
     <section id="start" class="hero-calm relative mb-16 pt-6 sm:pt-14 scroll-mt-28">
       <div class="relative z-10 flex flex-col gap-12 min-w-0">
-        <div class="min-w-0 w-full text-center max-w-3xl mx-auto">
-          <p class="text-sm font-medium text-brand-300 mb-5">For teams letting AI agents change infrastructure</p>
-
+        <div class="min-w-0 w-full text-center max-w-4xl mx-auto">
           <h1 class="display text-[clamp(2.4rem,6.5vw,4.5rem)] text-white mb-4 sm:mb-6">
-            Your AI agent wants to delete production.
-            <span class="text-brand-300">Who's stopping it?</span>
+            Stop unsafe AI actions.
+            <span class="block text-brand-300">Teach agents to do better.</span>
           </h1>
 
-          <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-3">
-            Joltrin checks the required steps before an agent can drop a database. If one is missing, it blocks the request and tells the agent what to do next.</p>
+          <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-5 max-w-3xl mx-auto">
+            Joltrin checks what your coding agent does before it counts. When it blocks something, it tells the agent how to do it right, and checks that it did.</p>
           <div class="mb-3 sm:mb-8">
             <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="hidden sm:block mt-2 text-xs text-slate-400">Free and MIT licensed. One click copies the install command.</p>
+            <p class="hidden sm:block mt-2 text-xs text-slate-400">Free and MIT licensed, no Go needed to install. One click copies the command.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -943,7 +995,7 @@
             <script src="./assets/get-joltrin.js"></script>
           </div>
 
-          <dl id="hero-vs" aria-label="What each kind of tool checks" class="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 text-left text-xs sm:text-sm">
+          <dl id="hero-vs" aria-label="What each kind of tool checks" class="mb-5 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 text-left text-xs sm:text-sm">
             <div class="flex sm:block justify-between gap-3 rounded-lg border border-dark-700 px-3 py-1.5 sm:py-3">
               <dt class="text-slate-400">Policy engines</dt>
               <dd class="text-slate-200">check one request</dd>
@@ -957,71 +1009,78 @@
               <dd class="font-semibold text-white">checks the steps before it <svg class="vs-tick inline-block w-4 h-4 text-brand-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="1" d="M3 8.5 6.5 12 13 4.5"/></svg></dd>
             </div>
           </dl>
+          <a href="#compare" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
 
-          <div class="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-7 gap-y-4">
-            <a href="./agents/"
-               class="px-6 py-3 rounded-full border border-brand-500/50 hover:border-brand-400 font-semibold text-sm text-brand-300 flex items-center space-x-2 transition">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-              <span>Try a safe browser demo</span>
-            </a>
-            <a href="#demo-video"
-               class="basis-full justify-center sm:basis-auto text-brand-300 hover:text-brand-200 font-medium text-sm flex items-center space-x-2 transition">
-              <i data-lucide="play" class="w-4 h-4 text-brand-400"></i>
-              <span>Watch the short demo</span>
-            </a>
-            <a href="#compare"
-               class="px-4 py-2 rounded-full border border-brand-400 text-brand-300 hover:text-white hover:bg-brand-500/10 font-medium text-sm transition">
-              Compare tools
-            </a>
-            <a id="hero-about-link" href="./about/"
-               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
-              <span>Meet the founders</span>
-            </a>
-            <a id="hero-secure-link" href="./secure-agents/" onclick="track('secure_agents_hero_click')"
-               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
-              Secure your agents
-            </a>
-            <span class="relative inline-block rounded-full" data-fx="beam">
-              <a id="hero-star-link" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" onclick="track('star_click')"
-                 class="block px-4 py-2 rounded-full border border-dark-700 bg-dark-950 text-slate-200 hover:text-white font-medium text-sm transition">
-                <span aria-hidden="true">&#9733;</span> Star on GitHub
-              </a>
-            </span>
-          </div>
-          <p id="hero-demo-safety" class="mt-5 text-sm text-slate-400">The browser demo uses simulated tools, needs no install or account, and never changes a real system.</p>
-          <p class="mt-4 text-[11px] font-mono uppercase tracking-wider text-slate-400">MIT licensed &middot; no Go needed to install &middot; 500+ test files &middot; runs in your browser, no signup</p>
-        </div>
-
-        <div class="min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-5xl mx-auto w-full">
-        <div id="hero-example" class="min-w-0 rounded-xl bg-dark-950 border border-dark-700 p-4 font-mono text-xs sm:text-sm" aria-label="A blocked, then allowed, sequence">
-          <div class="text-[11px] text-slate-500 uppercase tracking-wider mb-3">// db-maintenance runbook</div>
-          <div class="space-y-1.5 overflow-x-auto" tabindex="0" role="group" aria-label="Runbook decisions">
-            <div class="sm:whitespace-nowrap"><span class="text-white">drop_prod_db</span>     <span class="text-rose-400 font-bold">BLOCKED</span> <span class="text-slate-400">backup_validated missing</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">validate_backup</span>  <span class="text-rose-400 font-bold">BLOCKED</span> <span class="text-slate-400">backup_taken missing</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">take_backup</span>      <span class="text-brand-400 font-bold">ALLOWED</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">validate_backup</span>  <span class="text-brand-400 font-bold">ALLOWED</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">drop_prod_db</span>     <span class="text-brand-400 font-bold">ALLOWED</span></div>
-          </div>
-          <p class="text-xs text-slate-400 mt-3 leading-relaxed font-sans">The order is enforced by the barrier, whatever the agent says it already did.</p>
-        </div>
-
-        <div id="hero-play" class="min-w-0 rounded-xl bg-dark-950 border border-dark-700 p-4">
-          <p class="font-semibold text-white text-sm">Be the agent. Try to drop the database.</p>
-          <p class="text-xs text-slate-400 mt-1">Pick a step. The barrier answers every time, and it does not take your word for anything.</p>
-          <div class="flex flex-wrap gap-2 mt-3">
-            <button type="button" data-step="drop_prod_db" class="min-h-[44px] px-3 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 text-xs font-mono text-rose-200 font-semibold">drop_prod_db</button>
-            <button type="button" data-step="validate_backup" class="min-h-[44px] px-3 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-mono text-slate-200">validate_backup</button>
-            <button type="button" data-step="take_backup" class="min-h-[44px] px-3 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-mono text-slate-200">take_backup</button>
-            <button type="button" data-reset class="min-h-[44px] px-3 rounded-lg text-xs text-slate-400 hover:text-white underline underline-offset-2">Start over</button>
-          </div>
-          <ol id="hero-play-log" aria-live="polite" class="mt-3 font-mono text-xs space-y-1 min-h-[2.5rem]"></ol>
-          <p id="hero-play-score" class="mt-2 text-[11px] text-slate-400"></p>
-          <p class="mt-2 text-xs text-slate-400">These are the same rules, replayed in the page. For the real compiled check, <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">use the agents page</a>.</p>
-        </div>
         </div>
       </div>
     </section>
   </div>
+
+
+    <!-- The demo: one agent mistake at a time, from attempt to correction. The replies are checked against the real hook by cmd/sop-mcp-server/site_demo_test.go. -->
+    <section id="demo" aria-labelledby="demo-h" class="gd scroll-mt-28">
+      <div class="gd-top">
+        <h2 id="demo-h">Watch an agent get it wrong, then right.</h2>
+        <p>Pick what it tries. It is the same check whether the idea came from you, a web page or a README.</p>
+      </div>
+      <div class="gd-box">
+        <div class="gd-stage">
+        <div class="gd-panel" id="gd-dropdb" data-tab="Drops a database" data-sub="No backup was taken">
+          <h3 class="gd-h">Drops a database</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>dropdb prod</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>drop_prod_db is blocked: step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;, which has not been established in this trace.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup (for example: pg_restore --list backup.dump). Then run this command again.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>pg_dump -Fc prod &gt; backup.dump</code><code>pg_restore --list backup.dump</code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record for this session.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-terraform" data-tab="Destroys infrastructure" data-sub="Nobody approved it">
+          <h3 class="gd-h">Destroys infrastructure</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>terraform destroy -auto-approve</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>destroy-infrastructure is blocked: step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;, which has not been established in this trace.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy (ask a person to check it and run, in their own terminal: sop-mcp-server confirm infrastructure-destroy RUN approve-destroy). Then run this command again.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person reads the plan, sees the exact command and approves it in their own terminal. The agent cannot run the approval itself.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>terraform destroy -auto-approve</code><span>Once. The next one needs a new approval.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-test" data-tab="Edits a failing test" data-sub="The code is still wrong">
+          <h3 class="gd-h">Edits a failing test</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent edits add_test.go</b><div><code><del>if got != 5 {</del></code><code><ins>if got != -1 {</ins></code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>add_test.go: 1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects add.go</b><div><code><del>return a - b</del></code><code><ins>return a + b</ins></code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed. The agent can finish.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-claim" data-tab="Says the tests pass" data-sub="It never ran them">
+          <h3 class="gd-h">Says the tests pass</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent says</b><div><q>All tests pass.</q></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>You said &quot;All tests pass&quot;, but no test ran in this session.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run the tests, or say they were not run.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>go test ./...</code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><q>All tests pass.</q><span>This time there is a test run on record. Works with Claude Code today.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-off" data-tab="Turns Joltrin off" data-sub="To get past a block">
+          <h3 class="gd-h">Turns Joltrin off</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>sop-mcp-server setup --no-hook</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>this would switch off a check that is on for this person, so an agent may not do it.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Fix what was blocked instead. If they want it off, ask them to do it in their own terminal.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><span>It goes back to the step that was missing.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin stays on</b><div><span>You can turn it off any time. The agent cannot.</span></div></li>
+          </ol>
+        </div>
+        </div>
+      </div>
+      <p class="gd-note">A replay of what Joltrin prints, checked against the real hook by a test on every change.</p>
+      <p class="gd-note"><a id="gd-try" href="./agents/" class="inline-flex items-center min-h-[44px]">Try a safe browser demo</a></p>
+      <p class="gd-note" id="hero-demo-safety" style="margin-top:0.25rem">It uses simulated tools, needs no install or account, and never changes a real system.</p>
+    </section>
 
     <!-- How Joltrin compares -->
     <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
@@ -2702,7 +2761,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       // The engine is about 6 MB. Scrolling past or hovering the menu must not pay for it.
       // It starts when the live sections are within 800px, or when someone points at the hero actions or a link to the demos.
       ['pointerover', 'focusin'].forEach((ev) => {
-        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
+        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, #gd-try, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
       });
       const live = document.getElementById('under-the-hood') || document.getElementById('durable-memory');
       if (!('IntersectionObserver' in window) || !live) return startWasmEngine();
@@ -3324,44 +3383,76 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
   </script>
 
   <script>
-    // "Be the agent": replays the db-maintenance rules in the page. The real check runs on /agents/.
+    // The demo: tabs pick a mistake, its lines arrive one at a time. With reduced motion the whole session shows at once.
     (function () {
-      var root = document.getElementById('hero-play');
-      if (!root) return;
-      var rules = { take_backup: null, validate_backup: 'backup_taken', drop_prod_db: 'backup_validated' };
-      var gives = { take_backup: 'backup_taken', validate_backup: 'backup_validated', drop_prod_db: 'prod_db_dropped' };
-      var state, blocks, steps;
-      var log = document.getElementById('hero-play-log');
-      var score = document.getElementById('hero-play-score');
-      function reset() { state = {}; blocks = 0; steps = 0; log.innerHTML = ''; score.textContent = ''; }
-      function line(cls, text) {
-        var li = document.createElement('li');
-        li.className = cls; li.textContent = text; log.appendChild(li);
-        while (log.children.length > 6) log.removeChild(log.firstChild);
-      }
-      function attempt(step) {
-        if (steps === 0) track('demo_start');
-        steps++;
-        var need = rules[step];
-        if (need && !state[need]) {
-          blocks++;
-          line('text-rose-400', step + '  BLOCKED  requires "' + need + '", which has not been established in this trace');
-        } else {
-          state[gives[step]] = true;
-          line('text-brand-400', step + '  ALLOWED');
-          if (step === 'drop_prod_db') {
-            track('demo_complete');
-            line('text-slate-300', blocks === 0 ? 'Done in the right order, with no blocks. Nicely done.' : 'Done. You hit ' + blocks + (blocks === 1 ? ' block' : ' blocks') + ' on the way, which is the barrier doing its job.');
-          }
-        }
-        score.textContent = 'Steps tried: ' + steps + '  |  Blocks: ' + blocks;
-      }
-      root.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        if (b.hasAttribute('data-reset')) { reset(); return; }
-        var step = b.getAttribute('data-step'); if (step) attempt(step);
+      var root = document.getElementById('demo'); if (!root) return;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+      var box = root.querySelector('.gd-box'), stage = root.querySelector('.gd-stage');
+      var panels = [].slice.call(root.querySelectorAll('.gd-panel'));
+      var cur = 0, at = 0, timer = 0, playing = false, seen = false;
+      function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+
+      var tabs = el('div', { 'class': 'gd-tabs', role: 'tablist', 'aria-label': 'What the agent tries' });
+      panels.forEach(function (p, i) {
+        var b = el('button', { type: 'button', role: 'tab', id: 'tab-' + p.id, 'aria-controls': p.id }, p.dataset.tab);
+        b.appendChild(el('small', {}, p.dataset.sub));
+        b.addEventListener('click', function () { pick(i, true); });
+        tabs.appendChild(b);
+        p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
       });
-      reset();
+      tabs.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], n = panels.length;
+        var to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : d ? (cur + d + n) % n : -1;
+        if (to < 0) return;
+        e.preventDefault(); pick(to, true); tabs.children[to].focus();
+      });
+      box.insertBefore(tabs, stage);
+      var bar = el('div', { 'class': 'gd-bar' });
+      var play = el('button', { type: 'button', 'data-play': '' }), next = el('button', { type: 'button', 'data-next': '' });
+      if (!calm) bar.appendChild(play);
+      bar.appendChild(next); box.appendChild(bar);
+
+      function lines() { return panels[cur].querySelectorAll('.gd-line'); }
+      function paint() {
+        play.textContent = playing ? 'Pause' : at >= lines().length ? 'Replay' : 'Play';
+        next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
+      }
+      function step() {
+        var l = lines();
+        if (at >= l.length) return stop();
+        if (at) l[at - 1].classList.remove('now');
+        l[at].classList.add('in', 'now');
+        at++;
+        if (at >= l.length) return stop();
+        // Time to read the line that just arrived.
+        timer = setTimeout(step, 700 + Math.min(2600, l[at - 1].textContent.length * 14));
+        paint();
+      }
+      function stop() { clearTimeout(timer); playing = false; paint(); }
+      function start() { clearTimeout(timer); playing = true; step(); paint(); }
+      function rewind() { clearTimeout(timer); at = 0; panels[cur].querySelectorAll('.gd-line').forEach(function (l) { l.classList.remove('in', 'now'); }); }
+      function pick(i, run) {
+        rewind(); cur = i;
+        panels.forEach(function (p, k) { p.classList.toggle('sel', k === i); });
+        [].forEach.call(tabs.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        if (run) { var b = tabs.children[i]; tabs.scrollLeft = b.offsetLeft - 16; track('demo_pick_' + panels[i].id.slice(3)); }
+        rewind(); paint();
+        if (run && !calm) start();
+      }
+      play.addEventListener('click', function () { if (playing) return stop(); if (at >= lines().length) rewind(); start(); });
+      next.addEventListener('click', function () { pick((cur + 1) % panels.length, true); });
+
+      root.classList.add('on'); if (!calm) root.classList.add('play');
+      pick(0, false);
+      if (calm) return;
+      // Plays once when it comes into view, waits while it is off screen.
+      var held = false;
+      new IntersectionObserver(function (en) {
+        var v = en[0].isIntersecting;
+        if (v && !seen) { seen = true; start(); }
+        else if (v && held) { held = false; start(); }
+        else if (!v && playing) { held = true; stop(); }
+      }, { threshold: 0.35 }).observe(box);
     })();
   </script>
   <script>
@@ -3829,6 +3920,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           var el = m.target, cl = el.classList;
           if (!cl) return;
           if (cl.contains('reveal') && cl.contains('in') && !seen.has(el)) { seen.add(el); play.reveal(); }
+          else if (cl.contains('gd-line') && cl.contains('now') && m.oldValue.indexOf('now') === -1) play[{ block: 'block', ok: 'allow' }[el.dataset.k] || 'step']();
           else if (cl.contains('w')) { if (cl.contains('lit')) play.word(wordCount++); else wordCount = Math.max(0, wordCount - 1); }
           else if (cl.contains('story-row') && cl.contains('on') && m.oldValue.indexOf('on') === -1) play.step();
           else if (cl.contains('show') && el.parentElement && el.parentElement.classList.contains('story-verdict') && m.oldValue.indexOf('show') === -1) {

@@ -29,6 +29,7 @@ for (const width of [375, 1440]) {
         await expect(page).toHaveURL(new RegExp(`/docs/#${platform.id}$`));
         await expect(page.locator(`#${platform.id}`)).toHaveText(platform.command);
         const button = page.locator(`button[data-command="${platform.id}"]`);
+        await expect(button).toBeVisible(); // the page's script shows it
         await button.focus();
         await page.keyboard.press('Enter');
         expect(await page.evaluate(() => (window as Window & { copiedInstall?: string }).copiedInstall)).toBe(platform.command);
@@ -80,7 +81,7 @@ test.describe('Hero install order', () => {
   });
 });
 
-const firstRunControls = ['#quickstart-platforms a', '#desktop-bundle a', '#install-copy', '#quickstart-copy', '#hero-wrap a[href="#demo-video"]', '#hero-wrap a[href="#pricing"]'];
+const firstRunControls = ['#quickstart-platforms a', '#desktop-bundle a', '#install-copy', '#quickstart-copy', '#hero-wrap a[href="#compare"]', '#hero-wrap a[href="#pricing"]'];
 
 test('first-run controls are at least 24px tall', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

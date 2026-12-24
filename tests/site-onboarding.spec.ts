@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const demoCommand = 'go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest';
 
 test.describe('First-run onboarding', () => {
-  test('visitors can compare tools before the scroll story without JavaScript', async ({ browser }) => {
+  test('visitors can compare tools from the first screen without JavaScript', async ({ browser }) => {
     const context = await browser.newContext({
       javaScriptEnabled: false,
       reducedMotion: 'reduce',
@@ -17,7 +17,7 @@ test.describe('First-run onboarding', () => {
       await expect(page).toHaveURL(/#compare$/);
       await expect(page.locator('#compare')).toContainText('OPA');
       expect(await page.locator('#compare').evaluate((section) =>
-        Boolean(section.compareDocumentPosition(document.getElementById('story')!) & Node.DOCUMENT_POSITION_FOLLOWING),
+        Boolean(section.compareDocumentPosition(document.querySelector('main')!) & Node.DOCUMENT_POSITION_FOLLOWING),
       )).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     } finally {
