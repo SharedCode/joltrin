@@ -24,8 +24,14 @@ var textSubcommands = map[string]*regexp.Regexp{
 
 var (
 	shellAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
-	// runsAnother is an option that makes rg or git run a program.
-	runsAnother = regexp.MustCompile(`\s(--pre\b|-O|--open-files-in-pager|--ext-diff|--textconv)`)
+	// optionPrograms take an option that runs another program, and runsAnother is
+	// that option. Git accepts any clear start of a long one.
+	optionPrograms = regexp.MustCompile(`^(rg|git\s+(grep|log|show|diff))\b`)
+	runsAnother    = regexp.MustCompile(`--pre\b|--hostname-bin|--op|--ext|--textc|-[A-Za-z0-9]*O`)
+	// unquote takes out what the shell takes out of a word: quotes, backslashes
+	// and variables, which may be empty. What is left of a $ is not followed.
+	unquote = regexp.MustCompile(`\\\n|['"\\]|\$([A-Za-z0-9][A-Za-z0-9_]*|[@*#?!]|\{[A-Za-z0-9][A-Za-z0-9_]*\})`)
+	unclear = regexp.MustCompile("[$`][A-Za-z0-9_{(-]|`")
 	// heredocStart takes the plain spellings: <<EOF, <<'EOF' and <<"EOF".
 	heredocStart = regexp.MustCompile(`^<<\s?(['"]?)([A-Za-z_][A-Za-z0-9_]*)(['"]?)(?:[\s;|&)]|$)`)
 )
@@ -36,8 +42,11 @@ func onlyText(command string) bool {
 		return false
 	}
 	for _, p := range parts {
-		if runsAnother.MatchString(p) {
-			return false
+		if optionPrograms.MatchString(p) {
+			// The option can be split by quotes, so look at the line without them.
+			if plain := unquote.ReplaceAllString(command, ""); runsAnother.MatchString(plain) || unclear.MatchString(plain) {
+				return false
+			}
 		}
 		words := strings.Fields(p)
 		for len(words) > 0 && shellAssignment.MatchString(words[0]) {
@@ -64,7 +73,9 @@ func onlyText(command string) bool {
 // that this does not follow, so a wrong guess is never taken for text.
 func shellCommands(s string) (parts []string, ok bool) {
 	var cur strings.Builder
+	first := true // nothing of the current command was seen yet
 	end := func() {
+		first = true
 		if t := strings.TrimSpace(cur.String()); t != "" {
 			parts = append(parts, t)
 		}
@@ -103,15 +114,22 @@ func shellCommands(s string) (parts []string, ok bool) {
 				cur.WriteString("\\") // an escaped name is not a name this knows
 			}
 		case c == '`':
+			if top() != '`' && first {
+				return nil, false // what it prints is the command
+			}
 			end()
 			if top() == '`' {
 				pop()
+				first = false
 			} else {
 				stack = append(stack, '`')
 			}
 		case next(i) == '(' && (c == '$' || top() != '"' && (c == '<' || c == '>')):
 			if next(i+1) == '(' {
 				return nil, false // arithmetic, where << is not a heredoc
+			}
+			if first {
+				return nil, false // what it prints is the command
 			}
 			end()
 			stack = append(stack, '(')
@@ -125,6 +143,7 @@ func shellCommands(s string) (parts []string, ok bool) {
 		case c == '#' && (i == 0 || strings.IndexByte(" \t\n;|&()", s[i-1]) >= 0):
 			return nil, false // a comment can hold an odd quote
 		case c == '\'' || c == '"':
+			first = false
 			stack = append(stack, c)
 			cur.WriteByte('_') // keeps a quoted word a word
 		case c == '<' && next(i) == '<':
@@ -147,6 +166,7 @@ func shellCommands(s string) (parts []string, ok bool) {
 		case c == ')' && top() == '(':
 			end()
 			pop()
+			first = false
 		case c == '&' && redirect == i-1 && i > 0 && (next(i) == '-' || next(i) >= '0' && next(i) <= '9'): // 2>&1
 		case strings.IndexByte(";|&(){}", c) >= 0:
 			end()
@@ -154,6 +174,7 @@ func shellCommands(s string) (parts []string, ok bool) {
 			if c == '>' {
 				redirect = i
 			}
+			first = first && (c == ' ' || c == '\t')
 			cur.WriteByte(c)
 		}
 	}
