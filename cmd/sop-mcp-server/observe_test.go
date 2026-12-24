@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -103,5 +105,32 @@ func TestSetupDoesTheWorkUnlessAskedToPrint(t *testing.T) {
 	}
 	if out := applyByDefault([]string{"--apply"}); len(out) != 1 {
 		t.Errorf("--apply twice: %q", out)
+	}
+}
+
+// Agents run hooks at the same time. Each opens the log for itself, like a
+// separate hook process does, and no line may be lost or mixed with another.
+func TestHooksAtTheSameTimeKeepTheirLines(t *testing.T) {
+	log := filepath.Join(t.TempDir(), "decisions.log")
+	const hooks, each = 32, 25
+	var wg sync.WaitGroup
+	for h := range hooks {
+		wg.Go(func() {
+			for range each {
+				d := reportLine{Event: "execute_step", Trace: strconv.Itoa(h), Step: "drop_prod_db", Outcome: "observed"}
+				if err := logDecisions(log, d, d); err != nil {
+					t.Error(err)
+				}
+			}
+		})
+	}
+	wg.Wait()
+	f, err := os.Open(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if r, err := buildReport(f, log); err != nil || r.Observed != hooks*each*2 || r.Skipped != 0 || r.Traces != hooks {
+		t.Errorf("%+v %v", r, err)
 	}
 }

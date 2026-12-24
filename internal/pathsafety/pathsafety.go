@@ -6,6 +6,7 @@
 package pathsafety
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -106,7 +107,16 @@ func OpenFile(path string, flags int, mode os.FileMode) (*os.File, error) {
 		return nil, err
 	}
 	defer root.Close()
-	return root.OpenFile(name, flags, mode.Perm())
+	f, err := root.OpenFile(name, flags, mode.Perm())
+	// On macOS, creating a file through os.Root can fail with "no such file"
+	// when another process creates it at the same moment. It is there by then.
+	for range 10 {
+		if flags&os.O_CREATE == 0 || !errors.Is(err, os.ErrNotExist) {
+			break
+		}
+		f, err = root.OpenFile(name, flags, mode.Perm())
+	}
+	return f, err
 }
 
 func Open(path string) (*os.File, error) {
