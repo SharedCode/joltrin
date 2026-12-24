@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -75,5 +77,33 @@ func TestTwoDangersOnOneLineNeedOneYesEach(t *testing.T) {
 	}
 	if code, _, _ := hookRun(t, dir, "s", cmd, "--enforce"); code != 2 {
 		t.Errorf("the same approvals worked twice: exit %d, want 2", code)
+	}
+}
+
+// Both commands wait for the same step. The person saw the whole line, so one
+// yes covers it, once.
+func TestOneYesCoversTheLineThePersonSaw(t *testing.T) {
+	tempHome(t)
+	dir := t.TempDir()
+	runbooks, rules := filepath.Join(dir, "runbooks.json"), filepath.Join(dir, "rules.json")
+	for file, text := range map[string]string{runbooks: twoApprovals, rules: `{"rules":[{"match":"wipe a","workflow":"two","step":"wipe"},{"match":"wipe b","workflow":"two","step":"wipe"}]}`} {
+		if err := os.WriteFile(file, []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func() (int, string) {
+		code, _, msg := hookRun(t, dir, "s", "wipe a && wipe b", "--enforce", "--rules", rules, "--runbooks", runbooks)
+		return code, msg
+	}
+	code, msg := run()
+	if code != 2 {
+		t.Fatal("ran with no approval")
+	}
+	approve(t, msg)
+	if code, msg = run(); code != 0 {
+		t.Errorf("refused after the yes: %s", msg)
+	}
+	if code, _ = run(); code != 2 {
+		t.Error("one yes covered the line twice")
 	}
 }

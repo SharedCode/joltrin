@@ -202,10 +202,21 @@ func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepI
 // until the whole line has been checked.
 type hookLine struct {
 	steps map[string][]string // session file to the steps done, once this line ran
+	yeses map[personYes]bool
 	save  []func() error
 }
 
+// personYes is one confirmation a person gave.
+type personYes struct{ workflow, run, step string }
+
+// commit runs once, after every command on the line passed. A yes is used up
+// first, so if that fails nothing counts as done.
 func (l *hookLine) commit() error {
+	for yes := range l.yeses {
+		if err := confirm.Default().Use(yes.workflow, yes.run, yes.step); err != nil {
+			return err
+		}
+	}
 	for _, save := range l.save {
 		if err := save(); err != nil {
 			return err
@@ -300,9 +311,10 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 		// given for some other step in this runbook stays.
 		for _, id := range given {
 			if slices.Contains(people, id) {
-				line.save = append(line.save, func() error {
-					return confirm.Default().Use(workflow, run, string(id))
-				})
+				if line.yeses == nil {
+					line.yeses = map[personYes]bool{}
+				}
+				line.yeses[personYes{workflow, run, string(id)}] = true
 			}
 		}
 		line.set(stateDir, path, workflow, nil)
