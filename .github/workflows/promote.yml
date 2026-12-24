@@ -53,10 +53,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Promote image to stable
-        run: |
-          docker pull $IMAGE:$SHA
-          docker tag $IMAGE:$SHA $IMAGE:stable
-          docker push $IMAGE:stable
+        # Copies the tag as is. docker pull and push would keep only the runner's CPU type.
+        run: docker buildx imagetools create -t $IMAGE:stable $IMAGE:$SHA
 
       # Site deployment (Cloudflare) is handled solely by deploy-site.yml, which
       # builds and publishes both the WASM demo and SOP Arena together as one

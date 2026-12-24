@@ -6,7 +6,8 @@
 # ==============================================================================
 # Stage 1: Builder
 # ==============================================================================
-FROM golang:1.27.5-alpine AS builder
+# Runs on the build machine and cross-compiles, so the arm64 image needs no emulation.
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -28,9 +29,10 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 COPY . .
 
+ARG TARGETOS TARGETARCH
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/quickstart ./examples/quickstart
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/quickstart ./examples/quickstart
 
 # ==============================================================================
 # Stage 2: Minimal Distroless Non-Root Runtime
