@@ -19,6 +19,9 @@ async function scrollThrough(page: Page) {
   }
 }
 
+// Starts the next session of the homepage demo. Its first line plays a sound at once.
+const nextSession = (page: Page) => page.locator('.gd-bar [data-next]').click();
+
 /**
  * The homepage sound layer is on by default and can be turned off. It plays
  * when the demo blocks and allows and stays silent once switched off.
@@ -79,14 +82,14 @@ test.describe('Homepage sound toggle', () => {
     await expect(toggle).toHaveText('Sound off');
     await page.evaluate(() => { (window as any).__oscillators = 0; });
     await scrollThrough(page);
+    await nextSession(page);
+    await expect(page.locator('.gd-line.now')).toHaveCount(1);
     await nextFrames(page);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
 
     await toggle.click();
     await page.evaluate(() => { (window as any).__oscillators = 0; });
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await nextFrames(page);
-    await scrollThrough(page);
+    await nextSession(page);
     await expect.poll(() => page.evaluate(() => (window as any).__oscillators)).toBeGreaterThan(0);
   });
 });
@@ -126,14 +129,14 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
     await expect(toggle).toHaveText('Tap for sound');
     // Scrolling is not a click, tap or key press, so the browser keeps audio locked.
     await scrollThrough(page);
+    await page.locator('.gd-stage').scrollIntoViewIfNeeded();
+    await expect(page.locator('.gd-line.now')).toHaveCount(1); // the demo is playing
     await nextFrames(page);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
     await toggle.click();
     await expect(toggle).toHaveText('Sound on');
     await page.evaluate(() => { (window as any).__oscillators = 0; });
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await nextFrames(page);
-    await scrollThrough(page);
+    await nextSession(page);
     await expect.poll(() => page.evaluate(() => (window as any).__oscillators)).toBeGreaterThan(0);
   });
 
@@ -193,6 +196,8 @@ test.describe('Homepage sound when the browser refuses audio', () => {
     await page.locator('.sound-toggle').click();
     await page.locator('.sound-toggle').click();
     await scrollThrough(page);
+    await nextSession(page);
+    await expect(page.locator('.gd-line.now')).toHaveCount(1);
     await nextFrames(page);
     expect(errors).toEqual([]);
     expect(await page.evaluate(() => (window as any).__oscillators)).toBe(0);
