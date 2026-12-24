@@ -9,6 +9,7 @@
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
 - The engine demos on the homepage sit with the engine, and the setup steps open on click.
 - The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
+- On phones the sound button is on the right, where it covers less text.
 - The download size on the site and in the README is the one of v5.19.0: about 5 MB, was 6.
 - Removed an animated GIF from the homepage that replayed the same story as the demo. It is still in the barrier test doc.
 

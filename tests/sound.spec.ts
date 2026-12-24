@@ -241,6 +241,13 @@ test.describe('Sound button on a phone', () => {
     expect(wordsBox!.width).toBeLessThanOrEqual(2);
   });
 
+  test('sits on the right on a phone, where it covers less text', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const box = (await page.locator('.sound-toggle').boundingBox())!;
+    expect(390 - (box.x + box.width)).toBe(12);
+  });
+
   test('shows the muted icon when sound is off', async ({ page }) => {
     const toggle = page.locator('.sound-toggle');
     await toggle.click();
