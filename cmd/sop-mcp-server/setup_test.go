@@ -113,6 +113,7 @@ func TestQuotesWorkInTheShellOfTheMachine(t *testing.T) {
 		{"windows", `C:\Jane Doe\`, `"C:\Jane Doe\\"`},
 		{"windows", `\\server\my share\\`, `"\\server\my share\\\\"`},
 		{"windows", `C:\x\`, `C:\x\`},
+		{"sh", `C:\x\y.exe`, `'C:\x\y.exe'`},
 		// Double quotes would let a shell run or expand these.
 		{"windows", "$(calc)", "'$(calc)'"},
 		{"windows", "a`calc`", "'a`calc`'"},
@@ -579,4 +580,27 @@ func lessonsArg(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return "SOP_LESSONS_DIR=" + dir
+}
+
+// Git runs hooks with sh on every system, so a Windows path must reach the
+// program unchanged, in the hook we write and in the line we ask people to add.
+func TestGitHookQuotesAWindowsPathForSh(t *testing.T) {
+	const exe, want = `C:\Users\Jane Doe\x.exe`, `'C:\Users\Jane Doe\x.exe' testguard --staged`
+	dir := t.TempDir()
+	path, err := installPreCommitHook(dir, exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); !strings.Contains(string(b), want) {
+		t.Errorf("hook is missing %s:\n%s", want, b)
+	}
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := installPreCommitHook(dir, exe); err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("the line to add by hand is missing %s: %v", want, err)
+	}
+	if _, err := installPreCommitHook(dir, `C:\x\y.exe`); err == nil || !strings.Contains(err.Error(), `'C:\x\y.exe' testguard`) {
+		t.Errorf("sh would drop these backslashes: %v", err)
+	}
 }
