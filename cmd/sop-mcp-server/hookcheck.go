@@ -19,9 +19,11 @@ import (
 // hook only judges the text. Nothing in the samples is run, and with no session
 // id nothing is saved.
 
-// hookArgs splits a hook command back into the words setup wrote, plain or in
-// single quotes. ok is false for any other command, since status only runs
-// Joltrin's own hook, never what else a settings file may say.
+// hookArgs reads back the words of a hook command that setup wrote. ok is false
+// for any other command, double quotes and shell syntax included, since status
+// only runs Joltrin's own hook and never what else a settings file may say. This
+// does not have to understand the shell: writing the words again must give the
+// same command.
 func hookArgs(command string) (args []string, ok bool) {
 	var word strings.Builder
 	quoted := false
@@ -29,22 +31,21 @@ func hookArgs(command string) (args []string, ok bool) {
 		switch c := command[i]; {
 		case c == '\'':
 			quoted = !quoted
-		case quoted:
-			word.WriteByte(c)
-		case c == '\\' && strings.HasPrefix(command[i:], `\'`):
+		case !quoted && strings.HasPrefix(command[i:], `\'`):
 			word.WriteByte('\'')
 			i++
-		case c == ' ':
+		case !quoted && c == ' ':
 			args = append(args, word.String())
 			word.Reset()
-		case strings.IndexByte(";&|<>()$`\\\"*?[]#~{}!\n\r\t", c) >= 0:
-			return nil, false
 		default:
 			word.WriteByte(c)
 		}
 	}
 	args = append(args, word.String())
-	return args, !quoted && len(args) > 1 && filepath.Base(args[0]) == "sop-mcp-server" && args[1] == "hook"
+	if len(args) < 2 || filepath.Base(args[0]) != "sop-mcp-server" || args[1] != "hook" {
+		return nil, false
+	}
+	return args, commandLine(quoteFor("sh", args[0]), args[1:]) == command
 }
 
 // runInstalledHook runs Joltrin's hook with a sample, without a shell.

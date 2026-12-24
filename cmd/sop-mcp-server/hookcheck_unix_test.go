@@ -102,6 +102,8 @@ func TestStatusRunsNothingButJoltrinsHook(t *testing.T) {
 		"/usr/bin/touch " + mark + " sop-mcp-server hook",
 		"/bin/sop-mcp-server run hook",
 		"'/bin/sop-mcp-server hook",
+		`"/bin/sop-mcp-server" hook --enforce`,
+		"/bin/sop-mcp-server  hook --enforce",
 	} {
 		if err := installClaudeHook("/bin/sop-mcp-server", []string{"--enforce"}); err != nil {
 			t.Fatal(err)
