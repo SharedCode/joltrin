@@ -102,4 +102,13 @@ test.describe('About the founders', () => {
     await expect(page.locator('#experience')).toBeVisible();
     for (const gone of ['#page-title', '#story', '#next', 'body > header', '#save-pdf']) await expect(page.locator(gone), gone).toBeHidden();
   });
+
+  test('shows a photo of each founder', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'load' });
+    for (const name of ['Gerardo Recinto', 'Gerard Louis Recinto']) {
+      const photo = page.getByRole('img', { name, exact: true });
+      await expect(photo).toHaveCount(1);
+      expect(await photo.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(300);
+    }
+  });
 });

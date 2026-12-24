@@ -32,7 +32,7 @@ cp demo-btree/index.html demo-btree/tailwind.css demo-btree/arena.wasm demo-btre
 # Private Intent (the intent package in WASM) lives at joltrinhq.com/private-intent/
 cp demo-intent/index.html demo-intent/tailwind.css demo-intent/intent.wasm demo-intent/wasm_exec.js demo-intent/favicon.svg demo-intent/favicon.ico demo-intent/og-image.png demo-intent/logo-mark.png "$SITE/private-intent/"
 # About the Founder lives at joltrinhq.com/about/
-cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png about/gerard-louis-recinto.jpg "$SITE/about/"
+cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png about/gerard-louis-recinto.jpg about/gerardo-recinto.jpg "$SITE/about/"
 # The pilot worksheet lives at joltrinhq.com/pilot/ and shares the About page styles and icons.
 cp pilot/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/pilot/"
 # Agent security page lives at joltrinhq.com/secure-agents/ and shares the About page styles and icons.
