@@ -58,22 +58,22 @@ export const InvestorModeView: React.FC<InvestorModeViewProps> = ({ onBackToAren
             <div className="bg-dark-950 p-4 rounded-xl border border-dark-800">
               <span className="text-xs text-slate-400 font-mono block">Infrastructure Tax</span>
               <span className="text-2xl font-bold text-rose-400 font-mono">-60%</span>
-              <span className="text-[10px] text-slate-500 block">Less Glue Code</span>
+              <span className="text-[10px] text-slate-400 block">Less Glue Code</span>
             </div>
             <div className="bg-dark-950 p-4 rounded-xl border border-dark-800">
               <span className="text-xs text-slate-400 font-mono block">Local Execution</span>
               <span className="text-2xl font-bold text-brand-400 font-mono">&lt; 0.3ms</span>
-              <span className="text-[10px] text-slate-500 block">Zero DB Hops</span>
+              <span className="text-[10px] text-slate-400 block">Zero DB Hops</span>
             </div>
             <div className="bg-dark-950 p-4 rounded-xl border border-dark-800">
               <span className="text-xs text-slate-400 font-mono block">Fault Recovery</span>
               <span className="text-2xl font-bold text-accent-cyan font-mono">100%</span>
-              <span className="text-[10px] text-slate-500 block">Zero State Rollback</span>
+              <span className="text-[10px] text-slate-400 block">Zero State Rollback</span>
             </div>
             <div className="bg-dark-950 p-4 rounded-xl border border-dark-800">
               <span className="text-xs text-slate-400 font-mono block">Deployment</span>
               <span className="text-2xl font-bold text-accent-violet font-mono">Embedded</span>
-              <span className="text-[10px] text-slate-500 block">Go / Python / C# / WASM</span>
+              <span className="text-[10px] text-slate-400 block">Go / Python / C# / WASM</span>
             </div>
           </div>
         </div>
@@ -109,14 +109,14 @@ export const InvestorModeView: React.FC<InvestorModeViewProps> = ({ onBackToAren
                     {renderIcon(uc.iconName)}
                   </div>
                   {uc.id === 'ai-workforce' && (
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-400 font-mono font-bold">
+                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-400 font-mono font-bold">
                       FLAGSHIP
                     </span>
                   )}
                 </div>
                 <div>
                   <h3 className={`text-xs font-bold ${isSelected ? 'text-white' : 'text-slate-300'}`}>{uc.title}</h3>
-                  <p className="text-[10px] text-slate-500 line-clamp-2 mt-1">{uc.tagline}</p>
+                  <p className="text-[10px] text-slate-400 line-clamp-2 mt-1">{uc.tagline}</p>
                 </div>
               </button>
             );
@@ -142,7 +142,7 @@ export const InvestorModeView: React.FC<InvestorModeViewProps> = ({ onBackToAren
             <div className="flex flex-wrap items-center gap-3">
               {selectedCase.metrics.map((m, idx) => (
                 <div key={idx} className="bg-dark-950 px-3 py-2 rounded-xl border border-dark-800 text-center">
-                  <span className="text-[10px] text-slate-500 font-mono block">{m.label}</span>
+                  <span className="text-[10px] text-slate-400 font-mono block">{m.label}</span>
                   <span className="text-sm font-bold font-mono text-brand-400">{m.value}</span>
                 </div>
               ))}

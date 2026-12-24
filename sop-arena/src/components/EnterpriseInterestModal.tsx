@@ -183,10 +183,10 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
             </p>
 
             <div className="bg-dark-950 p-4 rounded-xl border border-dark-800 text-xs font-mono space-y-1 text-slate-400">
-              <div><span className="text-slate-500">Tier:</span> <span className="text-brand-400 font-semibold uppercase">{formData.tier}</span></div>
-              <div><span className="text-slate-500">Company:</span> <span className="text-white">{formData.company}</span></div>
-              <div><span className="text-slate-500">Estimated Agents:</span> <span className="text-white">{formData.approx_agents}</span></div>
-              <div><span className="text-slate-500">Target Deployment:</span> <span className="text-white">{formData.deployment}</span></div>
+              <div><span className="text-slate-400">Tier:</span> <span className="text-brand-400 font-semibold uppercase">{formData.tier}</span></div>
+              <div><span className="text-slate-400">Company:</span> <span className="text-white">{formData.company}</span></div>
+              <div><span className="text-slate-400">Estimated Agents:</span> <span className="text-white">{formData.approx_agents}</span></div>
+              <div><span className="text-slate-400">Target Deployment:</span> <span className="text-white">{formData.deployment}</span></div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -243,7 +243,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                   onChange={handleChange}
                   required
                   placeholder="Alex Mercer"
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"
+                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -257,7 +257,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                   onChange={handleChange}
                   required
                   placeholder="alex@acme.ai"
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"
+                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -275,7 +275,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                   onChange={handleChange}
                   required
                   placeholder="Acme Autonomous Systems"
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"
+                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -288,7 +288,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                   value={formData.role}
                   onChange={handleChange}
                   placeholder="Head of Infrastructure"
-                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"
+                  className="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-400 focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -414,7 +414,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                 onChange={handleChange}
                 rows={3}
                 placeholder="Describe your current agent architecture, failure recovery concerns, or compliance needs..."
-                className="w-full bg-dark-950 border border-dark-700 rounded-lg p-3 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"
+                className="w-full bg-dark-950 border border-dark-700 rounded-lg p-3 text-xs text-white placeholder-slate-400 focus:border-brand-500 focus:outline-none"
               />
             </div>
 
@@ -428,7 +428,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                 <Send className="w-4 h-4" />
                 <span>{status === 'submitting' ? 'Submitting Inquiry...' : 'Submit Commercial Inquiry'}</span>
               </button>
-              <p className="text-[11px] text-slate-500 text-center font-mono mt-2">
+              <p className="text-[11px] text-slate-400 text-center font-mono mt-2">
                 🔒 No credit card or secrets required.
               </p>
             </div>
