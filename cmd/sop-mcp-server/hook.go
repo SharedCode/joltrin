@@ -56,16 +56,24 @@ type hookRules struct {
 // database, destroying infrastructure, deleting a namespace, force pushing over
 // main and wiping a disk or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
- {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
+ {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
+ {"match": "\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(export|backups\\s+create)\\b|\\baz\\s+sql\\s+db\\s+export\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+create\\b", "workflow": "db-maintenance", "step": "take_backup", "records": true},
  {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
- {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
- {"match": "\\b(terraform|tofu)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
+ {"match": "\\bmongorestore\\b[^\\n;|&]*--dryRun\\b|\\baws\\b[^\\n;|&]*\\srds\\s+describe-db-(cluster-)?snapshots\\b|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+backups\\s+(list|describe)\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+(list|show)\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true},
+ {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|\\baws\\b[^\\n;|&]*\\srds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
+ {"match": "\\bmysqladmin\\b[^\\n;|&]*\\sdrop\\b|\\bdropDatabase\\(|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(instances|databases)\\s+delete\\b|\\baz\\s+(sql\\s+(db|server|mi)|(postgres|mysql)\\s+(flexible-)?server(\\s+db)?)\\s+delete\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
+ {"match": "\\b(terraform|tofu|terragrunt)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
+ {"match": "\\bpulumi\\s+(preview|stack)\\b|\\bcdk\\s+(diff|list|ls)\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+(list|describe)-stack-resources\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true},
  {"match": "\\b(terraform|tofu|terragrunt)\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
+ {"match": "\\bterragrunt\\s+run(-all)?\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)|\\b(pulumi|cdk)\\s+(-\\S+\\s+)*destroy\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+delete-stack\\b", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
  {"match": "\\bkubectl\\b[^\\n;|&]*\\bget\\s[^\\n;|&]*(-n\\b|--namespace|-A\\b|--all-namespaces)", "workflow": "namespace-delete", "step": "list-what-is-in-it", "records": true, "example": "kubectl get all -n NAME"},
  {"match": "\\bkubectl\\b[^\\n;|&]*\\bdelete\\s+(-\\S+\\s+)*(ns|namespaces?)\\b", "workflow": "namespace-delete", "step": "delete-namespace"},
  {"match": "\\bgit\\b[^\\n;|&]*\\bfetch\\b", "workflow": "overwrite-main", "step": "fetch-latest", "records": true, "example": "git fetch origin"},
- {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
- {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"}
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s((--delete|-d)\\s([^\\n;|&]*\\s)?|:)(refs/heads/)?(main|master)([\\s\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"']?/(Users|home|etc|usr|var|boot|System|Library|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']?([\\s\"';|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*-delete\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
 ]}`
 
 func loadHookRules(path string) ([]hookRule, error) {
