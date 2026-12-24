@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The homepage no longer has the small animated scene behind the example runbook.
+
 ## v5.19.0
 
 - `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
