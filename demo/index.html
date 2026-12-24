@@ -77,8 +77,6 @@
 
   <!-- Google Fonts & Lucide Icons -->
   <script>
-    // Set before first paint so the scroll story is laid out once. Adding it at the end of the page rewraps the story text and shifts the layout.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-story');
   </script>
   <style>@font-face{font-family:"Inter";font-style:normal;font-weight:300 800;font-display:optional;src:url(/assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:optional;src:url(/assets/fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
   <script>window.lucide = { createIcons: function () {} };</script>
@@ -426,7 +424,7 @@
     /* Local fallbacks sized to match Inter and JetBrains Mono. With display=optional the page never reflows when the web fonts arrive. */
     @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Roboto'); font-weight: 100 599; size-adjust: 107.12%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
     @font-face { font-family: 'Inter Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Helvetica Neue Bold'), local('Roboto Bold'); font-weight: 600 900; size-adjust: 105%; ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
-    @font-face { font-family: 'JetBrains Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Cousine'), local('Roboto Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+    @font-face { font-family: 'JetBrains Fallback'; src: local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Cascadia Mono'), local('Courier New'), local('Liberation Mono'), local('Cousine'), local('Roboto Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
     body {
       background-color: rgb(var(--c-dark-950));
       color: rgb(var(--c-slate-200));
@@ -488,16 +486,6 @@
     html:not(.js) .pii-mask { display: none; }
     @media (prefers-reduced-motion: reduce) { .js .pii-mask { opacity: 0; } .js .in .pii-raw, .js .in .pii-mask { animation: none; } .pii-mask { display: none; } }
     @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
-    .block-wrap { position: relative; min-width: 0; }
-    .block-stamp { position: absolute; top: 0.9rem; right: 1rem; padding: 0.15rem 0.6rem; border: 2px solid rgb(248 113 113); border-radius: 0.375rem; color: rgb(248 113 113); font: 700 0.75rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.14em; transform: rotate(-6deg); pointer-events: none; }
-    .block-wrap::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, rgb(248 113 113 / 0.7), transparent); opacity: 0; pointer-events: none; }
-    .js .block-stamp { opacity: 0; }
-    .js .in .block-stamp { animation: block-stamp 0.5s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
-    .js .in .block-wrap::after { animation: block-scan 0.9s 0.1s ease-out forwards; }
-    @keyframes block-stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.7); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
-    @keyframes block-scan { 0% { opacity: 1; top: 0; } 100% { opacity: 0; top: 100%; } }
-    @media (prefers-reduced-motion: reduce) { .js .block-stamp { opacity: 1; animation: none; } .js .in .block-stamp, .js .in .block-wrap::after { animation: none; } }
-    @media (prefers-color-scheme: light) { .block-stamp { color: rgb(185 28 28); border-color: rgb(185 28 28); } .block-wrap::after { background: linear-gradient(90deg, transparent, rgb(185 28 28 / 0.6), transparent); } }
     /* Taint Barrier demo. Own classes only, so the Tailwind build does not change. */
     #taint-barrier { --tb-acc: 52 211 153; --tb-bad: 248 113 113; }
     @media (prefers-color-scheme: light) { #taint-barrier { --tb-acc: 4 120 87; --tb-bad: 185 28 28; } }
@@ -611,69 +599,7 @@
       .gd-tabs { grid-row: 1 / 3; flex-direction: column; padding: 0.75rem; overflow: visible; border-bottom: 0; border-right: 1px solid rgb(var(--c-dark-700)); }
       .gd-tabs button { padding: 0.75rem 1rem; } .gd-tabs button small { display: block; }
       .gd-panel { padding: 1.75rem 2rem; }
-    /* Scroll story. Default markup is the finished state, so it reads fine without scripts or with reduced motion. */
-    .story { position: relative; z-index: 1; }
-    .story-words, .story-end h2 { font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; font-size: clamp(2rem, 6.2vw, 4.75rem); }
-    .story-intro { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 6rem 1.5rem; }
-    .story-intro p { max-width: 58rem; margin: 0; }
-    .story-eyebrow { font: 500 0.75rem/1 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--c-slate-400)); margin: 0 0 1.5rem; }
-    .story-words .w { color: rgb(var(--c-fg)); transition: color 0.25s linear; }
-    .story-pin { position: relative; }
-    .story-stage { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center; align-content: center; max-width: 72rem; margin: 0 auto; padding: 5rem 1.5rem; }
-    @media (min-width: 900px) { .story-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4rem; } }
-    .story-verdict { font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-size: clamp(3rem, 9vw, 7rem); margin: 0 0 1.25rem; min-height: 1.05em; position: relative; }
-    .story-verdict span { display: block; }
-    .story-verdict .v-block { color: #f43f5e; }
-    .story-verdict .v-allow { color: #10b981; }
-    .story-verdict[data-decision] { width: min(8ch, 100%); }
-    .story-verdict[data-decision]::after { content: ""; position: absolute; left: 0; bottom: -0.12em; width: 100%; height: 3px; background: var(--story-decision-color); transform: scaleX(0); transform-origin: left; pointer-events: none; }
-    .story-verdict[data-decision="blocked"] { --story-decision-color: #f43f5e; }
-    .story-verdict[data-decision="allowed"] { --story-decision-color: #10b981; }
-    @media (prefers-reduced-motion: no-preference) {
-      .story-verdict[data-decision="blocked"]::after { animation: story-decision-blocked 540ms cubic-bezier(.22,.68,.28,1) both; }
-      .story-verdict[data-decision="allowed"]::after { animation: story-decision-allowed 540ms cubic-bezier(.22,.68,.28,1) both; }
     }
-    @media (prefers-reduced-motion: reduce) { .story-verdict[data-decision]::after { transform: none; } }
-    @keyframes story-decision-blocked { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes story-decision-allowed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    .story-note { color: rgb(var(--c-slate-300)); font-size: clamp(1rem, 1.6vw, 1.25rem); max-width: 30rem; margin: 0; min-height: 4.8em; }
-    .story-card { border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900)); border-radius: 1.25rem; padding: 1.25rem 1.25rem 1rem; font-family: 'JetBrains Mono', 'JetBrains Fallback', monospace; font-size: clamp(0.78rem, 1.5vw, 0.95rem); box-shadow: 0 30px 80px -30px rgba(16, 185, 129, 0.25); }
-    .story-card .hd { color: rgb(var(--c-slate-500)); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 0.9rem; }
-    .story-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid rgb(var(--c-dark-800)); color: rgb(var(--c-slate-300)); }
-    .story-row:first-of-type { border-top: 0; }
-    .story-row b { font-weight: 600; white-space: nowrap; }
-    .story-row .no { color: #f43f5e; }
-    .story-row .ok { color: #10b981; }
-    .story-row .why { color: rgb(var(--c-slate-500)); text-align: right; }
-    .story-end { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 1.5rem; gap: 2.25rem; }
-    .story-end h2 { margin: 0; max-width: 16ch; }
-    .story-end h2 em { font-style: normal; background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .story-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-    .story-cta a { padding: 0.85rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-    .story-cta a:hover { transform: translate3d(0, -2px, 0); }
-    .story-cta .primary { background: #10b981; color: #000; }
-    .story-cta .ghost { border: 1px solid rgb(var(--c-dark-700)); color: rgb(var(--c-fg)); background: rgb(var(--c-dark-900) / 0.6); }
-    /* Scripted mode: the pin track is tall and the stage sticks while scroll drives the steps. */
-    .js-story .story-intro { display: block; height: 120vh; padding: 0; }
-    .js-story .story-intro > div { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 58rem; margin: 0 auto; padding: 5rem 1.5rem 2rem; }
-    .js-story .story-pin { height: 250vh; }
-    .js-story .story-stage { position: sticky; top: 0; height: 100svh; min-height: 0; padding-top: 5.5rem; padding-bottom: 2rem; }
-    .story-hint { display: none; }
-    .js-story .story-hint { display: flex; align-items: center; gap: 0.5rem; margin: 2rem 0 0; font: 500 0.8rem/1 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--c-slate-400)); transition: opacity 0.4s; }
-    .js-story .story-hint.gone { opacity: 0; pointer-events: none; }
-    .story-hint span { display: inline-block; animation: story-nudge 1.6s ease-in-out infinite; }
-    @keyframes story-nudge { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, 5px, 0); } }
-    .js-story .story-words .w { color: rgb(var(--c-fg) / 0.52); }
-    .js-story .story-words .w.lit { color: rgb(var(--c-fg)); }
-    .js-story .story-verdict span { position: absolute; left: 0; top: 0; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-    .js-story .story-verdict span.show { opacity: 1; transform: none; }
-    .js-story .story-note span { display: none; }
-    .js-story .story-note span.show { display: inline; }
-    .js-story .story-row { opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity 0.45s, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-    .js-story .story-row.on { opacity: 1; transform: none; }
-    .story-note span { display: inline; }
-    .story-verdict span.v-final { }
-    @media (prefers-color-scheme: light) { .story-verdict .v-allow { color: #047857; } .story-row .no { color: #be123c; } .story-row .ok { color: #047857; } .story-cta .primary { color: #fff; background: #047857; } .story-card { box-shadow: 0 30px 80px -34px rgba(0, 0, 0, 0.25); } }
     #hero-wrap { padding-top: 1rem; z-index: 2; }
     .pro-link-decoration { text-decoration-color: rgb(var(--c-dark-600)); }
     #demo-video-play img { object-fit: cover; opacity: 0.8; }
@@ -683,7 +609,6 @@
     .sound-toggle:hover, .sound-toggle:focus-visible { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
     .sound-toggle[aria-pressed="true"] { color: #10b981; border-color: #10b981; }
     @media (prefers-color-scheme: light) { .sound-toggle[aria-pressed="true"] { color: #047857; border-color: #047857; } }
-    @media (prefers-reduced-motion: reduce) { .story-row, .story-verdict span, .story-words .w { transition: none !important; } }
   </style>
   <style>
     /* Footer links are standalone targets, keep them at least 24px tall. */
@@ -725,10 +650,8 @@
     }
     /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
-    .js-story .story-stage { padding-top: 7rem; }
     @media (min-width: 1280px) {
       section[id] { scroll-margin-top: 9.5rem; }
-      .js-story .story-stage { padding-top: 9.5rem; }
     }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
@@ -1114,16 +1037,6 @@
     </section>
 
   <!-- Main Container -->
-  <!-- Scroll story: the barrier decision sequence, played by scrolling -->
-  <div class="story" id="story">
-    <section class="story-intro" aria-labelledby="story-line">
-      <div>
-        <p class="story-eyebrow">Independent verification</p>
-        <p class="story-words" id="story-line"><span class="w">An</span> <span class="w">agent</span> <span class="w">says</span> <span class="w">it</span> <span class="w">backed</span> <span class="w">up</span> <span class="w">the</span> <span class="w">database.</span> <span class="w">Joltrin</span> <span class="w">checks</span> <span class="w">the</span> <span class="w">record,</span> <span class="w">not</span> <span class="w">the</span> <span class="w">claim.</span></p>
-        <p class="story-hint" id="story-hint">Scroll down to continue <span aria-hidden="true">&darr;</span> <a href="#demo-video" class="underline text-brand-400 hover:text-brand-300 ml-3">Skip to the demo</a></p>
-      </div>
-    </section>
-
     <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
     <section id="demo-video" aria-label="Joltrin intro video" class="scroll-mt-28 max-w-6xl w-full mx-auto my-8 px-4 sm:px-6 lg:px-8"><div class="rounded-2xl overflow-hidden border border-dark-700/80 bg-dark-900">
       <div class="relative w-full" style="aspect-ratio:16/9">
@@ -1140,41 +1053,6 @@
         </button>
       </div>
     </div></section>
-
-    <section class="story-pin" aria-label="How the barrier decides">
-      <div class="story-stage">
-        <div>
-          <p class="story-verdict" aria-live="off">
-            <span class="v-block" data-for="0 1">Blocked.</span>
-            <span class="v-allow" data-for="2 3 4">Allowed.</span>
-          </p>
-          <p class="story-note">
-            <span data-for="0">The agent asks to drop the production database. The recorded trace has no validated backup, so the barrier refuses.</span>
-            <span data-for="1">It tries to validate a backup that was never taken. Refused again, with the missing state named.</span>
-            <span data-for="2">It takes the backup. That step has everything it needs, so it is recorded.</span>
-            <span data-for="3">Now the validation passes, because the backup it depends on exists in the trace.</span>
-            <span data-for="4">The drop is committed. The order was enforced by the barrier, whatever the agent said it had already done.</span>
-          </p>
-        </div>
-        <div class="story-card" role="img" aria-label="Runbook decisions: drop_prod_db blocked, validate_backup blocked, take_backup allowed, validate_backup allowed, drop_prod_db allowed">
-          <p class="hd">// db-maintenance runbook</p>
-          <div class="story-row" aria-hidden="true"><b>drop_prod_db</b><span><b class="no">BLOCKED</b> <span class="why">backup_validated missing</span></span></div>
-          <div class="story-row" aria-hidden="true"><b>validate_backup</b><span><b class="no">BLOCKED</b> <span class="why">backup_taken missing</span></span></div>
-          <div class="story-row" aria-hidden="true"><b>take_backup</b><span><b class="ok">ALLOWED</b></span></div>
-          <div class="story-row" aria-hidden="true"><b>validate_backup</b><span><b class="ok">ALLOWED</b></span></div>
-          <div class="story-row" aria-hidden="true"><b>drop_prod_db</b><span><b class="ok">ALLOWED</b></span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story-end" aria-labelledby="story-end-h">
-      <h2 id="story-end-h">Check before it <em>commits.</em></h2>
-      <div class="story-cta">
-        <a class="primary" href="./agents/">Open the barrier demo</a>
-        <a class="ghost" href="https://github.com/SharedCode/joltrin#try-it-in-five-minutes" target="_blank" rel="noopener noreferrer">Read the quickstart</a>
-      </div>
-    </section>
-  </div>
 
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
@@ -1421,29 +1299,6 @@ barrier -&gt; ALLOWED</pre>
     </section>
 
     <!-- A block is a replan signal -->
-    <section id="block-result" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <div class="max-w-3xl mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">A block tells the agent what to do next.</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          A blocked call is a normal result, not an exception or an opaque error. It says what is missing and which recorded step would establish it, so the agent can replan instead of retrying the same call.
-        </p>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-2">
-        <div class="block-wrap"><span class="block-stamp" aria-hidden="true">BLOCKED</span><pre tabindex="0" class="whitespace-pre overflow-x-auto rounded-xl bg-dark-950 border border-dark-800 p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed">{
-  "blocked_by": "precondition",
-  "missing_state": "backup_validated",
-  "established_by_steps": ["validate_backup"],
-  "attempts": 1,
-  "next": "run_established_by_steps"
-}</pre></div>
-        <div class="text-sm text-slate-400 leading-relaxed space-y-3">
-          <p><code class="text-slate-200">blocked_by</code> names the rule that stopped the step. <code class="text-slate-200">missing_state</code> is what has not been established in this run. <code class="text-slate-200">established_by_steps</code> lists the steps that would establish it.</p>
-          <p>Read it as a replan signal. <code class="text-slate-200">attempts</code> counts how often the same step was blocked for the same reason in this run, and <code class="text-slate-200">next</code> says whether to run those steps or stop and ask. Retrying the same call with different parameters will not change the answer.</p>
-          <p>With memory turned on, the server also counts, per rule, how many runs it blocked and how many of those went on to commit the step. That shows whether a rule is catching bad plans or is set too strict. It is a count, not an analytics product.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- Taint Barrier: try to steal a planted fake key -->
     <section id="taint-barrier" aria-labelledby="tb-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <div class="max-w-3xl mb-6">
@@ -3722,64 +3577,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     })();
   </script>
   <script>
-    // Scroll story: words light up, then the pinned stage steps through the five decisions as you scroll.
-    (function () {
-      var story = document.getElementById('story');
-      if (!story || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.documentElement.classList.add('js-story');
-      var words = story.querySelectorAll('.story-words .w');
-      var intro = story.querySelector('.story-intro');
-      var pin = story.querySelector('.story-pin');
-      var rows = story.querySelectorAll('.story-row');
-      var tagged = story.querySelectorAll('[data-for]');
-      var hint = document.getElementById('story-hint');
-      var step = -1, ticking = false, timed = 0, auto = -1, autoTimer = 0;
-      // The line also lights on a timer, so a fast scroll cannot skip it and nobody has to scroll to read it.
-      var timer = setTimeout(function tick() {
-        timed++;
-        frame();
-        if (timed < words.length) timer = setTimeout(tick, 110);
-      }, 600);
-      function frame() {
-        ticking = false;
-        var vh = window.innerHeight;
-        // Words: lit across the pinned intro track.
-        var r = intro.getBoundingClientRect();
-        if (hint) hint.classList.toggle('gone', r.top < -40);
-        var p = Math.min(1, Math.max(0, (-r.top - vh * 0.05) / (vh * 0.5)));
-        var lit = Math.max(Math.round(p * words.length), timed);
-        words.forEach(function (w, i) { w.classList.toggle('lit', i < lit); });
-        // Stage: five steps across the pinned track.
-        var pr = pin.getBoundingClientRect();
-        var t = Math.min(0.9999, Math.max(0, -pr.top / (pr.height - vh)));
-        var n = pr.top > vh * 0.4 ? -1 : Math.floor(t * 5);
-        // Once the stage is on screen the rows also play on a timer, so nobody has to keep scrolling to see the whole runbook.
-        // Scrolling still wins whenever the visitor is ahead of the timer.
-        if (pr.top > vh * 0.9) auto = -1;
-        if (pr.top <= vh * 0.4 && pr.bottom >= vh * 0.6) {
-          if (auto < 4 && !autoTimer) autoTimer = setTimeout(function () { autoTimer = 0; auto++; frame(); }, auto < 0 ? 700 : 1100);
-          n = Math.max(n, auto);
-        } else if (autoTimer) {
-          // Off the stage: drop a pending tick so it cannot advance the rows while nobody is looking at them.
-          clearTimeout(autoTimer);
-          autoTimer = 0;
-        }
-        var verdict = story.querySelector('.story-verdict');
-        var decision = n >= 2 ? 'allowed' : 'blocked';
-        if (verdict.dataset.decision !== decision) verdict.dataset.decision = decision;
-        if (n === step) return;
-        step = n;
-        rows.forEach(function (row, i) { row.classList.toggle('on', i <= n); });
-        tagged.forEach(function (el) {
-          el.classList.toggle('show', el.dataset.for.split(' ').indexOf(String(Math.max(n, 0))) !== -1);
-        });
-      }
-      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-      window.addEventListener('resize', frame);
-      frame();
-    })();
-  </script>
-  <script>
     // Optional sound for the scroll animations. On by default. Browsers only allow audio after a click, tap or key press, so sound starts at the visitor's first one.
     // Every sound is synthesized here, so there are no audio files to load. It only watches the classes the motion scripts already set.
     (function () {
@@ -3904,7 +3701,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       var LADDER = [880, 1046.5, 1175, 1318.5, 1568, 1760, 2093];
       var play = {
         reveal: function () { if (gate('reveal', 700)) sweep(0.5, 0.025); },
-        word: function (i) { if (gate('word', 90)) voice(LADDER[i % LADDER.length], 0, 0.09, 0.02); },
         step: function () { if (gate('step', 250)) { voice(660, 0, 0.16, 0.045); voice(990, 0.05, 0.2, 0.03); } },
         // Two short falling taps, muffled: reads as "no" without a harsh buzz.
         block: function () { voice(311, 0, 0.14, 0.07, 'triangle'); voice(233, 0.1, 0.24, 0.07, 'triangle'); },
@@ -3912,8 +3708,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         allow: function () { voice(523.25, 0, 0.18, 0.05); voice(659.25, 0.07, 0.18, 0.05); voice(783.99, 0.14, 0.34, 0.055); }
       };
 
-      // Watch for the classes the existing scripts add: section reveals, lit words, story rows, and the verdict.
-      var seen = new WeakSet(), wordCount = 0;
+      // Watch for the classes the existing scripts add: section reveals and the demo's lines.
+      var seen = new WeakSet();
       new MutationObserver(function (list) {
         if (!on) return;
         list.forEach(function (m) {
@@ -3921,11 +3717,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           if (!cl) return;
           if (cl.contains('reveal') && cl.contains('in') && !seen.has(el)) { seen.add(el); play.reveal(); }
           else if (cl.contains('gd-line') && cl.contains('now') && m.oldValue.indexOf('now') === -1) play[{ block: 'block', ok: 'allow' }[el.dataset.k] || 'step']();
-          else if (cl.contains('w')) { if (cl.contains('lit')) play.word(wordCount++); else wordCount = Math.max(0, wordCount - 1); }
-          else if (cl.contains('story-row') && cl.contains('on') && m.oldValue.indexOf('on') === -1) play.step();
-          else if (cl.contains('show') && el.parentElement && el.parentElement.classList.contains('story-verdict') && m.oldValue.indexOf('show') === -1) {
-            play[cl.contains('v-allow') ? 'allow' : 'block']();
-          }
         });
       }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
     })();
