@@ -168,11 +168,11 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 		}
 		return os.Getenv(k)
 	})
-	log, _ := openLessons(dir)
-	if log != nil {
+	teacher := mcpserver.NewTeacher(store, nil, "")
+	if log, err := openLessons(dir); err == nil && log != nil {
 		defer log.Close()
+		teacher = mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
 	}
-	teacher := mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
@@ -200,14 +200,11 @@ func teachBlock(rules []hookRule, wf *verify.Workflow, workflow, step string, do
 		if slices.Contains(done, string(id)) {
 			continue
 		}
-		s := string(id)
-		for _, r := range rules {
-			if r.Workflow == workflow && r.Step == s && r.Example != "" {
-				s += " (for example: " + r.Example + ")"
-				break
-			}
+		text := string(id)
+		if ex := exampleFor(rules, workflow, text); ex != "" {
+			text += " (for example: " + ex + ")"
 		}
-		first = append(first, s)
+		first = append(first, text)
 	}
 	switch {
 	case len(first) == 0:
@@ -224,6 +221,17 @@ func teachBlock(rules []hookRule, wf *verify.Workflow, workflow, step string, do
 		msg += " This was already blocked in " + times + ", so plan these steps before you start."
 	}
 	return msg
+}
+
+// exampleFor is the command shown for a step, "" when no rule gives one.
+func exampleFor(rules []hookRule, workflow, step string) string {
+	i := slices.IndexFunc(rules, func(r hookRule) bool {
+		return r.Workflow == workflow && r.Step == step && r.Example != ""
+	})
+	if i < 0 {
+		return ""
+	}
+	return rules[i].Example
 }
 
 // runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2

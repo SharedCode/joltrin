@@ -376,6 +376,9 @@ func TestHookBlocksWithoutMemory(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(home, ".joltrin")); err == nil {
 		t.Error("memory was off but ~/.joltrin was created")
 	}
+	if _, err := os.Stat("LESSONS.md"); err == nil {
+		t.Error("memory was off but LESSONS.md was written in the current folder")
+	}
 }
 
 func TestLessonsDirDefaultsToHome(t *testing.T) {
