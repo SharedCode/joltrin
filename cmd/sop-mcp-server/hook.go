@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -138,6 +140,37 @@ func (h *hookInput) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// hookStateFile keeps each runbook of a session in its own file, since one
+// session can touch several. The name is hashed: it is free text from a file.
+func hookStateFile(dir, session, workflow string) string {
+	sum := sha256.Sum256([]byte(workflow))
+	return gateFile(dir, session+"."+hex.EncodeToString(sum[:4]))
+}
+
+// personSteps returns the steps a person confirms on the way to step, or none
+// when the agent can get there alone. It visits each step once, so steps that
+// require each other in a circle end, and steps that share requirements stay
+// fast.
+func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepID) {
+	seen := map[verify.StepID]bool{step: true}
+	for todo := []verify.StepID{step}; len(todo) > 0; {
+		id := todo[0]
+		todo = todo[1:]
+		if wf.Steps[id].ByPerson {
+			people = append(people, id)
+		}
+		for _, state := range wf.Steps[id].Requires {
+			for _, before := range wf.StepsThatEstablish(state) {
+				if !seen[before] {
+					seen[before] = true
+					todo = append(todo, before)
+				}
+			}
+		}
+	}
+	return people
+}
+
 // hookDecide checks one step for a session, recording it when allowed. It
 // returns the reason a step is blocked, or "" when it is allowed.
 func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
@@ -157,7 +190,7 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 			return "", err
 		}
 	}
-	path := gateFile(stateDir, session)
+	path := hookStateFile(stateDir, session, workflow)
 	trace, saved, err := loadGateTrace(path, workflow, wf)
 	if err != nil {
 		return "", err
@@ -174,16 +207,29 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 		defer log.Close()
 		teacher = mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
 	}
-	// No shell command stands for a person's confirmation, so once it is given
-	// the step is recorded here.
-	for _, id := range confirm.Default().Apply(wf, trace, workflow, session) {
-		if !slices.Contains(saved, string(id)) && wf.CheckAndCommit(trace, id) == nil {
-			saved = append(saved, string(id))
-		}
+	// No shell command stands for a person's confirmation, so a given one is
+	// taken here. It is not saved with the session: a session can last all day,
+	// and a yes to one command is not a yes to the next.
+	given := confirm.Default().Apply(wf, trace, workflow, session)
+	for _, id := range given {
+		_ = wf.CheckAndCommit(trace, id)
 	}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
+		if people := personSteps(wf, verify.StepID(step)); len(people) > 0 {
+			// The confirmation is used up, and the next one starts from the top. One
+			// given for some other step in this runbook stays.
+			for _, id := range given {
+				if !slices.Contains(people, id) {
+					continue
+				}
+				if err := confirm.Default().Use(workflow, session, string(id)); err != nil {
+					return "", err
+				}
+			}
+			return "", saveGateState(stateDir, path, gateState{Workflow: workflow})
+		}
 		return "", saveGateState(stateDir, path, gateState{Workflow: workflow, Steps: append(saved, step)})
 	}
 	var v *verify.Violation
@@ -311,7 +357,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
 	}
-	if confirmByAgentRE.MatchString(hi.ToolInput.Command) {
+	text := onlyText(hi.ToolInput.Command)
+	reads := text && !strings.Contains(hi.ToolInput.Command, ">")
+	if !reads && confirmByAgentRE.MatchString(hi.ToolInput.Command) {
 		return hookBlockForClient(out, errw, client, confirmByAgentMsg)
 	}
 	rules, rerr := loadHookRules(rulesFile)
@@ -320,6 +368,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 			return hookBlockForClient(out, errw, client, "Joltrin could not load the command rules; refusing to run an unchecked command: "+rerr.Error())
 		}
 		fmt.Fprintln(errw, "joltrin hook: rules not loaded, command not checked:", rerr)
+		return 0
+	}
+	if text {
 		return 0
 	}
 	session := hi.SessionID

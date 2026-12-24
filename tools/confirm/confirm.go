@@ -93,6 +93,12 @@ func (s *Store) Given(workflow, run, step string) bool {
 	return age >= 0 && age <= TTL
 }
 
+// Use removes a confirmation, for a caller where one confirmation is good for
+// one action.
+func (s *Store) Use(workflow, run, step string) error {
+	return os.Remove(s.path(workflow, run, step))
+}
+
 // Apply marks on trace every person step of wf that was confirmed for this run,
 // so the next check lets it through. It returns those steps.
 func (s *Store) Apply(wf *verify.Workflow, trace *verify.Trace, workflow, run string) []verify.StepID {

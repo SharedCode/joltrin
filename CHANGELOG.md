@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- One agent session can now use rules from more than one runbook. Before, the first one it touched made every other one fail for the rest of the session.
+- The command hook no longer refuses a command that only searches for, prints or commits text about a risky one, such as `grep "DROP DATABASE"` or a commit message that mentions `dropdb`. For the same reason `echo pg_dump` no longer counts as taking a backup.
 - A runbook step can now say `"by": "person"`. An agent is refused at that step until a person confirms it with `sop-mcp-server confirm` in their own terminal, so an agent can no longer approve its own work.
 - Four runbooks for actions that can hurt people are built in: shutting down a critical system, silencing an alarm, sending a medication order and sending a public alert. Each one needs a person. They check order and a person's yes, nothing medical.
 - Joltrin now teaches the agent on every block, with nothing to turn on. The command hook gives each missing step in order with a command that does it, and both the hook and the MCP server remember blocks in `~/.joltrin` and tell the next session. `setup --lessons off` stops it.
