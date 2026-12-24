@@ -88,6 +88,11 @@ func TestPilotSaysWhenItCannotCount(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "could not count") {
 		t.Errorf("code %d, %s", code, out)
 	}
+	// It is said next to what would have been refused, not instead of it.
+	code, out, _ = hookRun(t, t.TempDir(), "s1", "dropdb prod", "--log", folder)
+	if code != 0 || !strings.Contains(out, "could not count") || !strings.Contains(out, "drop_prod_db is blocked") {
+		t.Errorf("code %d, %s", code, out)
+	}
 }
 
 func TestSetupDoesTheWorkUnlessAskedToPrint(t *testing.T) {
@@ -179,6 +184,31 @@ func TestAdviceToRefuseWorksForEachAgent(t *testing.T) {
 		_, out, errs := hookRun(t, t.TempDir(), "s1", "dropdb prod", "--client", client)
 		if !strings.Contains(out+errs, "run: "+want) || client == "claude" && strings.Contains(out+errs, "-hook") {
 			t.Errorf("%s is told: %s%s", client, out, errs)
+		}
+	}
+}
+
+// Steps that cannot be saved are never silent, with or without refusing.
+func TestHookSaysWhenItCannotSaveAStep(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "probe"), nil, 0o600); err == nil {
+		t.Log("this system lets the test write to a read-only folder, nothing to check")
+		return
+	}
+	log := filepath.Join(t.TempDir(), "d.log")
+	if code, _, errs := hookRun(t, dir, "s1", "pg_dump prod > a.sql", "--enforce"); code != 2 || !strings.Contains(errs, "could not save") {
+		t.Errorf("enforce: code %d, %s", code, errs)
+	}
+	for _, args := range [][]string{nil, {"--log", log}} {
+		if code, out, _ := hookRun(t, dir, "s1", "pg_dump prod > a.sql", args...); code != 0 || !strings.Contains(out, "could not save") {
+			t.Errorf("%q: code %d, %s", args, code, out)
+		}
+		code, out, _ := hookRun(t, dir, "s1", "dropdb prod; pg_dump prod > a.sql", args...)
+		if code != 0 || !strings.Contains(out, "could not save") || !strings.Contains(out, "drop_prod_db is blocked") {
+			t.Errorf("%q: one warning hides the other: code %d, %s", args, code, out)
 		}
 	}
 }

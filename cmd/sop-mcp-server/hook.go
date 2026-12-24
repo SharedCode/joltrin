@@ -595,17 +595,15 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		}
 	}
 	// A pilot that counts nothing must not look like one that found nothing.
-	if err := logDecisions(logFile, decided...); err != nil && warning == "" {
-		warning = "Joltrin could not count this command: " + err.Error()
+	if err := logDecisions(logFile, decided...); err != nil {
+		warning = strings.TrimSpace(warning + " Joltrin could not count this command: " + err.Error())
 	}
 	if err := line.commit(); err != nil {
 		blocked := "Joltrin could not save what this command does: " + err.Error()
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
 		}
-		if warning == "" {
-			warning = blocked + " (warn only, the command ran)"
-		}
+		warning = strings.TrimSpace(warning + " " + blocked + " (warn only, the command ran)")
 	}
 	if warning != "" {
 		return hookWarnForClient(out, client, warning)
