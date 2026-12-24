@@ -21,7 +21,7 @@ type statusEnv struct {
 	getenv    func(string) string
 	hooksDir  func() (string, error)
 	// runHook tries an installed hook. nil skips that.
-	runHook func(command, payload string) (int, string)
+	runHook func(args []string, payload string) (int, string)
 }
 
 func realStatusEnv() (statusEnv, error) {

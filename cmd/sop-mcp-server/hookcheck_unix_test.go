@@ -3,8 +3,13 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -14,7 +19,11 @@ func TestStatusTriesTheInstalledHooks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(t.TempDir(), "sop-mcp-server")
+	dir := filepath.Join(t.TempDir(), "Jane Doe") // a space in the path must not matter
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(dir, "sop-mcp-server")
 	if err := os.Symlink(self, exe); err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +75,77 @@ func TestStatusTriesTheInstalledHooks(t *testing.T) {
 }
 
 func TestRunInstalledHookKeepsTheExitCode(t *testing.T) {
-	if code, out := runInstalledHook("cat; exit 2", "hi"); code != 2 || out != "hi" {
+	if code, out := runInstalledHook([]string{"/bin/sh", "-c", "cat; exit 2"}, "hi"); code != 2 || out != "hi" {
 		t.Errorf("code=%d out=%q", code, out)
+	}
+}
+
+func TestStatusRunsNothingButJoltrinsHook(t *testing.T) {
+	for _, args := range [][]string{
+		{"/bin/sop-mcp-server", "hook", "--enforce"},
+		{"/Users/Jane Doe/it's here/sop-mcp-server", "hook", "--rules", "/a b/$(x);'r'.json"},
+	} {
+		if got, ok := hookArgs(hookCommandLine(args[0], args[1:])); !ok || !slices.Equal(got, args) {
+			t.Errorf("setup wrote %q, status read %q %v", args, got, ok)
+		}
+	}
+	mark := filepath.Join(t.TempDir(), "ran")
+	env, home := testStatusEnv(t)
+	env.runHook = runInstalledHook
+	for _, extra := range []string{
+		"touch " + mark + "; /bin/sop-mcp-server hook --enforce",
+		"/bin/sop-mcp-server hook --enforce; touch " + mark,
+		"/bin/sop-mcp-server hook $(touch " + mark + ")",
+		"/bin/sop-mcp-server hook `touch " + mark + "`",
+		"/bin/sop-mcp-server hook > " + mark,
+		"/bin/sop-mcp-server hook\ntouch " + mark,
+		"/usr/bin/touch " + mark + " sop-mcp-server hook",
+		"/bin/sop-mcp-server run hook",
+		"'/bin/sop-mcp-server hook",
+	} {
+		if err := installClaudeHook("/bin/sop-mcp-server", []string{"--enforce"}); err != nil {
+			t.Fatal(err)
+		}
+		file := filepath.Join(home, ".claude", "settings.json")
+		b, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		quoted, _ := json.Marshal(extra)
+		edited := regexp.MustCompile(`"command": *"[^"]*"`).ReplaceAllLiteral(b, append([]byte(`"command": `), quoted...))
+		if err := os.WriteFile(file, edited, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if code, out := status(t, env); code == 0 || !strings.Contains(out, "status did not try it") {
+			t.Errorf("%q: exit %d\n%s", extra, code, out)
+		}
+		if _, err := os.Stat(mark); err == nil {
+			t.Fatalf("status ran %q", extra)
+		}
+	}
+}
+
+// Every agent hands the command to a shell, so it has to work there too.
+func TestInstalledHooksRunInAShellFromAFolderWithASpace(t *testing.T) {
+	self, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	exe := filepath.Join(t.TempDir(), "Jane Doe's", "sop-mcp-server")
+	if err := os.Mkdir(filepath.Dir(exe), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(self, exe); err != nil {
+		t.Fatal(err)
+	}
+	for name, line := range map[string]string{
+		"claude": claudeHookCommand(runtime.GOOS, exe, []string{"--enforce"}),
+		"others": hookCommandLine(exe, []string{"hook", "--enforce"}),
+	} {
+		c := exec.Command("/bin/sh", "-c", line)
+		c.Stdin = strings.NewReader(`{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"sop-mcp-server setup --no-hook"}}`)
+		if out, _ := c.CombinedOutput(); c.ProcessState.ExitCode() != 2 {
+			t.Errorf("%s: %s\nexit %d, want 2: %s", name, line, c.ProcessState.ExitCode(), out)
+		}
 	}
 }

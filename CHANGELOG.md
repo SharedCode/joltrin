@@ -27,6 +27,7 @@
 - The green line under the homepage story verdict no longer runs into the runbook card.
 - The Pro banner on the homepage now stays at the top while you scroll, and shows `/mo` on phones. The phone menu scrolls instead of running past the bottom of the screen.
 - On Windows, the commands Joltrin prints for you to copy now run in Command Prompt and PowerShell. They were in single quotes, which Command Prompt does not read and PowerShell does not run.
+- The hooks `setup` installs now start when Joltrin is in a folder with a space in its path, such as `/Users/Jane Doe`. Before, the agent could not start them and nothing was checked. Run `setup` again if that is you.
 
 ## v5.18.0
 

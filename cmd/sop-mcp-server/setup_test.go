@@ -604,3 +604,15 @@ func TestGitHookQuotesAWindowsPathForSh(t *testing.T) {
 		t.Errorf("sh would drop these backslashes: %v", err)
 	}
 }
+
+func TestClaudeHookCommand(t *testing.T) {
+	for _, c := range []struct{ goos, exe, want string }{
+		{"darwin", "/usr/local/bin/sop-mcp-server", "/usr/local/bin/sop-mcp-server hook --enforce --rules '/a b.json'"},
+		{"windows", `C:\Users\me\sop-mcp-server.exe`, "C:/Users/me/sop-mcp-server.exe hook --enforce --rules '/a b.json'"},
+		{"windows", `C:\Users\Jane Doe\sop-mcp-server.exe`, "'C:/Users/Jane Doe/sop-mcp-server.exe' hook --enforce --rules '/a b.json'"},
+	} {
+		if got := claudeHookCommand(c.goos, c.exe, []string{"--enforce", "--rules", "/a b.json"}); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.goos, got, c.want)
+		}
+	}
+}

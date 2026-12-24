@@ -6,10 +6,25 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
+
+// claudeHookCommand is the hook as Claude Code runs it: with sh, which is Git
+// Bash on Windows. An unquoted backslash is lost there, so a Windows path is
+// written with forward slashes, which PowerShell runs too.
+func claudeHookCommand(goos, exe string, args []string) string {
+	if goos == "windows" {
+		exe = strings.ReplaceAll(exe, `\`, "/")
+	}
+	cmd := quoteFor("sh", exe) + " hook"
+	for _, a := range args {
+		cmd += " " + quoteFor("sh", a)
+	}
+	return cmd
+}
 
 // installClaudeHook adds Joltrin's PreToolUse hook for Bash to Claude Code's
 // user settings. Running it again replaces its own entry and leaves every other
@@ -44,7 +59,7 @@ func installClaudeHook(exe string, hookArgs []string) error {
 	if hooks == nil {
 		hooks = map[string]any{}
 	}
-	cmd := commandLine(exe, append([]string{"hook"}, hookArgs...))
+	cmd := claudeHookCommand(runtime.GOOS, exe, hookArgs)
 	// PreToolUse checks Bash commands against the runbook order, and edits only
 	// for taking Joltrin out of an agent's settings. Stop runs
 	// testguard when the agent says it is done, so an edited-to-pass test is
