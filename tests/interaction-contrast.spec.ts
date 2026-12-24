@@ -43,10 +43,10 @@ for (const width of [375, 1440]) {
   test.describe(`Dark interaction contrast at ${width}px`, () => {
     test.use({ colorScheme: 'dark', viewport: { width, height: 900 }, reducedMotion: 'no-preference' });
 
-    test('violet callout and badge keep a contrast margin at rest, hover, and focus', async ({ page }) => {
+    test('violet button and badge keep a contrast margin at rest, hover, and focus', async ({ page }) => {
       await installMeasurement(page);
       await page.goto('/', { waitUntil: 'load' });
-      const link = page.getByRole('link', { name: 'Launch Agents Barrier Demo' });
+      const link = page.locator('#pricing').getByRole('button', { name: 'Tell us what you need' });
       const badge = page.locator('#durable-memory .text-accent-violet').first();
       for (const target of [link, badge]) {
         await target.scrollIntoViewIfNeeded();
@@ -62,7 +62,8 @@ for (const width of [375, 1440]) {
             });
           }
         });
-        expect((await snapshot(target)).ratio, JSON.stringify(await snapshot(target))).toBeGreaterThanOrEqual(5.5);
+        // Cards inside the section fade in after it, so let the last one settle.
+        await expect.poll(async () => (await snapshot(target)).ratio).toBeGreaterThanOrEqual(5.5);
       }
       await link.scrollIntoViewIfNeeded();
       await link.hover();

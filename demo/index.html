@@ -57,7 +57,7 @@
   <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Joltrin blocks an AI agent from dropping a production database until the backup steps are recorded." />
+  <meta property="og:image:alt" content="Joltrin: stop unsafe AI actions. Teach agents to do better." />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
@@ -65,7 +65,7 @@
   <meta name="twitter:title" content="Stop unsafe AI actions. Teach agents to do better." />
   <meta name="twitter:description" content="Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to run first. It checks the recorded trace, not the world. Open source Go. Try it in your browser." />
   <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
-  <meta name="twitter:image:alt" content="Joltrin blocks an AI agent from dropping a production database until the backup steps are recorded." />
+  <meta name="twitter:image:alt" content="Joltrin: stop unsafe AI actions. Teach agents to do better." />
 
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="alternate icon" href="./favicon.ico" />
@@ -605,7 +605,7 @@
     #demo-video-play img { object-fit: cover; opacity: 0.8; }
     #demo-video-play:hover img { opacity: 1; }
     #demo-video-play:hover .video-play-disc { background-color: #34d399; }
-    .sound-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900) / 0.85); backdrop-filter: blur(8px); color: rgb(var(--c-slate-300)); font: 600 0.72rem 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+    .sound-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; border-radius: 999px; border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900) / 0.85); backdrop-filter: blur(8px); color: rgb(var(--c-slate-300)); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
     .sound-toggle:hover, .sound-toggle:focus-visible { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
     .sound-toggle[aria-pressed="true"] { color: #10b981; border-color: #10b981; }
     @media (prefers-color-scheme: light) { .sound-toggle[aria-pressed="true"] { color: #047857; border-color: #047857; } }
@@ -630,16 +630,13 @@
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
     /* Touch screens get 44 pixel targets for buttons, header controls and standalone links. Links inside a sentence are left alone. */
     [hidden] { display: none !important; }
-    /* On a phone the sound control is a round speaker button, so it does not cover the page. */
-    .sound-toggle .si { display: none; }
+    /* A round speaker button, so it does not cover the page. */
     .sound-toggle .si-off { display: none; }
     .sound-toggle[data-s="off"] .si-off { display: inline; }
     .sound-toggle[data-s="off"] .si-on, .sound-toggle[data-s="tap"] .si-on { display: none; }
-    @media (max-width: 639px) {
-      .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
-      .sound-toggle .si { display: block; width: 20px; height: 20px; }
-      .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    }
+    .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+    .sound-toggle .si { display: block; width: 20px; height: 20px; }
+    .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     /* Give navigation its own row before the brand or actions can squeeze it. */
     .site-header-row > div { flex-shrink: 0; }
     .site-header-tagline { line-height: 1.5; white-space: nowrap; margin: 0; }
@@ -887,7 +884,7 @@
             Joltrin checks what your coding agent does before it counts. When it blocks something, it tells the agent how to do it right, and checks that it did.</p>
           <div class="mb-3 sm:mb-8">
             <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="hidden sm:block mt-2 text-xs text-slate-400">Free and MIT licensed, no Go needed to install. One click copies the command.</p>
+            <p class="mt-2 text-xs text-slate-400">Free and MIT licensed, no Go needed to install. One click copies the command.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -1082,69 +1079,6 @@
       </div>
     </section>
 
-    <!-- Three live experiences, right after the hero -->
-    <section id="live-experiences" aria-label="Live experiences" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-      <a href="#under-the-hood" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-brand-500/40 hover:border-brand-500/70 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm mb-1.5">
-            <i data-lucide="cpu" class="w-4 h-4"></i>
-            <span>Technical demo</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            The engine compiled to WebAssembly. Run ACID transactions, vector search, a benchmark, and an agent checkpoint resume, all in your browser.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-brand-400 font-mono font-medium">Runs on this page ↓</div>
-      </a>
-
-      <a href="./arena/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-cyan/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-cyan font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="gamepad-2" class="w-4 h-4 text-accent-cyan"></i>
-              <span>Joltrin Arena</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-cyan font-mono">Open →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A cluster simulation. Add workers, crash storage nodes, and spike load to see the concepts behind the engine. It illustrates the design, it is not a live cluster.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-cyan font-mono">Open the simulation →</div>
-      </a>
-
-      <a href="./btree/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-amber/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-amber font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="trophy" class="w-4 h-4 text-accent-amber"></i>
-              <span>Joltrin Arena: B-tree game</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-amber font-mono">Play →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Guess how fast the real B-tree is, then run it in your browser and see how close you got. Four short levels, measured on your device.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-amber font-mono">About three minutes →</div>
-      </a>
-
-      <a href="./agents/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-violet/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-violet font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-accent-violet"></i>
-              <span>Agent verification barrier</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-violet font-mono">Open →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            The same verify barrier that gates the MCP and A2A servers. Try to drop a database before the backup is validated and watch it refuse.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-violet font-mono">Open the barrier →</div>
-      </a>
-    </section>
 
     <section id="start-here" aria-labelledby="start-heading" class="mb-12 p-6 rounded-2xl bg-dark-900 border border-dark-800">
       <h2 id="start-heading" class="text-xl font-bold text-white mb-2">Three ways to start.</h2>
@@ -1261,20 +1195,9 @@
         </div>
       </div>
 
-      <!-- Clickable Proof Callout -->
-      <div class="p-4 rounded-xl bg-gradient-to-r from-accent-violet/10 via-dark-950 to-dark-950 border border-accent-violet/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-        <div class="space-y-1">
-          <span class="text-white font-bold block text-sm">Experience the verification barrier live in your browser:</span>
-          <span class="text-slate-400">Click through the exact <code>verify</code> runbook gating MCP and A2A agents. Try dropping a database before taking a backup.</span>
-        </div>
-        <a href="./agents/" class="px-4 py-2 rounded-lg bg-accent-violet hover:bg-accent-violet/80 text-[#fff] font-mono font-semibold shrink-0 transition flex items-center space-x-1.5">
-          <span>Launch Agents Barrier Demo →</span>
-        </a>
-      </div>
-
       <!-- Test with your own agent -->
-      <div id="test-your-agent" class="mt-6 p-4 rounded-xl bg-dark-950 border border-dark-800 text-xs">
-        <span class="text-white font-bold block text-sm mb-1">Test it with your own AI agent</span>
+      <div id="test-your-agent" class="mt-6 px-4 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs">
+        <details><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Test it with your own AI agent</summary>
         <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 6 MB compressed, about 16 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
         <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
@@ -1282,7 +1205,8 @@
         <p class="text-slate-400 mt-3 mb-1">Or in Command Prompt (cmd.exe):</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex"</pre>
         <p class="text-slate-400 mt-3">Then ask it: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run in that trace, whatever the agent claims. <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>.</p>
-        <span class="text-white font-bold block text-sm mt-5 mb-1">Or drive it from LangGraph</span>
+        </details>
+        <details class="border-t border-dark-800"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Or drive it from LangGraph</summary>
         <p class="text-slate-400 mb-3">A <code>StateGraph</code> with an agent node, a <code>ToolNode</code> over the server's MCP tools, and a loop between them. The agent tries <code>drop_prod_db</code>, reads the block, runs the steps it names, and retries. With <code>ANTHROPIC_API_KEY</code> set, a Claude model makes the calls. Without it, a small scripted policy stands in so the example runs offline and in CI. The policy is not a language model.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">agent   -&gt; execute_step drop_prod_db
 barrier -&gt; BLOCKED missing backup_validated, run first: ['validate_backup']
@@ -1295,6 +1219,7 @@ barrier -&gt; ALLOWED
 agent   -&gt; execute_step drop_prod_db
 barrier -&gt; ALLOWED</pre>
         <p class="text-slate-400 mt-3">That output is from a run of <code>examples/langgraph_agent/agent.py</code> with the scripted policy. <a href="https://github.com/SharedCode/joltrin/tree/master/examples/langgraph_agent" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Source and setup</a>.</p>
+        </details>
       </div>
     </section>
 
@@ -2020,6 +1945,54 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </div>
       </div>
 
+    </section>
+
+    <!-- Three live experiences, right after the hero -->
+    <section id="live-experiences" aria-label="Try the engine" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+      <a href="#under-the-hood" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-brand-500/40 hover:border-brand-500/70 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm mb-1.5">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Technical demo</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            The engine compiled to WebAssembly. Run ACID transactions, vector search, a benchmark, and an agent checkpoint resume, all in your browser.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-brand-400 font-mono font-medium">Runs on this page ↓</div>
+      </a>
+
+      <a href="./arena/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-cyan/50 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between text-white group-hover:text-accent-cyan font-bold text-sm mb-1.5">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="gamepad-2" class="w-4 h-4 text-accent-cyan"></i>
+              <span>Joltrin Arena</span>
+            </div>
+            <span class="text-xs text-slate-500 group-hover:text-accent-cyan font-mono">Open →</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            A cluster simulation. Add workers, crash storage nodes, and spike load to see the concepts behind the engine. It illustrates the design, it is not a live cluster.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-cyan font-mono">Open the simulation →</div>
+      </a>
+
+      <a href="./btree/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-amber/50 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between text-white group-hover:text-accent-amber font-bold text-sm mb-1.5">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-accent-amber"></i>
+              <span>Joltrin Arena: B-tree game</span>
+            </div>
+            <span class="text-xs text-slate-500 group-hover:text-accent-amber font-mono">Play →</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Guess how fast the real B-tree is, then run it in your browser and see how close you got. Four short levels, measured on your device.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-amber font-mono">About three minutes →</div>
+      </a>
     </section>
 
     <!-- SECTION 8: UNDER THE HOOD (DATABASE & STORAGE ENGINEERING CREDIBILITY) -->
@@ -3594,7 +3567,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         btn.setAttribute('aria-pressed', String(live()));
         var state = !on ? 'off' : live() ? 'on' : 'tap';
         btn.setAttribute('data-s', state);
-        // The words stay in the button for screen readers. On a phone only the speaker icon is drawn.
+        // The words stay in the button for screen readers. Only the speaker icon is drawn.
+        btn.title = !on ? 'Turn sound on' : live() ? 'Turn sound off' : 'Play sounds';
         btn.innerHTML = SPEAKER + '<span class="st">' + (state === 'off' ? 'Sound off' : state === 'on' ? 'Sound on' : 'Tap for sound') + '</span>';
       }
       function audio() {
