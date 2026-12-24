@@ -46,6 +46,7 @@ for (const width of [375, 1440]) {
     test('violet button and badge keep a contrast margin at rest, hover, and focus', async ({ page }) => {
       await installMeasurement(page);
       await page.goto('/', { waitUntil: 'load' });
+      // The violet button in the Pricing section and the violet badge in Durable memory, both long on the page.
       const link = page.locator('#pricing').getByRole('button', { name: 'Tell us what you need' });
       const badge = page.locator('#durable-memory .text-accent-violet').first();
       for (const target of [link, badge]) {
