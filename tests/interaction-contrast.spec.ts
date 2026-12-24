@@ -62,7 +62,8 @@ for (const width of [375, 1440]) {
             });
           }
         });
-        expect((await snapshot(target)).ratio, JSON.stringify(await snapshot(target))).toBeGreaterThanOrEqual(5.5);
+        // Cards inside the section fade in after it, so let the last one settle.
+        await expect.poll(async () => (await snapshot(target)).ratio).toBeGreaterThanOrEqual(5.5);
       }
       await link.scrollIntoViewIfNeeded();
       await link.hover();
