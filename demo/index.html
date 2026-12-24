@@ -635,6 +635,7 @@
     .sound-toggle[data-s="off"] .si-off { display: inline; }
     .sound-toggle[data-s="off"] .si-on, .sound-toggle[data-s="tap"] .si-on { display: none; }
     .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+    @media (max-width: 767px) { .sound-toggle { left: auto; right: 12px; } } /* lines start on the left, so it covers less text here */
     .sound-toggle .si { display: block; width: 20px; height: 20px; }
     .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     /* Give navigation its own row before the brand or actions can squeeze it. */
