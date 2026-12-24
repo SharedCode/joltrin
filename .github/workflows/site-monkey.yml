@@ -1,5 +1,5 @@
-# Walks every page of joltrinhq.com all night, every 5 minutes (the fastest schedule
-# GitHub allows), at desktop and phone width, checks
+# Walks every page of joltrinhq.com after each site deploy, and overnight when GitHub's
+# scheduler gets to it, at desktop and phone width, checks
 # links and #anchors, clicks buttons in a random order, and keeps one GitHub issue
 # open while something is broken. It sends only GET and HEAD requests.
 name: Site monkey
@@ -7,6 +7,11 @@ name: Site monkey
 on:
   schedule:
     - cron: '*/5 5-13 * * *' # 9 PM to 6 AM Pacific standard time. GitHub may delay or skip runs.
+  # GitHub drops most scheduled runs (one ran on the first night), a deploy trigger always fires.
+  workflow_run:
+    workflows: ['Deploy site (Cloudflare)']
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
   pull_request:
     paths: ['scripts/site-monkey*', '.github/workflows/site-monkey.yml']
@@ -22,6 +27,7 @@ concurrency:
 jobs:
   monkey:
     name: Walk the site
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

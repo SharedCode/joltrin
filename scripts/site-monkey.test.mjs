@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import { monkey, report } from './site-monkey.mjs';
 
 const pages = {
-  '/': '<title>home</title><a href="/ok">ok</a><a href="/gone">gone</a><a href="/ok#here">here</a><a href="/ok#nowhere">nowhere</a>',
-  '/ok': '<title>ok</title><h2 id="here">here</h2>'
+  '/': '<title>home</title><meta name="viewport" content="width=device-width"><a href="/ok">ok</a><a href="/gone">gone</a><a href="/ok#here">here</a><a href="/ok#nowhere">nowhere</a>',
+  '/ok': '<title>ok</title><meta name="viewport" content="width=device-width"><h2 id="here">here</h2>'
     + '<button onclick="notDefined()">crash</button>'
+    + '<button onclick="document.body.insertAdjacentHTML(\'beforeend\', \'<p style=width:3000px>wide</p>\')">widen</button>'
     + '<button onclick="fetch(\'/write\', {method: \'POST\'}).catch(() => {})">write</button>',
 };
 
@@ -26,6 +27,7 @@ test('finds a dead link, a missing anchor and a crashing button, and never sends
     assert.match(found, /broken link \| \/ \| 404 .*\/gone/);
     assert.match(found, /missing anchor \| \/ \| .*#nowhere/);
     assert.match(found, /script error \| \/ok \| .*"crash".*notDefined/);
+    assert.match(found, /sideways scroll \| \/ok \| phone, after clicking "widen"/);
     assert.doesNotMatch(found, /#here/);
     assert.deepEqual(posts, []);
     assert.match(report(result, base), /MONKEY_SEED=1 /);

@@ -676,3 +676,34 @@ test('the simulated tools note follows the demo link, not the install button', a
   const note = (await page.locator('#hero-demo-safety').boundingBox())!;
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
+
+test('an early tap on Buy now opens the form once the page has loaded', async ({ page }) => {
+  // Tap as soon as the button is parsed, before the script that opens the form.
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      const button = document.getElementById('pro-price-btn');
+      if (!button) return;
+      watch.disconnect();
+      button.click();
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('nothing scrolls sideways on a phone in the arena log or the barrier test docs', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  await page.goto('/arena/');
+  for (const name of ['Kill Worker', 'Fail Node', 'Tx Storm']) {
+    await page.getByRole('button', { name }).click();
+    await page.waitForTimeout(300);
+    expect(await wide(), name).toBeLessThanOrEqual(1);
+  }
+  await page.goto('/docs/agent-barrier-tests/');
+  expect(await wide()).toBeLessThanOrEqual(1);
+});

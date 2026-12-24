@@ -89,6 +89,9 @@
   <script>
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     function track(name) { try { window.plausible(name); } catch (e) {} }
+    // The Buy button is on screen before the script that opens the form has loaded. An early tap waits for it.
+    // The real function, further down, replaces this one.
+    window.openProCheckoutModal = function () { document.addEventListener('DOMContentLoaded', function () { window.openProCheckoutModal(); }, { once: true }); };
     // Copies a command and says what happened. navigator.clipboard is missing on plain http and can be
     // denied, so the fallback selects the text and tells the visitor to copy it themselves.
     function copyCommand(btn, id, eventName, label) {

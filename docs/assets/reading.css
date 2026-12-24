@@ -36,6 +36,7 @@ p a, li a { text-underline-offset: .22em; }
 @media (max-width: 480px) {
   main :is(li,code,h2,h3) { overflow-wrap: anywhere; }
   #root main :is(.flex,.grid) > * { min-width: 0; }
-  #root main .flex { flex-wrap: wrap; }
+  /* Rows only: a wrapped column puts its last item off the right edge. */
+  #root main .flex:not(.flex-col) { flex-wrap: wrap; }
   #root main { overflow-wrap: anywhere; }
 }
