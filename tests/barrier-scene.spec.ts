@@ -175,40 +175,36 @@ test.describe('Hero barrier scene', () => {
         const cs = getComputedStyle(n);
         return { color: cs.color, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight, 10), text: (n.textContent || '').trim().slice(0, 30) };
       })));
+      // Photograph the background only: hide all text once, with transitions off, and check that it is hidden before any shot.
+      await page.addStyleTag({ content: '*{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important}' });
+      for (const el of targets) await expect(el).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
       for (const [i, el] of targets.entries()) {
         const info = infos[i];
-        await el.evaluate((n) => n.scrollIntoView({ block: 'center' }));
-        // Photograph the background only: wait until the text is really transparent, then take the shot.
-        {
-          const hide = await page.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-decoration-color:transparent!important}' });
-          await expect.poll(() => el.evaluate((n) => getComputedStyle(n).color)).toBe('rgba(0, 0, 0, 0)');
-          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-          const shot = await el.screenshot();
-          await hide.evaluate((s) => s.remove());
-          const lums = await page.evaluate(async ([b64, acc, color]) => {
-            const lin = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-            const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-            const toRgb = (s: string) => { const c = document.createElement('canvas').getContext('2d')!; c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
-            const img = new Image();
-            await new Promise((ok) => { img.onload = ok; img.src = 'data:image/png;base64,' + b64; });
-            const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
-            const cx = cv.getContext('2d')!; cx.drawImage(img, 0, 0);
-            const px = cx.getImageData(0, 0, cv.width, cv.height).data;
-            const a = toRgb(acc); const t = toRgb(color);
-            let worst = Infinity;
-            for (let i = 0; i < px.length; i += 16) {
-              const bg = [px[i], px[i + 1], px[i + 2]];
-              const blended = bg.map((v, k) => v * 0.82 + a[k] * 0.18);
-              for (const b of [bg, blended]) {
-                const l1 = lum(t); const l2 = lum(b);
-                worst = Math.min(worst, (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05));
-              }
+        await el.scrollIntoViewIfNeeded();
+        const shot = await el.screenshot();
+        const lums = await page.evaluate(async ([b64, acc, color]) => {
+          const lin = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+          const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+          const toRgb = (s: string) => { const c = document.createElement('canvas').getContext('2d')!; c.fillStyle = s; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+          const img = new Image();
+          await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = 'data:image/png;base64,' + b64; });
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+          const cx = cv.getContext('2d')!; cx.drawImage(img, 0, 0);
+          const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+          const a = toRgb(acc); const t = toRgb(color);
+          let worst = Infinity;
+          for (let i = 0; i < px.length; i += 16) {
+            const bg = [px[i], px[i + 1], px[i + 2]];
+            const blended = bg.map((v, k) => v * 0.82 + a[k] * 0.18);
+            for (const b of [bg, blended]) {
+              const l1 = lum(t); const l2 = lum(b);
+              worst = Math.min(worst, (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05));
             }
-            return worst;
-          }, [shot.toString('base64'), accent, info.color] as const);
-          const large = info.size >= 24 || (info.size >= 18.66 && info.weight >= 700);
-          worst.push({ text: info.text, ratio: lums, need: large ? 3 : 4.5 });
-        }
+          }
+          return worst;
+        }, [shot.toString('base64'), accent, info.color] as const);
+        const large = info.size >= 24 || (info.size >= 18.66 && info.weight >= 700);
+        worst.push({ text: info.text, ratio: lums, need: large ? 3 : 4.5 });
       }
       const fails = worst.filter((w) => w.ratio < w.need);
       expect(fails, JSON.stringify(worst)).toEqual([]);
