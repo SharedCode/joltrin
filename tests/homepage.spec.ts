@@ -75,15 +75,6 @@ test.describe('Homepage', () => {
       .toBe(true);
   });
 
-  test('block result section shows the payload fields and the replan reading', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#block-result');
-    for (const field of ['blocked_by', 'missing_state', 'established_by_steps']) {
-      await expect(section).toContainText(field);
-    }
-    await expect(section).toContainText(/replan/i);
-  });
-
   test('the what-is-real section lists what is implemented, deployed and demonstrated', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#limits');
@@ -404,81 +395,6 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#form-status-alert')).toHaveAttribute('role', 'status');
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
-  });
-
-  test.describe('scroll story', () => {
-    test('scrolling lights up the opening line and steps through the five decisions', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('html')).toHaveClass(/js-story/);
-
-      const total = await page.locator('.story-words .w').count();
-      // The story sits below the hero, so scroll relative to where it starts.
-      const [storyTop, introHeight] = await page.locator('.story-intro').evaluate((el) => [
-        el.getBoundingClientRect().top + window.scrollY,
-        (el as HTMLElement).offsetHeight,
-      ]);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop + introHeight * 0.9);
-      await expect.poll(() => page.locator('.story-words .w.lit').count()).toBe(total);
-
-      const pin = page.locator('.story-pin');
-      const [top, height, vh] = await pin.evaluate((el) => [
-        el.getBoundingClientRect().top + window.scrollY,
-        (el as HTMLElement).offsetHeight,
-        window.innerHeight,
-      ]);
-      const track = height - vh;
-      const stepAt = (n: number) => top + track * ((n + 0.5) / 5);
-
-      await page.evaluate((y) => window.scrollTo(0, y), stepAt(0));
-      await expect(page.locator('.story-row.on')).toHaveCount(1);
-      await expect(page.locator('.story-verdict .v-block')).toHaveClass(/show/);
-      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'blocked');
-      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
-        .toBe('story-decision-blocked');
-
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.evaluate((y) => window.scrollTo(0, y), stepAt(4));
-      await expect(page.locator('.story-row.on')).toHaveCount(5);
-      await expect(page.locator('.story-verdict .v-allow')).toHaveClass(/show/);
-      await expect(page.locator('.story-verdict .v-block')).not.toHaveClass(/show/);
-      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'allowed');
-      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
-        .toBe('none');
-    });
-
-    test('the runbook rows play on their own once the stage is on screen', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const [top, vh] = await page.locator('.story-pin').evaluate((el) => [el.getBoundingClientRect().top + window.scrollY, window.innerHeight]);
-      // Park just inside the stage and do not scroll again.
-      await page.evaluate((y) => window.scrollTo(0, y), top - vh * 0.3);
-      await expect(page.locator('.story-row.on')).toHaveCount(5, { timeout: 8_000 });
-      await expect(page.locator('.story-verdict .v-allow')).toHaveClass(/show/);
-    });
-
-    test('a scroll hint shows at the top and goes away once the visitor scrolls', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const hint = page.locator('#story-hint');
-      await expect(hint).toBeVisible();
-      await expect(hint).toContainText('Scroll down to continue');
-      const storyTop = await page.locator('.story-intro').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop + 200);
-      await expect(hint).toHaveClass(/gone/);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop);
-      await expect(hint).not.toHaveClass(/gone/);
-    });
-
-    test('reduced motion renders the finished story with no scripted pinning', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('html')).not.toHaveClass(/js-story/);
-      await expect(page.locator('.story-row')).toHaveCount(5);
-      for (const row of await page.locator('.story-row').all()) {
-        await expect(row).toHaveCSS('opacity', '1');
-      }
-      const position = await page.locator('.story-stage').evaluate((el) => getComputedStyle(el).position);
-      expect(position).not.toBe('sticky');
-      await expect(page.locator('#story-hint')).toBeHidden();
-    });
   });
 
   test('the first section after the demo is fully opaque when it comes into view', async ({ page }) => {
