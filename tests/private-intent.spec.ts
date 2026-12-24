@@ -254,10 +254,10 @@ test.describe('Finding Private Intent from the homepage', () => {
     expect(gap).toBeGreaterThan(0);
   });
 
-  test('the hero links to Secure agents and to the GitHub repo', async ({ page }) => {
+  test('the header links to Secure agents and to the GitHub repo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#hero-secure-link')).toHaveAttribute('href', './secure-agents/');
-    await expect(page.locator('#hero-star-link')).toHaveAttribute('href', 'https://github.com/SharedCode/joltrin');
+    await expect(page.locator('header').getByRole('link', { name: 'Secure agents' }).first()).toHaveAttribute('href', './secure-agents/');
+    await expect(page.locator('header a[aria-label="Joltrin on GitHub"]')).toHaveAttribute('href', 'https://github.com/SharedCode/joltrin');
   });
 });
 

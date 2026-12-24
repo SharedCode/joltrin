@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The homepage no longer has the small animated scene behind the example runbook.
+- The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 
 ## v5.19.0
 

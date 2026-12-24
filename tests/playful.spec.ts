@@ -2,40 +2,9 @@ import { test, expect } from '@playwright/test';
 import { waitForFormReady } from './helpers/wasm-lifecycle';
 
 /**
- * The playful parts: the homepage "Be the agent" panel, the agent barrier
+ * The playful parts: the agent barrier
  * missions (judged from the real compiled barrier), and the docs path chooser.
  */
-test.describe('Be the agent (homepage)', () => {
-  test('a wrong order is blocked with the reason, the right order finishes', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const play = page.locator('#hero-play');
-    await play.getByRole('button', { name: 'drop_prod_db' }).click();
-    await expect(page.locator('#hero-play-log')).toContainText('requires "backup_validated"');
-    await play.getByRole('button', { name: 'validate_backup' }).click();
-    await expect(page.locator('#hero-play-log')).toContainText('requires "backup_taken"');
-    await play.getByRole('button', { name: 'take_backup' }).click();
-    await play.getByRole('button', { name: 'validate_backup' }).click();
-    await play.getByRole('button', { name: 'drop_prod_db' }).click();
-    await expect(page.locator('#hero-play-log')).toContainText('You hit 2 blocks');
-    await expect(page.locator('#hero-play-score')).toContainText('Blocks: 2');
-  });
-
-  test('start over clears the run and a clean run says so', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const play = page.locator('#hero-play');
-    await play.getByRole('button', { name: 'drop_prod_db' }).click();
-    await play.getByRole('button', { name: 'Start over' }).click();
-    await expect(page.locator('#hero-play-log li')).toHaveCount(0);
-    for (const s of ['take_backup', 'validate_backup', 'drop_prod_db']) await play.getByRole('button', { name: s }).click();
-    await expect(page.locator('#hero-play-log')).toContainText('no blocks');
-  });
-
-  test('the original hero example is untouched', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#hero-example').getByText('BLOCKED')).toHaveCount(2);
-  });
-});
-
 test.describe('Agent barrier missions', () => {
   test('missions are cleared by the real barrier answers', async ({ page }) => {
     await page.goto('/agents/', { waitUntil: 'domcontentloaded' });

@@ -21,7 +21,7 @@ async function scrollThrough(page: Page) {
 
 /**
  * The homepage sound layer is on by default and can be turned off. It plays
- * when the scroll story changes the verdict and stays silent once switched off.
+ * when the demo blocks and allows and stays silent once switched off.
  */
 test.describe('Homepage sound toggle', () => {
   test.beforeEach(async ({ page }) => {
