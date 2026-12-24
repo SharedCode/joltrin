@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sop-mcp-server status` now tries each installed hook on a sample command and says when one is not working, for example because its program was moved. Before, it said "on" because the settings file had a line for it. It also lists the Codex, Gemini CLI and Antigravity hooks.
 - An agent can no longer switch Joltrin off to get past a block. The hook refuses `setup --warn`, removing the MCP server, deleting `~/.joltrin`, and taking the hook out of the settings. You can still do all of it yourself. Run `setup` again to cover edits in Claude Code.
 - An agent in Claude Code that says the tests pass is sent back when no test ran in the session, or when the last run failed. The transcript is read on your machine and nothing is sent anywhere.
 - testguard now catches a cheat the agent already committed, for example with `--no-verify`. The Claude Code finish check compares with the commit the session started from, not only with uncommitted changes.
