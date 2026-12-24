@@ -31,7 +31,7 @@ test.describe('Hero barrier scene', () => {
     });
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator(SCENE)).toHaveCount(1);
-    await page.waitForTimeout(1500);
+    await page.waitForLoadState('networkidle');
     expect(problems).toEqual([]);
   });
 
@@ -73,7 +73,8 @@ test.describe('Hero barrier scene', () => {
       await page.setViewportSize(vp);
       await page.goto('/', { waitUntil: 'load' });
       const before = await page.locator(SCENE).boundingBox();
-      await page.waitForTimeout(2500);
+      // Jump half way through the 36 s loop instead of waiting for it.
+      await page.locator(SCENE).evaluate((scene) => scene.getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 18000; }));
       const after = await page.locator(SCENE).boundingBox();
       expect(after!.height, 'the scene does not change size as it plays').toBe(before!.height);
       expect(after!.x).toBeGreaterThanOrEqual(-0.5);
@@ -112,7 +113,7 @@ test.describe('Hero barrier scene', () => {
     expect(still.gate).toBe(true);
     expect(still.parallax, 'no scroll drift either').toBe(0);
     await page.evaluate(() => window.scrollTo(0, 600));
-    await page.waitForTimeout(300);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     expect(await sceneAnimations(page)).toEqual([]);
   });
 
@@ -147,7 +148,7 @@ test.describe('Hero barrier scene', () => {
 
   test('the intro video is still a click-to-load thumbnail with no iframe', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    await page.waitForTimeout(1000);
+    await page.waitForLoadState('networkidle');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
