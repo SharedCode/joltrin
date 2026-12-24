@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -19,29 +20,21 @@ import (
 // hook only judges the text. Nothing in the samples is run, and with no session
 // id nothing is saved.
 
-// hookArgs reads back the words of a hook command that setup wrote. ok is false
-// for any other command, double quotes and shell syntax included, since status
-// only runs Joltrin's own hook and never what else a settings file may say. This
-// does not have to understand the shell: writing the words again must give the
-// same command.
+// hookWord is a word as shellQuote writes it: '...' with each inner quote as
+// '\”, or plain.
+var hookWord = regexp.MustCompile(`'(?:[^']|'\\'')*'|[^' ]+`)
+
+// hookArgs undoes what setup does to write a hook command. status only runs
+// Joltrin's own hook, never what else a settings file may say, so ok is true
+// only when writing the words again gives the exact same command. Shell syntax,
+// double quotes and extra spaces are refused.
 func hookArgs(command string) (args []string, ok bool) {
-	var word strings.Builder
-	quoted := false
-	for i := 0; i < len(command); i++ {
-		switch c := command[i]; {
-		case c == '\'':
-			quoted = !quoted
-		case !quoted && strings.HasPrefix(command[i:], `\'`):
-			word.WriteByte('\'')
-			i++
-		case !quoted && c == ' ':
-			args = append(args, word.String())
-			word.Reset()
-		default:
-			word.WriteByte(c)
+	for _, w := range hookWord.FindAllString(command, -1) {
+		if w[0] == '\'' {
+			w = strings.ReplaceAll(w[1:len(w)-1], `'\''`, `'`)
 		}
+		args = append(args, w)
 	}
-	args = append(args, word.String())
 	if len(args) < 2 || filepath.Base(args[0]) != "sop-mcp-server" || args[1] != "hook" {
 		return nil, false
 	}

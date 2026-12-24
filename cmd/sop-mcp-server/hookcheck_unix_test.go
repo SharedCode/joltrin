@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"math/rand"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -148,6 +149,37 @@ func TestInstalledHooksRunInAShellFromAFolderWithASpace(t *testing.T) {
 		c.Stdin = strings.NewReader(`{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"sop-mcp-server setup --no-hook"}}`)
 		if out, _ := c.CombinedOutput(); c.ProcessState.ExitCode() != 2 {
 			t.Errorf("%s: %s\nexit %d, want 2: %s", name, line, c.ProcessState.ExitCode(), out)
+		}
+	}
+}
+
+// Whatever setup writes reads back to the same words, and a shell agrees.
+func TestHookArgsUndoesWhatSetupWrites(t *testing.T) {
+	program := filepath.Join(t.TempDir(), "sop-mcp-server")
+	if err := os.WriteFile(program, []byte("#!/bin/sh\nfor a in \"$@\"; do printf '%s\\001' \"$a\"; done\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	pieces := []string{"a", " ", "'", `\`, `\'`, `'\''`, `"`, "$HOME", "$(echo x)", "`", ";", "&", "|", "*", "~", "#", "\n", "=", "-"}
+	r := rand.New(rand.NewSource(1))
+	for i := range 20_000 {
+		args := []string{program, "hook"}
+		for range r.Intn(4) {
+			arg := ""
+			for range r.Intn(6) {
+				arg += pieces[r.Intn(len(pieces))]
+			}
+			args = append(args, arg)
+		}
+		line := hookCommandLine(program, args[1:])
+		if got, ok := hookArgs(line); !ok || !slices.Equal(got, args) {
+			t.Fatalf("wrote %q as %s, read %q %v", args, line, got, ok)
+		}
+		if i%200 != 0 {
+			continue
+		}
+		out, err := exec.Command("/bin/sh", "-c", line).Output()
+		if want := strings.Join(args[1:], "\x01") + "\x01"; err != nil || string(out) != want {
+			t.Fatalf("sh read %s as %q, want %q: %v", line, out, want, err)
 		}
 	}
 }
