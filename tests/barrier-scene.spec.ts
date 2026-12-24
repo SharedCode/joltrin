@@ -13,13 +13,12 @@ const SCENE = '.bs';
 const COMPOSITOR_ONLY = new Set(['transform', 'opacity', 'offset', 'easing', 'composite', 'computedOffset']);
 
 async function sceneAnimations(page: Page) {
-  return page.evaluate((sel) => {
-    const scene = document.querySelector(sel)!;
+  return page.locator(SCENE).evaluate((scene) => {
     return scene.getAnimations({ subtree: true }).map((a) => ({
       state: a.playState,
       props: Object.keys((a.effect as KeyframeEffect).getKeyframes().reduce((acc, k) => ({ ...acc, ...k }), {})),
     }));
-  }, SCENE);
+  });
 }
 
 test.describe('Hero barrier scene', () => {
@@ -40,8 +39,7 @@ test.describe('Hero barrier scene', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const scene = page.locator(SCENE);
     await expect(scene).toHaveAttribute('aria-hidden', 'true');
-    const facts = await page.evaluate((sel) => {
-      const s = document.querySelector(sel)!;
+    const facts = await page.locator(SCENE).evaluate((s) => {
       const svgs = [...s.querySelectorAll('svg')];
       return {
         svgsHidden: svgs.length === 2 && svgs.every((e) => e.getAttribute('aria-hidden') === 'true' && e.getAttribute('focusable') === 'false'),
@@ -50,7 +48,7 @@ test.describe('Hero barrier scene', () => {
         external: /https?:|<image|<script|<iframe|<use|<img/i.test(s.outerHTML),
         animated: [...s.querySelectorAll('[data-px]')].length,
       };
-    }, SCENE);
+    });
     expect(facts.svgsHidden).toBe(true);
     expect(facts.pointer).toBe('none');
     expect(facts.focusable).toBe(0);
@@ -62,8 +60,8 @@ test.describe('Hero barrier scene', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator(SCENE).scrollIntoViewIfNeeded();
-    const hit = await page.evaluate((sel) => {
-      const r = document.querySelector(sel)!.getBoundingClientRect();
+    const hit = await page.locator(SCENE).evaluate((scene, sel) => {
+      const r = scene.getBoundingClientRect();
       const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       return { insideScene: !!el && !!el.closest(sel), tag: el?.tagName };
     }, SCENE);
@@ -99,8 +97,7 @@ test.describe('Hero barrier scene', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'load' });
     expect(await sceneAnimations(page)).toEqual([]);
-    const still = await page.evaluate((sel) => {
-      const s = document.querySelector(sel)!;
+    const still = await page.locator(SCENE).evaluate((s) => {
       const r = s.getBoundingClientRect();
       return {
         height: r.height,
@@ -109,7 +106,7 @@ test.describe('Hero barrier scene', () => {
         parallax: [...s.querySelectorAll('[data-px]')].filter((e) => (e as SVGElement).style.transform).length,
         classes: s.className,
       };
-    }, SCENE);
+    });
     expect(still.height).toBeGreaterThan(100);
     expect(still.figures).toBeGreaterThanOrEqual(8);
     expect(still.gate).toBe(true);
@@ -167,7 +164,7 @@ test.describe('Hero barrier scene', () => {
 
       const maxGlyph = await page.evaluate(() => Math.max(...[...document.querySelectorAll('.bs .gl')].map((g) => parseFloat((g as SVGElement).style.getPropertyValue('--o')))));
       expect(maxGlyph, 'no glyph is drawn above 18% opacity').toBeLessThanOrEqual(0.18);
-      const accent = await page.evaluate(() => getComputedStyle(document.querySelector('.bs')!).getPropertyValue('--bs-acc').trim());
+      const accent = await page.locator(SCENE).evaluate((scene) => getComputedStyle(scene).getPropertyValue('--bs-acc').trim());
 
       const targets = await page.locator('#start h1, #start h1 span, #start .text-center > p, #start .text-center p.text-slate-400, #start dt, #start dd, #start a[href="#compare"]').filter({ visible: true }).all();
       expect(targets.length).toBeGreaterThanOrEqual(5);
