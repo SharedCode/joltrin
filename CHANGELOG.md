@@ -7,6 +7,7 @@
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
+- `testguard --base main` compares with where your branch started. A test that was added to main later was reported as one you deleted.
 - The engine demos on the homepage sit with the engine, and the setup steps open on click.
 - The sound button on the homepage is a small round one on every screen, so it no longer covers the page.
 - On phones the sound button is on the right, where it covers less text.

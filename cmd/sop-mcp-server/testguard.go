@@ -314,6 +314,11 @@ func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {
 	}
 	var r io.Reader = stdin
 	if !fromStdin {
+		// Compare with where this branch started. A test that was added to base
+		// later is not one this branch removed.
+		if start, err := gitIn(".", "merge-base", base, "HEAD"); err == nil {
+			base = start
+		}
 		gitArgs := []string{"diff", "-U0", base, "--"}
 		if staged {
 			gitArgs = []string{"diff", "-U0", "--cached", "--"}
