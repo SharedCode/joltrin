@@ -17,10 +17,10 @@
 // "sop-mcp-server check runbooks.json" to see what a file enforces, or why it
 // does not load, before an agent uses it.
 //
-// Set SOP_LESSONS_DIR to a directory to turn on memory: the server records
-// which steps were blocked in each run, tells later agents about them when
-// they connect, and keeps a LESSONS.md in that directory that can be added to
-// a CLAUDE.md or AGENTS.md. It is off by default.
+// Memory is on by default: the server records which steps were blocked in each
+// run, tells later agents about them when they connect, and keeps a LESSONS.md
+// in ~/.joltrin that can be added to a CLAUDE.md or AGENTS.md. SOP_LESSONS_DIR
+// picks another folder, and SOP_LESSONS_DIR=off turns memory off.
 package main
 
 import (
@@ -83,16 +83,20 @@ func main() {
 	}
 
 	var opts []mcpserver.Option
-	if dir := os.Getenv("SOP_LESSONS_DIR"); dir != "" {
-		if err := os.MkdirAll(dir, 0o700); err != nil {
+	dir, chosen := lessonsDir(os.Getenv)
+	if !chosen && len(os.Args) > 1 && os.Args[1] == "http" {
+		dir = "" // many people share an http server, so its memory is a choice, not a default
+	}
+	log, err := openLessons(dir)
+	if err != nil {
+		if chosen {
 			fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
 			os.Exit(1)
 		}
-		log, err := blocklog.Open(filepath.Join(dir, "blocks.jsonl"))
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
-			os.Exit(1)
-		}
+		// A read-only home, as in a container, must not stop the barrier.
+		fmt.Fprintln(os.Stderr, "sop-mcp-server: running without memory of earlier blocks:", err)
+	}
+	if log != nil {
 		defer log.Close()
 		if err := log.CompactionError(); err != nil {
 			fmt.Fprintln(os.Stderr, "sop-mcp-server: the block log could not be compacted and will keep growing until it can:", err)
@@ -135,6 +139,34 @@ func main() {
 		fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
 		os.Exit(1)
 	}
+}
+
+// lessonsDir is the folder that remembers earlier blocks, "" when memory is off.
+// chosen is false when the folder is the default and not one the user set.
+func lessonsDir(getenv func(string) string) (dir string, chosen bool) {
+	switch v := getenv("SOP_LESSONS_DIR"); v {
+	case "off":
+		return "", true
+	case "":
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", false
+		}
+		return filepath.Join(home, ".joltrin"), false
+	default:
+		return v, true
+	}
+}
+
+// openLessons opens the block log in dir. It returns nil when dir is "".
+func openLessons(dir string) (*blocklog.Log, error) {
+	if dir == "" {
+		return nil, nil
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	return blocklog.Open(filepath.Join(dir, "blocks.jsonl"))
 }
 
 // observability turns SOP_MODE, SOP_METRICS_ADDR, SOP_DECISION_LOG and SOP_RETRY_LIMIT

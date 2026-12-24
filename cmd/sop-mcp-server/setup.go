@@ -121,8 +121,9 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	fs := flag.NewFlagSet("setup", flag.ContinueOnError)
 	fs.SetOutput(errw)
 	apply := fs.Bool("apply", false, "register with the agent CLIs found on this machine")
-	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks (sets SOP_LESSONS_DIR)")
-	enforce := fs.Bool("enforce", false, "make command hooks refuse blocked commands (default: warn only)")
+	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks, or off (sets SOP_LESSONS_DIR, default ~/.joltrin)")
+	enforce := fs.Bool("enforce", true, "make command hooks refuse blocked commands")
+	warn := fs.Bool("warn", false, "make command hooks warn about blocked commands and let them run")
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
 	vscodeUser := fs.Bool("vscode-user", false, "register Joltrin in your VS Code user profile with code --add-mcp, so every folder sees it")
 	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
@@ -138,6 +139,10 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			return 0
 		}
 		return 2
+	}
+
+	if *warn {
+		*enforce = false
 	}
 
 	// "go run" builds a throwaway binary that is deleted afterwards, so a path to
@@ -163,7 +168,13 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		hookArgs = append(hookArgs, "--rules", path)
 	}
 	if *lessons != "" {
+		if *lessons != "off" {
+			if abs, err := filepath.Abs(*lessons); err == nil {
+				*lessons = abs // the server and the hook start in different folders
+			}
+		}
 		env = append(env, "SOP_LESSONS_DIR="+*lessons)
+		hookArgs = append(hookArgs, "--lessons", *lessons)
 	}
 	if *runbooks != "" {
 		// A file the server cannot load would be registered and then exit every
@@ -212,7 +223,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			return 1
 		}
 		if !*enforce {
-			fmt.Fprintln(out, "Matching commands are warned about but still run. Add --enforce to refuse them.")
+			fmt.Fprintln(out, "Matching commands are warned about but still run. Leave out --warn to refuse them.")
 		}
 		// Hook-only setup should not also register MCP clients by default. When
 		// another setup action was requested, continue so the flags compose.
@@ -363,14 +374,11 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s antigravity is not installed here, skipped\n", "Antigravity")
 		}
 	}
-	switch {
-	case failed:
-		fmt.Fprintln(out, "\nSome registrations failed. Run without --apply to see the commands and run them yourself.")
-		return 1
-	case registered == 0:
+	if registered == 0 && !failed {
 		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s setup --apply\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe))
 		return 1
 	}
+	// One agent that failed to register must not leave the others unguarded.
 	// The guards below are on by default. testguard sits in the places an agent
 	// cannot avoid: Claude Code's "I am done" hook and the git commit every
 	// agent makes.
@@ -424,11 +432,22 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s Joltrin approved\n", "Cursor")
 		}
 	}
+	if *lessons != "off" {
+		where := *lessons
+		if where == "" {
+			where = "~/.joltrin"
+		}
+		fmt.Fprintf(out, "  %-12s on: each block is remembered and taught to the next session (%s/LESSONS.md, --lessons off to stop)\n", "Memory", strings.TrimSuffix(where, "/"))
+	}
 	// The installer does not change PATH, so a bare command name would not be found.
 	fmt.Fprintf(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: %s status\n", shellQuote(exe))
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
 	if !*enforce {
-		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again with --enforce.")
+		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again without --warn.")
+	}
+	if failed {
+		fmt.Fprintf(out, "\nSome registrations failed, see above. The guards are on for the rest. To see the commands and run them yourself: %s setup --print\n", shellQuote(exe))
+		return 1
 	}
 	return 0
 }

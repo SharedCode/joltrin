@@ -46,7 +46,7 @@ Usage:
 
 Environment:
   SOP_RUNBOOKS     JSON file with your own runbooks (default: the built-in db-maintenance example)
-  SOP_LESSONS_DIR  folder that turns on memory of earlier blocks
+  SOP_LESSONS_DIR  folder for the memory of earlier blocks (default: ~/.joltrin, "off" turns it off)
   SOP_METRICS_ADDR address such as 127.0.0.1:9464 that serves Prometheus metrics on /metrics
   SOP_DECISION_LOG "stderr" or a file path: one JSON line per execute_step decision
   SOP_MCP_TOKEN    bearer token for the http command, at least 16 characters if --addr is not loopback

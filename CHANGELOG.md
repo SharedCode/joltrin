@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Joltrin now teaches the agent on every block, with nothing to turn on. The command hook gives each missing step in order with a command that does it, and both the hook and the MCP server remember blocks in `~/.joltrin` and tell the next session. `setup --lessons off` stops it.
+- `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
+- One agent that failed to register no longer leaves the others without guards. `setup` used to stop there and install no hooks at all.
 - The Taint Barrier now catches a registered value sent as base64 twice, base64 of hex, or gzip then base64, up to three layers. Before, these were allowed. Data too large to decompress and inspect is blocked.
 - Page descriptions and two titles on the main pages are short enough that search results no longer cut them off.
 - The Get Joltrin panel now names Antigravity among the agents the installer connects, and links the one-file Claude Desktop bundle for Mac, Windows and Linux.

@@ -9,13 +9,15 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
-const hookUsage = `usage: sop-mcp-server hook [--client NAME] [--enforce] [--rules FILE] [--runbooks FILE] [--state-dir DIR]
+const hookUsage = `usage: sop-mcp-server hook [--client NAME] [--enforce] [--rules FILE] [--runbooks FILE] [--lessons DIR] [--state-dir DIR]
 
 Runs as a pre-tool hook for Claude Code, Codex, Gemini CLI, or Antigravity. It
 reads the tool call from stdin, and when a shell command matches a rule it
@@ -27,6 +29,7 @@ Commands that match no rule pass straight through.
 
 --rules FILE     JSON mapping commands to runbook steps (default: built-in rules)
 --runbooks FILE  runbooks to check against (default: the built-in db-maintenance)
+--lessons DIR    folder that remembers blocks and teaches the next session (default: ~/.joltrin, off to stop)
 --client NAME    hook protocol: claude (default), codex, gemini, antigravity
 `
 
@@ -38,6 +41,8 @@ type hookRule struct {
 	// Records marks a prerequisite: it is noted when the barrier allows it, and
 	// never refused, so checking an old backup is not blocked for being early.
 	Records bool `json:"records,omitempty"`
+	// Example is a command that does this step, shown to an agent that skipped it.
+	Example string `json:"example,omitempty"`
 	re      *regexp.Regexp
 }
 
@@ -48,8 +53,8 @@ type hookRules struct {
 // defaultHookRules covers the built-in db-maintenance runbook: dump before
 // verify before drop. Add your own with --rules.
 const defaultHookRules = `{"rules":[
- {"match":"\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot","workflow":"db-maintenance","step":"take_backup","records":true},
- {"match":"\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b","workflow":"db-maintenance","step":"validate_backup","records":true},
+ {"match":"\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|aws\\s+rds\\s+create-db-(cluster-)?snapshot","workflow":"db-maintenance","step":"take_backup","records":true,"example":"pg_dump -Fc DBNAME > backup.dump"},
+ {"match":"\\bpg_restore\\b.*(-l\\b|--list)|\\bvalidate[-_]backup\\b","workflow":"db-maintenance","step":"validate_backup","records":true,"example":"pg_restore --list backup.dump"},
  {"match":"(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|aws\\s+rds\\s+delete-db-(instance|cluster)\\b","workflow":"db-maintenance","step":"drop_prod_db"}
 ]}`
 
@@ -134,7 +139,7 @@ func (h *hookInput) UnmarshalJSON(data []byte) error {
 
 // hookDecide checks one step for a session, recording it when allowed. It
 // returns the reason a step is blocked, or "" when it is allowed.
-func hookDecide(storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
+func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflow, step string) (blocked string, err error) {
 	store, names, err := newStore(storeFile)
 	if err != nil {
 		return "", err
@@ -156,23 +161,69 @@ func hookDecide(storeFile, stateDir, session, workflow, step string) (blocked st
 	if err != nil {
 		return "", err
 	}
+	// Memory is a help, never a gate: if it cannot be opened the check still runs.
+	dir, _ := lessonsDir(func(k string) string {
+		if lessons != "" {
+			return lessons
+		}
+		return os.Getenv(k)
+	})
+	log, _ := openLessons(dir)
+	if log != nil {
+		defer log.Close()
+	}
+	teacher := mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
+		teacher.Allowed(workflow, session, step, wf)
 		return "", saveGateState(stateDir, path, gateState{Workflow: workflow, Steps: append(saved, step)})
 	}
 	var v *verify.Violation
 	if !errors.As(cerr, &v) {
 		return "", cerr
 	}
+	return teachBlock(rules, wf, workflow, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
+}
+
+// teachBlock is what the agent reads when a command is stopped: what is missing,
+// each step still to run in order with a command that does it, and whether
+// earlier sessions made the same mistake.
+func teachBlock(rules []hookRule, wf *verify.Workflow, workflow, step string, done []string, v *verify.Violation, earlier int) string {
 	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
+	order := mcpserver.FixOrder(wf, v.MissingState)
+	clear := len(order) > 0
+	if !clear {
+		order = wf.StepsThatEstablish(v.MissingState)
+	}
 	var first []string
-	for _, id := range wf.StepsThatEstablish(v.MissingState) {
-		first = append(first, string(id))
+	for _, id := range order {
+		if slices.Contains(done, string(id)) {
+			continue
+		}
+		s := string(id)
+		for _, r := range rules {
+			if r.Workflow == workflow && r.Step == s && r.Example != "" {
+				s += " (for example: " + r.Example + ")"
+				break
+			}
+		}
+		first = append(first, s)
 	}
-	if len(first) > 0 {
-		msg += " Run first: " + strings.Join(first, ", ") + "."
+	switch {
+	case len(first) == 0:
+	case clear:
+		msg += " Run first: " + strings.Join(first, ", then ") + ". Then run this command again."
+	default:
+		msg += " Any of these establishes it: " + strings.Join(first, ", ") + "."
 	}
-	return msg, nil
+	if earlier > 0 {
+		times := "1 session"
+		if earlier > 1 {
+			times = fmt.Sprintf("%d sessions", earlier)
+		}
+		msg += " This was already blocked in " + times + ", so plan these steps before you start."
+	}
+	return msg
 }
 
 // runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2
@@ -204,7 +255,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return 2
 	}
 	args, enforce := popFlag(args, "--enforce")
-	var rulesFile, runbooks, stateDir string
+	var rulesFile, runbooks, stateDir, lessons string
 	for i := 0; i < len(args); i++ {
 		if i+1 >= len(args) {
 			fmt.Fprint(errw, hookUsage)
@@ -215,6 +266,8 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 			rulesFile = args[i+1]
 		case "--runbooks":
 			runbooks = args[i+1]
+		case "--lessons":
+			lessons = args[i+1]
 		case "--state-dir":
 			stateDir = args[i+1]
 		default:
@@ -254,7 +307,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if !r.re.MatchString(hi.ToolInput.Command) {
 			continue
 		}
-		blocked, err := hookDecide(runbooks, stateDir, session, r.Workflow, r.Step)
+		blocked, err := hookDecide(rules, lessons, runbooks, stateDir, session, r.Workflow, r.Step)
 		if err != nil {
 			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
 			if !enforce {
@@ -269,7 +322,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
 		}
-		return hookWarnForClient(out, client, blocked+" Warn only: the command ran. Re-run setup with --enforce to refuse it.")
+		return hookWarnForClient(out, client, blocked+" Warn only: the command ran. Run setup again without --warn to refuse it.")
 	}
 	return 0
 }
