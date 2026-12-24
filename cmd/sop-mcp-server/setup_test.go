@@ -110,6 +110,9 @@ func TestQuotesWorkInTheShellOfTheMachine(t *testing.T) {
 		{"windows", `C:/bin/x.exe`, `C:/bin/x.exe`},
 		{"windows", `C:\Users\Jane Doe\x.exe`, `"C:\Users\Jane Doe\x.exe"`},
 		{"windows", `C:\Users\RUNNER~1\x.json`, `C:\Users\RUNNER~1\x.json`},
+		{"windows", `C:\Jane Doe\`, `"C:\Jane Doe\\"`},
+		{"windows", `\\server\my share\\`, `"\\server\my share\\\\"`},
+		{"windows", `C:\x\`, `C:\x\`},
 		// Double quotes would let a shell run or expand these.
 		{"windows", "$(calc)", "'$(calc)'"},
 		{"windows", "a`calc`", "'a`calc`'"},

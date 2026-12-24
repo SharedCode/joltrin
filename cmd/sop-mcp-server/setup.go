@@ -108,8 +108,10 @@ func quoteFor(goos, s string) string {
 	if safe {
 		return s
 	}
-	if goos == "windows" && s != "" && !strings.ContainsAny(s, "\"$`!\r\n") && !strings.HasSuffix(s, `\`) {
-		return `"` + s + `"`
+	if goos == "windows" && s != "" && !strings.ContainsAny(s, "\"$`!\r\n") {
+		// A backslash right before the closing quote would escape it, so those are doubled.
+		end := s[len(strings.TrimRight(s, `\`)):]
+		return `"` + s + end + `"`
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
