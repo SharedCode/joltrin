@@ -147,27 +147,28 @@ func hookStateFile(dir, session, workflow string) string {
 	return gateFile(dir, session+"."+hex.EncodeToString(sum[:4]))
 }
 
-// needsPerson reports whether step can only be reached through a step that a
-// person confirms. It visits each step once, so steps that require each other
-// in a circle end, and steps that share requirements stay fast.
-func needsPerson(wf *verify.Workflow, step verify.StepID) bool {
+// personSteps returns the steps a person confirms on the way to step, or none
+// when the agent can get there alone. It visits each step once, so steps that
+// require each other in a circle end, and steps that share requirements stay
+// fast.
+func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepID) {
 	seen := map[verify.StepID]bool{step: true}
 	for todo := []verify.StepID{step}; len(todo) > 0; {
-		s := wf.Steps[todo[0]]
+		id := todo[0]
 		todo = todo[1:]
-		if s.ByPerson {
-			return true
+		if wf.Steps[id].ByPerson {
+			people = append(people, id)
 		}
-		for _, state := range s.Requires {
-			for _, id := range wf.StepsThatEstablish(state) {
-				if !seen[id] {
-					seen[id] = true
-					todo = append(todo, id)
+		for _, state := range wf.Steps[id].Requires {
+			for _, before := range wf.StepsThatEstablish(state) {
+				if !seen[before] {
+					seen[before] = true
+					todo = append(todo, before)
 				}
 			}
 		}
 	}
-	return false
+	return people
 }
 
 // hookDecide checks one step for a session, recording it when allowed. It
@@ -216,9 +217,13 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
-		if needsPerson(wf, verify.StepID(step)) {
-			// The confirmation is used up, and the next one starts from the top.
+		if people := personSteps(wf, verify.StepID(step)); len(people) > 0 {
+			// The confirmation is used up, and the next one starts from the top. One
+			// given for some other step in this runbook stays.
 			for _, id := range given {
+				if !slices.Contains(people, id) {
+					continue
+				}
 				if err := confirm.Default().Use(workflow, session, string(id)); err != nil {
 					return "", err
 				}
