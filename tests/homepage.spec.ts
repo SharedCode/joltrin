@@ -658,3 +658,21 @@ test('the install panel names every agent setup connects and offers the desktop 
   await expect(panel).toContainText('Cursor or Antigravity');
   await expect(panel.locator('#desktop-bundle a')).toHaveCount(3);
 });
+
+for (const [width, height] of [[375, 812], [1440, 900]] as const) {
+  test(`the hero says how Joltrin differs on the first screen at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'load' });
+    const vs = page.locator('#hero-vs');
+    for (const name of ['Policy engines', 'Guardrails', 'Joltrin']) await expect(vs).toContainText(name);
+    const box = (await vs.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  });
+}
+
+test('the simulated tools note follows the demo link, not the install button', async ({ page }) => {
+  await page.goto('/');
+  const demo = (await page.getByRole('link', { name: 'Try a safe browser demo' }).boundingBox())!;
+  const note = (await page.locator('#hero-demo-safety').boundingBox())!;
+  expect(note.y).toBeGreaterThan(demo.y + demo.height);
+});
