@@ -208,7 +208,7 @@ The agent is refused at that step and shown a command to give to a person. The p
 "$HOME/.joltrin/bin/sop-mcp-server" confirm alarm-silence RUN confirm-someone-is-watching
 ```
 
-The confirmation counts for that one step in that one run, for 15 minutes. It does not skip the other checks. The command hook refuses `confirm` when an agent runs it, even with `--warn`.
+The confirmation counts for that one step in that one run, for 15 minutes. In the command hook it covers one command, and the next one starts over. Over MCP, use a new `trace_id` for each action, such as each order or each alarm. It does not skip the other checks. The command hook refuses `confirm` when an agent runs it, even with `--warn`.
 
 Four runbooks are built in, next to the database one:
 

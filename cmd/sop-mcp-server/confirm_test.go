@@ -224,6 +224,22 @@ func TestHookKeepsTheAgentFromApprovingItself(t *testing.T) {
 	if code, msg := run("amtool silence add x", "--enforce"); code != 0 {
 		t.Errorf("still refused after the person confirmed: %s", msg)
 	}
+	run("check-emergencies", "--enforce")
+	if code, _ := run("amtool silence add y", "--enforce"); code != 2 {
+		t.Error("one confirmation covered a second command")
+	}
+	// A yes that is waiting must not be stored with the session, where it would
+	// outlive its 15 minutes.
+	if err := confirm.Default().Give("alarm-silence", "h1", "confirm-someone-is-watching"); err != nil {
+		t.Fatal(err)
+	}
+	run("check-emergencies", "--enforce")
+	if err := confirm.Default().Use("alarm-silence", "h1", "confirm-someone-is-watching"); err != nil {
+		t.Fatal(err)
+	}
+	if code, _ := run("amtool silence add z", "--enforce"); code != 2 {
+		t.Error("the confirmation outlived its file")
+	}
 	if code, _, _ := hookRun(t, dir, "h2", "amtool silence add x", "--enforce", "--rules", rules); code != 2 {
 		t.Error("one run's confirmation let another run through")
 	}
@@ -250,5 +266,23 @@ func TestRunbookFileByPerson(t *testing.T) {
 	}
 	if code := runTry([]string{file, "alarm-silence", "check-no-live-emergency", "person:confirm-someone-is-watching", "silence-alarm"}, &out, &errw); code != 0 {
 		t.Errorf("try with a person: %d %s", code, errw.String())
+	}
+}
+
+func TestOneSessionCanUseTwoRunbooks(t *testing.T) {
+	tempHome(t)
+	dir := t.TempDir()
+	rules := filepath.Join(dir, "rules.json")
+	both := strings.Replace(alarmRules, `{"rules":[`, `{"rules":[{"match":"pg_dump","workflow":"db-maintenance","step":"take_backup","records":true},`, 1)
+	if err := os.WriteFile(rules, []byte(both), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, cmd := range []string{"pg_dump x", "check-emergencies"} {
+		if code, _, msg := hookRun(t, dir, "h1", cmd, "--enforce", "--rules", rules); code != 0 {
+			t.Fatalf("%s: %s", cmd, msg)
+		}
+	}
+	if _, _, msg := hookRun(t, dir, "h1", "amtool silence add x", "--enforce", "--rules", rules); !strings.Contains(msg, "confirm-someone-is-watching") {
+		t.Errorf("the second runbook did not work: %s", msg)
 	}
 }
