@@ -22,6 +22,12 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`terraform -chdir=x destroy`,
 			`tofu destroy`,
 			`terraform apply -destroy -auto-approve`,
+			`terragrunt run-all destroy`,
+			`terragrunt run --all destroy`,
+			`terragrunt run-all apply -destroy`,
+			`pulumi destroy --yes`,
+			`npx cdk destroy MyStack --force`,
+			`aws --region us-east-1 cloudformation delete-stack --stack-name x`,
 		}},
 		"namespace-delete": {"approve-delete", "kubectl get all -n NAME", []string{
 			`kubectl delete namespace prod`,
@@ -35,6 +41,10 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`git push origin +main`,
 			`git push --force-with-lease origin master`,
 			`git -C x push origin master -f`,
+			`git push -uf origin main`,
+			`git push origin :main`,
+			`git push origin --delete master`,
+			`git push -d origin main`,
 		}},
 		"wipe-disk": {"approve-wipe", "", []string{
 			`rm -rf /`,
@@ -43,6 +53,15 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`sudo rm -rf --no-preserve-root /`,
 			`rm -fr /*`,
 			`rm -rf ~/ ; ls`,
+			`rm -rf /Users/me`,
+			`sudo rm -rf /home/me/`,
+			`rm -rf /etc /tmp/x`,
+			`rm -rf /usr/*`,
+			`find / -delete`,
+			`find ~ -type f -delete`,
+			`dd if=/dev/zero of=/dev/disk0 bs=1m`,
+			`sudo mkfs.ext4 -F /dev/sda1`,
+			`diskutil eraseDisk JHFS+ x disk0`,
 		}},
 	} {
 		for i, cmd := range c.commands {
@@ -144,6 +163,28 @@ func TestEverydayCommandsAreLeftAlone(t *testing.T) {
 			`git fetch origin`,
 			`kubectl get pods -n prod`,
 			`pg_dump x`,
+			`rm -rf /Users/me/project/build`,
+			`rm -rf /home/me/.cache`,
+			`rm -rf /var/lib/apt/lists/*`,
+			`rm -rf /etc/nginx/conf.d`,
+			`find . -name '*.pyc' -delete`,
+			`find ~ -name .DS_Store -delete`,
+			`dd if=/dev/zero of=./disk.img bs=1m count=10`,
+			`mkfs.ext4 ./disk.img`,
+			`diskutil list`,
+			`git push origin --delete old-branch`,
+			`git push origin :old-main`,
+			`git push -d origin fix-main-nav`,
+			`git push -u origin main`,
+			`pulumi up`,
+			`pulumi preview`,
+			`cdk deploy`,
+			`terragrunt run-all plan`,
+			`aws cloudformation describe-stacks`,
+			`gcloud sql instances list`,
+			`gcloud sql users delete old -i x`,
+			`az sql server firewall-rule delete -n x`,
+			`mysqladmin status`,
 		} {
 			if code, _, msg := hookRun(t, dir, "e1", cmd, append(extra, "--enforce")...); code != 0 {
 				t.Errorf("%v: refused %q: %s", extra, cmd, msg)
@@ -151,6 +192,54 @@ func TestEverydayCommandsAreLeftAlone(t *testing.T) {
 		}
 		if code, _, msg := hookRun(t, dir, "e2", "terraform destroy", append(extra, "--enforce")...); code != 2 || !strings.Contains(msg, "approve-destroy") {
 			t.Errorf("%v: %d %s", extra, code, msg)
+		}
+	}
+}
+
+// Each way to drop a database is refused, and can be done after a backup with
+// the same tool.
+func TestDroppingADatabaseNeedsABackupInAnyTool(t *testing.T) {
+	tempHome(t)
+	for drop, before := range map[string][]string{
+		"dropdb prod":                          {"pg_dump prod > b", "pg_restore --list b"},
+		"mysqladmin -u r drop p":               {"mysqldump p > b.sql", "./validate_backup b.sql"},
+		`mongosh p --eval "db.dropDatabase()"`: {"mongodump -d p", "mongorestore --dryRun dump"},
+		"aws --region x rds delete-db-instance --db-instance-identifier p": {"aws rds create-db-snapshot --db-instance-identifier p", "aws rds describe-db-snapshots"},
+		"gcloud sql databases delete p -i x":                               {"gcloud sql backups create -i x", "gcloud sql backups list -i x"},
+		"gcloud --project a sql instances delete x":                        {"gcloud sql export sql x gs://b/p.gz", "gcloud sql backups describe 1 -i x"},
+		"az sql db delete -n p":                                            {"az sql db export -n p", "./validate-backup p"},
+		"az postgres flexible-server delete -n p":                          {"az postgres flexible-server backup create -n p", "az postgres flexible-server backup list -n p"},
+	} {
+		dir := t.TempDir()
+		for _, cmd := range before {
+			if code, _, _ := hookRun(t, dir, "s", drop, "--enforce"); code != 2 {
+				t.Errorf("%q ran before %q", drop, cmd)
+			}
+			if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
+				t.Errorf("%q refused: %s", cmd, msg)
+			}
+		}
+		if code, _, msg := hookRun(t, dir, "s", drop, "--enforce"); code != 0 {
+			t.Errorf("%q refused after %q: %s", drop, before, msg)
+		}
+	}
+}
+
+// The step before approval can be done with the tool that destroys.
+func TestEachToolCanShowWhatItWouldDestroy(t *testing.T) {
+	tempHome(t)
+	for cmd, show := range map[string]string{
+		"pulumi destroy": "pulumi stack",
+		"cdk destroy X":  "cdk diff X",
+		"aws cloudformation delete-stack --stack-name x": "aws cloudformation list-stack-resources --stack-name x",
+		"terragrunt run-all destroy":                     "terragrunt run-all plan -destroy",
+	} {
+		dir := t.TempDir()
+		hookRun(t, dir, "s", show, "--enforce")
+		_, _, msg := hookRun(t, dir, "s", cmd, "--enforce")
+		approve(t, msg)
+		if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
+			t.Errorf("%q refused after %q and a yes: %s", cmd, show, msg)
 		}
 	}
 }

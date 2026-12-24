@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The default guards know more tools: `pulumi`, `cdk`, `terragrunt run-all`, CloudFormation, `gcloud sql`, Azure databases, `mysqladmin`, MongoDB, deleting `main` on the remote, `dd`, `mkfs`, `diskutil`, and `rm -rf` of a home or system folder. Before, these ran without a question.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
