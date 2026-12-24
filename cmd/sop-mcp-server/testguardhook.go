@@ -19,11 +19,14 @@ const preCommitMarker = "# joltrin testguard"
 // with git commit --no-verify, so CI is the backstop.
 func installPreCommitHook(hooksDir, exe string) (string, error) {
 	path := filepath.Join(hooksDir, "pre-commit")
+	// Git runs the hook with sh on Windows too, and sh keeps a Windows path as it
+	// is inside single quotes.
+	run := quoteFor("sh", exe) + " testguard --staged"
 	if b, err := pathsafety.ReadFile(path); err == nil && !strings.Contains(string(b), preCommitMarker) {
-		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s testguard --staged", path, shellQuote(exe))
+		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s", path, run)
 	}
 	script := "#!/bin/sh\n" + preCommitMarker + "\n" +
-		shellQuote(exe) + " testguard --staged || {\n" +
+		run + " || {\n" +
 		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
 		"  exit 1\n}\n"
 	if err := os.MkdirAll(hooksDir, 0o700); err != nil {

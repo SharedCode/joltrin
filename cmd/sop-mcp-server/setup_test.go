@@ -96,16 +96,41 @@ func TestSetupPrintsFullPathCommandsForEachAgent(t *testing.T) {
 
 func TestSetupQuotesAPathWithSpaces(t *testing.T) {
 	_, out, _ := setup(t, "/Users/Jane Doe/go/bin/sop-mcp-server", &recorder{})
-	if !strings.Contains(out, "-- '/Users/Jane Doe/go/bin/sop-mcp-server'") {
+	if !strings.Contains(out, "-- "+shellQuote("/Users/Jane Doe/go/bin/sop-mcp-server")) {
 		t.Errorf("a path with a space must be quoted:\n%s", out)
+	}
+}
+
+func TestQuotesWorkInTheShellOfTheMachine(t *testing.T) {
+	for _, c := range []struct{ goos, in, want string }{
+		{"darwin", "/usr/bin/x", "/usr/bin/x"},
+		{"darwin", "/Users/Jane Doe/x", "'/Users/Jane Doe/x'"},
+		{"linux", "it's", `'it'\''s'`},
+		{"linux", "", "''"},
+		{"windows", `C:/bin/x.exe`, `C:/bin/x.exe`},
+		{"windows", `C:\Users\Jane Doe\x.exe`, `"C:\Users\Jane Doe\x.exe"`},
+		{"windows", `C:\Users\RUNNER~1\x.json`, `C:\Users\RUNNER~1\x.json`},
+		{"windows", `C:\Jane Doe\`, `"C:\Jane Doe\\"`},
+		{"windows", `\\server\my share\\`, `"\\server\my share\\\\"`},
+		{"windows", `C:\x\`, `C:\x\`},
+		{"sh", `C:\x\y.exe`, `'C:\x\y.exe'`},
+		// Double quotes would let a shell run or expand these.
+		{"windows", "$(calc)", "'$(calc)'"},
+		{"windows", "a`calc`", "'a`calc`'"},
+		{"windows", `a" & calc`, `'a" & calc'`},
+	} {
+		if got := quoteFor(c.goos, c.in); got != c.want {
+			t.Errorf("%s: %q quoted as %s, want %s", c.goos, c.in, got, c.want)
+		}
 	}
 }
 
 func TestSetupLessonsSetsTheMemoryFolderWhereTheAgentSupportsIt(t *testing.T) {
 	_, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--lessons", "/home/me/.joltrin")
+	lessons := lessonsArg(t)
 	for _, want := range []string{
-		"claude mcp add --scope user joltrin -e SOP_LESSONS_DIR=/home/me/.joltrin -- /bin/sop-mcp-server",
-		"codex mcp add joltrin --env SOP_LESSONS_DIR=/home/me/.joltrin -- /bin/sop-mcp-server",
+		"claude mcp add --scope user joltrin -e " + lessons + " -- /bin/sop-mcp-server",
+		"codex mcp add joltrin --env " + lessons + " -- /bin/sop-mcp-server",
 		"gemini mcp add --scope user joltrin /bin/sop-mcp-server",
 	} {
 		if !strings.Contains(out, want) {
@@ -191,11 +216,11 @@ func TestSetupRunbooksSetsTheEnvironmentWithAnAbsolutePath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	runbooks := shellQuote("SOP_RUNBOOKS=" + path)
+	runbooks, lessons := shellQuote("SOP_RUNBOOKS="+path), lessonsArg(t)
 	_, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--runbooks", path, "--lessons", "/home/me/.joltrin")
 	for _, want := range []string{
-		"claude mcp add --scope user joltrin -e SOP_LESSONS_DIR=/home/me/.joltrin -e " + runbooks + " -- /bin/sop-mcp-server",
-		"codex mcp add joltrin --env SOP_LESSONS_DIR=/home/me/.joltrin --env " + runbooks + " -- /bin/sop-mcp-server",
+		"claude mcp add --scope user joltrin -e " + lessons + " -e " + runbooks + " -- /bin/sop-mcp-server",
+		"codex mcp add joltrin --env " + lessons + " --env " + runbooks + " -- /bin/sop-mcp-server",
 		"gemini mcp add --scope user joltrin /bin/sop-mcp-server",
 	} {
 		if !strings.Contains(out, want) {
@@ -544,5 +569,38 @@ func TestSetupNextStepsRunWithoutTheBinaryOnPath(t *testing.T) {
 		if !strings.Contains(out, c.want) {
 			t.Errorf("next step must use the installed path, want %q:\n%s", c.want, out)
 		}
+	}
+}
+
+// lessonsArg is how setup prints /home/me/.joltrin: Windows adds a drive.
+func lessonsArg(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.Abs("/home/me/.joltrin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return "SOP_LESSONS_DIR=" + dir
+}
+
+// Git runs hooks with sh on every system, so a Windows path must reach the
+// program unchanged, in the hook we write and in the line we ask people to add.
+func TestGitHookQuotesAWindowsPathForSh(t *testing.T) {
+	const exe, want = `C:\Users\Jane Doe\x.exe`, `'C:\Users\Jane Doe\x.exe' testguard --staged`
+	dir := t.TempDir()
+	path, err := installPreCommitHook(dir, exe)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); !strings.Contains(string(b), want) {
+		t.Errorf("hook is missing %s:\n%s", want, b)
+	}
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := installPreCommitHook(dir, exe); err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("the line to add by hand is missing %s: %v", want, err)
+	}
+	if _, err := installPreCommitHook(dir, `C:\x\y.exe`); err == nil || !strings.Contains(err.Error(), `'C:\x\y.exe' testguard`) {
+		t.Errorf("sh would drop these backslashes: %v", err)
 	}
 }

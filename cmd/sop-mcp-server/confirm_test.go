@@ -107,7 +107,7 @@ func TestExecuteStepWaitsForThePerson(t *testing.T) {
 	opts := []mcpserver.Option{mcpserver.WithConfirmations(confirm.Default(), confirmHint(""))}
 	callStep(t, store, opts, "check-no-live-emergency")
 	got := callStep(t, store, opts, "confirm-someone-is-watching")
-	for _, want := range []string{`"executed":false`, "needs_a_person", "stop_and_ask", " confirm alarm-silence 'run 1' confirm-someone-is-watching"} {
+	for _, want := range []string{`"executed":false`, "needs_a_person", "stop_and_ask", " confirm alarm-silence " + jsonText(shellQuote("run 1")) + " confirm-someone-is-watching"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %q in %s", want, got)
 		}
@@ -289,11 +289,14 @@ func TestOneSessionCanUseTwoRunbooks(t *testing.T) {
 // what it asks, and types the step name.
 func approve(t *testing.T, msg string) {
 	t.Helper()
-	m := regexp.MustCompile(` confirm ((?:--runbooks \S+ )?\S+ \S+ [\w-]+)`).FindStringSubmatch(msg)
+	m := regexp.MustCompile(` confirm (?:--runbooks (?:["']([^"']+)["']|(\S+)) )?(\S+ \S+ [\w-]+)`).FindStringSubmatch(msg)
 	if m == nil {
 		t.Fatalf("no confirm command in %q", msg)
 	}
-	args := strings.Fields(m[1])
+	args := strings.Fields(m[3])
+	if runbooks := m[1] + m[2]; runbooks != "" {
+		args = append([]string{"--runbooks", runbooks}, args...)
+	}
 	var out, errw bytes.Buffer
 	if code := confirmStep(args, strings.NewReader(args[len(args)-1]+"\n"), true, confirm.Default(), &out, &errw); code != 0 {
 		t.Fatalf("confirm %v: %d %s", args, code, errw.String())
@@ -301,4 +304,10 @@ func approve(t *testing.T, msg string) {
 	if !strings.Contains(out.String(), "The agent wants to run this:") {
 		t.Errorf("the person was not shown the command: %s", out.String())
 	}
+}
+
+// jsonText is s as it reads inside a JSON string.
+func jsonText(s string) string {
+	b, _ := json.Marshal(s)
+	return string(b[1 : len(b)-1])
 }
