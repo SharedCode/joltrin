@@ -63,4 +63,52 @@ test.describe('About the founders', () => {
     await expect(page.locator('#work')).toContainText('Air-gap platform kit');
     await expect(page.locator('#save-pdf')).toBeVisible();
   });
+
+  for (const [scheme, background] of [['light', 'rgb(244, 245, 248)'], ['dark', 'rgb(7, 9, 14)']] as const) {
+    test(`follows the ${scheme} setting like the homepage`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      for (const path of ['/', '/about/']) {
+        await page.goto(path, { waitUntil: 'domcontentloaded' });
+        await expect(page.locator('body'), path).toHaveCSS('background-color', background);
+      }
+    });
+  }
+
+  test('the pages that share its stylesheet stay dark', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    for (const path of ['/pilot/', '/secure-agents/']) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('h1'), path).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(page.locator('body'), path).toHaveCSS('background-color', 'rgb(7, 9, 14)');
+    }
+  });
+
+  test('a click anywhere on a founder card goes to that founder', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'load' });
+    const cards = page.locator('.ab-person');
+    await expect(cards).toHaveCount(2);
+    for (const [i, id] of ['gerardo-recinto', 'gerard-louis-recinto'].entries()) {
+      await cards.nth(i).click({ position: { x: 8, y: 8 } });
+      await expect(page).toHaveURL(new RegExp(`#${id}$`));
+      await expect(page.locator(`#${id}`)).toBeInViewport();
+      await page.goto('/about/', { waitUntil: 'load' });
+    }
+  });
+
+  test('the saved PDF opens on a name and leaves out the page furniture', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'load' });
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.getByRole('heading', { level: 2, name: 'Gerard Louis Recinto' })).toBeVisible();
+    await expect(page.locator('#experience')).toBeVisible();
+    for (const gone of ['#page-title', '#story', '#next', 'body > header', '#save-pdf']) await expect(page.locator(gone), gone).toBeHidden();
+  });
+
+  test('shows a photo of each founder', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'load' });
+    for (const name of ['Gerardo Recinto', 'Gerard Louis Recinto']) {
+      const photo = page.getByRole('img', { name, exact: true });
+      await expect(photo).toHaveCount(1);
+      expect(await photo.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(300);
+    }
+  });
 });
