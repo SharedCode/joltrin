@@ -19,8 +19,9 @@ async function scrollThrough(page: Page) {
   }
 }
 
-// Starts the next session of the homepage demo. Its first line plays a sound at once.
-const nextSession = (page: Page) => page.locator('.gd-bar [data-next]').click();
+// Clicks "Next: ..." under the homepage demo, a button the demo script in demo/index.html makes.
+// It starts the next session, and its first line plays a sound at once.
+const nextSession = (page: Page) => page.locator('#demo').getByRole('button', { name: /^Next: / }).click();
 
 /**
  * The homepage sound layer is on by default and can be turned off. It plays
