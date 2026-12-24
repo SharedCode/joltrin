@@ -10,12 +10,13 @@ import (
 	"testing"
 )
 
-func TestNewStoreDefaultsToTheExampleRunbook(t *testing.T) {
+func TestNewStoreDefaultsToTheBuiltInRunbooks(t *testing.T) {
 	store, names, err := newStore("")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if strings.Join(names, ",") != "db-maintenance" || strings.Join(store.WorkflowNames(), ",") != "db-maintenance" {
+	const lifeSafety = "alarm-silence,critical-system-maintenance,medication-order,public-emergency-alert"
+	if strings.Join(names, ",") != "db-maintenance,"+lifeSafety || len(store.WorkflowNames()) != len(names) {
 		t.Errorf("names=%v store=%v", names, store.WorkflowNames())
 	}
 }

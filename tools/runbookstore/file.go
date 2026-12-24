@@ -31,6 +31,9 @@ import (
 //	  }
 //	}
 //
+// A step with "by": "person" is refused until a person confirms it, so an
+// agent cannot approve its own work.
+//
 // Every state a step or rule needs must be established by some step, and a
 // rule's forbidden state must be established by some step. A name that nothing
 // produces is almost always a typo, and it would leave a step that can never
@@ -42,6 +45,7 @@ type fileStep struct {
 	ID          string   `json:"id"`
 	Requires    []string `json:"requires"`
 	Establishes []string `json:"establishes"`
+	By          string   `json:"by"`
 }
 
 type fileRule struct {
@@ -99,7 +103,7 @@ func Load(store *Store, r io.Reader) ([]string, error) {
 	var doc fileDoc
 	if err := dec.Decode(&doc); err != nil {
 		if strings.HasPrefix(err.Error(), "json: unknown field") {
-			return nil, fmt.Errorf("runbooks: %s; a step takes id, requires and establishes, a safety rule takes name, forbidden and requires, and a reachability rule takes name and target", strings.TrimPrefix(err.Error(), "json: "))
+			return nil, fmt.Errorf("runbooks: %s; a step takes id, requires and establishes (and \"by\": \"person\" when only a person can confirm it), a safety rule takes name, forbidden and requires, and a reachability rule takes name and target", strings.TrimPrefix(err.Error(), "json: "))
 		}
 		var typeErr *json.UnmarshalTypeError
 		if errors.As(err, &typeErr) && typeErr.Field == "workflows" {
@@ -154,7 +158,10 @@ func buildWorkflow(name string, w fileWorkflow) (*verify.Workflow, error) {
 		if strings.TrimSpace(s.ID) == "" {
 			return nil, fmt.Errorf("step %d has no id", i+1)
 		}
-		step := verify.Step{ID: verify.StepID(s.ID)}
+		if s.By != "" && s.By != "person" {
+			return nil, fmt.Errorf(`step %q has "by": %q, the only value is "person"`, s.ID, s.By)
+		}
+		step := verify.Step{ID: verify.StepID(s.ID), ByPerson: s.By == "person"}
 		for _, st := range s.Requires {
 			if strings.TrimSpace(st) == "" {
 				return nil, fmt.Errorf("step %q has an empty required state", s.ID)

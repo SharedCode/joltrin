@@ -27,6 +27,8 @@ Usage:
   sop-mcp-server hook [--client NAME] [--enforce] [--rules FILE] [--runbooks FILE]
   sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]
                                        ask about one step and remember it between calls, for hooks and scripts
+  sop-mcp-server confirm [--runbooks FILE] WORKFLOW RUN STEP
+                                       a person confirms a step an agent may not take on its own, for one run
   sop-mcp-server gate-serve [--addr HOST:PORT] [--token-file FILE] FILE WORKFLOW
                                        run the gate as a small HTTP service for a sidecar or Envoy and Istio external authorization
   sop-mcp-server report [--json] LOGFILE
@@ -45,7 +47,7 @@ Usage:
   sop-mcp-server help                  print this text
 
 Environment:
-  SOP_RUNBOOKS     JSON file with your own runbooks (default: the built-in db-maintenance example)
+  SOP_RUNBOOKS     JSON file with your own runbooks (default: the built-in database and life-safety runbooks)
   SOP_LESSONS_DIR  folder for the memory of earlier blocks (default: ~/.joltrin, "off" turns it off)
   SOP_METRICS_ADDR address such as 127.0.0.1:9464 that serves Prometheus metrics on /metrics
   SOP_DECISION_LOG "stderr" or a file path: one JSON line per execute_step decision
@@ -106,6 +108,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return runTry(args[1:], out, errw), false
 	case "gate":
 		return runGate(args[1:], out, errw), false
+	case "confirm":
+		return runConfirm(args[1:], os.Stdin, out, errw), false
 	case "gate-serve":
 		return runGateServe(args[1:], out, errw), false
 	case "hook":

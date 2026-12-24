@@ -10,7 +10,7 @@ import (
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
-const tryUsage = "usage: sop-mcp-server try [--json] <runbooks.json> <workflow> <step>...\n"
+const tryUsage = "usage: sop-mcp-server try [--json] <runbooks.json> <workflow> <step>...\nWrite person:<step> to play the person who confirms a step.\n"
 
 // tryStep is one decision in "try --json".
 type tryStep struct {
@@ -35,6 +35,11 @@ func tryRun(name string, wf *verify.Workflow, steps []string) (tryResult, error)
 	trace := verify.NewTrace()
 	res := tryResult{Workflow: name, Steps: []tryStep{}, Trace: []string{}}
 	for _, s := range steps {
+		// "person:step" plays the person who confirms it.
+		s, byPerson := strings.CutPrefix(s, "person:")
+		if byPerson {
+			trace.ConfirmByPerson(verify.StepID(s))
+		}
 		err := wf.CheckAndCommit(trace, verify.StepID(s))
 		if err == nil {
 			res.Steps = append(res.Steps, tryStep{Step: s, Decision: "allowed"})
@@ -85,7 +90,7 @@ func runTry(args []string, out, errw io.Writer) int {
 	}
 	var unknown []string
 	for _, s := range steps {
-		if _, ok := wf.Steps[verify.StepID(s)]; !ok {
+		if _, ok := wf.Steps[verify.StepID(strings.TrimPrefix(s, "person:"))]; !ok {
 			unknown = append(unknown, s)
 		}
 	}

@@ -40,12 +40,13 @@ import (
 	"github.com/mark3labs/mcp-go/server"
 
 	"github.com/sharedcode/joltrin/v5/tools/blocklog"
+	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 	"github.com/sharedcode/joltrin/v5/tools/runbookstore"
 )
 
 // newStore builds the runbook store. With no file it holds the built-in
-// db-maintenance example. With a file (SOP_RUNBOOKS) it holds exactly the
+// db-maintenance example and the life-safety runbooks. With a file (SOP_RUNBOOKS) it holds exactly the
 // runbooks in that file, so an agent is not offered the example as well.
 func newStore(runbooksPath string) (*runbookstore.Store, []string, error) {
 	store := runbookstore.New()
@@ -63,7 +64,11 @@ func newStore(runbooksPath string) (*runbookstore.Store, []string, error) {
 	if err := store.RegisterWorkflow("db-maintenance", wf); err != nil {
 		return nil, nil, err
 	}
-	return store, []string{"db-maintenance"}, nil
+	names, err := runbookstore.LoadLifeSafety(store)
+	if err != nil {
+		return nil, nil, err
+	}
+	return store, append([]string{"db-maintenance"}, names...), nil
 }
 
 func main() {
@@ -82,7 +87,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "sop-mcp-server: loaded runbooks: %s\n", strings.Join(names, ", "))
 	}
 
-	var opts []mcpserver.Option
+	opts := []mcpserver.Option{mcpserver.WithConfirmations(confirm.Default(), confirmHint(os.Getenv("SOP_RUNBOOKS")))}
 	dir, chosen := lessonsDir(os.Getenv)
 	if !chosen && len(os.Args) > 1 && os.Args[1] == "http" {
 		dir = "" // many people share an http server, so its memory is a choice, not a default

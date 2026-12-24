@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A runbook step can now say `"by": "person"`. An agent is refused at that step until a person confirms it with `sop-mcp-server confirm` in their own terminal, so an agent can no longer approve its own work.
+- Four runbooks for actions that can hurt people are built in: shutting down a critical system, silencing an alarm, sending a medication order and sending a public alert. Each one needs a person. They check order and a person's yes, nothing medical.
 - Joltrin now teaches the agent on every block, with nothing to turn on. The command hook gives each missing step in order with a command that does it, and both the hook and the MCP server remember blocks in `~/.joltrin` and tell the next session. `setup --lessons off` stops it.
 - `setup` now refuses risky commands by default. Before, `dropdb` was only warned about and still ran. Use `setup --warn` for the old behavior. Machines already set up keep their mode until `setup` runs again.
 - One agent that failed to register no longer leaves the others without guards. `setup` used to stop there and install no hooks at all.

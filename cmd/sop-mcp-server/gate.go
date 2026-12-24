@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
@@ -78,6 +79,7 @@ func loadGateTrace(path, workflow string, wf *verify.Workflow) (*verify.Trace, [
 		return nil, nil, fmt.Errorf("session was recorded for workflow %q, not %q; use another session or --reset", st.Workflow, workflow)
 	}
 	for _, s := range st.Steps {
+		trace.ConfirmByPerson(verify.StepID(s)) // it passed when it was saved
 		if err := wf.CheckAndCommit(trace, verify.StepID(s)); err != nil {
 			return nil, nil, fmt.Errorf("saved step %q no longer passes the runbook (%v); use another session or --reset", s, err)
 		}
@@ -190,6 +192,7 @@ func runGate(args []string, out, errw io.Writer) int {
 		fmt.Fprintln(errw, "gate:", err)
 		return 1
 	}
+	confirm.Default().Apply(wf, trace, name, session)
 	res := gateResult{Workflow: name, Session: session, Step: step, Trace: append([]string{}, saved...)}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	code := 0
@@ -209,6 +212,9 @@ func runGate(args []string, out, errw io.Writer) int {
 		}
 		res.Decision = "blocked"
 		res.Reason = v.Message
+		if v.Rule == verify.RulePerson {
+			res.Reason += ". To go on, " + confirmHint(file)(name, session, step)
+		}
 		res.Next = wf.NextAction(v)
 		for _, id := range wf.StepsThatEstablish(v.MissingState) {
 			res.RunFirst = append(res.RunFirst, string(id))

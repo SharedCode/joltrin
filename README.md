@@ -208,7 +208,11 @@ Then tell your agent: "Use the joltrin tools to run `drop_prod_db` on workflow `
 
 ### Memory and your own runbooks
 
-Every block teaches the agent. It says which steps to run first, and Joltrin remembers it in `~/.joltrin` and tells the next agent before it makes the same mistake. There is nothing to turn on. `setup --lessons <folder>` picks another folder and `--lessons off` stops it. Add `--runbooks <file>` and it enforces your own steps and safety rules from a JSON file instead of the example. The barrier still checks every call. The details are in [Run the server with memory and your own runbooks](docs/AGENT_PROTOCOLS.md#run-the-server-with-memory-and-your-own-runbooks).
+Every block teaches the agent. It says which steps to run first, and Joltrin remembers it in `~/.joltrin` and tells the next agent before it makes the same mistake. There is nothing to turn on. `setup --lessons <folder>` picks another folder and `--lessons off` stops it. Add `--runbooks <file>` and it enforces your own steps and safety rules from a JSON file instead of the example. The barrier still checks every call.
+
+Some steps should never be an agent's call. Mark one `"by": "person"` and the agent is refused until a person confirms it in their own terminal. Runbooks for shutting down a critical system, silencing an alarm, sending a medication order and sending a public alert are built in: [Steps only a person can approve](docs/AGENT_PROTOCOLS.md#steps-only-a-person-can-approve).
+
+The details of memory and runbook files are in [Run the server with memory and your own runbooks](docs/AGENT_PROTOCOLS.md#run-the-server-with-memory-and-your-own-runbooks).
 
 ### Keep secrets out of the agent's context
 

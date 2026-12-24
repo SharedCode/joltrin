@@ -12,6 +12,7 @@ import (
 
 	"github.com/sharedcode/joltrin/v5/taint"
 	"github.com/sharedcode/joltrin/v5/tools/blocklog"
+	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/tools/runbookstore"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
@@ -49,6 +50,8 @@ type config struct {
 	observeOnly bool
 	taint       *taint.Barrier
 	vault       *Vault
+	confirm     *confirm.Store
+	confirmHint func(workflow, run, step string) string
 	// writeMu keeps two requests from writing the lessons file at once. They
 	// share one temporary file name, so overlapping writes could leave the
 	// file truncated or mixed.
@@ -57,6 +60,13 @@ type config struct {
 
 // Option configures New.
 type Option func(*config)
+
+// WithConfirmations lets a person confirm the steps a runbook keeps for one.
+// hint says how, and is added to the block. Without this option those steps are
+// always refused.
+func WithConfirmations(s *confirm.Store, hint func(workflow, run, step string) string) Option {
+	return func(c *config) { c.confirm, c.confirmHint = s, hint }
+}
 
 // WithMemory makes the server record each block, once per run, in log, and
 // tell later agents about them. The lessons appear in the server instructions
@@ -99,7 +109,8 @@ func shortID(id string) string {
 // recordBlock stores a block in the log and refreshes the lessons file when it
 // was new. Errors are dropped on purpose: memory must never affect the barrier.
 func (c *config) recordBlock(store *runbookstore.Store, workflow, traceID, step string, wf *verify.Workflow, v *verify.Violation) {
-	if c.log == nil {
+	// Reaching a step kept for a person is not a mistake to learn from.
+	if c.log == nil || v.Rule == verify.RulePerson {
 		return
 	}
 	added, _ := c.log.Record(blocklog.Entry{

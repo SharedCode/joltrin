@@ -93,6 +93,7 @@ func diagnoseWorkflow(wf *verify.Workflow, maxChecks int) *checkDiagnostics {
 				return d
 			}
 			checks++
+			trace.ConfirmByPerson(step.ID) // only the order is checked here
 			err := wf.CheckAndCommit(trace, step.ID)
 			if err == nil {
 				d.RunnableOrder = append(d.RunnableOrder, string(step.ID))

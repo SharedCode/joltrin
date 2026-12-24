@@ -48,7 +48,14 @@ type Step struct {
 	ID          StepID
 	Requires    []State
 	Establishes []State
+	// ByPerson marks a step an agent may not take on its own. It is refused
+	// until the program holding the trace calls Trace.ConfirmByPerson, which it
+	// should do only on something a person did and the agent cannot.
+	ByPerson bool
 }
+
+// RulePerson is Violation.Rule for a ByPerson step nobody has confirmed.
+const RulePerson = "needs_a_person"
 
 // SafetyRule is a precedence property: Forbidden must never become
 // established unless Requires was already established first.
@@ -131,6 +138,8 @@ type Trace struct {
 	// same wall. Its size is bounded by the workflow (steps times rules),
 	// since only a known step can be blocked.
 	blocked map[blockKey]int
+	// confirmed holds the ByPerson steps a person confirmed.
+	confirmed map[StepID]bool
 }
 
 type blockKey struct {
@@ -169,6 +178,18 @@ func IsKeyReused(err error) bool {
 // NewTrace starts an empty execution trace.
 func NewTrace() *Trace {
 	return &Trace{Holds: make(map[State]bool), commits: make(map[string]commitRecord), blocked: make(map[blockKey]int)}
+}
+
+// ConfirmByPerson records that a person confirmed step, so a ByPerson step can
+// pass. It does not run the step or establish its states, and every other check
+// still applies.
+func (t *Trace) ConfirmByPerson(step StepID) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.confirmed == nil {
+		t.confirmed = make(map[StepID]bool)
+	}
+	t.confirmed[step] = true
 }
 
 // ExecutedSteps returns a copy of the steps committed to this trace so far.
@@ -265,6 +286,15 @@ func (w *Workflow) checkSafetyLocked(trace *Trace, next StepID) error {
 					MissingState: rule.Requires,
 				}
 			}
+		}
+	}
+
+	// Last, so a person is only asked once everything before it is in place.
+	if step.ByPerson && !trace.confirmed[next] {
+		return &Violation{
+			Rule:         RulePerson,
+			Message:      fmt.Sprintf("step %q has to be confirmed by a person, and nobody has confirmed it in this trace", next),
+			MissingState: "confirmed_by_a_person",
 		}
 	}
 
@@ -399,6 +429,9 @@ const (
 // must establish. A safety rule names the state it keeps out of reach until
 // its required state holds.
 func (w *Workflow) WhyBlocked(v *Violation) string {
+	if v.Rule == RulePerson {
+		return "The runbook keeps this decision for a person. An agent cannot take this step or approve it for itself."
+	}
 	if v.Rule == "precondition" {
 		return fmt.Sprintf("This step builds on work an earlier step must do first. State %q has not been established in this run, so running it now would act on something that never happened.", v.MissingState)
 	}

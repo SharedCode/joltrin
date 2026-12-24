@@ -1,6 +1,20 @@
 package runbookstore
 
-import "github.com/sharedcode/joltrin/v5/verify"
+import (
+	"bytes"
+	_ "embed"
+
+	"github.com/sharedcode/joltrin/v5/verify"
+)
+
+//go:embed life_safety.json
+var lifeSafety []byte
+
+// LoadLifeSafety registers the runbooks for actions that can hurt people when
+// they go wrong: shutting down a critical system, silencing an alarm, sending a
+// medication order and sending a public alert. Each one needs a person. They
+// check order and a person's confirmation, nothing medical.
+func LoadLifeSafety(store *Store) ([]string, error) { return Load(store, bytes.NewReader(lifeSafety)) }
 
 // DBMaintenanceWorkflow is the same scenario used throughout this repo's
 // tests and docs: production database drop is forbidden without a validated
