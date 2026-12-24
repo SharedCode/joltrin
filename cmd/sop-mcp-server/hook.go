@@ -49,6 +49,8 @@ type hookRule struct {
 	// session's folder has main or master checked out.
 	OnMain bool `json:"on_main,omitempty"`
 	re     *regexp.Regexp
+	// builtIn rules name a program, so they count only when it is the one that runs.
+	builtIn bool
 }
 
 type hookRules struct {
@@ -108,7 +110,7 @@ func loadHookRules(path string) ([]hookRule, error) {
 		if err != nil {
 			return nil, fmt.Errorf("rule %d: %w", i+1, err)
 		}
-		r.re = re
+		r.re, r.builtIn = re, path == ""
 	}
 	return hr.Rules, nil
 }
@@ -519,12 +521,12 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if hi.stateDir != "" && hi.session() == hi.SessionID {
 		rememberBase(hi.stateDir, hi.session(), hi.Cwd)
 	}
-	text := onlyText(hi.ToolInput.Command)
+	text, joined := onlyText(hi.ToolInput.Command), joinLines(hi.ToolInput.Command)
 	reads := text && !strings.Contains(hi.ToolInput.Command, ">")
-	if !reads && confirmByAgentRE.MatchString(hi.ToolInput.Command) {
+	if !reads && confirmByAgentRE.MatchString(joined) {
 		return hookBlockForClient(out, errw, client, confirmByAgentMsg)
 	}
-	if !reads && tamperRE.MatchString(hi.ToolInput.Command) {
+	if !reads && tamperRE.MatchString(joined) {
 		return hookBlockForClient(out, errw, client, tamperMsg)
 	}
 	rules, rerr := loadHookRules(rulesFile)
@@ -540,7 +542,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	}
 	session := hi.session()
 	line, warning := &hookLine{call: hi.ToolUseID, transcript: hi.TranscriptPath}, ""
-	for _, r := range inLineOrder(rules, hi.ToolInput.Command) {
+	for _, r := range inLineOrder(rules, joined) {
 		if r.OnMain && !onMain(hi.Cwd) {
 			continue
 		}
@@ -610,6 +612,9 @@ func inLineOrder(rules []hookRule, command string) []hookRule {
 			times = maxRepeats
 		}
 		for _, m := range r.re.FindAllStringIndex(command, times) {
+			if r.Records && r.builtIn && onlyMentioned(command, m[0], m[1]) {
+				continue
+			}
 			found = append(found, match{m[0], r})
 		}
 	}
