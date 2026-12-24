@@ -63,20 +63,29 @@
   </script>
 
   <style>
-    body { background: #07090E; }
+    html { color-scheme: dark; --panel: #0B0F17; --line: #22304E; --line-2: #334155; --good: #6ee7b7; --bad: #fb7185; --text: #cbd5e1; --dim: #94a3b8; --heat-0: #161b22; --lift: 0 24px 60px -40px #000; }
+    /* The same light values as the homepage, so the two pages match. */
+    @media (prefers-color-scheme: light) {
+      html { color-scheme: light; --panel: #fff; --line: #e2e4e9; --line-2: #a0a8b4; --good: #047857; --bad: #be123c; --text: #333842; --dim: #535b69; --heat-0: #e9ebef; --lift: 0 24px 60px -40px #0f172a80;
+        --c-fg: 24 28 36; --c-slate-200: 24 28 36; --c-slate-300: 51 56 66; --c-slate-400: 83 91 105; --c-slate-500: 99 108 122;
+        --c-dark-950: 244 245 248; --c-dark-900: 255 255 255; --c-dark-850: 250 250 252; --c-dark-800: 226 228 233; --c-dark-700: 208 212 220; --c-dark-600: 160 168 180; }
+      .text-brand-400 { color: #065f46; }
+      .jx-heat { --h1: #9be9a8; --h2: #40c463; --h3: #30a14e; --h4: #216e39; }
+    }
+    body { background: rgb(var(--c-dark-950, 7 9 14)); }
     a:focus-visible, button:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
     @media (pointer: coarse) {
       header a, main a.btn, footer a { min-height: 44px; display: inline-flex; align-items: center; }
     }
-    .folio-line { border-left: 2px solid #1f2733; margin-left: 4px; padding-left: 20px; display: grid; gap: 24px; }
+    .folio-line { border-left: 2px solid var(--line); margin-left: 4px; padding-left: 20px; display: grid; gap: 24px; }
     .folio-line > li { position: relative; }
     .folio-line > li::before { content: ''; position: absolute; left: -27px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #34d399; }
-    .folio-card a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; border: 1px solid #1f2733; border-radius: 12px; background: #0d1117; transition: border-color .2s, transform .3s cubic-bezier(.16,1,.3,1); }
+    .folio-card a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); transition: border-color .2s, transform .3s cubic-bezier(.16,1,.3,1); }
     .folio-card a:hover { border-color: #34d399; }
     @media (hover: hover) and (prefers-reduced-motion: no-preference) { .folio-card a:hover { transform: translateY(-3px); } }
-    .folio-t { color: #fff; font-weight: 600; }
-    .folio-d { color: #cbd5e1; line-height: 1.5; }
-    .folio-m { color: #94a3b8; font: 500 .72rem/1.4 'JetBrains Mono', monospace; margin-top: auto; padding-top: 4px; }
+    .folio-t { color: rgb(var(--c-fg, 255 255 255)); font-weight: 600; }
+    .folio-d { color: var(--text); line-height: 1.5; }
+    .folio-m { color: var(--dim); font: 500 .72rem/1.4 'JetBrains Mono', monospace; margin-top: auto; padding-top: 4px; }
     @media print {
       body { background: #fff !important; color: #111 !important; }
       header, footer, .no-print, #next, section[aria-labelledby="next"] { display: none !important; }
@@ -91,8 +100,49 @@
   <script src="/assets/site-fx.js" defer></script>
   <style>
     /* Page-specific motion. Scroll reveal and the progress bar come from /assets/site-motion.js. Reduced motion and print show the plain page. */
+    h1 { letter-spacing: -.035em; line-height: 1.05; }
+    .ab-h2 { color: rgb(var(--c-fg, 255 255 255)); font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+    .ab-people { display: grid; gap: 1rem; max-width: 56rem; margin-inline: auto; }
+    .ab-person { position: relative; display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1.5rem; background: var(--panel); box-shadow: var(--lift); transition: transform .3s cubic-bezier(.16,1,.3,1), border-color .2s; }
+    .ab-person:hover { border-color: #10b981; }
+    .ab-person img, .ab-person .ab-mono { width: 88px; height: 88px; border-radius: 1.25rem; flex: none; }
+    .ab-name { color: rgb(var(--c-fg, 255 255 255)); font-size: 1.25rem; font-weight: 700; letter-spacing: -.01em; }
+    .ab-name a::after { content: ''; position: absolute; inset: 0; border-radius: 1.5rem; }
+    .ab-mono { display: grid; place-items: center; font-weight: 800; font-size: 1.75rem; letter-spacing: -.03em; color: #fff; background: linear-gradient(135deg, #047857, #0e7490 60%, #6d28d9); }
+    .ab-story { display: grid; gap: 1.75rem; margin-top: 2rem; }
+    .ab-story li { position: relative; padding: 1.5rem 0 0; border-top: 2px solid var(--line); line-height: 1.65; }
+    .ab-story li::before { content: ''; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 5px rgb(var(--c-dark-950, 7 9 14)); }
+    .ab-when { color: rgb(var(--c-fg, 255 255 255)); font-weight: 700; font-size: 1.125rem; margin-bottom: .35rem; }
+    .ab-founder { margin-top: 6rem; padding-top: 4rem; border-top: 1px solid var(--line); }
+    .ab-photo { width: 176px; height: 176px; border-radius: 2rem; object-fit: cover; margin-bottom: 1.5rem; box-shadow: var(--lift); }
+    .ab-mono.ab-photo { font-size: 3.5rem; }
+    .ab-facts { margin: 1.5rem 0; display: grid; gap: .9rem; font-size: .9rem; }
+    .ab-facts dt { color: var(--dim); } .ab-facts dd { color: rgb(var(--c-slate-200, 226 232 240)); font-weight: 500; }
+    .ab-links { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .875rem; }
+    .ab-btn { display: inline-flex; align-items: center; min-height: 40px; padding: .4rem 1rem; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: rgb(var(--c-slate-200, 226 232 240)); transition: border-color .2s, transform .15s; }
+    .ab-btn:hover { border-color: #10b981; } .ab-btn:active, .ab-cta:active { transform: scale(.97); }
+    .ab-cta { display: inline-flex; align-items: center; padding: .9rem 1.75rem; border-radius: 999px; background: #10b981; color: #000; font-weight: 700; transition: background .15s, transform .15s; } .ab-cta:hover { background: #34d399; }
+    .ab-main { min-width: 0; margin-top: 3rem; }
+    .ab-main h3:not(.sr-only) { font-size: 1.5rem; letter-spacing: -.02em; }
+    .ab-rows li { padding: 1.1rem 0; border-top: 1px solid var(--line); } .ab-rows strong { display: block; margin-bottom: .2rem; }
+    .ab-next { margin-top: 6rem; padding: clamp(2.5rem, 7vw, 5rem) 1.25rem; text-align: center; border: 1px solid var(--line); border-radius: 2rem; background: radial-gradient(40rem 20rem at 50% 0, #10b98126, transparent 70%), var(--panel); }
+    @media (min-width: 640px) { .ab-people { grid-template-columns: 1fr 1fr; } .jx-stats.ab-two { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 768px) { .ab-story { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } .ab-rows li { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; } }
+    @media (min-width: 1024px) { .ab-founder { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 5rem; } .ab-side { position: sticky; top: 2.5rem; align-self: start; } .ab-main { margin-top: 0; } }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) { .ab-person:hover { transform: translateY(-4px); } }
+    @page { margin: 14mm; }
+    @media print {
+      /* The PDF is a resume: it opens on a name, and no entry is cut in two. */
+      .jx-hero, section[aria-labelledby="story"], section[aria-labelledby="activity"], .ab-next, .ab-photo { display: none; }
+      .ab-founder { display: block; margin: 0; padding: 0; border: 0; } .ab-founder + .ab-founder { break-before: page; }
+      .ab-side { position: static; } .ab-main { margin-top: 1rem; } .ab-main section { margin-bottom: 1.5rem; }
+      .ab-facts { grid-template-columns: 1fr 1fr; margin: 1rem 0; } .ab-main .text-2xl { font-size: 1.15rem; margin-bottom: 1rem; }
+      .folio-line > li, .ab-rows li, .jx-stats li, dl > div, #principles + ul > li { break-inside: avoid; } h2, h3 { break-after: avoid; }
+      .folio-line > li::before { display: none; }
+      main#about { padding: 0; } section[aria-labelledby="skills"] { break-inside: avoid; } h3 + p { break-after: avoid; }
+    }
     .jx-hero{position:relative;isolation:isolate}
-    .jx-aurora{position:absolute;left:0;right:0;top:-28px;height:340px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 55%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 72% 62% at 50% 55%,#000 25%,transparent 100%)}
+    .jx-aurora{position:absolute;left:0;right:0;top:-28px;height:340px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 25%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 25%,transparent 100%)}
     .jx-aurora i{position:absolute;width:320px;height:320px;border-radius:50%;filter:blur(70px);opacity:.28;will-change:transform}
     .jx-aurora i:nth-child(1){background:#10b981;left:-40px;top:-60px;animation:jx-drift-a 16s ease-in-out infinite alternate}
     .jx-aurora i:nth-child(2){background:#06B6D4;right:-60px;top:20px;animation:jx-drift-b 19s ease-in-out infinite alternate}
@@ -100,65 +150,47 @@
     @keyframes jx-drift-a{to{transform:translate(120px,60px) scale(1.15)}}
     @keyframes jx-drift-b{to{transform:translate(-110px,40px) scale(.9)}}
     @keyframes jx-drift-c{to{transform:translate(-90px,-70px) scale(1.2)}}
-    .jx-type{margin-top:1rem;min-height:1.6em;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.95rem;color:#34d399}
-    .jx-type::after{content:'';display:inline-block;width:.55ch;height:1.05em;margin-left:2px;vertical-align:-2px;background:#34d399;animation:jx-blink 1s steps(1) infinite}
-    @keyframes jx-blink{50%{opacity:0}}
     .folio-card a{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
     .folio-card a:hover{transform:translateY(-3px);box-shadow:0 12px 30px -14px rgba(52,211,153,.45);border-color:#34d399}
     .folio-line > li:first-child::before{animation:jx-pulse 2.4s ease-out infinite}
     @keyframes jx-pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}100%{box-shadow:0 0 0 12px rgba(52,211,153,0)}}
-    a.btn.bg-brand-500{position:relative;overflow:hidden}
-    a.btn.bg-brand-500::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:jx-sheen 6s ease-in-out infinite}
-    @keyframes jx-sheen{0%,70%{left:-60%}100%{left:130%}}
-    .jx-gate{margin:0 0 1.25rem;padding:16px;border:1px solid #22304E;border-radius:12px;background:#0B0F17}
+    .jx-gate{margin:0 0 1.25rem;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
     .jx-gate-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem}
-    .jx-step{padding:6px 12px;border-radius:8px;border:1px solid #334155;color:#94a3b8}
-    .jx-arrow{width:44px;height:2px;background:#334155;position:relative}
-    .jx-arrow::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid #334155}
+    .jx-step{padding:6px 12px;border-radius:8px;border:1px solid var(--line-2);color:var(--dim)}
+    .jx-arrow{width:44px;height:2px;background:var(--line-2);position:relative}
+    .jx-arrow::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:8px solid var(--line-2)}
     .jx-gate-msg{position:relative;height:1.4em;margin:10px 0 0;font-size:.8rem}
     .jx-gate-msg span{position:absolute;left:0}
     .jx-s1{animation:jx-s1 8s ease-in-out infinite}
     .jx-s2{animation:jx-s2 8s ease-in-out infinite}
-    .jx-m1{color:#f43f5e;animation:jx-m1 8s steps(1) infinite}
+    .jx-m1{color:var(--bad);animation:jx-m1 8s steps(1) infinite}
     .jx-m2{color:#34d399;animation:jx-m2 8s steps(1) infinite}
-    @keyframes jx-s1{0%,35%{color:#94a3b8;border-color:#334155;background:transparent}45%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:#94a3b8;border-color:#334155;background:transparent}}
-    @keyframes jx-s2{0%,55%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}65%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:#f43f5e;border-color:#f43f5e;background:rgba(244,63,94,.08)}}
+    @keyframes jx-s1{0%,35%{color:var(--dim);border-color:var(--line-2);background:transparent}45%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:var(--dim);border-color:var(--line-2);background:transparent}}
+    @keyframes jx-s2{0%,55%{color:var(--bad);border-color:var(--bad);background:rgba(244,63,94,.08)}65%,92%{color:#34d399;border-color:#34d399;background:rgba(52,211,153,.1)}100%{color:var(--bad);border-color:var(--bad);background:rgba(244,63,94,.08)}}
     @keyframes jx-m1{0%{opacity:1}55%{opacity:0}92%{opacity:0}100%{opacity:1}}
     @keyframes jx-m2{0%{opacity:0}55%{opacity:1}92%{opacity:1}100%{opacity:0}}
 
-    .jx-waves{position:absolute;left:0;right:0;bottom:-26px;height:64px;overflow:hidden;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-    .jx-defs{position:absolute}
-    .jx-waves svg{position:absolute;left:0;bottom:0;width:200%;height:64px;animation:jx-wave 16s linear infinite}
-    .jx-waves svg+svg{animation-duration:23s;animation-direction:reverse;bottom:-8px;opacity:.7}
-    @keyframes jx-wave{to{transform:translateX(-50%)}}
     .jx-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
     @media (min-width:640px){.jx-stats{grid-template-columns:repeat(4,1fr)}}
-    .jx-stats li{padding:16px;border:1px solid #22304E;border-radius:12px;background:#0B0F17;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+    .jx-stats li{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
     .jx-stats li:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 12px 30px -14px rgba(52,211,153,.45)}
-    .jx-num{margin:0;font-size:2rem;line-height:1.1;font-weight:800;color:#6ee7b7;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-    .jx-lab{margin:6px 0 0;font-size:.8rem;line-height:1.45;color:#cbd5e1}
-    .jx-note{margin:10px 0 0;font-size:.8rem;color:#94a3b8}
-    .jx-heat{display:grid;grid-template-columns:repeat(26,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px;padding:14px;border:1px solid #22304E;border-radius:12px;background:#0B0F17}
-    .jx-heat i{display:block;aspect-ratio:1;border-radius:2px;background:#161b22}
-    .jx-heat .c1{background:#0e4429}.jx-heat .c2{background:#006d32}.jx-heat .c3{background:#26a641}.jx-heat .c4{background:#39d353}
+    .jx-num{margin:0;font-size:2rem;line-height:1.1;font-weight:800;color:var(--good);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .jx-lab{margin:6px 0 0;font-size:.8rem;line-height:1.45;color:var(--text)}
+    .jx-note{margin:10px 0 0;font-size:.8rem;color:var(--dim)}
+    .jx-heat{display:grid;grid-template-columns:repeat(26,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+    .jx-heat i{display:block;aspect-ratio:1;border-radius:2px;background:var(--heat-0)}
+    .jx-heat .c1{background:var(--h1,#0e4429)}.jx-heat .c2{background:var(--h2,#006d32)}.jx-heat .c3{background:var(--h3,#26a641)}.jx-heat .c4{background:var(--h4,#39d353)}
     .jx-heat .cx{background:transparent}
     .jx-heat i:not(.c0):not(.cx){animation:jx-wv 5.2s ease-in-out infinite;animation-delay:calc(var(--c) * 110ms)}
     @keyframes jx-wv{0%,60%,100%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.1);filter:brightness(1.3)}}
-    .jx-marq{overflow:hidden;border:1px solid #22304E;border-radius:12px;background:#0B0F17;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-    .jx-marq-in{display:flex;width:max-content;animation:jx-mq 42s linear infinite}
-    .jx-marq:hover .jx-marq-in{animation-play-state:paused}
-    .jx-marq ul{list-style:none;margin:0;padding:0 10px 0 0;display:flex;gap:10px}
-    .jx-marq li{white-space:nowrap;padding:6px 14px;border:1px solid #334155;border-radius:999px;font-family:'JetBrains Mono','Fira Code',monospace;font-size:.8rem;color:#e2e8f0}
-    @keyframes jx-mq{to{transform:translateX(-50%)}}
     @media (prefers-reduced-motion: reduce){
-      .jx-waves svg,.jx-heat i,.jx-marq-in{animation:none}
+      .jx-heat i{animation:none}
       .jx-stats li{transition:none}.jx-stats li:hover{transform:none}
-      .jx-marq{-webkit-mask-image:none;mask-image:none}.jx-marq-in{width:auto;flex-wrap:wrap}.jx-marq ul+ul{display:none}.jx-marq ul{flex-wrap:wrap;padding:0 12px}
-      .jx-aurora i,.jx-type::after,.folio-line > li:first-child::before,a.btn.bg-brand-500::after,.jx-s1,.jx-s2,.jx-m1,.jx-m2{animation:none}
+      .jx-aurora i,.folio-line > li:first-child::before,.jx-s1,.jx-s2,.jx-m1,.jx-m2{animation:none}
       .folio-card a{transition:none}.folio-card a:hover{transform:none}
       .jx-s1,.jx-s2{color:#34d399;border-color:#34d399}.jx-m1{opacity:0}.jx-m2{opacity:1}
     }
-    @media print{.jx-aurora,.jx-type,.jx-gate,.jx-waves,.jx-marq,.jx-heat{display:none}}
+    @media print{.jx-aurora,.jx-gate,.jx-heat{display:none}}
   </style>
   <script>if(location.protocol==="https:"){var s=document.createElement("script");s.type="speculationrules";s.textContent='{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}';document.head.appendChild(s)}</script>
   <link rel="stylesheet" href="/assets/reading.css">
@@ -167,7 +199,7 @@
   <a href="#about" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-dark-900 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg">Skip to the page</a>
 
   <header class="border-b border-dark-800">
-    <nav class="max-w-5xl mx-auto px-4 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1" aria-label="Main">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1" aria-label="Main">
       <a href="../" class="flex items-center gap-2 text-white font-bold">
         <img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" />
         <span>Joltrin</span>
@@ -181,35 +213,62 @@
     </nav>
   </header>
 
-  <main id="about" class="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-    <section aria-labelledby="page-title" class="mb-14 jx-hero"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div><svg class="jx-defs" aria-hidden="true" width="0" height="0" focusable="false"><defs><linearGradient id="jx-wg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10b981" stop-opacity=".30"/><stop offset="1" stop-color="#10b981" stop-opacity="0"/></linearGradient><linearGradient id="jx-wg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06B6D4" stop-opacity=".24"/><stop offset="1" stop-color="#06B6D4" stop-opacity="0"/></linearGradient></defs></svg><div class="jx-waves" aria-hidden="true"><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg1)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg><svg viewBox="0 0 2400 64" preserveAspectRatio="none" fill="url(#jx-wg2)"><path d="M0 32Q150 0 300 32T600 32T900 32T1200 32T1500 32T1800 32T2100 32T2400 32V64H0Z"/></svg></div>
-      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-4">About the Founders</p>
-      <h1 id="page-title" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">The people behind Joltrin</h1><p class="jx-type" aria-hidden="true"><span id="jx-t">DevOps and platform engineer</span></p>
-      <p class="mt-6 text-lg leading-relaxed text-slate-300">Gerardo Recinto started the storage engine in 2015. Gerard Louis Recinto built the MCP and A2A servers, the Kubernetes admission gate and the release pipeline.</p>
-      <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm"><a class="text-brand-400 underline hover:text-white py-1" href="#gerardo-recinto">Gerardo Recinto</a><a class="text-brand-400 underline hover:text-white py-1" href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
-      <nav aria-label="Gerard Louis Recinto quick links" class="mt-8 flex flex-wrap items-center gap-3 text-sm no-print">
-        <a class="btn inline-flex items-center px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition" href="#experience">Experience</a>
-        <a class="btn inline-flex items-center px-4 py-2 rounded-lg border border-dark-700 text-slate-200 hover:text-white hover:border-brand-500 transition" href="#work">Selected work</a>
-        <a class="btn inline-flex items-center px-4 py-2 rounded-lg border border-dark-700 text-slate-200 hover:text-white hover:border-brand-500 transition" href="https://github.com/gerardrecinto" rel="noopener noreferrer">GitHub</a>
-        <a class="btn inline-flex items-center px-4 py-2 rounded-lg border border-dark-700 text-slate-200 hover:text-white hover:border-brand-500 transition" href="https://www.credly.com/users/gerard-louis-recinto/badges/credly" rel="noopener noreferrer">Credly badges</a>
-        <button type="button" id="save-pdf" class="btn inline-flex items-center px-4 py-2 rounded-lg border border-dark-700 text-slate-200 hover:text-white hover:border-brand-500 transition">Save as PDF</button>
-      </nav>
+  <main id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+    <section aria-labelledby="page-title" class="jx-hero text-center"><div class="jx-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p data-fx="decrypt" class="font-mono text-xs uppercase tracking-widest text-brand-400 mb-5">About the Founders</p>
+      <h1 id="page-title" class="text-5xl sm:text-7xl font-semibold text-white">The people behind Joltrin</h1>
+      <p class="mt-6 mx-auto max-w-2xl text-lg sm:text-xl leading-relaxed text-slate-300">Joltrin checks what your AI agent does before it counts. Its two founders build it, and the core is open source.</p>
+      <ul class="ab-people mt-12 text-left">
+        <li class="ab-person">
+          <span class="ab-mono" aria-hidden="true">GR</span>
+          <div>
+            <p class="ab-name"><a href="#gerardo-recinto">Gerardo Recinto</a></p>
+            <p class="mt-1 text-slate-300">Started the storage engine in 2015 and wrote most of the code.</p>
+          </div>
+        </li>
+        <li class="ab-person">
+          <img src="./gerard-louis-recinto.jpg" alt="" width="88" height="88" decoding="async" />
+          <div>
+            <p class="ab-name"><a href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
+            <p class="mt-1 text-slate-300">Built the MCP and A2A servers, the Kubernetes admission gate and the release pipeline.</p>
+          </div>
+        </li>
+      </ul>
     </section>
 
-    <section id="gerard-louis-recinto" aria-labelledby="name" class="mb-12 scroll-mt-6">
-      <div class="flex items-center gap-5">
-        <img data-fx="tilt" src="./gerard-louis-recinto.jpg" alt="Gerard Louis Recinto" width="96" height="96" decoding="async" class="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-full object-cover border border-dark-700" />
-        <div>
-          <h2 id="name" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Gerard Louis Recinto</h2>
-          <p class="mt-2 text-lg text-slate-400">Founder of Joltrin</p>
-        </div>
-      </div>
-      <p class="mt-8 text-xl sm:text-2xl leading-relaxed text-slate-200">
-        I build the pipelines teams use to ship software. When a deployment stops, I want to know what failed and what to do next. I built that feedback into Joltrin’s agent tools.
-      </p>
+    <section aria-labelledby="story" class="mt-20 sm:mt-28">
+      <h2 id="story" class="ab-h2">How it got here</h2>
+      <ol class="ab-story">
+        <li><p class="ab-when">April 2015</p><p>Gerardo makes the first commit. The project is called SOP, for Scalable Objects Persistence: a Go library that stores objects durably, built around a transactional B-tree.</p></li>
+        <li><p class="ab-when">July 2026</p><p>Gerardo and Gerard start Joltrin on top of that code. Gerard brings what release pipelines do well: stop the risky step and say what comes first.</p></li>
+        <li><p class="ab-when">Today</p><p>Durable memory and a verification barrier for AI agents, in one Go library under the MIT license. The B-tree is still at its core.</p></li>
+      </ol>
     </section>
 
-    <section aria-labelledby="results" class="mb-12">
+    <article class="ab-founder">
+      <section id="gerard-louis-recinto" aria-labelledby="name" class="ab-side scroll-mt-6">
+        <img data-fx="tilt" src="./gerard-louis-recinto.jpg" alt="Gerard Louis Recinto" width="176" height="176" decoding="async" class="ab-photo" />
+        <h2 id="name" class="ab-h2">Gerard Louis Recinto</h2>
+        <p class="mt-1 text-lg text-slate-400">Founder of Joltrin</p>
+        <h3 class="sr-only">At a glance</h3>
+        <dl class="ab-facts">
+          <div><dt>Based in</dt><dd>San Diego, California</dd></div>
+          <div><dt>Role</dt><dd>Senior DevOps and platform engineer</dd></div>
+          <div><dt>Education</dt><dd>B.S. Mathematics and Computer Science, UC San Diego</dd></div>
+          <div><dt>Certification</dt><dd>AWS Certified Solutions Architect Associate</dd></div>
+        </dl>
+        <nav aria-label="Gerard Louis Recinto quick links" class="ab-links no-print">
+          <a class="btn ab-btn" href="#experience">Experience</a>
+          <a class="btn ab-btn" href="#work">Selected work</a>
+          <a class="btn ab-btn" href="https://github.com/gerardrecinto" rel="noopener noreferrer">GitHub</a>
+          <a class="btn ab-btn" href="https://www.credly.com/users/gerard-louis-recinto/badges/credly" rel="noopener noreferrer">Credly badges</a>
+          <button type="button" id="save-pdf" class="btn ab-btn">Save as PDF</button>
+        </nav>
+      </section>
+
+      <div class="ab-main">
+    <section aria-labelledby="results" class="mb-14">
+      <p class="mb-10 text-2xl sm:text-3xl leading-snug font-medium text-white">I build the pipelines teams use to ship software. When a deployment stops, I want to know what failed and what to do next. I built that feedback into Joltrin’s agent tools.</p>
       <h3 id="results" class="text-xl font-bold text-white mb-4">Results at Qualcomm</h3>
       <ul class="jx-stats">
         <li><p class="jx-num"><span data-to="475" data-suffix="+">475+</span></p><p class="jx-lab">Jenkins pipelines built and supported</p></li>
@@ -217,17 +276,7 @@
         <li><p class="jx-num"><span data-to="100" data-suffix=" PB">100 PB</span></p><p class="jx-lab">moved to Glacier Deep Archive, about $26 million a year saved</p></li>
         <li><p class="jx-num"><span data-from="120" data-to="5" data-suffix=" min">5 min</span></p><p class="jx-lab">to release, down from 2 hours</p></li>
       </ul>
-      <p class="jx-note">From my professional work, not Joltrin customer results. The $26 million figure was reported by our AWS technical account manager.</p>
-    </section>
-
-    <section aria-labelledby="bio" class="mb-12">
-      <h3 id="bio" class="text-xl font-bold text-white mb-4">Background</h3>
-      <div class="space-y-4 leading-relaxed">
-        <p>I am a Senior DevOps and platform engineer based in San Diego, California. I build the pipelines, cloud infrastructure and Kubernetes platforms that other engineers ship on, and I spend a lot of time troubleshooting them in production.</p>
-        <p>At Qualcomm that work has included building and supporting more than 475 Jenkins pipelines, cutting one CI build from 6 hours 59 minutes to about 15 minutes by moving binary artifacts from Git LFS to Artifactory and writing a Python 3 multiprocessing script as part of that change, and implementing an S3 lifecycle change that moved 100 PB to Glacier Deep Archive and saved about $26 million a year, a figure reported by our AWS technical account manager.</p>
-        <p>I studied Mathematics and Computer Science at UC San Diego and hold the AWS Certified Solutions Architect Associate certification. My day-to-day tools are Python, Terraform, Kubernetes, AWS and CI/CD systems.</p>
-      </div>
-      <p class="mt-6 text-sm text-slate-400 border-l-2 border-dark-700 pl-4">Those results come from my professional work. They are not Joltrin customer results, and no employer or vendor endorses Joltrin.</p>
+      <p class="jx-note">From my work at Qualcomm, not Joltrin customer results. No employer or vendor endorses Joltrin. The $26 million figure was reported by our AWS technical account manager.</p>
     </section>
 
     <section aria-labelledby="built" class="mb-12">
@@ -237,43 +286,14 @@
   <div class="jx-gate-row" aria-hidden="true"><span class="jx-step jx-s1">backup validated</span><span class="jx-arrow"></span><span class="jx-step jx-s2">drop database</span></div>
   <p class="jx-gate-msg" aria-hidden="true"><span class="jx-m1">Blocked: record backup_validated first</span><span class="jx-m2">Allowed: the steps before it are recorded</span></p>
 </figure>
-      <ul class="space-y-4 leading-relaxed list-disc pl-5">
-        <li><strong class="text-white">MCP server.</strong> <code class="font-mono text-sm">sop-mcp-server</code> exposes the verification engine to agents over the Model Context Protocol. It installs with one line, ships as small prebuilt binaries on every release, and registers itself by full path so a missing PATH entry cannot break it. Blocked and malformed requests get structured, actionable errors.</li>
-        <li><strong class="text-white">A2A agent and bridge.</strong> An Agent2Agent endpoint over the same engine, its agent card, and an MCP-to-A2A bridge with tests and setup docs.</li>
-        <li><strong class="text-white">Kubernetes admission gate.</strong> <code class="font-mono text-sm">sop-k8s-gate</code> is a validating admission webhook written with the standard library only, so the core module gained no dependencies. The API server refuses a delete until the steps before it are recorded for that trace. It reloads its certificate on rotation and ships with cert-manager manifests, Prometheus counters, an audit log, a deny-egress network policy, a signed and scanned image build, a Kyverno image check in the AKS demo, and a script that reproduces the checks on a real kind cluster.</li>
-        <li><strong class="text-white">Clients and examples.</strong> A LangGraph agent over MCP that recovers from a block, with its own CI run, and a Rust client for the gate command.</li>
-        <li><strong class="text-white">Delivery.</strong> The race, coverage and staticcheck gates, release pipeline, site deploy and rollback that ship all of the above.</li>
+      <ul class="ab-rows leading-relaxed">
+        <li><strong class="text-white">MCP server</strong><p><code class="font-mono text-sm">sop-mcp-server</code> exposes the verification engine to agents over the Model Context Protocol. It installs with one line, ships as small prebuilt binaries on every release, and registers itself by full path so a missing PATH entry cannot break it. Blocked and malformed requests get structured, actionable errors.</p></li>
+        <li><strong class="text-white">A2A agent and bridge</strong><p>An Agent2Agent endpoint over the same engine, its agent card, and an MCP-to-A2A bridge with tests and setup docs.</p></li>
+        <li><strong class="text-white">Kubernetes admission gate</strong><p><code class="font-mono text-sm">sop-k8s-gate</code> is a validating admission webhook written with the standard library only, so the core module gained no dependencies. The API server refuses a delete until the steps before it are recorded for that trace. It reloads its certificate on rotation and ships with cert-manager manifests, Prometheus counters, an audit log, a deny-egress network policy, a signed and scanned image build, a Kyverno image check in the AKS demo, and a script that reproduces the checks on a real kind cluster.</p></li>
+        <li><strong class="text-white">Clients and examples</strong><p>A LangGraph agent over MCP that recovers from a block, with its own CI run, and a Rust client for the gate command.</p></li>
+        <li><strong class="text-white">Delivery</strong><p>The race, coverage and staticcheck gates, release pipeline, site deploy and rollback that ship all of the above.</p></li>
       </ul>
       <p class="mt-4 text-sm text-slate-400 border-l-2 border-dark-700 pl-4">The commit history is public in the repository, so you can check each of these. Gerardo wrote most of the core storage code these sit on.</p>
-    </section>
-
-    <section aria-labelledby="skills" class="mb-12">
-      <h3 id="skills" class="text-xl font-bold text-white mb-4">Languages and skills I use here</h3>
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-dark-800 border border-dark-800 rounded-xl overflow-hidden text-sm">
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Go</dt><dd class="mt-1 text-slate-200">The MCP and A2A servers, the bridge and the Kubernetes admission webhook, plus the race, coverage and staticcheck gates that test them.</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Rust</dt><dd class="mt-1 text-slate-200">A Rust client for the gate command, with tests and an example. I also fixed the Rust build on Apple Silicon, where a Go toolchain running under Rosetta built the wrong architecture.</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Python</dt><dd class="mt-1 text-slate-200">A LangGraph agent that talks to the MCP server and recovers from a block, with its own CI run, and the Python library loader and its test script.</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">AI agents</dt><dd class="mt-1 text-slate-200">Model Context Protocol, Agent2Agent, and guardrails that block a risky agent step until the steps before it are recorded.</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Kubernetes and cloud</dt><dd class="mt-1 text-slate-200">Admission control with cert-manager, Prometheus metrics, network policy, Kyverno image checks on AKS, and a kind cluster test.</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Delivery and testing</dt><dd class="mt-1 text-slate-200">GitHub Actions, signed and scanned container images, Cloudflare deploys with rollback, and TypeScript Playwright tests in three browsers.</dd></div>
-      </dl>
-    </section>
-
-    <section aria-labelledby="activity" class="mb-12">
-      <h3 id="activity" class="text-xl font-bold text-white mb-4">What I work with, and the last six months on GitHub</h3>
-      <div class="jx-marq" aria-hidden="true"><div class="jx-marq-in"><ul><li>Go</li><li>Rust</li><li>Python</li><li>Groovy</li><li>TypeScript</li><li>Kubernetes</li><li>Terraform</li><li>AWS</li><li>Jenkins</li><li>GitHub Actions</li><li>Prometheus</li><li>Playwright</li><li>MCP</li><li>A2A</li><li>cert-manager</li><li>Kyverno</li></ul><ul><li>Go</li><li>Rust</li><li>Python</li><li>Groovy</li><li>TypeScript</li><li>Kubernetes</li><li>Terraform</li><li>AWS</li><li>Jenkins</li><li>GitHub Actions</li><li>Prometheus</li><li>Playwright</li><li>MCP</li><li>A2A</li><li>cert-manager</li><li>Kyverno</li></ul></div></div>
-      <div class="jx-heat mt-4" role="img" aria-label="Contribution graph for the last 26 weeks, 5,833 contributions, shown as a grid of days."><i class="c0" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c2" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c0" style="--c:0"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c2" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c2" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c0" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c0" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c3" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c4" style="--c:8"></i><i class="c0" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c4" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c2" style="--c:8"></i><i class="c1" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c4" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c2" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c0" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c0" style="--c:11"></i><i class="c0" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c1" style="--c:12"></i><i class="c0" style="--c:12"></i><i class="c1" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c4" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c4" style="--c:15"></i><i class="c4" style="--c:15"></i><i class="c2" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c4" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c4" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c2" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c2" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c1" style="--c:18"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c2" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:21"></i><i class="c2" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:22"></i><i class="c3" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c2" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:24"></i><i class="c1" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:25"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i></div>
-      <p class="jx-note">6,724 contributions in the last year, 5,833 of them in the 26 weeks shown. A snapshot from <a class="underline hover:text-white" href="https://github.com/gerardrecinto" rel="noopener noreferrer">github.com/gerardrecinto</a> on December 13, 2026.</p>
-    </section>
-
-    <section aria-labelledby="facts" class="mb-12">
-      <h3 id="facts" class="sr-only">At a glance</h3>
-      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-dark-800 border border-dark-800 rounded-xl overflow-hidden text-sm">
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Based in</dt><dd class="mt-1 text-slate-200">San Diego, California</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Role</dt><dd class="mt-1 text-slate-200">Senior DevOps and platform engineer</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Education</dt><dd class="mt-1 text-slate-200">B.S. Mathematics and Computer Science, UC San Diego</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Certification</dt><dd class="mt-1 text-slate-200">AWS Certified Solutions Architect Associate</dd></div>
-      </dl>
     </section>
 
     <section id="experience" aria-labelledby="experience-h" class="mb-12 scroll-mt-6">
@@ -287,7 +307,7 @@
         <li>
           <p class="font-mono text-xs uppercase text-slate-400">Oct 2022 to present</p>
           <p class="text-white font-semibold">Senior Engineer, DevOps and Platform Engineering, Qualcomm</p>
-          <p class="mt-1">San Diego, California. Own AWS infrastructure and production reliability for Qualcomm Device Cloud, AI Hub and public AI APIs on Kubernetes, EKS and Terraform. Built and supported more than 475 Jenkins pipelines across 10 product lines and 5 regions, cut one CI build from 6 hours 59 minutes to about 15 minutes (Git LFS to Artifactory), and wrote the shared Jenkins libraries used by 100+ developers. Cut releases from 2 hours to 5 minutes and MTTR from 30 minutes to 2 minutes with deployment gates and automated rollback. Qualcomm Impact Award, June 2023.</p>
+          <p class="mt-1">San Diego, California. Own AWS infrastructure and production reliability for Qualcomm Device Cloud, AI Hub and public AI APIs on Kubernetes, EKS and Terraform. Built and supported more than 475 Jenkins pipelines across 10 product lines and 5 regions, cut one CI build from 6 hours 59 minutes to about 15 minutes (Git LFS to Artifactory, and a Python multiprocessing script), and wrote the shared Jenkins libraries used by 100+ developers. Cut releases from 2 hours to 5 minutes and MTTR from 30 minutes to 2 minutes with deployment gates and automated rollback. Qualcomm Impact Award, June 2023.</p>
         </li>
         <li>
           <p class="font-mono text-xs uppercase text-slate-400">Mar 2021 to Oct 2022</p>
@@ -332,6 +352,24 @@
       </ul>
     </section>
 
+    <section aria-labelledby="skills" class="mb-12">
+      <h3 id="skills" class="text-xl font-bold text-white mb-4">Languages and skills I use here</h3>
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-px bg-dark-800 border border-dark-800 rounded-xl overflow-hidden text-sm">
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Go</dt><dd class="mt-1 text-slate-200">The MCP and A2A servers, the bridge and the Kubernetes admission webhook, plus the race, coverage and staticcheck gates that test them.</dd></div>
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Rust</dt><dd class="mt-1 text-slate-200">A Rust client for the gate command, with tests and an example. I also fixed the Rust build on Apple Silicon, where a Go toolchain running under Rosetta built the wrong architecture.</dd></div>
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Python</dt><dd class="mt-1 text-slate-200">A LangGraph agent that talks to the MCP server and recovers from a block, with its own CI run, and the Python library loader and its test script.</dd></div>
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">AI agents</dt><dd class="mt-1 text-slate-200">Model Context Protocol, Agent2Agent, and guardrails that block a risky agent step until the steps before it are recorded.</dd></div>
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Kubernetes and cloud</dt><dd class="mt-1 text-slate-200">Admission control with cert-manager, Prometheus metrics, network policy, Kyverno image checks on AKS, and a kind cluster test.</dd></div>
+        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Delivery and testing</dt><dd class="mt-1 text-slate-200">GitHub Actions, signed and scanned container images, Cloudflare deploys with rollback, and TypeScript Playwright tests in three browsers.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="activity" class="mb-12">
+      <h3 id="activity" class="text-xl font-bold text-white mb-4">The last six months on GitHub</h3>
+      <div class="jx-heat" role="img" aria-label="Contribution graph for the last 26 weeks, 5,833 contributions, shown as a grid of days."><i class="c0" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c2" style="--c:0"></i><i class="c1" style="--c:0"></i><i class="c0" style="--c:0"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c3" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:1"></i><i class="c1" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c2" style="--c:2"></i><i class="c1" style="--c:2"></i><i class="c2" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c1" style="--c:3"></i><i class="c0" style="--c:3"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c0" style="--c:4"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c2" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c1" style="--c:5"></i><i class="c0" style="--c:5"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c2" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c3" style="--c:6"></i><i class="c1" style="--c:6"></i><i class="c0" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c0" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c1" style="--c:7"></i><i class="c3" style="--c:7"></i><i class="c2" style="--c:7"></i><i class="c4" style="--c:8"></i><i class="c0" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c4" style="--c:8"></i><i class="c3" style="--c:8"></i><i class="c2" style="--c:8"></i><i class="c1" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c4" style="--c:9"></i><i class="c3" style="--c:9"></i><i class="c2" style="--c:9"></i><i class="c1" style="--c:9"></i><i class="c0" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c2" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c3" style="--c:10"></i><i class="c0" style="--c:11"></i><i class="c0" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c2" style="--c:11"></i><i class="c1" style="--c:11"></i><i class="c1" style="--c:12"></i><i class="c0" style="--c:12"></i><i class="c1" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c2" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c4" style="--c:12"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c1" style="--c:13"></i><i class="c2" style="--c:13"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c2" style="--c:14"></i><i class="c4" style="--c:14"></i><i class="c3" style="--c:14"></i><i class="c4" style="--c:15"></i><i class="c4" style="--c:15"></i><i class="c2" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c3" style="--c:15"></i><i class="c1" style="--c:15"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c2" style="--c:16"></i><i class="c4" style="--c:16"></i><i class="c3" style="--c:16"></i><i class="c4" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c2" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c3" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c4" style="--c:17"></i><i class="c2" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c4" style="--c:18"></i><i class="c2" style="--c:18"></i><i class="c1" style="--c:18"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c2" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c3" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c4" style="--c:19"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c4" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c3" style="--c:20"></i><i class="c2" style="--c:20"></i><i class="c2" style="--c:21"></i><i class="c2" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c4" style="--c:21"></i><i class="c3" style="--c:21"></i><i class="c4" style="--c:22"></i><i class="c3" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c2" style="--c:22"></i><i class="c4" style="--c:22"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c3" style="--c:23"></i><i class="c4" style="--c:23"></i><i class="c4" style="--c:24"></i><i class="c1" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c4" style="--c:24"></i><i class="c3" style="--c:25"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i><i class="cx"></i></div>
+      <p class="jx-note">6,724 contributions in the last year, 5,833 of them in the 26 weeks shown. A snapshot from <a class="underline hover:text-white" href="https://github.com/gerardrecinto" rel="noopener noreferrer">github.com/gerardrecinto</a> on December 13, 2026.</p>
+    </section>
+
     <section aria-labelledby="principles" class="mb-12">
       <h3 id="principles" class="text-xl font-bold text-white mb-4">How that shapes Joltrin</h3>
       <ul class="space-y-5 leading-relaxed">
@@ -340,29 +378,40 @@
         <li><h4 class="font-semibold text-white">Keep the workflow readable.</h4><p class="mt-1">The automation I have seen last is the kind a new engineer can follow in an afternoon. I keep Joltrin's rules and checks that plain.</p></li>
       </ul>
     </section>
-
-    <section id="gerardo-recinto" aria-labelledby="gerardo" class="mb-12 border-t border-dark-800 pt-10 scroll-mt-6">
-      <h2 id="gerardo" class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Gerardo Recinto</h2>
-      <p class="mt-2 text-lg text-slate-400">Founder of Joltrin</p>
-      <h3 class="mt-8 text-xl font-bold text-white mb-4">Background</h3>
-      <div class="space-y-4 leading-relaxed">
-        <p>Gerardo is a software engineer based in Union City, California. He made the first commit of this project in April 2015, when the repository was named SOP, for Scalable Objects Persistence, and he has written most of the code since. As of November 2026 that is more than 1,900 of the repository's roughly 2,400 commits.</p>
-        <p>The project began as a Go library for storing objects durably, built around a transactional B-tree. It is now durable memory and a verification barrier for AI agents in one embedded Go library, and the B-tree is still at its core. You can try the B-tree yourself in the <a class="text-brand-400 underline hover:text-white" href="../btree/">B-tree game</a>.</p>
-        <p>Gerardo also publishes <a class="text-brand-400 underline hover:text-white" href="https://github.com/grecinto/tensortree" rel="noopener noreferrer">TensorTree</a>, a vector database in Go built on the same B-tree.</p>
       </div>
-      <dl class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-px bg-dark-800 border border-dark-800 rounded-xl overflow-hidden text-sm">
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Based in</dt><dd class="mt-1 text-slate-200">Union City, California</dd></div>
-        <div class="bg-dark-900 p-4"><dt class="font-mono text-xs uppercase text-slate-400">Role</dt><dd class="mt-1 text-slate-200">Founder and main author of the code</dd></div>
-        <div class="bg-dark-900 p-4 sm:col-span-2"><dt class="font-mono text-xs uppercase text-slate-400">On GitHub</dt><dd class="mt-1"><a class="text-brand-400 underline hover:text-white" href="https://github.com/grecinto" rel="noopener noreferrer">github.com/grecinto</a></dd></div>
-      </dl>
-      <p class="mt-6 text-sm text-slate-400 border-l-2 border-dark-700 pl-4">Everything above comes from the public commit history and Gerardo's public GitHub profile.</p>
-    </section>
+    </article>
 
-    <section aria-labelledby="next" class="border-t border-dark-800 pt-10">
-      <h2 id="next" class="text-xl font-bold text-white mb-3">See how it works</h2>
-      <p class="mb-6">Try to make an agent drop a database and watch what the barrier does.</p>
-      <div class="flex flex-wrap items-center gap-4">
-        <a href="../agents/" class="btn inline-flex items-center px-5 py-3 rounded-lg bg-brand-500 hover:bg-brand-400 text-black font-bold transition">Try the agent barrier</a>
+    <article class="ab-founder">
+      <section id="gerardo-recinto" aria-labelledby="gerardo" class="ab-side scroll-mt-6">
+        <span class="ab-mono ab-photo" aria-hidden="true">GR</span>
+        <h2 id="gerardo" class="ab-h2">Gerardo Recinto</h2>
+        <p class="mt-1 text-lg text-slate-400">Founder of Joltrin</p>
+        <h3 class="sr-only">At a glance</h3>
+        <dl class="ab-facts">
+          <div><dt>Based in</dt><dd>Union City, California</dd></div>
+          <div><dt>Role</dt><dd>Founder and main author of the code</dd></div>
+        </dl>
+        <p class="ab-links"><a class="btn ab-btn" href="https://github.com/grecinto" rel="noopener noreferrer">GitHub</a></p>
+      </section>
+      <div class="ab-main">
+        <section aria-labelledby="gerardo-bio">
+          <p class="mb-10 text-2xl sm:text-3xl leading-snug font-medium text-white">Gerardo made the first commit in April 2015 and has written most of the code since.</p>
+          <h3 id="gerardo-bio" class="sr-only">Background</h3>
+          <ul class="jx-stats ab-two">
+            <li><p class="jx-num">1,900+</p><p class="jx-lab">of the repository's roughly 2,400 commits, as of November 2026</p></li>
+            <li><p class="jx-num">2015</p><p class="jx-lab">the year the transactional B-tree at the core of Joltrin started</p></li>
+          </ul>
+          <p class="mt-6 leading-relaxed">You can try that B-tree yourself in the <a class="text-brand-400 underline hover:text-white" href="../btree/">B-tree game</a>. Gerardo also publishes <a class="text-brand-400 underline hover:text-white" href="https://github.com/grecinto/tensortree" rel="noopener noreferrer">TensorTree</a>, a vector database in Go built on the same B-tree.</p>
+          <p class="jx-note">From the public commit history and Gerardo's public GitHub profile.</p>
+        </section>
+      </div>
+    </article>
+
+    <section aria-labelledby="next" class="ab-next">
+      <h2 id="next" class="ab-h2">See how it works</h2>
+      <p class="mt-3 mb-7 text-lg text-slate-300">Try to make an agent drop a database and watch what the barrier does.</p>
+      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <a href="../agents/" class="btn ab-cta">Try the agent barrier</a>
         <a href="../pilot/" class="text-brand-400 underline hover:text-white py-2">Scope a pilot</a>
         <a href="https://github.com/SharedCode/joltrin" class="text-brand-400 underline hover:text-white py-2" rel="noopener noreferrer">Read the source on GitHub</a>
       </div>
@@ -382,21 +431,6 @@
   (function () {
     var d = document;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Typing line that cycles through what the page already says.
-    var el = d.getElementById('jx-t');
-    if (el && !reduce) {
-      var words = ['DevOps and platform engineer', 'MCP and A2A servers', 'Kubernetes admission gate', 'The delivery pipeline'];
-      var w = 0, c = 0, del = false;
-      (function type() {
-        var s = words[w];
-        c += del ? -1 : 1;
-        el.textContent = s.slice(0, c);
-        var wait = del ? 35 : 70;
-        if (!del && c === s.length) { del = true; wait = 1600; }
-        else if (del && c === 0) { del = false; w = (w + 1) % words.length; wait = 350; }
-        setTimeout(type, wait);
-      })();
-    }
     // Count the result tiles up when they scroll into view. The HTML already holds the final numbers.
     var tiles = d.querySelectorAll('[data-to]');
     if (tiles.length && !reduce && 'IntersectionObserver' in window) {
