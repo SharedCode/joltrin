@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
 - The homepage no longer has the small animated scene behind the example runbook.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.

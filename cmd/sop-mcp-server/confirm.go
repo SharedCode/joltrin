@@ -62,6 +62,17 @@ func printable(s string) string {
 	}, s)
 }
 
+// printCommand shows the whole command. Each line gets a mark, so text in the
+// command cannot pass for text from Joltrin, and a long one says so at the end,
+// so nothing sits unseen above the top of the screen.
+func printCommand(out io.Writer, cmd string) {
+	lines := strings.Split(printable(strings.TrimSpace(cmd)), "\n")
+	fmt.Fprintf(out, "The agent wants to run this:\n\n  | %s\n\n", strings.Join(lines, "\n  | "))
+	if len(lines) > 10 || len(cmd) > 800 {
+		fmt.Fprintf(out, "It is long: %d lines, %d characters. Scroll up and read all of it first.\n\n", len(lines), len(cmd))
+	}
+}
+
 func runConfirm(args []string, in *os.File, out, errw io.Writer) int {
 	return confirmStep(args, in, isTerminal(in), confirm.Default(), out, errw)
 }
@@ -116,9 +127,9 @@ func confirmStep(args []string, in io.Reader, terminal bool, store *confirm.Stor
 		return 1
 	}
 	if what := store.Asked(workflow, run, step); what != "" {
-		fmt.Fprintf(out, "The agent wants to run this:\n\n%s\n\n", printable(what))
+		printCommand(out, what)
 	}
-	fmt.Fprintf(out, "Workflow %s, run %s.\nYou are saying you checked this yourself: %s\nType %s to confirm: ", workflow, run, step, step)
+	fmt.Fprintf(out, "Workflow %s, run %q.\nYou are saying you checked this yourself: %s\nType %s to confirm: ", workflow, run, step, step)
 	line, _ := bufio.NewReader(in).ReadString('\n')
 	if strings.TrimSpace(line) != step {
 		fmt.Fprintln(out, "\nNot confirmed.")
