@@ -128,7 +128,7 @@ sop-mcp-server setup --gemini-hook
 sop-mcp-server setup --antigravity-hook
 ```
 
-Each command writes to that client's user hook configuration and keeps unrelated entries. A matching command is refused until its steps ran. With `--warn` it is reported but still runs. Built-in rules cover the database example; other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
+Each command writes to that client's user hook configuration and keeps unrelated entries. A matching command is refused until its steps ran. With `--warn` it is reported but still runs. Built-in rules cover dropping a database, `terraform destroy`, deleting a Kubernetes namespace, force pushing over main and wiping a disk or home folder; other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
 
 The hook only inspects shell command text that the client passes to its shell tool. It does not detect whether the user's natural-language request actually authorized a command. It does not cover direct file edits, actions in other MCP servers, scripts after launch, obfuscated commands, or OS path-resolution surprises. Use platform permissions and sandboxing as well. A user-submitted [Gemini CLI report](https://github.com/google-gemini/gemini-cli/issues/16595) describes an attempted deletion after the prompt "list files"; a [Codex report](https://github.com/openai/codex/issues/42355) describes `git clean` removing an ignored parent directory; a [Claude Code report](https://github.com/anthropics/claude-code/issues/24210) describes an attempted deletion after an ambiguous message, and another reports [an unrequested database drop](https://github.com/anthropics/claude-code/issues/45463); an [Antigravity CLI report](https://github.com/google-antigravity/antigravity-cli/issues/459) describes recursive deletion after a Windows reserved-name path. These are user reports, not independently reproduced results. They illustrate why command-level rules should be narrow and paired with the client's own controls.
 
@@ -208,12 +208,16 @@ The agent is refused at that step and shown a command to give to a person. The p
 "$HOME/.joltrin/bin/sop-mcp-server" confirm alarm-silence RUN confirm-someone-is-watching
 ```
 
-The confirmation counts for that one step in that one run, for 15 minutes. In the command hook it covers one command, and the next one starts over. Over MCP, use a new `trace_id` for each action, such as each order or each alarm. It does not skip the other checks. The command hook refuses `confirm` when an agent runs it, even with `--warn`.
+The confirmation counts for that one step in that one run, for 15 minutes. In the command hook it covers one exact command in one folder: the person sees that command before they confirm, and a different one needs its own yes. Over MCP, use a new `trace_id` for each action, such as each order or each alarm. It does not skip the other checks. The command hook refuses `confirm` when an agent runs it, even with `--warn`.
 
-Four runbooks are built in, next to the database one:
+These runbooks are built in. The command hook sends the first four there by itself, with nothing to set up:
 
 | Runbook | What waits | For what |
 | --- | --- | --- |
+| `infrastructure-destroy` | `terraform destroy`, `tofu destroy`, `apply -destroy` | `plan -destroy` was run, a person approves |
+| `namespace-delete` | `kubectl delete namespace` | `kubectl get` with a namespace was run, a person approves |
+| `overwrite-main` | a force push that names `main` or `master` | `git fetch` was run, a person approves |
+| `wipe-disk` | `rm -r` on `/`, `~` or `$HOME` | a person approves |
 | `critical-system-maintenance` | `shut-down-critical-system` | the backup is serving, people on duty are told, a person approves |
 | `alarm-silence` | `silence-alarm` | no live emergency, a person says someone is watching |
 | `medication-order` | `send-medication-order` | patient, allergy, interaction and dose checks, a clinician signs off |
@@ -221,7 +225,7 @@ Four runbooks are built in, next to the database one:
 
 Turning an alarm back on, bringing a system back and sending a correction never wait for anything.
 
-To use them, tell the agent to run its steps through Joltrin. To stop shell commands as well, map them in a rules file. Copy [`life_safety.json`](../tools/runbookstore/life_safety.json) and change the names to fit your systems:
+To use the last four, tell the agent to run its steps through Joltrin. To stop shell commands as well, map them in a rules file. Copy [`life_safety.json`](../tools/runbookstore/life_safety.json) and change the names to fit your systems:
 
 ```json
 {"rules": [
@@ -231,6 +235,7 @@ To use them, tell the agent to run its steps through Joltrin. To stop shell comm
 
 What this does not do:
 
+- It reads the command text. A force push that does not name the branch, or a script that destroys something, is not seen.
 - It checks order and a person's yes. It does not check a dose, an allergy or an alarm itself, and it is not a medical device or an emergency system.
 - It trusts the agent's word for the steps that are not marked `person`.
 - It stops an agent that would approve itself through its shell tool. A program running as your user can still write the confirmation file. Run the server as another user if that matters to you.

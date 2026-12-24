@@ -7,6 +7,15 @@ import (
 	"github.com/sharedcode/joltrin/v5/verify"
 )
 
+//go:embed dangerous_commands.json
+var dangerousCommands []byte
+
+// LoadDangerousCommands registers the runbooks for shell commands that are hard
+// to undo. The command hook has default rules that lead to them.
+func LoadDangerousCommands(store *Store) ([]string, error) {
+	return Load(store, bytes.NewReader(dangerousCommands))
+}
+
 //go:embed life_safety.json
 var lifeSafety []byte
 

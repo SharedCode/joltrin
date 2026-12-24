@@ -93,9 +93,34 @@ func (s *Store) Given(workflow, run, step string) bool {
 	return age >= 0 && age <= TTL
 }
 
+// Ask saves what a person is being asked to confirm, so they see the action and
+// not only the name of a step.
+func (s *Store) Ask(workflow, run, step, what string) error {
+	if s == nil {
+		return errors.New("no home folder to keep the question in")
+	}
+	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
+		return err
+	}
+	return pathsafety.WriteFile(s.path(workflow, run, step)+".ask", []byte(what), 0o600)
+}
+
+// Asked returns what Ask saved, or "".
+func (s *Store) Asked(workflow, run, step string) string {
+	if s == nil {
+		return ""
+	}
+	b, err := pathsafety.ReadFile(s.path(workflow, run, step) + ".ask")
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
 // Use removes a confirmation, for a caller where one confirmation is good for
 // one action.
 func (s *Store) Use(workflow, run, step string) error {
+	_ = os.Remove(s.path(workflow, run, step) + ".ask")
 	return os.Remove(s.path(workflow, run, step))
 }
 

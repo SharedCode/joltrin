@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -197,7 +198,7 @@ func TestHookKeepsTheAgentFromApprovingItself(t *testing.T) {
 	}
 	run("check-emergencies", "--enforce")
 	code, msg := run("amtool silence add x", "--enforce")
-	if code != 2 || !strings.Contains(msg, " confirm alarm-silence h1 confirm-someone-is-watching") {
+	if code != 2 || !strings.Contains(msg, " confirm alarm-silence h1-") {
 		t.Fatalf("code %d: %s", code, msg)
 	}
 	// The agent may not run what it was just shown, in any mode or spelling.
@@ -218,9 +219,7 @@ func TestHookKeepsTheAgentFromApprovingItself(t *testing.T) {
 			t.Errorf("refused a harmless command %q: %s", cmd, msg)
 		}
 	}
-	if err := confirm.Default().Give("alarm-silence", "h1", "confirm-someone-is-watching"); err != nil {
-		t.Fatal(err)
-	}
+	approve(t, msg)
 	if code, msg := run("amtool silence add x", "--enforce"); code != 0 {
 		t.Errorf("still refused after the person confirmed: %s", msg)
 	}
@@ -230,11 +229,10 @@ func TestHookKeepsTheAgentFromApprovingItself(t *testing.T) {
 	}
 	// A yes that is waiting must not be stored with the session, where it would
 	// outlive its 15 minutes.
-	if err := confirm.Default().Give("alarm-silence", "h1", "confirm-someone-is-watching"); err != nil {
-		t.Fatal(err)
-	}
+	_, msg = run("amtool silence add z", "--enforce")
+	approve(t, msg)
 	run("check-emergencies", "--enforce")
-	if err := confirm.Default().Use("alarm-silence", "h1", "confirm-someone-is-watching"); err != nil {
+	if err := os.RemoveAll(confirm.Default().Dir); err != nil {
 		t.Fatal(err)
 	}
 	if code, _ := run("amtool silence add z", "--enforce"); code != 2 {
@@ -284,5 +282,23 @@ func TestOneSessionCanUseTwoRunbooks(t *testing.T) {
 	}
 	if _, _, msg := hookRun(t, dir, "h1", "amtool silence add x", "--enforce", "--rules", rules); !strings.Contains(msg, "confirm-someone-is-watching") {
 		t.Errorf("the second runbook did not work: %s", msg)
+	}
+}
+
+// approve does what a person does: takes the command from the message, reads
+// what it asks, and types the step name.
+func approve(t *testing.T, msg string) {
+	t.Helper()
+	m := regexp.MustCompile(` confirm ((?:--runbooks \S+ )?\S+ \S+ [\w-]+)`).FindStringSubmatch(msg)
+	if m == nil {
+		t.Fatalf("no confirm command in %q", msg)
+	}
+	args := strings.Fields(m[1])
+	var out, errw bytes.Buffer
+	if code := confirmStep(args, strings.NewReader(args[len(args)-1]+"\n"), true, confirm.Default(), &out, &errw); code != 0 {
+		t.Fatalf("confirm %v: %d %s", args, code, errw.String())
+	}
+	if !strings.Contains(out.String(), "The agent wants to run this:") {
+		t.Errorf("the person was not shown the command: %s", out.String())
 	}
 }
