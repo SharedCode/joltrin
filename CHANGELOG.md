@@ -14,7 +14,7 @@
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
 - `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
 - A link to a page that does not exist now says so and offers the closest page. Before, it sent you to the homepage with no explanation.
-- The About page is new: both founders side by side, how the project got here, and no repeated text. It and the page for a bad link follow your light or dark setting.
+- The About page is new: both founders side by side, how the project got here, and no repeated text. It follows your light or dark setting.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.
 - The homepage has one demo of an agent being blocked, taught and corrected, with five sessions to pick from. A test runs the real hook and fails if the page says anything else.
 - testguard no longer blocks a change that only removes a plain sentence with a word like "validated" from a web page. Code and form attributes in the page still count.
