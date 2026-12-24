@@ -20,6 +20,12 @@
    {"id": "force-push-main", "requires": ["overwrite_approved"], "establishes": ["main_overwritten"]}],
   "safety":[
    {"name": "no-overwrite-without-a-person", "forbidden": "main_overwritten", "requires": "overwrite_approved"}]},
+ "delete-for-good":{
+  "steps":[
+   {"id": "approve-delete-for-good", "by": "person", "establishes": ["delete_for_good_approved"]},
+   {"id": "delete-for-good", "requires": ["delete_for_good_approved"], "establishes": ["deleted_for_good"]}],
+  "safety":[
+   {"name": "no-delete-for-good-without-a-person", "forbidden": "deleted_for_good", "requires": "delete_for_good_approved"}]},
  "wipe-disk":{
   "steps":[
    {"id": "approve-wipe", "by": "person", "establishes": ["wipe_approved"]},
