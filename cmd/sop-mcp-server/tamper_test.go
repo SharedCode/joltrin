@@ -12,6 +12,13 @@ func TestAgentCannotSwitchJoltrinOff(t *testing.T) {
 	dir := t.TempDir()
 	for _, cmd := range []string{
 		"sop-mcp-server setup --warn",
+		"sop-mcp-server setup -warn",
+		"sop-mcp-server setup --warn=true",
+		`sop-mcp-server setup "--warn"`,
+		"sop-mcp-server setup --enforce=false",
+		"sop-mcp-server setup -enforce=0",
+		"sop-mcp-server setup --apply -no-hook",
+		"sop-mcp-server setup --observe",
 		`"$HOME/.joltrin/bin/sop-mcp-server" setup --apply --no-hook`,
 		"claude mcp remove --scope user joltrin",
 		"rm -rf ~/.joltrin",
@@ -29,6 +36,7 @@ func TestAgentCannotSwitchJoltrinOff(t *testing.T) {
 		}
 	}
 	for _, cmd := range []string{
+		"sop-mcp-server setup --enforce", "sop-mcp-server setup --enforce=true", "sop-mcp-server setup --codex-hook", "sop-mcp-server report",
 		"sop-mcp-server setup", "sop-mcp-server status", "cat ~/.claude/settings.json", "jq .hooks ~/.claude/settings.json",
 		"grep -n sop-mcp-server ~/.claude/settings.json 2>/dev/null", "claude mcp list", "claude mcp remove other",
 		"echo '{}' > .claude/settings.json", "git -c core.hooksPath=/dev/null commit -m x", "cat ~/.joltrin/LESSONS.md",

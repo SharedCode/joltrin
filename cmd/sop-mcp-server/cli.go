@@ -14,6 +14,7 @@ Usage:
   sop-mcp-server http [--addr ADDR]    serve over MCP streamable HTTP for one team (default 127.0.0.1:8088, path /mcp)
   sop-mcp-server setup                register it with every agent found here and turn the guards on (--print to only show the commands)
                        [--lessons DIR] [--runbooks FILE]
+  sop-mcp-server setup --observe       for a pilot: refuse nothing, count what would have been refused
   sop-mcp-server setup --vscode        add it to .vscode/mcp.json here, for VS Code agent mode
   sop-mcp-server setup --vscode-user   add it to your VS Code user profile with code --add-mcp
   sop-mcp-server setup --cursor        add it to .cursor/mcp.json here, for Cursor
@@ -31,8 +32,8 @@ Usage:
                                        a person confirms a step an agent may not take on its own, for one run
   sop-mcp-server gate-serve [--addr HOST:PORT] [--token-file FILE] FILE WORKFLOW
                                        run the gate as a small HTTP service for a sidecar or Envoy and Istio external authorization
-  sop-mcp-server report [--json] LOGFILE
-                                       summarize a SOP_DECISION_LOG file: allowed, blocked, which rules fired
+  sop-mcp-server report [--json] [LOGFILE]
+                                       summarize what setup --observe counted, or a SOP_DECISION_LOG file
   sop-mcp-server taint check [--json] [--observe] --policy FILE --values FILE CALL
                                        check one agent tool call for labeled data going to a sink the policy does not allow
   sop-mcp-server taint honeytoken [KIND]

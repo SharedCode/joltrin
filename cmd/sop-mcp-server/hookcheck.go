@@ -133,7 +133,16 @@ func eventHook(cfg map[string]any, client, event string) string {
 
 // commandsNotChecked is what to say when only the finish check is installed.
 func commandsNotChecked(client, exe string) string {
-	return "risky commands are not checked. To refuse them, run: " + exe + " setup --" + client + "-hook"
+	return "risky commands are not checked. To refuse them, run: " + exe + " " + refuseSetup(client)
+}
+
+// refuseSetup is the setup that makes an agent's command hook refuse. Plain
+// setup does that for Claude Code only and leaves the other hooks as they are.
+func refuseSetup(client string) string {
+	if client == "claude" {
+		return "setup"
+	}
+	return "setup --" + client + "-hook"
 }
 
 // notJSON reports whether a config file is there but cannot be read as JSON.
@@ -182,15 +191,18 @@ func (env statusEnv) otherHook(h hookHome) (msg string, ok bool) {
 	if p := env.hookProblem(h.client, cmd); p != "" {
 		return p, false
 	}
+	exe := "sop-mcp-server"
+	if args, ok := hookArgs(cmd); ok {
+		exe = shellQuote(args[0])
+	}
 	if finishOnly {
-		exe := "sop-mcp-server"
-		if args, ok := hookArgs(cmd); ok {
-			exe = shellQuote(args[0])
-		}
 		return "on for tests when it finishes, but " + commandsNotChecked(h.client, exe), true
 	}
 	if strings.Contains(cmd, " --enforce") {
 		return "on, refusing risky commands", true
 	}
-	return "on, warning about risky commands (run setup again without --warn to refuse them)", true
+	if strings.Contains(cmd, " --log ") {
+		return "on, observing: risky commands run and are counted. To refuse them, run: " + exe + " " + refuseSetup(h.client), true
+	}
+	return "on, warning about risky commands. To refuse them, run: " + exe + " " + refuseSetup(h.client), true
 }

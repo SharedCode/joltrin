@@ -32,6 +32,7 @@ Commands that match no rule pass straight through.
 --rules FILE     JSON mapping commands to runbook steps (default: built-in rules)
 --runbooks FILE  runbooks to check against (default: the built-in ones)
 --lessons DIR    folder that remembers blocks and teaches the next session (default: ~/.joltrin, off to stop)
+--log FILE       count each decision here for "sop-mcp-server report" (never the command itself)
 --client NAME    hook protocol: claude (default), codex, gemini, antigravity
 `
 
@@ -226,6 +227,7 @@ type hookLine struct {
 	states           map[string]gateState // session file to the steps done, once this line ran
 	yeses            map[personYes]bool
 	save             []func() error
+	why              *verify.Violation // set when the last command on this line was blocked
 }
 
 // personYes is one confirmation a person gave.
@@ -287,6 +289,7 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 // it is allowed. It returns the reason a step is blocked, or "" when it is
 // allowed.
 func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session, workflow, step, action string) (blocked string, err error) {
+	line.why = nil
 	store, names, err := newStore(storeFile)
 	if err != nil {
 		return "", err
@@ -373,6 +376,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	if !errors.As(cerr, &v) {
 		return "", cerr
 	}
+	line.why = v
 	for _, id := range people {
 		if err := confirm.Default().Ask(workflow, run, string(id), action); err != nil {
 			return "", err
@@ -472,7 +476,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return 2
 	}
 	args, enforce := popFlag(args, "--enforce")
-	var rulesFile, runbooks, stateDir, lessons string
+	var rulesFile, runbooks, stateDir, lessons, logFile string
 	for i := 0; i < len(args); i++ {
 		if i+1 >= len(args) {
 			fmt.Fprint(errw, hookUsage)
@@ -487,6 +491,8 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 			lessons = args[i+1]
 		case "--state-dir":
 			stateDir = args[i+1]
+		case "--log":
+			logFile = args[i+1]
 		default:
 			fmt.Fprint(errw, hookUsage)
 			return 2
@@ -542,6 +548,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	}
 	session := hi.session()
 	line, warning := &hookLine{call: hi.ToolUseID, transcript: hi.TranscriptPath}, ""
+	var decided []reportLine
 	for _, r := range inLineOrder(rules, joined) {
 		if r.OnMain && !onMain(hi.Cwd) {
 			continue
@@ -551,32 +558,52 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 			books = "" // a default rule goes with a built-in runbook
 		}
 		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.Workflow, r.Step, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		d := reportLine{Event: "execute_step", Workflow: r.Workflow, Trace: session, Step: r.Step, Outcome: "allowed"}
+		if line.why != nil {
+			d.Outcome, d.BlockedBy, d.Missing = "observed", line.why.Rule, string(line.why.MissingState)
+		}
 		if r.Records {
+			if blocked == "" && err == nil {
+				decided = append(decided, d)
+			}
 			continue // it only notes progress, so there is nothing to refuse
 		}
 		if err != nil {
 			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
+			d.Outcome = "invalid"
 		}
+		if enforce && blocked != "" {
+			if d.Outcome == "observed" {
+				d.Outcome = "blocked"
+			}
+			// Nothing else on this line ran, so only the refusal counts.
+			if err := logDecisions(logFile, d); err != nil {
+				blocked += " (not counted: " + err.Error() + ")"
+			}
+			return hookBlockForClient(out, errw, client, blocked)
+		}
+		decided = append(decided, d)
 		if blocked == "" {
 			continue
 		}
-		if enforce {
-			return hookBlockForClient(out, errw, client, blocked)
-		}
 		if warning == "" && err != nil {
 			warning = blocked + " (warn only, the command ran)"
+		} else if warning == "" && logFile != "" {
+			warning = blocked + " Observe only: the command ran and was counted. To refuse it, run: sop-mcp-server " + refuseSetup(client)
 		} else if warning == "" {
-			warning = blocked + " Warn only: the command ran. Run setup again without --warn to refuse it."
+			warning = blocked + " Warn only: the command ran. To refuse it, run: sop-mcp-server " + refuseSetup(client)
 		}
+	}
+	// A pilot that counts nothing must not look like one that found nothing.
+	if err := logDecisions(logFile, decided...); err != nil {
+		warning = strings.TrimSpace(warning + " Joltrin could not count this command: " + err.Error())
 	}
 	if err := line.commit(); err != nil {
 		blocked := "Joltrin could not save what this command does: " + err.Error()
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
 		}
-		if warning == "" {
-			warning = blocked + " (warn only, the command ran)"
-		}
+		warning = strings.TrimSpace(warning + " " + blocked + " (warn only, the command ran)")
 	}
 	if warning != "" {
 		return hookWarnForClient(out, client, warning)

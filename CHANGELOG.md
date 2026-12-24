@@ -11,6 +11,10 @@
 - Deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, and flushing Redis, now wait for a person. So do `git push --mirror` and `find ~ -exec rm`. `aws s3 rm` on part of a bucket, or with `--dryrun`, runs as before.
 - In Claude Code, a step whose command failed no longer counts. Before, a `pg_dump` that stopped with an error still counted as a backup, and `dropdb` was then allowed. The hook reads the result from the session transcript on your machine, and tells the agent which step failed.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
+- `setup --observe` is for a pilot: nothing is refused, and `sop-mcp-server report` shows what would have been. Before, `SOP_MODE=observe` and `SOP_DECISION_LOG` did nothing for the command hook, so a pilot still refused commands and its report was empty.
+- `setup --warn`, `--no-hook`, `--lessons`, `--rules` and `--runbooks` do the setup. Before, they printed the commands and changed nothing unless you added `--apply`. `--print` still only prints.
+- On macOS, agents that start at the same moment no longer fail to open a log that does not exist yet.
+- An agent can no longer switch off refusing with `setup -warn`, `-no-hook` or `--enforce=false`. Only `--warn` and `--no-hook` were caught.
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
 - `status` says when Codex or Gemini CLI has only the check at the end. Before, it said "warning about risky commands" there, and nothing was checking them. `setup` now prints the command that turns the check on.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.

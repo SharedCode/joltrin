@@ -146,6 +146,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	lessons := fs.String("lessons", "", "folder for the memory of earlier blocks, or off (sets SOP_LESSONS_DIR, default ~/.joltrin)")
 	enforce := fs.Bool("enforce", true, "make command hooks refuse blocked commands")
 	warn := fs.Bool("warn", false, "make command hooks warn about blocked commands and let them run")
+	observe := fs.Bool("observe", false, "for a pilot: command hooks refuse nothing and count what they would have refused, for sop-mcp-server report")
 	vscode := fs.Bool("vscode", false, "add Joltrin to .vscode/mcp.json in this folder, for VS Code agent mode")
 	vscodeUser := fs.Bool("vscode-user", false, "register Joltrin in your VS Code user profile with code --add-mcp, so every folder sees it")
 	cursor := fs.Bool("cursor", false, "add Joltrin to .cursor/mcp.json in this folder, for Cursor")
@@ -163,7 +164,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		return 2
 	}
 
-	if *warn {
+	if *warn || *observe {
 		*enforce = false
 	}
 
@@ -178,6 +179,14 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	}
 
 	var env, hookArgs []string
+	if *observe {
+		file, err := pilotLog()
+		if err != nil {
+			fmt.Fprintln(errw, "setup:", err)
+			return 1
+		}
+		hookArgs = append(hookArgs, "--log", file)
+	}
 	if *rules != "" {
 		if _, err := loadHookRules(*rules); err != nil {
 			fmt.Fprintln(errw, "setup:", err)
@@ -244,7 +253,9 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		if failed {
 			return 1
 		}
-		if !*enforce {
+		if *observe {
+			fmt.Fprintln(out, "Matching commands still run and are counted. See the counts with: sop-mcp-server report")
+		} else if !*enforce {
 			fmt.Fprintln(out, "Matching commands are warned about but still run. Leave out --warn to refuse them.")
 		}
 		// Hook-only setup should not also register MCP clients by default. When
@@ -415,6 +426,8 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
 		} else if *enforce {
 			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands refused\n", "Claude Code")
+		} else if *observe {
+			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands run and are counted\n", "Claude Code")
 		} else {
 			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
 		}
@@ -467,7 +480,9 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// The installer does not change PATH, so a bare command name would not be found.
 	fmt.Fprintf(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: %s status\n", shellQuote(exe))
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
-	if !*enforce {
+	if *observe {
+		fmt.Fprintf(out, "\nTo see what would have been refused: %[1]s report\nTo start refusing: %[1]s setup\n", shellQuote(exe))
+	} else if !*enforce {
 		fmt.Fprintln(out, "To refuse risky Bash commands instead of warning, run setup again without --warn.")
 	}
 	if failed {
@@ -477,12 +492,25 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	return 0
 }
 
+// applyByDefault makes setup do the work unless it was asked to only print or to
+// add one named tool. "setup --warn" used to print commands and change nothing.
+func applyByDefault(args []string) []string {
+	for _, a := range args {
+		if !strings.HasPrefix(a, "-") {
+			continue // the value of a flag
+		}
+		name, _, _ := strings.Cut(strings.TrimLeft(a, "-"), "=")
+		switch name {
+		case "apply", "print", "h", "help", "vscode", "vscode-user", "cursor", "codex-hook", "gemini-hook", "antigravity-hook":
+			return args
+		}
+	}
+	return append([]string{"--apply"}, args...)
+}
+
 // setupMain wires runSetup to the real environment.
 func setupMain(args []string, out, errw io.Writer) int {
-	// Plain "setup" does everything. "setup --print" shows the commands only.
-	if len(args) == 0 {
-		args = []string{"--apply"}
-	}
+	args = applyByDefault(args)
 	exe, err := os.Executable()
 	if err == nil {
 		if resolved, rerr := filepath.EvalSymlinks(exe); rerr == nil {
