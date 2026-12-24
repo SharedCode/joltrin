@@ -252,14 +252,15 @@ test.describe('Sound button on a phone', () => {
 });
 
 test.describe('Sound button on a wide screen', () => {
-  test('keeps the words and hides the icon', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test('is a round icon beside the page, not over it', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
     const toggle = page.locator('.sound-toggle');
-    await expect(toggle.locator('.st')).toBeVisible();
-    await expect(toggle.locator('svg.si')).toBeHidden();
-    const box = await toggle.boundingBox();
-    expect(box!.width).toBeGreaterThan(80);
+    await expect(toggle.locator('.si')).toBeVisible();
+    await expect(toggle).toHaveAttribute('title', 'Play sounds');
+    const box = (await toggle.boundingBox())!;
+    const content = (await page.locator('#under-the-hood').boundingBox())!;
+    expect(box.x + box.width).toBeLessThan(content.x);
   });
 });
 

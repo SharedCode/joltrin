@@ -134,14 +134,15 @@ test.describe('Homepage', () => {
     await expect(section.getByRole('link', { name: 'Source and setup' })).toHaveAttribute('href', /examples\/langgraph_agent$/);
   });
 
-  test('four live experiences are linked right after the hero', async ({ page }) => {
+  test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const strip = page.locator('#live-experiences');
-    await expect(strip.locator('a')).toHaveCount(4);
+    await expect(strip.locator('a')).toHaveCount(3);
     await expect(strip.locator('a[href="#under-the-hood"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./agents/"]')).toBeVisible();
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('durable-memory')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {

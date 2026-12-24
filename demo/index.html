@@ -605,7 +605,7 @@
     #demo-video-play img { object-fit: cover; opacity: 0.8; }
     #demo-video-play:hover img { opacity: 1; }
     #demo-video-play:hover .video-play-disc { background-color: #34d399; }
-    .sound-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900) / 0.85); backdrop-filter: blur(8px); color: rgb(var(--c-slate-300)); font: 600 0.72rem 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+    .sound-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; border-radius: 999px; border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900) / 0.85); backdrop-filter: blur(8px); color: rgb(var(--c-slate-300)); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
     .sound-toggle:hover, .sound-toggle:focus-visible { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
     .sound-toggle[aria-pressed="true"] { color: #10b981; border-color: #10b981; }
     @media (prefers-color-scheme: light) { .sound-toggle[aria-pressed="true"] { color: #047857; border-color: #047857; } }
@@ -630,16 +630,13 @@
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
     /* Touch screens get 44 pixel targets for buttons, header controls and standalone links. Links inside a sentence are left alone. */
     [hidden] { display: none !important; }
-    /* On a phone the sound control is a round speaker button, so it does not cover the page. */
-    .sound-toggle .si { display: none; }
+    /* A round speaker button, so it does not cover the page. */
     .sound-toggle .si-off { display: none; }
     .sound-toggle[data-s="off"] .si-off { display: inline; }
     .sound-toggle[data-s="off"] .si-on, .sound-toggle[data-s="tap"] .si-on { display: none; }
-    @media (max-width: 639px) {
-      .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
-      .sound-toggle .si { display: block; width: 20px; height: 20px; }
-      .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    }
+    .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+    .sound-toggle .si { display: block; width: 20px; height: 20px; }
+    .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     /* Give navigation its own row before the brand or actions can squeeze it. */
     .site-header-row > div { flex-shrink: 0; }
     .site-header-tagline { line-height: 1.5; white-space: nowrap; margin: 0; }
@@ -1082,69 +1079,6 @@
       </div>
     </section>
 
-    <!-- Three live experiences, right after the hero -->
-    <section id="live-experiences" aria-label="Live experiences" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-      <a href="#under-the-hood" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-brand-500/40 hover:border-brand-500/70 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm mb-1.5">
-            <i data-lucide="cpu" class="w-4 h-4"></i>
-            <span>Technical demo</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            The engine compiled to WebAssembly. Run ACID transactions, vector search, a benchmark, and an agent checkpoint resume, all in your browser.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-brand-400 font-mono font-medium">Runs on this page ↓</div>
-      </a>
-
-      <a href="./arena/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-cyan/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-cyan font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="gamepad-2" class="w-4 h-4 text-accent-cyan"></i>
-              <span>Joltrin Arena</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-cyan font-mono">Open →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A cluster simulation. Add workers, crash storage nodes, and spike load to see the concepts behind the engine. It illustrates the design, it is not a live cluster.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-cyan font-mono">Open the simulation →</div>
-      </a>
-
-      <a href="./btree/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-amber/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-amber font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="trophy" class="w-4 h-4 text-accent-amber"></i>
-              <span>Joltrin Arena: B-tree game</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-amber font-mono">Play →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Guess how fast the real B-tree is, then run it in your browser and see how close you got. Four short levels, measured on your device.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-amber font-mono">About three minutes →</div>
-      </a>
-
-      <a href="./agents/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-violet/50 transition flex flex-col justify-between group">
-        <div>
-          <div class="flex items-center justify-between text-white group-hover:text-accent-violet font-bold text-sm mb-1.5">
-            <div class="flex items-center space-x-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-accent-violet"></i>
-              <span>Agent verification barrier</span>
-            </div>
-            <span class="text-xs text-slate-500 group-hover:text-accent-violet font-mono">Open →</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            The same verify barrier that gates the MCP and A2A servers. Try to drop a database before the backup is validated and watch it refuse.
-          </p>
-        </div>
-        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-violet font-mono">Open the barrier →</div>
-      </a>
-    </section>
 
     <section id="start-here" aria-labelledby="start-heading" class="mb-12 p-6 rounded-2xl bg-dark-900 border border-dark-800">
       <h2 id="start-heading" class="text-xl font-bold text-white mb-2">Three ways to start.</h2>
@@ -2020,6 +1954,54 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </div>
       </div>
 
+    </section>
+
+    <!-- Three live experiences, right after the hero -->
+    <section id="live-experiences" aria-label="Try the engine" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
+      <a href="#under-the-hood" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-brand-500/40 hover:border-brand-500/70 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm mb-1.5">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+            <span>Technical demo</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            The engine compiled to WebAssembly. Run ACID transactions, vector search, a benchmark, and an agent checkpoint resume, all in your browser.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-brand-400 font-mono font-medium">Runs on this page ↓</div>
+      </a>
+
+      <a href="./arena/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-cyan/50 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between text-white group-hover:text-accent-cyan font-bold text-sm mb-1.5">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="gamepad-2" class="w-4 h-4 text-accent-cyan"></i>
+              <span>Joltrin Arena</span>
+            </div>
+            <span class="text-xs text-slate-500 group-hover:text-accent-cyan font-mono">Open →</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            A cluster simulation. Add workers, crash storage nodes, and spike load to see the concepts behind the engine. It illustrates the design, it is not a live cluster.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-cyan font-mono">Open the simulation →</div>
+      </a>
+
+      <a href="./btree/" class="p-5 rounded-2xl bg-dark-900 hover:bg-dark-850 border border-dark-700 hover:border-accent-amber/50 transition flex flex-col justify-between group">
+        <div>
+          <div class="flex items-center justify-between text-white group-hover:text-accent-amber font-bold text-sm mb-1.5">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-accent-amber"></i>
+              <span>Joltrin Arena: B-tree game</span>
+            </div>
+            <span class="text-xs text-slate-500 group-hover:text-accent-amber font-mono">Play →</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Guess how fast the real B-tree is, then run it in your browser and see how close you got. Four short levels, measured on your device.
+          </p>
+        </div>
+        <div class="pt-3 text-[11px] text-slate-500 group-hover:text-accent-amber font-mono">About three minutes →</div>
+      </a>
     </section>
 
     <!-- SECTION 8: UNDER THE HOOD (DATABASE & STORAGE ENGINEERING CREDIBILITY) -->
@@ -3594,7 +3576,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         btn.setAttribute('aria-pressed', String(live()));
         var state = !on ? 'off' : live() ? 'on' : 'tap';
         btn.setAttribute('data-s', state);
-        // The words stay in the button for screen readers. On a phone only the speaker icon is drawn.
+        // The words stay in the button for screen readers. Only the speaker icon is drawn.
+        btn.title = !on ? 'Turn sound on' : live() ? 'Turn sound off' : 'Play sounds';
         btn.innerHTML = SPEAKER + '<span class="st">' + (state === 'off' ? 'Sound off' : state === 'on' ? 'Sound on' : 'Tap for sound') + '</span>';
       }
       function audio() {
