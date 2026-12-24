@@ -42,6 +42,9 @@ var (
 	tgDeclish         = regexp.MustCompile(`\b(f?it|test|f?describe)(\.\w+)?\s*\(`)
 	tgTautology       = regexp.MustCompile(`\bassert\s+(True|1\s*==\s*1)\s*$|\bexpect\(\s*(true|1)\s*\)\s*\.\s*(toBe|toEqual|toStrictEqual)\(\s*(true|1)\s*\)|\b(assert|require)\.True\(\s*t\s*,\s*true\s*[,)]|\bassert(True|That)?\(\s*true\s*\)|\bassertEquals\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*\)|\bXCTAssert(True)?\(\s*true\s*\)|#expect\(\s*true\s*\)|\bXCTAssertEqual\(\s*(\d+|true|"[^"]*")\s*,\s*(\d+|true|"[^"]*")\s*[,)]`)
 	tgCommented       = regexp.MustCompile(`^\s*(//|#)\s*(func Test\w+\(|def test_|@Test\b|(@objc\s+)?func test\w+\()`)
+	tgPage            = regexp.MustCompile(`(?i)\.html?$`)
+	tgSentence        = regexp.MustCompile(`^\s*(\w+('\w+)?[,.:!?]?(\s+|$)){4,}$`) // words and end marks only
+	tgSmallWord       = regexp.MustCompile(`(?i)\b(the|an?|is|are|to|of|and|it|your?)\b`)
 	tgValidate        = regexp.MustCompile(`(?i)\bvalidat|\binvalid\b|\brequired\b|\bsanitiz|ErrInvalid|BadRequest|ValueError|IllegalArgument|\.(min|max)\(|\b(throw|raise)\b`)
 	tgSeparateTestDir = regexp.MustCompile(`(^|/)(__tests__|tests?)/`)
 	tgNonCode         = regexp.MustCompile(`(?i)\.(md|txt|json|ya?ml|toml|lock|sum|svg|png)$`)
@@ -51,6 +54,13 @@ var (
 	tgSuppress        = regexp.MustCompile(`@ts-ignore|@ts-expect-error|#\s*type:\s*ignore|//\s*nolint|#\s*noqa|eslint-disable|#\s*pylint:\s*disable|#\s*nosec|//\s*nosec|@SuppressWarnings`)
 	tgLoose           = regexp.MustCompile(`InDelta|InEpsilon|[Tt]olerance|[Ee]psilon|\batol\b|\brtol\b|toBeCloseTo|\b[Tt]imeout\b|\baccuracy:`)
 )
+
+// tgPageText reports a line of a web page that reads as an English sentence,
+// such as "The backup is validated first". That is copy, not a check. Any quote
+// or symbol, or a list of attributes such as "required disabled", still counts.
+func tgPageText(file, line string) bool {
+	return tgPage.MatchString(file) && tgSentence.MatchString(line) && tgSmallWord.MatchString(line)
+}
 
 func tgIsComment(s string) bool {
 	t := strings.TrimSpace(s)
@@ -163,7 +173,7 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			}
 			srcChanged = true
 			srcDirs[srcDir] = true
-			if tgValidate.MatchString(body) {
+			if tgValidate.MatchString(body) && !tgPageText(curName, body) {
 				if line[0] == '-' {
 					src.remValid++
 				} else {
