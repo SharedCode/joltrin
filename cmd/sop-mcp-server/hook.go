@@ -589,9 +589,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if warning == "" && err != nil {
 			warning = blocked + " (warn only, the command ran)"
 		} else if warning == "" && logFile != "" {
-			warning = blocked + " Observe only: the command ran and was counted. Run setup again to refuse it."
+			warning = blocked + " Observe only: the command ran and was counted. To refuse it, run: sop-mcp-server " + refuseSetup(client)
 		} else if warning == "" {
-			warning = blocked + " Warn only: the command ran. Run setup again without --warn to refuse it."
+			warning = blocked + " Warn only: the command ran. To refuse it, run: sop-mcp-server " + refuseSetup(client)
 		}
 	}
 	// A pilot that counts nothing must not look like one that found nothing.

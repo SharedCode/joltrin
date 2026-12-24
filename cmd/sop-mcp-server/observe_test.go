@@ -134,3 +134,51 @@ func TestHooksAtTheSameTimeKeepTheirLines(t *testing.T) {
 		t.Errorf("%+v %v", r, err)
 	}
 }
+
+// The advice has to work: plain setup does not change a Codex or Gemini hook,
+// so telling those users to run it left them with warnings only.
+func TestAdviceToRefuseWorksForEachAgent(t *testing.T) {
+	for _, c := range []struct {
+		client, name string
+		install      func(string, []string) (string, error)
+	}{
+		{"codex", "Codex", installCodexHook},
+		{"gemini", "Gemini CLI", installGeminiHook},
+	} {
+		for mode, args := range map[string][]string{"warning": nil, "observing": {"--log", "/x/decisions.log"}} {
+			t.Run(c.client+" "+mode, func(t *testing.T) {
+				env, _ := testStatusEnv(t)
+				t.Setenv("CODEX_HOME", "")
+				exe := fakeExe(t)
+				if _, err := c.install(exe, args); err != nil {
+					t.Fatal(err)
+				}
+				line := func() string {
+					_, out := status(t, env)
+					for _, l := range strings.Split(out, "\n") {
+						if strings.Contains(l, c.name+" hooks") {
+							return l
+						}
+					}
+					return ""
+				}
+				flag := "--" + c.client + "-hook"
+				if l := line(); !strings.Contains(l, "on, "+mode) || !strings.HasSuffix(l, " setup "+flag) {
+					t.Fatalf("status says:\n%s", l)
+				}
+				if code, _, errs := setup(t, exe, &recorder{}, flag); code != 0 {
+					t.Fatal(errs)
+				}
+				if l := line(); !strings.Contains(l, "on, refusing risky commands") {
+					t.Errorf("after following the advice, status says:\n%s", l)
+				}
+			})
+		}
+	}
+	for client, want := range map[string]string{"claude": "sop-mcp-server setup", "codex": "sop-mcp-server setup --codex-hook"} {
+		_, out, errs := hookRun(t, t.TempDir(), "s1", "dropdb prod", "--client", client)
+		if !strings.Contains(out+errs, "run: "+want) || client == "claude" && strings.Contains(out+errs, "-hook") {
+			t.Errorf("%s is told: %s%s", client, out, errs)
+		}
+	}
+}
