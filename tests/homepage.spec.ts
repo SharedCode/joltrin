@@ -685,6 +685,7 @@ test('an early tap on Buy now opens the form once the page has loaded', async ({
       if (!button) return;
       watch.disconnect();
       button.click();
+      button.click();
     });
     watch.observe(document, { childList: true, subtree: true });
   });
