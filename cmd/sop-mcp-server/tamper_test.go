@@ -70,3 +70,58 @@ func TestAgentCannotEditTheHookOut(t *testing.T) {
 		}
 	}
 }
+
+// The same settings file can be named in more than one way.
+func TestSwitchingOffByAnotherNameForTheFile(t *testing.T) {
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dotfiles := filepath.Join(home, "dotfiles")
+	for _, dir := range []string{filepath.Join(home, ".claude", "x"), filepath.Join(home, "linked", ".claude"), dotfiles} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const on = `{"hooks":{"PreToolUse":[{"hooks":[{"command":"/bin/sop-mcp-server hook --enforce"}]}]}}`
+	for _, file := range []string{filepath.Join(home, ".claude", "settings.json"), filepath.Join(dotfiles, "claude.json")} {
+		if err := os.WriteFile(file, []byte(on), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	names := map[string]string{
+		"plain":      filepath.Join(home, ".claude", "settings.json"),
+		"dots":       home + "/.claude/x/../settings.json",
+		"relative":   ".claude/settings.json",
+		"other case": filepath.Join(home, ".claude", "Settings.json"),
+	}
+	link := filepath.Join(home, "linked", ".claude", "settings.json")
+	if err := os.Symlink(filepath.Join(dotfiles, "claude.json"), link); err == nil { // Windows may not allow links
+		names["link"] = link
+	}
+	for name, file := range names {
+		if _, err := os.Stat(file); err != nil && filepath.IsAbs(file) {
+			continue // this file system tells upper and lower case apart
+		}
+		write := hookInput{ToolName: "Write", Cwd: home}
+		write.ToolInput.FilePath, write.ToolInput.Content = file, "{}"
+		if !switchesOffByEdit(write) {
+			t.Errorf("%s: writing the file without the hook was allowed", name)
+		}
+		write.ToolInput.Content = on
+		if switchesOffByEdit(write) {
+			t.Errorf("%s: writing the file with the hook kept was refused", name)
+		}
+		edit := hookInput{ToolName: "Edit", Cwd: home}
+		edit.ToolInput.FilePath, edit.ToolInput.OldString = file, "sop-mcp-server hook"
+		if !switchesOffByEdit(edit) {
+			t.Errorf("%s: editing the hook out was allowed", name)
+		}
+	}
+	// A file of that name with no hook in it, or somewhere else, is nobody's business.
+	other := hookInput{ToolName: "Write", Cwd: home}
+	other.ToolInput.FilePath, other.ToolInput.Content = filepath.Join(dotfiles, "claude.json"), "{}"
+	if switchesOffByEdit(other) {
+		t.Error("a file that is not an agent's settings was refused")
+	}
+}

@@ -29,14 +29,20 @@ var tamperRE = regexp.MustCompile(strings.Join([]string{
 	`>\s*["']?([^\s"'|;&]*\.git/hooks/pre-commit\b|` + agentSettings + `)`,
 }, "|"))
 
-var agentSettingsFile = regexp.MustCompile(`(\.claude/settings(\.local)?\.json|\.codex/(hooks\.json|config\.toml)|\.gemini/settings\.json|\.git/hooks/pre-commit)$`)
+var agentSettingsFile = regexp.MustCompile(`(?i)(\.claude/settings(\.local)?\.json|\.codex/(hooks\.json|config\.toml)|\.gemini/settings\.json|\.git/hooks/pre-commit)$`)
 
 // switchesOffByEdit reports whether a file edit takes Joltrin out of an agent's
 // settings. Every other edit to those files is fine.
 func switchesOffByEdit(hi hookInput) bool {
 	in := hi.ToolInput
-	file := filepath.ToSlash(in.FilePath)
-	if !agentSettingsFile.MatchString(file) {
+	// The same file can be named with dots, from the agent's folder or in other
+	// letters. Nothing but an agent's settings file is read.
+	file := in.FilePath
+	if !filepath.IsAbs(file) {
+		file = filepath.Join(hi.Cwd, file)
+	}
+	file = filepath.Clean(file)
+	if !agentSettingsFile.MatchString(filepath.ToSlash(file)) {
 		return false
 	}
 	const mark = "sop-mcp-server"
@@ -53,7 +59,11 @@ func switchesOffByEdit(hi hookInput) bool {
 		if strings.Contains(in.Content, mark) {
 			return false
 		}
-		b, err := pathsafety.ReadFile(in.FilePath)
+		// Settings kept in a dotfiles repo are a link, and a write follows it.
+		if real, err := filepath.EvalSymlinks(file); err == nil {
+			file = real
+		}
+		b, err := pathsafety.ReadFile(file)
 		return err == nil && strings.Contains(string(b), mark)
 	}
 	return false
