@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
+- Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
+- A line with two dangerous commands asks for two approvals. It asked for three or more.
 - `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
 - The homepage no longer has the small animated scene behind the example runbook.
 - The homepage no longer repeats the drop-the-database story in a scroll story and a block section.

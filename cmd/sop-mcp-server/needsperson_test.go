@@ -91,21 +91,21 @@ func TestUsingOneApprovalKeepsTheOther(t *testing.T) {
 			t.Errorf("one yes covered %q twice", cmd)
 		}
 	}
-	// One line that needs both approvals. Restart takes its own yes each time the
-	// line is tried, and must leave the one for wipe alone.
+	// One line that needs both approvals. A refused line did not run, so it must
+	// not use up the yes for restart.
 	code, msg := run(both)
 	if code != 2 || !strings.Contains(msg, " ok-wipe") {
 		t.Fatalf("one approval let two steps through: %d %s", code, msg)
 	}
 	approve(t, msg)
+	if code, msg = run(both); code != 0 {
+		t.Errorf("a refused line used up a yes: %s", msg)
+	}
 	if code, msg = run(both); code != 2 || !strings.Contains(msg, " ok-restart") {
 		t.Fatalf("the first yes was used twice: %d %s", code, msg)
 	}
 	approve(t, msg)
-	if code, msg = run(both); code != 0 {
-		t.Errorf("restart used up the yes that was for wipe: %s", msg)
-	}
-	if code, _ = run(both); code != 2 {
+	if code, msg = run(both); code != 2 || !strings.Contains(msg, " ok-wipe") {
 		t.Error("the approvals covered the line twice")
 	}
 }

@@ -197,9 +197,38 @@ func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepI
 	return people
 }
 
-// hookDecide checks one step for a session, recording it when allowed. It
-// returns the reason a step is blocked, or "" when it is allowed.
-func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflow, step, action string) (blocked string, err error) {
+// hookLine is what one command line would change if it runs. A line can hold
+// several commands, and a refused line runs none of them, so nothing is saved
+// until the whole line has been checked.
+type hookLine struct {
+	steps map[string][]string // session file to the steps done, once this line ran
+	save  []func() error
+}
+
+func (l *hookLine) commit() error {
+	for _, save := range l.save {
+		if err := save(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// set notes that the session file at path will hold these steps.
+func (l *hookLine) set(dir, path, workflow string, steps []string) {
+	if l.steps == nil {
+		l.steps = map[string][]string{}
+	}
+	l.steps[path] = steps
+	l.save = append(l.save, func() error {
+		return saveGateState(dir, path, gateState{Workflow: workflow, Steps: steps})
+	})
+}
+
+// hookDecide checks one step for a session, and notes in line what to save when
+// it is allowed. It returns the reason a step is blocked, or "" when it is
+// allowed.
+func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session, workflow, step, action string) (blocked string, err error) {
 	store, names, err := newStore(storeFile)
 	if err != nil {
 		return "", err
@@ -221,6 +250,12 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	if err != nil {
 		return "", err
 	}
+	if steps, ok := line.steps[path]; ok { // an earlier command on this line
+		saved = steps
+		if trace, err = replaySteps(wf, steps); err != nil {
+			return "", err
+		}
+	}
 	// Memory is a help, never a gate: if it cannot be opened the check still runs.
 	dir, _ := lessonsDir(func(k string) string {
 		if lessons != "" {
@@ -228,10 +263,14 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 		}
 		return os.Getenv(k)
 	})
-	teacher := mcpserver.NewTeacher(store, nil, "")
-	if log, err := openLessons(dir); err == nil && log != nil {
+	teach := func(tell func(*mcpserver.Teacher)) {
+		log, err := openLessons(dir)
+		if err != nil || log == nil {
+			tell(mcpserver.NewTeacher(store, nil, ""))
+			return
+		}
 		defer log.Close()
-		teacher = mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
+		tell(mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md")))
 	}
 	// No shell command stands for a person's confirmation, so a given one is
 	// taken here. It is not saved with the session: a session can last all day,
@@ -249,21 +288,25 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
-		teacher.Allowed(workflow, session, step, wf)
-		if len(people) > 0 {
-			// The confirmation is used up, and the next one starts from the top. One
-			// given for some other step in this runbook stays.
-			for _, id := range given {
-				if !slices.Contains(people, id) {
-					continue
-				}
-				if err := confirm.Default().Use(workflow, run, string(id)); err != nil {
-					return "", err
-				}
-			}
-			return "", saveGateState(stateDir, path, gateState{Workflow: workflow})
+		line.save = append(line.save, func() error {
+			teach(func(t *mcpserver.Teacher) { t.Allowed(workflow, session, step, wf) })
+			return nil
+		})
+		if len(people) == 0 {
+			line.set(stateDir, path, workflow, append(slices.Clone(saved), step))
+			return "", nil
 		}
-		return "", saveGateState(stateDir, path, gateState{Workflow: workflow, Steps: append(saved, step)})
+		// The confirmation is used up, and the next one starts from the top. One
+		// given for some other step in this runbook stays.
+		for _, id := range given {
+			if slices.Contains(people, id) {
+				line.save = append(line.save, func() error {
+					return confirm.Default().Use(workflow, run, string(id))
+				})
+			}
+		}
+		line.set(stateDir, path, workflow, nil)
+		return "", nil
 	}
 	var v *verify.Violation
 	if !errors.As(cerr, &v) {
@@ -274,7 +317,9 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 			return "", err
 		}
 	}
-	return teachBlock(rules, storeFile, wf, workflow, run, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
+	earlier := 0
+	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
+	return teachBlock(rules, storeFile, wf, workflow, run, step, saved, v, earlier), nil
 }
 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
@@ -428,35 +473,59 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return 0
 	}
 	session := hi.session()
-	for _, r := range rules {
-		if !r.re.MatchString(hi.ToolInput.Command) {
-			continue
-		}
+	line, warning := &hookLine{}, ""
+	for _, r := range inLineOrder(rules, hi.ToolInput.Command) {
 		books := runbooks
 		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
 			books = "" // a default rule goes with a built-in runbook
 		}
-		blocked, err := hookDecide(rules, lessons, books, stateDir, session, r.Workflow, r.Step, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
-		if err != nil && r.Records {
+		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.Workflow, r.Step, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		if r.Records {
 			continue // it only notes progress, so there is nothing to refuse
 		}
 		if err != nil {
 			blocked = "Joltrin could not check " + r.Step + ": " + err.Error()
-			if !enforce {
-				blocked += " (warn only, the command ran)"
-				return hookWarnForClient(out, client, blocked)
-			}
-			return hookBlockForClient(out, errw, client, blocked)
 		}
-		if blocked == "" || r.Records {
+		if blocked == "" {
 			continue
 		}
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
 		}
-		return hookWarnForClient(out, client, blocked+" Warn only: the command ran. Run setup again without --warn to refuse it.")
+		if warning == "" && err != nil {
+			warning = blocked + " (warn only, the command ran)"
+		} else if warning == "" {
+			warning = blocked + " Warn only: the command ran. Run setup again without --warn to refuse it."
+		}
+	}
+	if err := line.commit(); err != nil {
+		blocked := "Joltrin could not save what this command does: " + err.Error()
+		if enforce {
+			return hookBlockForClient(out, errw, client, blocked)
+		}
+		if warning == "" {
+			warning = blocked + " (warn only, the command ran)"
+		}
+	}
+	if warning != "" {
+		return hookWarnForClient(out, client, warning)
 	}
 	return 0
+}
+
+// inLineOrder returns the rules that match, in the order their commands appear.
+// "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
+func inLineOrder(rules []hookRule, command string) []hookRule {
+	at := map[string]int{}
+	var found []hookRule
+	for _, r := range rules {
+		if m := r.re.FindStringIndex(command); m != nil {
+			at[r.Match] = m[0]
+			found = append(found, r)
+		}
+	}
+	slices.SortStableFunc(found, func(a, b hookRule) int { return at[a.Match] - at[b.Match] })
+	return found
 }
 
 // hasWorkflow is true for a file that does not load, so the caller reports why.
