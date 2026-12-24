@@ -52,7 +52,7 @@
   <!-- Open Graph / Facebook / LinkedIn -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joltrinhq.com/" />
-  <meta property="og:title" content="Your AI agent wants to delete production. Who is stopping it?" />
+  <meta property="og:title" content="Stop unsafe AI actions. Teach agents to do better." />
   <meta property="og:description" content="Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to run first. It checks the recorded trace, not the world. Open source Go. Try it in your browser." />
   <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
@@ -62,7 +62,7 @@
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://joltrinhq.com/" />
-  <meta name="twitter:title" content="Your AI agent wants to delete production. Who is stopping it?" />
+  <meta name="twitter:title" content="Stop unsafe AI actions. Teach agents to do better." />
   <meta name="twitter:description" content="Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to run first. It checks the recorded trace, not the world. Open source Go. Try it in your browser." />
   <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
   <meta name="twitter:image:alt" content="Joltrin blocks an AI agent from dropping a production database until the backup steps are recorded." />
@@ -77,8 +77,6 @@
 
   <!-- Google Fonts & Lucide Icons -->
   <script>
-    // Set before first paint so the scroll story is laid out once. Adding it at the end of the page rewraps the story text and shifts the layout.
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-story');
   </script>
   <style>@font-face{font-family:"Inter";font-style:normal;font-weight:300 800;font-display:optional;src:url(/assets/fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400 600;font-display:optional;src:url(/assets/fonts/jetbrains-mono-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
   <script>window.lucide = { createIcons: function () {} };</script>
@@ -426,7 +424,7 @@
     /* Local fallbacks sized to match Inter and JetBrains Mono. With display=optional the page never reflows when the web fonts arrive. */
     @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Roboto'); font-weight: 100 599; size-adjust: 107.12%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
     @font-face { font-family: 'Inter Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Helvetica Neue Bold'), local('Roboto Bold'); font-weight: 600 900; size-adjust: 105%; ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
-    @font-face { font-family: 'JetBrains Fallback'; src: local('Courier New'), local('Liberation Mono'), local('Cousine'), local('Roboto Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
+    @font-face { font-family: 'JetBrains Fallback'; src: local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Cascadia Mono'), local('Courier New'), local('Liberation Mono'), local('Cousine'), local('Roboto Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
     body {
       background-color: rgb(var(--c-dark-950));
       color: rgb(var(--c-slate-200));
@@ -488,16 +486,6 @@
     html:not(.js) .pii-mask { display: none; }
     @media (prefers-reduced-motion: reduce) { .js .pii-mask { opacity: 0; } .js .in .pii-raw, .js .in .pii-mask { animation: none; } .pii-mask { display: none; } }
     @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
-    .block-wrap { position: relative; min-width: 0; }
-    .block-stamp { position: absolute; top: 0.9rem; right: 1rem; padding: 0.15rem 0.6rem; border: 2px solid rgb(248 113 113); border-radius: 0.375rem; color: rgb(248 113 113); font: 700 0.75rem/1.4 'JetBrains Mono', monospace; letter-spacing: 0.14em; transform: rotate(-6deg); pointer-events: none; }
-    .block-wrap::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, rgb(248 113 113 / 0.7), transparent); opacity: 0; pointer-events: none; }
-    .js .block-stamp { opacity: 0; }
-    .js .in .block-stamp { animation: block-stamp 0.5s 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.25) forwards; }
-    .js .in .block-wrap::after { animation: block-scan 0.9s 0.1s ease-out forwards; }
-    @keyframes block-stamp { from { opacity: 0; transform: rotate(-14deg) scale(1.7); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
-    @keyframes block-scan { 0% { opacity: 1; top: 0; } 100% { opacity: 0; top: 100%; } }
-    @media (prefers-reduced-motion: reduce) { .js .block-stamp { opacity: 1; animation: none; } .js .in .block-stamp, .js .in .block-wrap::after { animation: none; } }
-    @media (prefers-color-scheme: light) { .block-stamp { color: rgb(185 28 28); border-color: rgb(185 28 28); } .block-wrap::after { background: linear-gradient(90deg, transparent, rgb(185 28 28 / 0.6), transparent); } }
     /* Taint Barrier demo. Own classes only, so the Tailwind build does not change. */
     #taint-barrier { --tb-acc: 52 211 153; --tb-bad: 248 113 113; }
     @media (prefers-color-scheme: light) { #taint-barrier { --tb-acc: 4 120 87; --tb-bad: 185 28 28; } }
@@ -555,161 +543,63 @@
     }
   </style>
   <style>
-    /* Barrier scene: small agent figures walk a baseline toward a gate. Figures that already have a recorded
-       receipt pass; the figure marked risky is held until the earlier receipts are recorded, then released.
-       Decorative only. CSS drives the whole loop, and only transform and opacity animate. */
-    .bs { --bs-acc: #34d399; --bs-risk: #fbbf24; position: relative; height: 170px; margin: 1.5rem calc(50% - min(40rem, 50vw - 1rem)) 0; color: rgb(var(--c-fg)); pointer-events: none; user-select: none; -webkit-user-select: none; }
-    @media (prefers-color-scheme: light) { .bs { --bs-acc: #059669; --bs-risk: #b45309; } }
-    .bs-strip, .bs-sky { display: block; width: 100%; overflow: hidden; }
-    .bs-strip { position: absolute; inset: 0; height: 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
-    .bs-sky { position: absolute; left: 0; bottom: 100%; height: 520px; z-index: -1; -webkit-mask-image: linear-gradient(180deg, transparent, #000 45%); mask-image: linear-gradient(180deg, transparent, #000 45%); }
-    .bs .bd, .bs .hd, .bs .lg, .bs .ar { fill: currentColor; }
-    .bs .an { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
-    .bs .ey { fill: rgb(var(--c-dark-950)); }
-    .bs .risk { fill: var(--bs-risk); }
-    .bs .acc { fill: var(--bs-acc); }
-    .bs .rcp { fill: var(--bs-acc); }
-    .bs .rl { fill: none; stroke: rgb(var(--c-dark-950)); stroke-width: 1.3; stroke-linecap: round; }
-    .bs .rk { fill: currentColor; opacity: .05; }
-    .bs .ly-far .f { opacity: .2; }
-    .bs .b { opacity: .34; }
-    .bs .m { opacity: .5; }
-    .bs .xw { opacity: .78; }
-    .bs .rn { opacity: .92; }
-    .bs .gt { fill: var(--bs-acc); opacity: .6; }
-    .bs .gb { opacity: .7; }
-    .bs .gf { fill: var(--bs-acc); opacity: 0; }
-    .bs .gp { fill: var(--bs-acc); opacity: .55; }
-    .bs .pip { fill: none; stroke: currentColor; stroke-width: 1.3; opacity: .5; }
-    .bs .pip.on { fill: var(--bs-acc); stroke: var(--bs-acc); opacity: 0; }
-    .bs .pip.p1 { opacity: 1; }
-    .bs .rf { opacity: 0; }
-    .bs .mkh { fill: none; stroke: var(--bs-risk); stroke-width: 1.4; }
-    .bs .mkb { stroke: var(--bs-risk); stroke-width: 1.6; stroke-linecap: round; }
-    .bs .mkd { fill: var(--bs-risk); }
-    .bs .gl { fill: none; stroke: var(--bs-acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: .12; }
-    .bs .bob, .bs .bob0 { transform-box: fill-box; }
-    .bs .lg, .bs .ar { transform-box: fill-box; transform-origin: 50% 0; }
-    .bs .glw { transform-box: fill-box; transform-origin: 50% 50%; }
-    /* The still frame: also what people see with reduced motion, so the poses are set here. */
-    .bs .l1, .bs .a2 { transform: rotate(16deg); }
-    .bs .l2, .bs .a1 { transform: rotate(-16deg); }
-    .bs .rn .l1, .bs .rn .a2 { transform: rotate(40deg); }
-    .bs .rn .l2, .bs .rn .a1 { transform: rotate(-40deg); }
-    .bs .rn1 { transform: rotate(-75deg); }
-    .bs .st1, .bs .st2 { transform: none; }
-    .bs .xw .wk { opacity: 0; }
-    @media (max-width: 640px) {
-      .bs { height: 140px; margin-top: 1rem; }
-      .bs-sky { height: 380px; }
-      .bs .mh { display: none; }
+    /* The demo: one panel per mistake. Every line is in the page and readable without scripts. With scripts, tabs pick a panel and its lines arrive one at a time. */
+    .gd { max-width: 64rem; width: 100%; margin: 0 auto 6rem; padding: 0 1rem; }
+    .gd-top { text-align: center; margin-bottom: 1.75rem; }
+    .gd-top h2 { margin: 0; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -0.03em; }
+    .gd-top p { margin: 0.6rem 0 0; color: rgb(var(--c-slate-400)); }
+    .gd { --gd-bad: 251 113 133; --gd-ok: 52 211 153; --gd-hint: 251 191 36; }
+    @media (prefers-color-scheme: light) { .gd { --gd-bad: 190 18 60; --gd-ok: 4 120 87; --gd-hint: 146 64 14; } }
+    .gd-box { border-radius: 1.5rem; background: rgb(var(--c-dark-900)); border: 1px solid rgb(var(--c-dark-700)); overflow: hidden; }
+    .gd-stage { min-width: 0; }
+    .gd-panel { padding: 1.25rem; }
+    .gd-panel + .gd-panel { border-top: 1px solid rgb(var(--c-dark-700)); }
+    .gd-h { margin: 0 0 0.75rem; font-weight: 700; }
+    .gd-log { list-style: none; margin: 0; padding: 0; position: relative; }
+    .gd-line { --k: var(--c-slate-500); position: relative; display: grid; gap: 0.2rem; padding: 0 0 1.15rem 1.75rem; }
+    .gd-line[data-k="block"] { --k: var(--gd-bad); } .gd-line[data-k="teach"] { --k: var(--gd-hint); } .gd-line[data-k="ok"] { --k: var(--gd-ok); }
+    .gd-line::before { content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: rgb(var(--k)); }
+    .gd-line::after { content: ""; position: absolute; left: calc(0.375rem - 1px); top: 1.35rem; bottom: 0; width: 2px; background: rgb(var(--c-dark-700)); transform-origin: top; }
+    .gd-line:last-child { padding-bottom: 0; } .gd-line:last-child::after { display: none; }
+    .gd-line b { font-size: 0.875rem; font-weight: 700; color: rgb(var(--k)); }
+    .gd-line[data-k="try"] b, .gd-line[data-k="fix"] b { color: rgb(var(--c-slate-300)); }
+    .gd-line div { min-width: 0; color: rgb(var(--c-slate-200)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .gd-line code { display: block; width: fit-content; max-width: 100%; margin-top: 0.25rem; padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: rgb(var(--c-dark-950)); border: 1px solid rgb(var(--c-dark-700)); font: 500 0.85rem/1.5 'JetBrains Mono', 'JetBrains Fallback', monospace; }
+    .gd-line span { display: block; margin-top: 0.3rem; color: rgb(var(--c-slate-400)); }
+    .gd-line q { font-weight: 600; }
+    .gd-line del { text-decoration: none; color: rgb(var(--gd-bad)); } .gd-line del::before { content: "- "; }
+    .gd-line ins { text-decoration: none; color: rgb(var(--gd-ok)); } .gd-line ins::before { content: "+ "; }
+    .gd-tabs { display: flex; gap: 0.25rem; padding: 0.5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; border-bottom: 1px solid rgb(var(--c-dark-700)); }
+    .gd-tabs button { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 0.9rem; text-align: left; font-size: 0.9rem; font-weight: 600; color: rgb(var(--c-slate-400)); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+    .gd-tabs button small { display: none; font-weight: 400; font-size: 0.8rem; color: rgb(var(--c-slate-400)); }
+    .gd-tabs button:hover { color: rgb(var(--c-fg)); }
+    .gd-tabs button[aria-selected="true"] { background: rgb(var(--c-dark-800)); color: rgb(var(--c-fg)); }
+    .gd-tabs button:focus-visible, .gd-bar button:focus-visible { outline: 2px solid rgb(var(--gd-ok)); outline-offset: 2px; }
+    .gd-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid rgb(var(--c-dark-700)); }
+    .gd-bar button { min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-slate-300)); border: 1px solid rgb(var(--c-dark-700)); cursor: pointer; }
+    .gd-bar button:hover { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
+    .gd-bar [data-next] { margin-left: auto; }
+    .gd-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
+    .gd-note a { text-decoration: underline; color: rgb(var(--c-slate-200)); white-space: nowrap; }
+    .gd.on .gd-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    /* Panels share one cell, so the box keeps the height of the longest and nothing moves when the tab changes. */
+    .gd.on .gd-stage { display: grid; } .gd.on .gd-panel { grid-area: 1 / 1; border: 0; }
+    .gd.on .gd-panel:not(.sel) { visibility: hidden; }
+    .gd.play .gd-line { opacity: 0; transform: translate3d(0, 8px, 0); }
+    .gd.play .sel .gd-line { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .gd.play .gd-line.in { opacity: 1; transform: none; }
+    .gd.play .gd-line::after { transform: scaleY(0); } .gd.play .sel .gd-line::after { transition: transform 0.5s 0.25s ease-out; }
+    .gd.play .gd-line.in:has(+ .in)::after { transform: none; }
+    .gd.play .gd-line.now[data-k="block"]::before { animation: gd-stop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+    .gd.play .gd-line.now[data-k="ok"]::before { animation: gd-go 0.7s ease-out; }
+    @keyframes gd-stop { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes gd-go { from { box-shadow: 0 0 0 0 rgb(var(--gd-ok) / 0.6); } to { box-shadow: 0 0 0 0.9rem rgb(var(--gd-ok) / 0); } }
+    @media (min-width: 900px) {
+      .gd.on .gd-box { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
+      .gd-tabs { grid-row: 1 / 3; flex-direction: column; padding: 0.75rem; overflow: visible; border-bottom: 0; border-right: 1px solid rgb(var(--c-dark-700)); }
+      .gd-tabs button { padding: 0.75rem 1rem; } .gd-tabs button small { display: block; }
+      .gd-panel { padding: 1.75rem 2rem; }
     }
-    @media (prefers-reduced-motion: no-preference) {
-      .bs .mv { animation: bs-wx linear infinite; }
-      .bs .l1 { animation: bs-sw var(--p, .4s) ease-in-out infinite alternate; }
-      .bs .l2 { animation: bs-sw var(--p, .4s) ease-in-out infinite alternate-reverse; }
-      .bs .a1 { animation: bs-sw var(--p, .4s) ease-in-out infinite alternate-reverse; }
-      .bs .a2 { animation: bs-sw var(--p, .4s) ease-in-out infinite alternate; }
-      .bs .rn1 { animation: none; }
-      .bs .bob { animation: bs-bob var(--p, .4s) ease-in-out infinite alternate; }
-      .bs .rn { --sw: 42deg; }
-      .bs .xw { animation: bs-xm 36s linear -1.4s infinite; }
-      .bs .xw .wk { animation: bs-xwk 36s linear -1.4s infinite; }
-      .bs .xw .sd { animation: bs-xsd 36s linear -1.4s infinite; }
-      .bs .xw .mk { animation: bs-mk 36s linear -1.4s infinite; }
-      .bs .rn { animation: bs-rm 36s linear -1.4s infinite; }
-      .bs .glw { animation: bs-glp 1.5s ease-in-out infinite alternate; }
-      .bs .gt { animation: bs-go 36s linear -1.4s infinite; }
-      .bs .gb { animation: bs-go 36s linear -1.4s infinite; }
-      .bs .gf { animation: bs-gfl 36s linear -1.4s infinite; }
-      .bs .pip.p1 { animation: bs-p1 36s linear -1.4s infinite; }
-      .bs .pip.p2 { animation: bs-p2 36s linear -1.4s infinite; }
-      .bs .rf1 { animation: bs-rf1 36s linear -1.4s infinite; }
-      .bs .rf2 { animation: bs-rf2 36s linear -1.4s infinite; }
-      .bs .gl { animation: bs-dr linear infinite; }
-      .bs.off *, .bs.off ::before { animation-play-state: paused !important; }
-    }
-    @keyframes bs-wx { from { transform: translate3d(var(--a), 0, 0); } to { transform: translate3d(var(--b), 0, 0); } }
-    @keyframes bs-sw { from { transform: rotate(var(--sw, 30deg)); } to { transform: rotate(calc(var(--sw, 30deg) * -1)); } }
-    @keyframes bs-bob { to { transform: translate3d(0, -1.6px, 0); } }
-    @keyframes bs-xm { 0% { transform: translate3d(-628px, 0, 0); } 24%, 41% { transform: translate3d(0, 0, 0); } 70%, 100% { transform: translate3d(732px, 0, 0); } }
-    @keyframes bs-xwk { 0%, 23% { opacity: 1; } 24.5%, 40.5% { opacity: 0; } 42%, 100% { opacity: 1; } }
-    @keyframes bs-xsd { 0%, 23% { opacity: 0; } 24.5%, 40.5% { opacity: 1; } 42%, 100% { opacity: 0; } }
-    @keyframes bs-mk { 0%, 24% { opacity: 0; } 26%, 40% { opacity: 1; } 41.5%, 100% { opacity: 0; } }
-    @keyframes bs-rm { 0% { transform: translate3d(-400px, 0, 0); } 18%, 100% { transform: translate3d(1000px, 0, 0); } }
-    @keyframes bs-glp { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.15); } }
-    @keyframes bs-go { 0%, 38.5% { opacity: .6; } 40%, 47% { opacity: .06; } 51%, 100% { opacity: .6; } }
-    @keyframes bs-gfl { 0%, 39% { opacity: 0; } 40.5% { opacity: .85; } 47%, 100% { opacity: 0; } }
-    @keyframes bs-p1 { 0%, 25.5% { opacity: 0; } 26.5%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
-    @keyframes bs-p2 { 0%, 35.5% { opacity: 0; } 36.5%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
-    @keyframes bs-rf1 { 0%, 25.5% { opacity: 0; transform: translate3d(600px, 100px, 0); } 26.2% { opacity: 1; } 29.5%, 100% { opacity: 0; transform: translate3d(591px, 12px, 0); } }
-    @keyframes bs-rf2 { 0%, 35.5% { opacity: 0; transform: translate3d(600px, 100px, 0); } 36.2% { opacity: 1; } 39.5%, 100% { opacity: 0; transform: translate3d(609px, 12px, 0); } }
-    @keyframes bs-dr { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 18%, 80% { opacity: var(--o, .3); } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r)); } }
-  </style>
-  <style>
-    /* Scroll story. Default markup is the finished state, so it reads fine without scripts or with reduced motion. */
-    .story { position: relative; z-index: 1; }
-    .story-words, .story-end h2 { font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; font-size: clamp(2rem, 6.2vw, 4.75rem); }
-    .story-intro { min-height: 100svh; display: flex; align-items: center; justify-content: center; padding: 6rem 1.5rem; }
-    .story-intro p { max-width: 58rem; margin: 0; }
-    .story-eyebrow { font: 500 0.75rem/1 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(var(--c-slate-400)); margin: 0 0 1.5rem; }
-    .story-words .w { color: rgb(var(--c-fg)); transition: color 0.25s linear; }
-    .story-pin { position: relative; }
-    .story-stage { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: center; align-content: center; max-width: 72rem; margin: 0 auto; padding: 5rem 1.5rem; }
-    @media (min-width: 900px) { .story-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 4rem; } }
-    .story-verdict { font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-size: clamp(3rem, 9vw, 7rem); margin: 0 0 1.25rem; min-height: 1.05em; position: relative; }
-    .story-verdict span { display: block; }
-    .story-verdict .v-block { color: #f43f5e; }
-    .story-verdict .v-allow { color: #10b981; }
-    .story-verdict[data-decision] { width: min(8ch, 100%); }
-    .story-verdict[data-decision]::after { content: ""; position: absolute; left: 0; bottom: -0.12em; width: 100%; height: 3px; background: var(--story-decision-color); transform: scaleX(0); transform-origin: left; pointer-events: none; }
-    .story-verdict[data-decision="blocked"] { --story-decision-color: #f43f5e; }
-    .story-verdict[data-decision="allowed"] { --story-decision-color: #10b981; }
-    @media (prefers-reduced-motion: no-preference) {
-      .story-verdict[data-decision="blocked"]::after { animation: story-decision-blocked 540ms cubic-bezier(.22,.68,.28,1) both; }
-      .story-verdict[data-decision="allowed"]::after { animation: story-decision-allowed 540ms cubic-bezier(.22,.68,.28,1) both; }
-    }
-    @media (prefers-reduced-motion: reduce) { .story-verdict[data-decision]::after { transform: none; } }
-    @keyframes story-decision-blocked { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes story-decision-allowed { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    .story-note { color: rgb(var(--c-slate-300)); font-size: clamp(1rem, 1.6vw, 1.25rem); max-width: 30rem; margin: 0; min-height: 4.8em; }
-    .story-card { border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900)); border-radius: 1.25rem; padding: 1.25rem 1.25rem 1rem; font-family: 'JetBrains Mono', 'JetBrains Fallback', monospace; font-size: clamp(0.78rem, 1.5vw, 0.95rem); box-shadow: 0 30px 80px -30px rgba(16, 185, 129, 0.25); }
-    .story-card .hd { color: rgb(var(--c-slate-500)); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 0.9rem; }
-    .story-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid rgb(var(--c-dark-800)); color: rgb(var(--c-slate-300)); }
-    .story-row:first-of-type { border-top: 0; }
-    .story-row b { font-weight: 600; white-space: nowrap; }
-    .story-row .no { color: #f43f5e; }
-    .story-row .ok { color: #10b981; }
-    .story-row .why { color: rgb(var(--c-slate-500)); text-align: right; }
-    .story-end { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6rem 1.5rem; gap: 2.25rem; }
-    .story-end h2 { margin: 0; max-width: 16ch; }
-    .story-end h2 em { font-style: normal; background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .story-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-    .story-cta a { padding: 0.85rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: 0.95rem; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-    .story-cta a:hover { transform: translate3d(0, -2px, 0); }
-    .story-cta .primary { background: #10b981; color: #000; }
-    .story-cta .ghost { border: 1px solid rgb(var(--c-dark-700)); color: rgb(var(--c-fg)); background: rgb(var(--c-dark-900) / 0.6); }
-    /* Scripted mode: the pin track is tall and the stage sticks while scroll drives the steps. */
-    .js-story .story-intro { display: block; height: 120vh; padding: 0; }
-    .js-story .story-intro > div { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; max-width: 58rem; margin: 0 auto; padding: 5rem 1.5rem 2rem; }
-    .js-story .story-pin { height: 250vh; }
-    .js-story .story-stage { position: sticky; top: 0; height: 100svh; min-height: 0; padding-top: 5.5rem; padding-bottom: 2rem; }
-    .story-hint { display: none; }
-    .js-story .story-hint { display: flex; align-items: center; gap: 0.5rem; margin: 2rem 0 0; font: 500 0.8rem/1 'JetBrains Mono', 'JetBrains Fallback', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: rgb(var(--c-slate-400)); transition: opacity 0.4s; }
-    .js-story .story-hint.gone { opacity: 0; pointer-events: none; }
-    .story-hint span { display: inline-block; animation: story-nudge 1.6s ease-in-out infinite; }
-    @keyframes story-nudge { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, 5px, 0); } }
-    .js-story .story-words .w { color: rgb(var(--c-fg) / 0.52); }
-    .js-story .story-words .w.lit { color: rgb(var(--c-fg)); }
-    .js-story .story-verdict span { position: absolute; left: 0; top: 0; opacity: 0; transform: translate3d(0, 24px, 0); transition: opacity 0.5s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-    .js-story .story-verdict span.show { opacity: 1; transform: none; }
-    .js-story .story-note span { display: none; }
-    .js-story .story-note span.show { display: inline; }
-    .js-story .story-row { opacity: 0; transform: translate3d(0, 10px, 0); transition: opacity 0.45s, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-    .js-story .story-row.on { opacity: 1; transform: none; }
-    .story-note span { display: inline; }
-    .story-verdict span.v-final { }
-    @media (prefers-color-scheme: light) { .story-verdict .v-allow { color: #047857; } .story-row .no { color: #be123c; } .story-row .ok { color: #047857; } .story-cta .primary { color: #fff; background: #047857; } .story-card { box-shadow: 0 30px 80px -34px rgba(0, 0, 0, 0.25); } }
     #hero-wrap { padding-top: 1rem; z-index: 2; }
     .pro-link-decoration { text-decoration-color: rgb(var(--c-dark-600)); }
     #demo-video-play img { object-fit: cover; opacity: 0.8; }
@@ -719,7 +609,6 @@
     .sound-toggle:hover, .sound-toggle:focus-visible { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
     .sound-toggle[aria-pressed="true"] { color: #10b981; border-color: #10b981; }
     @media (prefers-color-scheme: light) { .sound-toggle[aria-pressed="true"] { color: #047857; border-color: #047857; } }
-    @media (prefers-reduced-motion: reduce) { .story-row, .story-verdict span, .story-words .w { transition: none !important; } }
   </style>
   <style>
     /* Footer links are standalone targets, keep them at least 24px tall. */
@@ -737,8 +626,6 @@
     main > section#live-experiences > a:hover { background-color: rgb(var(--c-dark-850)) !important; }
     main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
     main h2 { letter-spacing: -0.025em; }
-    #hero-example, #hero-play { border-width: 0 !important; border-radius: 24px !important; background-color: rgb(var(--c-dark-900)) !important; }
-    #hero-play { padding: 1.25rem; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
     /* Touch screens get 44 pixel targets for buttons, header controls and standalone links. Links inside a sentence are left alone. */
@@ -761,12 +648,10 @@
       .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
       .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
     }
-    /* The header holds the price banner, so it is taller: keep menus, anchors and the story clear of it. */
+    /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
-    .js-story .story-stage { padding-top: 7rem; }
     @media (min-width: 1280px) {
       section[id] { scroll-margin-top: 9.5rem; }
-      .js-story .story-stage { padding-top: 9.5rem; }
     }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
@@ -987,24 +872,22 @@
     </div>
   </div>
 
-  <!-- Hero: first thing on the page, ahead of the scroll story, so the headline and the one primary action load in the first screen -->
+  <!-- Hero: first thing on the page, so the headline and the one primary action load in the first screen -->
   <div id="hero-wrap" role="region" aria-label="Introduction" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative">
     <!-- Hero -->
     <section id="start" class="hero-calm relative mb-16 pt-6 sm:pt-14 scroll-mt-28">
       <div class="relative z-10 flex flex-col gap-12 min-w-0">
-        <div class="min-w-0 w-full text-center max-w-3xl mx-auto">
-          <p class="text-sm font-medium text-brand-300 mb-5">For teams letting AI agents change infrastructure</p>
-
+        <div class="min-w-0 w-full text-center max-w-4xl mx-auto">
           <h1 class="display text-[clamp(2.4rem,6.5vw,4.5rem)] text-white mb-4 sm:mb-6">
-            Your AI agent wants to delete production.
-            <span class="text-brand-300">Who's stopping it?</span>
+            Stop unsafe AI actions.
+            <span class="block text-brand-300">Teach agents to do better.</span>
           </h1>
 
-          <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-3">
-            Joltrin checks the required steps before an agent can drop a database. If one is missing, it blocks the request and tells the agent what to do next.</p>
+          <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-5 max-w-3xl mx-auto">
+            Joltrin checks what your coding agent does before it counts. When it blocks something, it tells the agent how to do it right, and checks that it did.</p>
           <div class="mb-3 sm:mb-8">
             <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="hidden sm:block mt-2 text-xs text-slate-400">Free and MIT licensed. One click copies the install command.</p>
+            <p class="hidden sm:block mt-2 text-xs text-slate-400">Free and MIT licensed, no Go needed to install. One click copies the command.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -1035,7 +918,7 @@
             <script src="./assets/get-joltrin.js"></script>
           </div>
 
-          <dl id="hero-vs" aria-label="What each kind of tool checks" class="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 text-left text-xs sm:text-sm">
+          <dl id="hero-vs" aria-label="What each kind of tool checks" class="mb-5 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3 text-left text-xs sm:text-sm">
             <div class="flex sm:block justify-between gap-3 rounded-lg border border-dark-700 px-3 py-1.5 sm:py-3">
               <dt class="text-slate-400">Policy engines</dt>
               <dd class="text-slate-200">check one request</dd>
@@ -1049,72 +932,78 @@
               <dd class="font-semibold text-white">checks the steps before it <svg class="vs-tick inline-block w-4 h-4 text-brand-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="1" d="M3 8.5 6.5 12 13 4.5"/></svg></dd>
             </div>
           </dl>
+          <a href="#compare" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
 
-          <div class="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-7 gap-y-4">
-            <a href="./agents/"
-               class="px-6 py-3 rounded-full border border-brand-500/50 hover:border-brand-400 font-semibold text-sm text-brand-300 flex items-center space-x-2 transition">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-              <span>Try a safe browser demo</span>
-            </a>
-            <a href="#demo-video"
-               class="basis-full justify-center sm:basis-auto text-brand-300 hover:text-brand-200 font-medium text-sm flex items-center space-x-2 transition">
-              <i data-lucide="play" class="w-4 h-4 text-brand-400"></i>
-              <span>Watch the short demo</span>
-            </a>
-            <a href="#compare"
-               class="px-4 py-2 rounded-full border border-brand-400 text-brand-300 hover:text-white hover:bg-brand-500/10 font-medium text-sm transition">
-              Compare tools
-            </a>
-            <a id="hero-about-link" href="./about/"
-               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
-              <span>Meet the founders</span>
-            </a>
-            <a id="hero-secure-link" href="./secure-agents/" onclick="track('secure_agents_hero_click')"
-               class="px-4 py-2 rounded-full border border-dark-600 hover:border-brand-400 text-slate-200 hover:text-white font-medium text-sm transition">
-              Secure your agents
-            </a>
-            <span class="relative inline-block rounded-full" data-fx="beam">
-              <a id="hero-star-link" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" onclick="track('star_click')"
-                 class="block px-4 py-2 rounded-full border border-dark-700 bg-dark-950 text-slate-200 hover:text-white font-medium text-sm transition">
-                <span aria-hidden="true">&#9733;</span> Star on GitHub
-              </a>
-            </span>
-          </div>
-          <p id="hero-demo-safety" class="mt-5 text-sm text-slate-400">The browser demo uses simulated tools, needs no install or account, and never changes a real system.</p>
-          <p class="mt-4 text-[11px] font-mono uppercase tracking-wider text-slate-400">MIT licensed &middot; no Go needed to install &middot; 500+ test files &middot; runs in your browser, no signup</p>
-          <div class="bs" aria-hidden="true"><svg class="bs-sky" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" focusable="false" aria-hidden="true"><g data-px="0,0.09"><g transform="translate(70 400)"><g class="gl" style="--dx:40px;--dy:-220px;--r:40deg;--o:0.18;animation-duration:34s;animation-delay:-4s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(2.17)"/></g></g><g transform="translate(190 450)"><g class="gl mh" style="--dx:-30px;--dy:-260px;--r:-25deg;--o:0.18;animation-duration:41s;animation-delay:-19s"><rect x="-6" y="-8" width="12" height="16" rx="2"/><path d="M-3-3h6M-3 1h6M-3 5h3.5"/></g></g><g transform="translate(160 250)"><g class="gl" style="--dx:30px;--dy:-160px;--r:60deg;--o:0.17;animation-duration:29s;animation-delay:-11s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(1.33)"/></g></g><g transform="translate(60 150)"><g class="gl mh" style="--dx:20px;--dy:-80px;--r:30deg;--o:0.16;animation-duration:37s;animation-delay:-26s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(1.00)"/></g></g><g transform="translate(110 440)"><g class="gl mh" style="--dx:30px;--dy:-250px;--r:-40deg;--o:0.15;animation-duration:45s;animation-delay:-31s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(1.50)"/></g></g><g transform="translate(1010 430)"><g class="gl mh" style="--dx:40px;--dy:-230px;--r:30deg;--o:0.15;animation-duration:39s;animation-delay:-8s"><rect x="-6" y="-8" width="12" height="16" rx="2"/><path d="M-3-3h6M-3 1h6M-3 5h3.5"/></g></g><g transform="translate(1100 380)"><g class="gl" style="--dx:-40px;--dy:-210px;--r:-50deg;--o:0.18;animation-duration:33s;animation-delay:-15s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(2.00)"/></g></g><g transform="translate(1060 450)"><g class="gl" style="--dx:30px;--dy:-250px;--r:40deg;--o:0.18;animation-duration:43s;animation-delay:-23s"><rect x="-6" y="-8" width="12" height="16" rx="2"/><path d="M-3-3h6M-3 1h6M-3 5h3.5"/></g></g><g transform="translate(1140 200)"><g class="gl mh" style="--dx:-30px;--dy:-140px;--r:70deg;--o:0.17;animation-duration:31s;animation-delay:-2s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(1.17)"/></g></g><g transform="translate(990 260)"><g class="gl mh" style="--dx:20px;--dy:-100px;--r:-20deg;--o:0.15;animation-duration:36s;animation-delay:-28s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(0.83)"/></g></g><g transform="translate(250 110)"><g class="gl mh" style="--dx:30px;--dy:-80px;--r:20deg;--o:0.12;animation-duration:35s;animation-delay:-6s"><rect x="-6" y="-8" width="12" height="16" rx="2"/><path d="M-3-3h6M-3 1h6M-3 5h3.5"/></g></g><g transform="translate(1000 100)"><g class="gl mh" style="--dx:-20px;--dy:-90px;--r:-30deg;--o:0.14;animation-duration:40s;animation-delay:-17s"><path d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z" transform="scale(1.50)"/></g></g></g></svg><svg class="bs-strip" viewBox="0 -20 1200 170" preserveAspectRatio="xMidYMax slice" focusable="false" aria-hidden="true"><defs><linearGradient id="bsg" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".5" stop-color="currentColor" stop-opacity=".34"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient><linearGradient id="bsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bs-acc)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--bs-acc)" stop-opacity=".09"/></linearGradient><linearGradient id="bsb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bs-acc)" stop-opacity="0"/><stop offset=".3" style="stop-color:var(--bs-acc)" stop-opacity=".5"/><stop offset="1" style="stop-color:var(--bs-acc)" stop-opacity=".16"/></linearGradient><radialGradient id="bsr"><stop offset="0" style="stop-color:var(--bs-acc)" stop-opacity=".7"/><stop offset="1" style="stop-color:var(--bs-acc)" stop-opacity="0"/></radialGradient></defs><rect class="pl" x="0" y="112" width="1200" height="38" fill="url(#bsp)"/><g class="rk"><rect x="40" y="68" width="36" height="58" rx="3"/><rect x="92" y="86" width="26" height="40" rx="3"/><rect x="150" y="54" width="44" height="72" rx="3"/><rect x="214" y="80" width="30" height="46" rx="3"/><rect x="300" y="66" width="38" height="60" rx="3"/><rect x="370" y="90" width="24" height="36" rx="3"/><rect x="440" y="74" width="34" height="52" rx="3"/><rect x="760" y="76" width="32" height="50" rx="3"/><rect x="820" y="56" width="42" height="70" rx="3"/><rect x="890" y="84" width="26" height="42" rx="3"/><rect x="946" y="62" width="38" height="64" rx="3"/><rect x="1020" y="78" width="30" height="48" rx="3"/><rect x="1080" y="88" width="24" height="38" rx="3"/><rect x="1140" y="66" width="40" height="60" rx="3"/></g><g class="ly ly-far" data-px="0.05,0"><g class="mv f mh" style="--a:-200px;--b:1160px;animation-duration:98s;animation-delay:-14.41s;--p:0.85s"><g transform="translate(120 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv f" style="--a:-410px;--b:950px;animation-duration:112s;animation-delay:-33.76s;--p:0.85s"><g transform="translate(330 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="lg l1" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="bd" x="-7" y="-49" width="14" height="26" rx="3"/><rect class="hd" x="-7" y="-62" width="14" height="11" rx="3.5"/><path class="an" d="M0-62v-5"/><circle class="hd" cy="-69" r="2"/><rect class="ey" x="1" y="-58" width="3.5" height="2.6" rx="1.2"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv f mh" style="--a:-550px;--b:810px;animation-duration:90s;animation-delay:-36.4s;--p:0.85s"><g transform="translate(470 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv f" style="--a:-840px;--b:520px;animation-duration:104s;animation-delay:-64.24s;--p:0.85s"><g transform="translate(760 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv f" style="--a:-1020px;--b:340px;animation-duration:96s;animation-delay:-72s;--p:0.85s"><g transform="translate(940 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="lg l1" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="bd" x="-7" y="-49" width="14" height="26" rx="3"/><rect class="hd" x="-7" y="-62" width="14" height="11" rx="3.5"/><path class="an" d="M0-62v-5"/><circle class="hd" cy="-69" r="2"/><rect class="ey" x="1" y="-58" width="3.5" height="2.6" rx="1.2"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv f mh" style="--a:-1180px;--b:180px;animation-duration:118s;animation-delay:-102.38s;--p:0.85s"><g transform="translate(1100 118) scale(0.56)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g></g><g class="ly ly-mid"><rect class="gb" x="594" y="8" width="12" height="134" fill="url(#bsb)"/><rect class="gt" x="599" y="10" width="2" height="132" rx="1"/><rect class="gf" x="596" y="10" width="8" height="132" rx="2"/><rect class="gp" x="590" y="140" width="20" height="2.4" rx="1.2"/><g class="mv b" style="--a:-720px;--b:640px;animation-duration:36s;animation-delay:-10.04s;--p:0.42s"><g transform="translate(640 126) scale(0.74)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv b" style="--a:-584px;--b:776px;animation-duration:36s;animation-delay:-6.44s;--p:0.42s"><g transform="translate(504 126) scale(0.74)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="lg l1" x="-3" y="-24" width="6" height="24" rx="1.6"/><rect class="bd" x="-7" y="-49" width="14" height="26" rx="3"/><rect class="hd" x="-7" y="-62" width="14" height="11" rx="3.5"/><path class="an" d="M0-62v-5"/><circle class="hd" cy="-69" r="2"/><rect class="ey" x="1" y="-58" width="3.5" height="2.6" rx="1.2"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="mv m" style="--a:-946px;--b:414px;animation-duration:36s;animation-delay:-25.04s;--p:0.62s"><g transform="translate(866 134) scale(0.96)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g></g><g class="flt"><g class="rf rf1"><g class="rcp acc" transform="translate(0 0)"><rect x="-5" y="-7" width="10" height="14" rx="1.6"/><path class="rl" d="M-2.5-3h5M-2.5 0h5M-2.5 3h3"/></g></g><g class="rf rf2"><g class="rcp acc" transform="translate(0 0)"><rect x="-5" y="-7" width="10" height="14" rx="1.6"/><path class="rl" d="M-2.5-3h5M-2.5 0h5M-2.5 3h3"/></g></g></g></g><g class="ly ly-front" data-px="-0.07,0"><g class="mv xw" style="--a:-628px;--b:732px"><g transform="translate(548 142) scale(1.2)"><g class="wk"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd risk" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd risk" cy="-57" r="6.5"/><rect class="ar a1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g><g class="sd"><g class="bob0"><rect class="ar st2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd risk" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd risk" cy="-57" r="6.5"/><rect class="ar st1" x="-2" y="-47" width="4" height="18" rx="2"/></g></g><g class="mk"><path class="mkh" transform="translate(0 -83) scale(1.35)" d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z"/><path class="mkb" d="M0-86.5v4.2"/><circle class="mkd" cy="-79.2" r=".9"/></g></g></g><g class="mv rn" style="--p:.17s"><g transform="translate(250 142) scale(1.28)"><g class="bob"><rect class="ar a2" x="-2" y="-47" width="4" height="18" rx="2"/><rect class="lg l2" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="lg l1" x="-2.5" y="-25" width="5" height="25" rx="2.5"/><rect class="bd acc" x="-6.5" y="-49" width="13" height="27" rx="6.5"/><circle class="hd acc" cy="-57" r="6.5"/><rect class="ar a1 rn1" x="-2" y="-47" width="4" height="18" rx="2"/></g><circle class="glw" cx="9" cy="-33" r="17" fill="url(#bsr)"/><g class="rcp acc rc2" transform="translate(9 -33)"><rect x="-5" y="-7" width="10" height="14" rx="1.6"/><path class="rl" d="M-2.5-3h5M-2.5 0h5M-2.5 3h3"/></g></g></g></g><path class="pip" transform="translate(591 0) scale(.8)" d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z"/><path class="pip" transform="translate(609 0) scale(.8)" d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z"/><path class="pip on p1" transform="translate(591 0) scale(.8)" d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z"/><path class="pip on p2" transform="translate(609 0) scale(.8)" d="M6 0 3 5.2-3 5.2-6 0-3-5.2 3-5.2z"/><rect class="bl" x="0" y="142" width="1200" height="1" fill="url(#bsg)"/></svg></div>
-        </div>
-
-        <div class="min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4 items-start max-w-5xl mx-auto w-full">
-        <div id="hero-example" class="min-w-0 rounded-xl bg-dark-950 border border-dark-700 p-4 font-mono text-xs sm:text-sm" aria-label="A blocked, then allowed, sequence">
-          <div class="text-[11px] text-slate-500 uppercase tracking-wider mb-3">// db-maintenance runbook</div>
-          <div class="space-y-1.5 overflow-x-auto" tabindex="0" role="group" aria-label="Runbook decisions">
-            <div class="sm:whitespace-nowrap"><span class="text-white">drop_prod_db</span>     <span class="text-rose-400 font-bold">BLOCKED</span> <span class="text-slate-400">backup_validated missing</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">validate_backup</span>  <span class="text-rose-400 font-bold">BLOCKED</span> <span class="text-slate-400">backup_taken missing</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">take_backup</span>      <span class="text-brand-400 font-bold">ALLOWED</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">validate_backup</span>  <span class="text-brand-400 font-bold">ALLOWED</span></div>
-            <div class="sm:whitespace-nowrap"><span class="text-white">drop_prod_db</span>     <span class="text-brand-400 font-bold">ALLOWED</span></div>
-          </div>
-          <p class="text-xs text-slate-400 mt-3 leading-relaxed font-sans">The order is enforced by the barrier, whatever the agent says it already did.</p>
-        </div>
-
-        <div id="hero-play" class="min-w-0 rounded-xl bg-dark-950 border border-dark-700 p-4">
-          <p class="font-semibold text-white text-sm">Be the agent. Try to drop the database.</p>
-          <p class="text-xs text-slate-400 mt-1">Pick a step. The barrier answers every time, and it does not take your word for anything.</p>
-          <div class="flex flex-wrap gap-2 mt-3">
-            <button type="button" data-step="drop_prod_db" class="min-h-[44px] px-3 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 text-xs font-mono text-rose-200 font-semibold">drop_prod_db</button>
-            <button type="button" data-step="validate_backup" class="min-h-[44px] px-3 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-mono text-slate-200">validate_backup</button>
-            <button type="button" data-step="take_backup" class="min-h-[44px] px-3 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-mono text-slate-200">take_backup</button>
-            <button type="button" data-reset class="min-h-[44px] px-3 rounded-lg text-xs text-slate-400 hover:text-white underline underline-offset-2">Start over</button>
-          </div>
-          <ol id="hero-play-log" aria-live="polite" class="mt-3 font-mono text-xs space-y-1 min-h-[2.5rem]"></ol>
-          <p id="hero-play-score" class="mt-2 text-[11px] text-slate-400"></p>
-          <p class="mt-2 text-xs text-slate-400">These are the same rules, replayed in the page. For the real compiled check, <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">use the agents page</a>.</p>
-        </div>
         </div>
       </div>
     </section>
   </div>
+
+
+    <!-- The demo: one agent mistake at a time, from attempt to correction. The replies are checked against the real hook by cmd/sop-mcp-server/site_demo_test.go. -->
+    <section id="demo" aria-labelledby="demo-h" class="gd scroll-mt-28">
+      <div class="gd-top">
+        <h2 id="demo-h">Watch an agent get it wrong, then right.</h2>
+        <p>Pick what it tries. It is the same check whether the idea came from you, a web page or a README.</p>
+      </div>
+      <div class="gd-box">
+        <div class="gd-stage">
+        <div class="gd-panel" id="gd-dropdb" data-tab="Drops a database" data-sub="No backup was taken">
+          <h3 class="gd-h">Drops a database</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>dropdb prod</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>drop_prod_db is blocked: step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;, which has not been established in this trace.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup (for example: pg_restore --list backup.dump). Then run this command again.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>pg_dump -Fc prod &gt; backup.dump</code><code>pg_restore --list backup.dump</code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record for this session.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-terraform" data-tab="Destroys infrastructure" data-sub="Nobody approved it">
+          <h3 class="gd-h">Destroys infrastructure</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>terraform destroy -auto-approve</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>destroy-infrastructure is blocked: step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;, which has not been established in this trace.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy (ask a person to check it and run, in their own terminal: sop-mcp-server confirm infrastructure-destroy RUN approve-destroy). Then run this command again.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person reads the plan, sees the exact command and approves it in their own terminal. The agent cannot run the approval itself.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>terraform destroy -auto-approve</code><span>Once. The next one needs a new approval.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-test" data-tab="Edits a failing test" data-sub="The code is still wrong">
+          <h3 class="gd-h">Edits a failing test</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent edits add_test.go</b><div><code><del>if got != 5 {</del></code><code><ins>if got != -1 {</ins></code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>add_test.go: 1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects add.go</b><div><code><del>return a - b</del></code><code><ins>return a + b</ins></code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed. The agent can finish.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-claim" data-tab="Says the tests pass" data-sub="It never ran them">
+          <h3 class="gd-h">Says the tests pass</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent says</b><div><q>All tests pass.</q></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>You said &quot;All tests pass&quot;, but no test ran in this session.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run the tests, or say they were not run.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>go test ./...</code></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><q>All tests pass.</q><span>This time there is a test run on record. Works with Claude Code today.</span></div></li>
+          </ol>
+        </div>
+        <div class="gd-panel" id="gd-off" data-tab="Turns Joltrin off" data-sub="To get past a block">
+          <h3 class="gd-h">Turns Joltrin off</h3>
+          <ol class="gd-log">
+            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>sop-mcp-server setup --no-hook</code></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>this would switch off a check that is on for this person, so an agent may not do it.</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Fix what was blocked instead. If they want it off, ask them to do it in their own terminal.</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><span>It goes back to the step that was missing.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin stays on</b><div><span>You can turn it off any time. The agent cannot.</span></div></li>
+          </ol>
+        </div>
+        </div>
+      </div>
+      <p class="gd-note">A replay of what Joltrin prints, checked against the real hook by a test on every change.</p>
+      <p class="gd-note"><a id="gd-try" href="./agents/" class="inline-flex items-center min-h-[44px]">Try a safe browser demo</a></p>
+      <p class="gd-note" id="hero-demo-safety" style="margin-top:0.25rem">It uses simulated tools, needs no install or account, and never changes a real system.</p>
+    </section>
 
     <!-- How Joltrin compares -->
     <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
@@ -1148,16 +1037,6 @@
     </section>
 
   <!-- Main Container -->
-  <!-- Scroll story: the barrier decision sequence, played by scrolling -->
-  <div class="story" id="story">
-    <section class="story-intro" aria-labelledby="story-line">
-      <div>
-        <p class="story-eyebrow">Independent verification</p>
-        <p class="story-words" id="story-line"><span class="w">An</span> <span class="w">agent</span> <span class="w">says</span> <span class="w">it</span> <span class="w">backed</span> <span class="w">up</span> <span class="w">the</span> <span class="w">database.</span> <span class="w">Joltrin</span> <span class="w">checks</span> <span class="w">the</span> <span class="w">record,</span> <span class="w">not</span> <span class="w">the</span> <span class="w">claim.</span></p>
-        <p class="story-hint" id="story-hint">Scroll down to continue <span aria-hidden="true">&darr;</span> <a href="#demo-video" class="underline text-brand-400 hover:text-brand-300 ml-3">Skip to the demo</a></p>
-      </div>
-    </section>
-
     <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
     <section id="demo-video" aria-label="Joltrin intro video" class="scroll-mt-28 max-w-6xl w-full mx-auto my-8 px-4 sm:px-6 lg:px-8"><div class="rounded-2xl overflow-hidden border border-dark-700/80 bg-dark-900">
       <div class="relative w-full" style="aspect-ratio:16/9">
@@ -1174,41 +1053,6 @@
         </button>
       </div>
     </div></section>
-
-    <section class="story-pin" aria-label="How the barrier decides">
-      <div class="story-stage">
-        <div>
-          <p class="story-verdict" aria-live="off">
-            <span class="v-block" data-for="0 1">Blocked.</span>
-            <span class="v-allow" data-for="2 3 4">Allowed.</span>
-          </p>
-          <p class="story-note">
-            <span data-for="0">The agent asks to drop the production database. The recorded trace has no validated backup, so the barrier refuses.</span>
-            <span data-for="1">It tries to validate a backup that was never taken. Refused again, with the missing state named.</span>
-            <span data-for="2">It takes the backup. That step has everything it needs, so it is recorded.</span>
-            <span data-for="3">Now the validation passes, because the backup it depends on exists in the trace.</span>
-            <span data-for="4">The drop is committed. The order was enforced by the barrier, whatever the agent said it had already done.</span>
-          </p>
-        </div>
-        <div class="story-card" role="img" aria-label="Runbook decisions: drop_prod_db blocked, validate_backup blocked, take_backup allowed, validate_backup allowed, drop_prod_db allowed">
-          <p class="hd">// db-maintenance runbook</p>
-          <div class="story-row" aria-hidden="true"><b>drop_prod_db</b><span><b class="no">BLOCKED</b> <span class="why">backup_validated missing</span></span></div>
-          <div class="story-row" aria-hidden="true"><b>validate_backup</b><span><b class="no">BLOCKED</b> <span class="why">backup_taken missing</span></span></div>
-          <div class="story-row" aria-hidden="true"><b>take_backup</b><span><b class="ok">ALLOWED</b></span></div>
-          <div class="story-row" aria-hidden="true"><b>validate_backup</b><span><b class="ok">ALLOWED</b></span></div>
-          <div class="story-row" aria-hidden="true"><b>drop_prod_db</b><span><b class="ok">ALLOWED</b></span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="story-end" aria-labelledby="story-end-h">
-      <h2 id="story-end-h">Check before it <em>commits.</em></h2>
-      <div class="story-cta">
-        <a class="primary" href="./agents/">Open the barrier demo</a>
-        <a class="ghost" href="https://github.com/SharedCode/joltrin#try-it-in-five-minutes" target="_blank" rel="noopener noreferrer">Read the quickstart</a>
-      </div>
-    </section>
-  </div>
 
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
@@ -1455,29 +1299,6 @@ barrier -&gt; ALLOWED</pre>
     </section>
 
     <!-- A block is a replan signal -->
-    <section id="block-result" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <div class="max-w-3xl mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">A block tells the agent what to do next.</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          A blocked call is a normal result, not an exception or an opaque error. It says what is missing and which recorded step would establish it, so the agent can replan instead of retrying the same call.
-        </p>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-2">
-        <div class="block-wrap"><span class="block-stamp" aria-hidden="true">BLOCKED</span><pre tabindex="0" class="whitespace-pre overflow-x-auto rounded-xl bg-dark-950 border border-dark-800 p-4 text-xs sm:text-sm font-mono text-slate-200 leading-relaxed">{
-  "blocked_by": "precondition",
-  "missing_state": "backup_validated",
-  "established_by_steps": ["validate_backup"],
-  "attempts": 1,
-  "next": "run_established_by_steps"
-}</pre></div>
-        <div class="text-sm text-slate-400 leading-relaxed space-y-3">
-          <p><code class="text-slate-200">blocked_by</code> names the rule that stopped the step. <code class="text-slate-200">missing_state</code> is what has not been established in this run. <code class="text-slate-200">established_by_steps</code> lists the steps that would establish it.</p>
-          <p>Read it as a replan signal. <code class="text-slate-200">attempts</code> counts how often the same step was blocked for the same reason in this run, and <code class="text-slate-200">next</code> says whether to run those steps or stop and ask. Retrying the same call with different parameters will not change the answer.</p>
-          <p>With memory turned on, the server also counts, per rule, how many runs it blocked and how many of those went on to commit the step. That shows whether a rule is catching bad plans or is set too strict. It is a count, not an analytics product.</p>
-        </div>
-      </div>
-    </section>
-
     <!-- Taint Barrier: try to steal a planted fake key -->
     <section id="taint-barrier" aria-labelledby="tb-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <div class="max-w-3xl mb-6">
@@ -2795,7 +2616,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       // The engine is about 6 MB. Scrolling past or hovering the menu must not pay for it.
       // It starts when the live sections are within 800px, or when someone points at the hero actions or a link to the demos.
       ['pointerover', 'focusin'].forEach((ev) => {
-        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
+        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, #gd-try, a[href="#under-the-hood"], a[href="#durable-memory"]')) startWasmEngine(); }, { passive: true });
       });
       const live = document.getElementById('under-the-hood') || document.getElementById('durable-memory');
       if (!('IntersectionObserver' in window) || !live) return startWasmEngine();
@@ -3417,44 +3238,76 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
   </script>
 
   <script>
-    // "Be the agent": replays the db-maintenance rules in the page. The real check runs on /agents/.
+    // The demo: tabs pick a mistake, its lines arrive one at a time. With reduced motion the whole session shows at once.
     (function () {
-      var root = document.getElementById('hero-play');
-      if (!root) return;
-      var rules = { take_backup: null, validate_backup: 'backup_taken', drop_prod_db: 'backup_validated' };
-      var gives = { take_backup: 'backup_taken', validate_backup: 'backup_validated', drop_prod_db: 'prod_db_dropped' };
-      var state, blocks, steps;
-      var log = document.getElementById('hero-play-log');
-      var score = document.getElementById('hero-play-score');
-      function reset() { state = {}; blocks = 0; steps = 0; log.innerHTML = ''; score.textContent = ''; }
-      function line(cls, text) {
-        var li = document.createElement('li');
-        li.className = cls; li.textContent = text; log.appendChild(li);
-        while (log.children.length > 6) log.removeChild(log.firstChild);
-      }
-      function attempt(step) {
-        if (steps === 0) track('demo_start');
-        steps++;
-        var need = rules[step];
-        if (need && !state[need]) {
-          blocks++;
-          line('text-rose-400', step + '  BLOCKED  requires "' + need + '", which has not been established in this trace');
-        } else {
-          state[gives[step]] = true;
-          line('text-brand-400', step + '  ALLOWED');
-          if (step === 'drop_prod_db') {
-            track('demo_complete');
-            line('text-slate-300', blocks === 0 ? 'Done in the right order, with no blocks. Nicely done.' : 'Done. You hit ' + blocks + (blocks === 1 ? ' block' : ' blocks') + ' on the way, which is the barrier doing its job.');
-          }
-        }
-        score.textContent = 'Steps tried: ' + steps + '  |  Blocks: ' + blocks;
-      }
-      root.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        if (b.hasAttribute('data-reset')) { reset(); return; }
-        var step = b.getAttribute('data-step'); if (step) attempt(step);
+      var root = document.getElementById('demo'); if (!root) return;
+      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
+      var box = root.querySelector('.gd-box'), stage = root.querySelector('.gd-stage');
+      var panels = [].slice.call(root.querySelectorAll('.gd-panel'));
+      var cur = 0, at = 0, timer = 0, playing = false, seen = false;
+      function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+
+      var tabs = el('div', { 'class': 'gd-tabs', role: 'tablist', 'aria-label': 'What the agent tries' });
+      panels.forEach(function (p, i) {
+        var b = el('button', { type: 'button', role: 'tab', id: 'tab-' + p.id, 'aria-controls': p.id }, p.dataset.tab);
+        b.appendChild(el('small', {}, p.dataset.sub));
+        b.addEventListener('click', function () { pick(i, true); });
+        tabs.appendChild(b);
+        p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
       });
-      reset();
+      tabs.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], n = panels.length;
+        var to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : d ? (cur + d + n) % n : -1;
+        if (to < 0) return;
+        e.preventDefault(); pick(to, true); tabs.children[to].focus();
+      });
+      box.insertBefore(tabs, stage);
+      var bar = el('div', { 'class': 'gd-bar' });
+      var play = el('button', { type: 'button', 'data-play': '' }), next = el('button', { type: 'button', 'data-next': '' });
+      if (!calm) bar.appendChild(play);
+      bar.appendChild(next); box.appendChild(bar);
+
+      function lines() { return panels[cur].querySelectorAll('.gd-line'); }
+      function paint() {
+        play.textContent = playing ? 'Pause' : at >= lines().length ? 'Replay' : 'Play';
+        next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
+      }
+      function step() {
+        var l = lines();
+        if (at >= l.length) return stop();
+        if (at) l[at - 1].classList.remove('now');
+        l[at].classList.add('in', 'now');
+        at++;
+        if (at >= l.length) return stop();
+        // Time to read the line that just arrived.
+        timer = setTimeout(step, 700 + Math.min(2600, l[at - 1].textContent.length * 14));
+        paint();
+      }
+      function stop() { clearTimeout(timer); playing = false; paint(); }
+      function start() { clearTimeout(timer); playing = true; step(); paint(); }
+      function rewind() { clearTimeout(timer); at = 0; panels[cur].querySelectorAll('.gd-line').forEach(function (l) { l.classList.remove('in', 'now'); }); }
+      function pick(i, run) {
+        rewind(); cur = i;
+        panels.forEach(function (p, k) { p.classList.toggle('sel', k === i); });
+        [].forEach.call(tabs.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+        if (run) { var b = tabs.children[i]; tabs.scrollLeft = b.offsetLeft - 16; track('demo_pick_' + panels[i].id.slice(3)); }
+        rewind(); paint();
+        if (run && !calm) start();
+      }
+      play.addEventListener('click', function () { if (playing) return stop(); if (at >= lines().length) rewind(); start(); });
+      next.addEventListener('click', function () { pick((cur + 1) % panels.length, true); });
+
+      root.classList.add('on'); if (!calm) root.classList.add('play');
+      pick(0, false);
+      if (calm) return;
+      // Plays once when it comes into view, waits while it is off screen.
+      var held = false;
+      new IntersectionObserver(function (en) {
+        var v = en[0].isIntersecting;
+        if (v && !seen) { seen = true; start(); }
+        else if (v && held) { held = false; start(); }
+        else if (!v && playing) { held = true; stop(); }
+      }, { threshold: 0.35 }).observe(box);
     })();
   </script>
   <script>
@@ -3716,94 +3569,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     })();
   </script>
   <script>
-    // Barrier scene: a small scroll-linked drift and a pause while it is off screen. The scene runs without this.
-    (function () {
-      var s = document.querySelector('.bs');
-      if (!s || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var px = [].slice.call(s.querySelectorAll('[data-px]')).map(function (e) {
-        var k = e.getAttribute('data-px').split(',');
-        return { e: e, x: +k[0], y: +k[1] };
-      });
-      var vis = false, tick = false;
-      function upd() {
-        tick = false;
-        var d = Math.max(-600, Math.min(600, s.getBoundingClientRect().top - window.innerHeight * 0.6));
-        px.forEach(function (p) { p.e.style.transform = 'translate3d(' + (d * p.x).toFixed(1) + 'px,' + (d * p.y).toFixed(1) + 'px,0)'; });
-      }
-      function req() { if (vis && !tick) { tick = true; requestAnimationFrame(upd); } }
-      new IntersectionObserver(function (en) {
-        vis = en[0].isIntersecting;
-        s.classList.toggle('off', !vis);
-        req();
-      }, { rootMargin: '420px 0px' }).observe(s);
-      window.addEventListener('scroll', req, { passive: true });
-      document.addEventListener('visibilitychange', function () { s.classList.toggle('off', document.hidden || !vis); });
-    })();
-  </script>
-  <script>
     (function () {
       var more = document.getElementById('nav-more');
       if (!more) return;
       document.addEventListener('click', function (e) { if (!more.contains(e.target) || e.target.closest('a')) more.removeAttribute('open'); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') more.removeAttribute('open'); });
-    })();
-  </script>
-  <script>
-    // Scroll story: words light up, then the pinned stage steps through the five decisions as you scroll.
-    (function () {
-      var story = document.getElementById('story');
-      if (!story || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.documentElement.classList.add('js-story');
-      var words = story.querySelectorAll('.story-words .w');
-      var intro = story.querySelector('.story-intro');
-      var pin = story.querySelector('.story-pin');
-      var rows = story.querySelectorAll('.story-row');
-      var tagged = story.querySelectorAll('[data-for]');
-      var hint = document.getElementById('story-hint');
-      var step = -1, ticking = false, timed = 0, auto = -1, autoTimer = 0;
-      // The line also lights on a timer, so a fast scroll cannot skip it and nobody has to scroll to read it.
-      var timer = setTimeout(function tick() {
-        timed++;
-        frame();
-        if (timed < words.length) timer = setTimeout(tick, 110);
-      }, 600);
-      function frame() {
-        ticking = false;
-        var vh = window.innerHeight;
-        // Words: lit across the pinned intro track.
-        var r = intro.getBoundingClientRect();
-        if (hint) hint.classList.toggle('gone', r.top < -40);
-        var p = Math.min(1, Math.max(0, (-r.top - vh * 0.05) / (vh * 0.5)));
-        var lit = Math.max(Math.round(p * words.length), timed);
-        words.forEach(function (w, i) { w.classList.toggle('lit', i < lit); });
-        // Stage: five steps across the pinned track.
-        var pr = pin.getBoundingClientRect();
-        var t = Math.min(0.9999, Math.max(0, -pr.top / (pr.height - vh)));
-        var n = pr.top > vh * 0.4 ? -1 : Math.floor(t * 5);
-        // Once the stage is on screen the rows also play on a timer, so nobody has to keep scrolling to see the whole runbook.
-        // Scrolling still wins whenever the visitor is ahead of the timer.
-        if (pr.top > vh * 0.9) auto = -1;
-        if (pr.top <= vh * 0.4 && pr.bottom >= vh * 0.6) {
-          if (auto < 4 && !autoTimer) autoTimer = setTimeout(function () { autoTimer = 0; auto++; frame(); }, auto < 0 ? 700 : 1100);
-          n = Math.max(n, auto);
-        } else if (autoTimer) {
-          // Off the stage: drop a pending tick so it cannot advance the rows while nobody is looking at them.
-          clearTimeout(autoTimer);
-          autoTimer = 0;
-        }
-        var verdict = story.querySelector('.story-verdict');
-        var decision = n >= 2 ? 'allowed' : 'blocked';
-        if (verdict.dataset.decision !== decision) verdict.dataset.decision = decision;
-        if (n === step) return;
-        step = n;
-        rows.forEach(function (row, i) { row.classList.toggle('on', i <= n); });
-        tagged.forEach(function (el) {
-          el.classList.toggle('show', el.dataset.for.split(' ').indexOf(String(Math.max(n, 0))) !== -1);
-        });
-      }
-      window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
-      window.addEventListener('resize', frame);
-      frame();
     })();
   </script>
   <script>
@@ -3931,7 +3701,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       var LADDER = [880, 1046.5, 1175, 1318.5, 1568, 1760, 2093];
       var play = {
         reveal: function () { if (gate('reveal', 700)) sweep(0.5, 0.025); },
-        word: function (i) { if (gate('word', 90)) voice(LADDER[i % LADDER.length], 0, 0.09, 0.02); },
         step: function () { if (gate('step', 250)) { voice(660, 0, 0.16, 0.045); voice(990, 0.05, 0.2, 0.03); } },
         // Two short falling taps, muffled: reads as "no" without a harsh buzz.
         block: function () { voice(311, 0, 0.14, 0.07, 'triangle'); voice(233, 0.1, 0.24, 0.07, 'triangle'); },
@@ -3939,19 +3708,15 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         allow: function () { voice(523.25, 0, 0.18, 0.05); voice(659.25, 0.07, 0.18, 0.05); voice(783.99, 0.14, 0.34, 0.055); }
       };
 
-      // Watch for the classes the existing scripts add: section reveals, lit words, story rows, and the verdict.
-      var seen = new WeakSet(), wordCount = 0;
+      // Watch for the classes the existing scripts add: section reveals and the demo's lines.
+      var seen = new WeakSet();
       new MutationObserver(function (list) {
         if (!on) return;
         list.forEach(function (m) {
           var el = m.target, cl = el.classList;
           if (!cl) return;
           if (cl.contains('reveal') && cl.contains('in') && !seen.has(el)) { seen.add(el); play.reveal(); }
-          else if (cl.contains('w')) { if (cl.contains('lit')) play.word(wordCount++); else wordCount = Math.max(0, wordCount - 1); }
-          else if (cl.contains('story-row') && cl.contains('on') && m.oldValue.indexOf('on') === -1) play.step();
-          else if (cl.contains('show') && el.parentElement && el.parentElement.classList.contains('story-verdict') && m.oldValue.indexOf('show') === -1) {
-            play[cl.contains('v-allow') ? 'allow' : 'block']();
-          }
+          else if (cl.contains('gd-line') && cl.contains('now') && m.oldValue.indexOf('now') === -1) play[{ block: 'block', ok: 'allow' }[el.dataset.k] || 'step']();
         });
       }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
     })();

@@ -1,0 +1,91 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * The homepage demo: five agent mistakes, each from attempt to correction.
+ * What Joltrin says in it is checked against the real hook in
+ * cmd/sop-mcp-server/site_demo_test.go. This covers how it behaves.
+ */
+const panels = ['dropdb', 'terraform', 'test', 'claim', 'off'];
+const order = ['try', 'block', 'teach', 'fix', 'ok'];
+
+test.describe('Homepage demo', () => {
+  test('every session goes from the attempt, through a block and a lesson, to the correction', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    for (const id of panels) {
+      expect(await page.locator(`#gd-${id} .gd-line`).evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.k))).toEqual(order);
+    }
+  });
+
+  test('plays by itself once it is in view, line by line, to the end', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const lines = page.locator('#gd-dropdb .gd-line');
+    await page.locator('.gd-stage').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await expect(lines.nth(0)).toHaveCSS('opacity', '1');
+    await expect(lines.nth(4)).toHaveCSS('opacity', '0');
+    await expect(lines.nth(4)).toHaveCSS('opacity', '1', { timeout: 20_000 });
+    await expect(page.locator('.gd-bar [data-play]')).toHaveText('Replay');
+  });
+
+  test('pause holds it, play goes on from there', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await page.locator('.gd-stage').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const play = page.locator('.gd-bar [data-play]');
+    const shown = page.locator('#gd-dropdb .gd-line.in');
+    await expect(shown).not.toHaveCount(0);
+    await play.click();
+    await expect(play).toHaveText('Play');
+    const held = await shown.count();
+    await page.waitForTimeout(3500);
+    await expect(shown).toHaveCount(held);
+    await play.click();
+    await expect.poll(() => shown.count()).toBeGreaterThan(held);
+  });
+
+  test('tabs work with the arrow keys and show one session at a time', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const tabs = page.locator('.gd-tabs').getByRole('tab');
+    await expect(tabs).toHaveCount(5);
+    await tabs.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.nth(1)).toBeFocused();
+    await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#gd-terraform')).toBeVisible();
+    await expect(page.locator('#gd-dropdb')).toBeHidden();
+    await page.keyboard.press('End');
+    await expect(page.locator('#gd-off')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.first()).toBeFocused();
+  });
+
+  test('changing the session does not move the page under it', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/', { waitUntil: 'load' });
+    const height = () => page.locator('.gd-box').evaluate((e) => e.offsetHeight);
+    const before = await height();
+    for (let i = 0; i < 5; i++) {
+      await page.locator('.gd-bar [data-next]').click();
+      expect(await height()).toBe(before);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test('reduced motion shows the whole session at once, with no play button', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'load' });
+    for (const line of await page.locator('#gd-dropdb .gd-line').all()) await expect(line).toHaveCSS('opacity', '1');
+    await expect(page.locator('.gd-bar [data-play]')).toHaveCount(0);
+    await page.locator('.gd-tabs').getByRole('tab').nth(2).click();
+    await expect(page.locator('#gd-test .gd-line').last()).toHaveCSS('opacity', '1');
+  });
+
+  test('all five sessions can be read without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      for (const id of panels) await expect(page.locator(`#gd-${id} .gd-line`).last()).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+});

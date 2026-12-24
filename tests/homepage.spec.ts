@@ -10,10 +10,10 @@ test.describe('Homepage', () => {
   test('hero states the product and offers one primary action', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const h1 = page.getByRole('heading', { level: 1 });
-    await expect(h1).toContainText(/delete production/i);
-    await expect(h1).toContainText(/who.s stopping it/i);
+    await expect(h1).toContainText(/stop unsafe ai actions/i);
+    await expect(h1).toContainText(/teach agents to do better/i);
+    await expect(page.locator('#start').getByRole('button', { name: 'Get Joltrin' })).toBeVisible();
     await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
-    await expect(page.getByRole('link', { name: /watch the short demo/i })).toHaveAttribute('href', '#demo-video');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
       const r = document.querySelector('h1')!.getBoundingClientRect();
@@ -27,7 +27,7 @@ test.describe('Homepage', () => {
     const vh = page.viewportSize()!.height;
     const h1 = await page.getByRole('heading', { level: 1 }).boundingBox();
     expect(h1!.y + h1!.height, 'the headline ends inside the first screen').toBeLessThan(vh);
-    const cta = await page.getByRole('link', { name: /try a safe browser demo/i }).boundingBox();
+    const cta = await page.getByRole('button', { name: 'Get Joltrin' }).boundingBox();
     expect(cta!.y + cta!.height, 'the primary action ends inside the first screen').toBeLessThan(vh);
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
@@ -73,24 +73,6 @@ test.describe('Homepage', () => {
         { message: 'the headline is the topmost element at its own position', timeout: 15_000 },
       )
       .toBe(true);
-  });
-
-  test('hero shows the blocked then allowed sequence', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const ex = page.locator('#hero-example');
-    await expect(ex).toContainText('backup_validated missing');
-    await expect(ex).toContainText('backup_taken missing');
-    await expect(ex.getByText('BLOCKED')).toHaveCount(2);
-    await expect(ex.getByText('ALLOWED')).toHaveCount(3);
-  });
-
-  test('block result section shows the payload fields and the replan reading', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#block-result');
-    for (const field of ['blocked_by', 'missing_state', 'established_by_steps']) {
-      await expect(section).toContainText(field);
-    }
-    await expect(section).toContainText(/replan/i);
   });
 
   test('the what-is-real section lists what is implemented, deployed and demonstrated', async ({ page }) => {
@@ -345,8 +327,8 @@ test.describe('Homepage', () => {
 
   test('share preview text matches the hero on the homepage and the agents page', async ({ request }) => {
     const home = await (await request.get('/')).text();
-    expect(home).toContain('property="og:title" content="Your AI agent wants to delete production.');
-    expect(home).toContain('name="twitter:title" content="Your AI agent wants to delete production.');
+    expect(home).toContain('property="og:title" content="Stop unsafe AI actions. Teach agents to do better.');
+    expect(home).toContain('name="twitter:title" content="Stop unsafe AI actions. Teach agents to do better.');
     expect(home).toContain('It checks the recorded trace, not the world.');
     const agents = await (await request.get('/agents/')).text();
     const og = agents.match(/property="og:title" content="([^"]+)"/)?.[1];
@@ -415,82 +397,7 @@ test.describe('Homepage', () => {
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
   });
 
-  test.describe('scroll story', () => {
-    test('scrolling lights up the opening line and steps through the five decisions', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('html')).toHaveClass(/js-story/);
-
-      const total = await page.locator('.story-words .w').count();
-      // The story sits below the hero, so scroll relative to where it starts.
-      const [storyTop, introHeight] = await page.locator('.story-intro').evaluate((el) => [
-        el.getBoundingClientRect().top + window.scrollY,
-        (el as HTMLElement).offsetHeight,
-      ]);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop + introHeight * 0.9);
-      await expect.poll(() => page.locator('.story-words .w.lit').count()).toBe(total);
-
-      const pin = page.locator('.story-pin');
-      const [top, height, vh] = await pin.evaluate((el) => [
-        el.getBoundingClientRect().top + window.scrollY,
-        (el as HTMLElement).offsetHeight,
-        window.innerHeight,
-      ]);
-      const track = height - vh;
-      const stepAt = (n: number) => top + track * ((n + 0.5) / 5);
-
-      await page.evaluate((y) => window.scrollTo(0, y), stepAt(0));
-      await expect(page.locator('.story-row.on')).toHaveCount(1);
-      await expect(page.locator('.story-verdict .v-block')).toHaveClass(/show/);
-      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'blocked');
-      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
-        .toBe('story-decision-blocked');
-
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.evaluate((y) => window.scrollTo(0, y), stepAt(4));
-      await expect(page.locator('.story-row.on')).toHaveCount(5);
-      await expect(page.locator('.story-verdict .v-allow')).toHaveClass(/show/);
-      await expect(page.locator('.story-verdict .v-block')).not.toHaveClass(/show/);
-      await expect(page.locator('.story-verdict')).toHaveAttribute('data-decision', 'allowed');
-      expect(await page.locator('.story-verdict').evaluate((el) => getComputedStyle(el, '::after').animationName))
-        .toBe('none');
-    });
-
-    test('the runbook rows play on their own once the stage is on screen', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const [top, vh] = await page.locator('.story-pin').evaluate((el) => [el.getBoundingClientRect().top + window.scrollY, window.innerHeight]);
-      // Park just inside the stage and do not scroll again.
-      await page.evaluate((y) => window.scrollTo(0, y), top - vh * 0.3);
-      await expect(page.locator('.story-row.on')).toHaveCount(5, { timeout: 8_000 });
-      await expect(page.locator('.story-verdict .v-allow')).toHaveClass(/show/);
-    });
-
-    test('a scroll hint shows at the top and goes away once the visitor scrolls', async ({ page }) => {
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const hint = page.locator('#story-hint');
-      await expect(hint).toBeVisible();
-      await expect(hint).toContainText('Scroll down to continue');
-      const storyTop = await page.locator('.story-intro').evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop + 200);
-      await expect(hint).toHaveClass(/gone/);
-      await page.evaluate((y) => window.scrollTo(0, y), storyTop);
-      await expect(hint).not.toHaveClass(/gone/);
-    });
-
-    test('reduced motion renders the finished story with no scripted pinning', async ({ page }) => {
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      await expect(page.locator('html')).not.toHaveClass(/js-story/);
-      await expect(page.locator('.story-row')).toHaveCount(5);
-      for (const row of await page.locator('.story-row').all()) {
-        await expect(row).toHaveCSS('opacity', '1');
-      }
-      const position = await page.locator('.story-stage').evaluate((el) => getComputedStyle(el).position);
-      expect(position).not.toBe('sticky');
-      await expect(page.locator('#story-hint')).toBeHidden();
-    });
-  });
-
-  test('the first section after the scroll story is fully opaque when it comes into view', async ({ page }) => {
+  test('the first section after the demo is fully opaque when it comes into view', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('main > section').first().scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, -100));
@@ -516,9 +423,9 @@ test.describe('Homepage', () => {
     expect(await page.evaluate(() => (window as any).__events)).toContain('copy_quickstart');
     expect(await page.evaluate(() => (window as any).__copied)).toBe('go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest');
   });
-  test('hero names the problem and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
+  test('hero says what Joltrin does and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/delete production/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/stop unsafe ai actions/i);
     await expect(page.locator('#faq details')).toHaveCount(5);
     const buy = page.locator('#faq details').last();
     await expect(buy).toContainText('opens a ticket');
@@ -577,20 +484,7 @@ test.describe('About the founder in the top navigation', () => {
   });
 });
 
-test.describe('Founder page is visible on the first screen', () => {
-  for (const [width, height] of [[375, 812], [1440, 900]] as const) {
-    test(`Meet the founder button is on the first screen at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const button = page.locator('#hero-about-link');
-      await expect(button).toBeVisible();
-      const box = (await button.boundingBox())!;
-      expect(box.y + box.height).toBeLessThanOrEqual(height);
-      await button.click();
-      await expect(page).toHaveURL(/\/about\/$/);
-    });
-  }
-
+test.describe('Founder page is one step away', () => {
   test('header shows an About button from laptop width up', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -641,15 +535,6 @@ for (const width of [1280, 1440, 1920]) {
     expect(a.x >= b.x + b.width || a.y >= b.y + b.height).toBe(true);
   });
 }
-
-test('on a phone the last two hero buttons share a row', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/', { waitUntil: 'load' });
-  const secure = (await page.locator('#hero-secure-link').boundingBox())!;
-  const star = (await page.locator('#hero-star-link').boundingBox())!;
-  expect(Math.abs(secure.y - star.y)).toBeLessThan(5);
-  expect(star.x + star.width).toBeLessThanOrEqual(375);
-});
 
 test('the install panel names every agent setup connects and offers the desktop bundle', async ({ page }) => {
   await page.goto('/');
