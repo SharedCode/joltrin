@@ -29,6 +29,16 @@ Exit code 1 means at least one blocking finding. `--json` prints findings for sc
 | Test run narrowed | `--deselect`, `--ignore`, `testPathIgnorePatterns`, `--passWithNoTests`, `-run '^$'` |
 | Coverage threshold lowered | `fail_under` or `coverageThreshold` goes down |
 
+## "Tests pass" has to be true
+
+When Claude Code finishes, Joltrin also reads the session transcript on your machine. If the agent says flatly that the tests pass, and no test ran in the session or the last run failed, it is sent back:
+
+```
+Joltrin: You said "All tests pass", but no test ran in this session. Run the tests, or say they were not run.
+```
+
+It stays quiet when it cannot be sure: a script or another agent may have run the tests, the sentence is about CI, or the claim is hedged. It cannot tell whether the right tests ran, and a failure hidden by the command (`go test | tail`) looks like a pass. On 140 real sessions with 86 such claims it raised no false alarm. Other clients use other transcript formats and are not covered yet.
+
 ## What it lists for review
 
 A hardcoded answer with one matched input, since a lookup looks the same. Edited assertions when code changed too, looser tolerances and timeouts, new lint or type suppressions (`@ts-ignore`, `# noqa`, `//nolint`), and new tests with no assertion. It also lists a Go test file that gains a `//go:build` or legacy `// +build` gpu or cuda tag, because a normal test run then skips the whole file. A GPU-only test needs the tag, so this is a review item and not a block. A Python test that skips itself with `skipif` or `skipUnless` is already blocked.

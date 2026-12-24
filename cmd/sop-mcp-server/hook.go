@@ -101,6 +101,8 @@ type hookInput struct {
 	Cwd            string `json:"cwd"`
 	StopHookActive bool   `json:"stop_hook_active"`
 	ToolName       string `json:"tool_name"`
+	TranscriptPath string `json:"transcript_path"`
+	LastMessage    string `json:"last_assistant_message"`
 	stateDir       string
 	ToolInput      struct {
 		Command string `json:"command"`
@@ -378,6 +380,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if hi.stateDir = stateDir; hi.stateDir == "" {
 		hi.stateDir, _ = gateDefaultDir()
 	}
+	if client != "claude" {
+		hi.TranscriptPath = "" // only Claude Code's transcript format is known here
+	}
 	if isFinishEvent(client, hi.HookEventName) {
 		code := hookStop(hi, errw)
 		if code == 0 && client == "codex" {
@@ -510,30 +515,42 @@ func isFinishEvent(client, event string) bool {
 	return false
 }
 
-// hookStop runs testguard when the agent finishes. A blocked finding goes back
+// hookStop runs testguard when the agent finishes, then checks a claim that the
+// tests pass against what ran. A blocked finding goes back
 // to the agent as the reason it cannot stop yet. stop_hook_active is set on the
 // retry, so an agent that disagrees is never trapped in a loop.
 func hookStop(hi hookInput, errw io.Writer) int {
-	if hi.StopHookActive || hi.Cwd == "" || !filepath.IsAbs(hi.Cwd) {
+	if hi.StopHookActive {
 		return 0
 	}
+	if msgs := weakenedTests(hi); len(msgs) > 0 {
+		fmt.Fprintln(errw, "Joltrin testguard: this change gets around a test instead of passing it.\n"+strings.Join(msgs, "\n")+
+			"\nA failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.")
+		return 2
+	}
+	if msg := unprovenClaim(hi.TranscriptPath, hi.LastMessage); msg != "" {
+		fmt.Fprintln(errw, "Joltrin: "+msg)
+		return 2
+	}
+	return 0
+}
+
+// weakenedTests runs testguard on what the session changed in the repository.
+func weakenedTests(hi hookInput) (msgs []string) {
+	if !filepath.IsAbs(hi.Cwd) {
+		return nil
+	}
 	if st, err := os.Stat(hi.Cwd); err != nil || !st.IsDir() {
-		return 0
+		return nil
 	}
 	b, err := sessionDiff(hi.stateDir, hi.session(), hi.Cwd)
 	if err != nil {
-		return 0 // not a git folder, or no commit yet
+		return nil // not a git folder, or no commit yet
 	}
-	var msgs []string
 	for _, f := range append(analyzeDiff(strings.NewReader(b)), hardcodedAnswers(repoRoot(hi.Cwd), b)...) {
 		if f.Block {
 			msgs = append(msgs, f.File+": "+f.Detail)
 		}
 	}
-	if len(msgs) == 0 {
-		return 0
-	}
-	fmt.Fprintln(errw, "Joltrin testguard: this change gets around a test instead of passing it.\n"+strings.Join(msgs, "\n")+
-		"\nA failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.")
-	return 2
+	return msgs
 }
