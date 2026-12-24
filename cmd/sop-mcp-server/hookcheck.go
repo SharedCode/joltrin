@@ -118,6 +118,24 @@ func findHookCommand(v any, mark string) string {
 	return ""
 }
 
+// hookEvents names the event that checks a command and the one that runs
+// testguard at the end. Plain setup only installs the second for these agents.
+var hookEvents = map[string]struct{ command, finish string }{
+	"codex":  {"PreToolUse", "Stop"},
+	"gemini": {"BeforeTool", "AfterAgent"},
+}
+
+// eventHook returns Joltrin's command for one event in a hooks config, or "".
+func eventHook(cfg map[string]any, client, event string) string {
+	hooks, _ := cfg["hooks"].(map[string]any)
+	return findHookCommand(hooks[event], managedHookFlag(client))
+}
+
+// commandsNotChecked is what to say when only the finish check is installed.
+func commandsNotChecked(client, exe string) string {
+	return "risky commands are not checked. To refuse them, run: " + exe + " setup --" + client + "-hook"
+}
+
 // notJSON reports whether a config file is there but cannot be read as JSON.
 func notJSON(path string) bool {
 	b, err := pathsafety.ReadFile(path)
@@ -150,12 +168,26 @@ func (env statusEnv) otherHook(h hookHome) (msg string, ok bool) {
 	if notJSON(h.file) {
 		return h.file + " is not valid JSON, so no hook runs. Fix it, then run setup", false
 	}
-	cmd := findHookCommand(readJSON(h.file), managedHookFlag(h.client))
+	cfg := readJSON(h.file)
+	cmd, finishOnly := "", false
+	if ev, ok := hookEvents[h.client]; !ok {
+		cmd = findHookCommand(cfg, managedHookFlag(h.client))
+	} else if cmd = eventHook(cfg, h.client, ev.command); cmd == "" {
+		cmd = eventHook(cfg, h.client, ev.finish)
+		finishOnly = true
+	}
 	if cmd == "" {
 		return "off. Run setup", true
 	}
 	if p := env.hookProblem(h.client, cmd); p != "" {
 		return p, false
+	}
+	if finishOnly {
+		exe := "sop-mcp-server"
+		if args, ok := hookArgs(cmd); ok {
+			exe = shellQuote(args[0])
+		}
+		return "on for tests when it finishes, but " + commandsNotChecked(h.client, exe), true
 	}
 	if strings.Contains(cmd, " --enforce") {
 		return "on, refusing risky commands", true

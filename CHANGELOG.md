@@ -12,6 +12,7 @@
 - In Claude Code, a step whose command failed no longer counts. Before, a `pg_dump` that stopped with an error still counted as a backup, and `dropdb` was then allowed. The hook reads the result from the session transcript on your machine, and tells the agent which step failed.
 - A command line that was refused no longer counts as done. Before, `pg_dump ... && pg_restore --list ... && terraform destroy` was refused, but `dropdb` was then allowed with no backup.
 - Commands on one line are checked in the order they appear, so a backup after `dropdb` no longer counts.
+- `status` says when Codex or Gemini CLI has only the check at the end. Before, it said "warning about risky commands" there, and nothing was checking them. `setup` now prints the command that turns the check on.
 - A line with two dangerous commands asks for two approvals. It asked for three or more.
 - `sop-mcp-server confirm` now shows the run id in quotes, marks each line of the command, and says when a command is long. Before, a run id with terminal control codes could hide the command you were approving.
 - The Arena says it is a simulation. Before, it said the engine behind it was the one that runs in production.
