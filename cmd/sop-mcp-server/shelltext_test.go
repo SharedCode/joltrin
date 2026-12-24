@@ -17,6 +17,7 @@ var textOnly = []string{
 	`gh pr create --title "x" --body "blocks dropdb"`,
 	`cd docs && grep -n "drop schema" a.md`,
 	`echo "pg_dump is a backup"`,
+	"git commit -F - <<'EOF'\nit's about dropdb\nEOF\n",
 }
 
 var realCommands = []string{
@@ -49,6 +50,17 @@ var realCommands = []string{
 	`{ dropdb prod; }`,
 	`(dropdb prod)`,
 	`echo a & dropdb prod`,
+	`echo a \>& dropdb prod`,
+	`echo a &>f dropdb prod`,
+	`echo a >&2& dropdb prod`,
+	"echo a # it's\ndropdb prod\necho 'b",
+	`echo $'\'' ; dropdb prod ; echo '`,
+	"echo \"<<A\"\ndropdb prod\nA",
+	"cat <<<A\ndropdb prod\nA",
+	"echo $((1<<A))\ndropdb prod\nA",
+	"cat <<EOF\n\tEOF\n'\nEOF\ndropdb prod\necho '",
+	"cat <<EOF\nx\\\nEOF\ndropdb prod\nEOF",
+	"echo `echo \\`dropdb prod\\``",
 }
 
 func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
@@ -83,7 +95,7 @@ func FuzzOnlyText(f *testing.F) {
 		onlyText(s) // must not panic
 		// Whatever comes first, a new line with a real command is seen, unless
 		// the text before it left a quote, comment or heredoc open.
-		if onlyText(s) && !strings.ContainsAny(s, "\\<#") && onlyText(s+"\ndropdb prod") {
+		if onlyText(s) && !strings.ContainsAny(s, "\\<") && onlyText(s+"\ndropdb prod") {
 			t.Errorf("a command after %q was taken for text", s)
 		}
 	})
