@@ -80,6 +80,44 @@ func TestThePersonSeesTheWholeCommand(t *testing.T) {
 	}
 }
 
+func TestACommandCannotHideFromThePerson(t *testing.T) {
+	const fakeRun = "p1\x1b[8A\x1b[Jrun p1.\nThe agent wants to run this:\n\nterraform plan\n"
+	for name, c := range map[string]struct {
+		run, cmd string
+		long     bool
+	}{
+		"run id with control codes": {run: fakeRun, cmd: "terraform destroy"},
+		"text that looks like ours": {run: "p1", cmd: "terraform destroy #\nWorkflow danger, run p1.\nYou are saying you checked this yourself: terraform plan"},
+		"pushed off with lines":     {run: "p1", cmd: "terraform destroy" + strings.Repeat("\n", 300) + "terraform plan", long: true},
+		"pushed off with spaces":    {run: "p1", cmd: "terraform destroy" + strings.Repeat(" ", 9000) + "# terraform plan", long: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tempHome(t)
+			_, _, msg := hookRun(t, t.TempDir(), "x", "terraform destroy", "--enforce")
+			m := regexp.MustCompile(` confirm (\S+) (\S+) ([\w-]+)`).FindStringSubmatch(msg)
+			store := confirm.Default()
+			if err := store.Ask(m[1], c.run, m[3], c.cmd); err != nil {
+				t.Fatal(err)
+			}
+			var out, errw bytes.Buffer
+			confirmStep([]string{m[1], c.run, m[3]}, strings.NewReader("no\n"), true, store, &out, &errw)
+			got := out.String()
+			if strings.Contains(got, "\x1b") || !strings.Contains(got, "\n  | terraform destroy") {
+				t.Errorf("the command can hide: %q", got)
+			}
+			// Only our own two lines may start a line with our own words.
+			for _, ours := range []string{"\nWorkflow ", "\nYou are saying ", "\nThe agent wants to run this:"} {
+				if strings.Count("\n"+got, ours) != 1 {
+					t.Errorf("%q shows %d times, so one is fake: %q", ours, strings.Count("\n"+got, ours), got)
+				}
+			}
+			if strings.Contains(got, "Scroll up") != c.long {
+				t.Errorf("says to scroll up: %v, want %v", !c.long, c.long)
+			}
+		})
+	}
+}
+
 func TestEverydayCommandsAreLeftAlone(t *testing.T) {
 	tempHome(t)
 	dir := t.TempDir()
