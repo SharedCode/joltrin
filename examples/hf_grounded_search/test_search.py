@@ -11,6 +11,8 @@ They are printed, not asserted, because a score threshold cannot tell "close to 
 topic" from "answered by the docs", and the output shows where that breaks.
 """
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from urllib.parse import quote
 from pathlib import Path
@@ -55,14 +57,30 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 opener = urllib.request.build_opener(NoRedirect())
+
+
+def fetch(url, tries=4):
+    """One busy answer from GitHub (a 503) failed pull requests that changed nothing here."""
+    for n in range(1, tries + 1):
+        try:
+            with opener.open(url, timeout=30) as response:
+                return response.read()
+        except urllib.error.HTTPError as e:
+            if n == tries or e.code not in (429, 500, 502, 503, 504):
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if n == tries:
+                raise
+        time.sleep(5 * n)
+
+
 for name in search.CORPUS:
     dest = (FROZEN / name).resolve()
     if not dest.is_relative_to(FROZEN.resolve()):
         raise ValueError(f"invalid corpus path: {name}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     url = f"https://raw.githubusercontent.com/SharedCode/joltrin/{FROZEN_COMMIT}/{quote(name)}"
-    with opener.open(url, timeout=30) as response:
-        dest.write_bytes(response.read())
+    dest.write_bytes(fetch(url))
 
 embed = search.Embedder()
 tmp = tempfile.TemporaryDirectory(prefix="joltrin-hf-test-")  # removed when the script exits
