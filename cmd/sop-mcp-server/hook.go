@@ -516,16 +516,22 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 // inLineOrder returns the rules that match, in the order their commands appear.
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
 func inLineOrder(rules []hookRule, command string) []hookRule {
-	var found []hookRule
+	type match struct {
+		at   int
+		rule hookRule
+	}
+	var found []match
 	for _, r := range rules {
-		if r.re.MatchString(command) {
-			found = append(found, r)
+		if m := r.re.FindStringIndex(command); m != nil {
+			found = append(found, match{m[0], r})
 		}
 	}
-	slices.SortStableFunc(found, func(a, b hookRule) int {
-		return a.re.FindStringIndex(command)[0] - b.re.FindStringIndex(command)[0]
-	})
-	return found
+	slices.SortStableFunc(found, func(a, b match) int { return a.at - b.at })
+	ordered := make([]hookRule, len(found))
+	for i, f := range found {
+		ordered[i] = f.rule
+	}
+	return ordered
 }
 
 // hasWorkflow is true for a file that does not load, so the caller reports why.
