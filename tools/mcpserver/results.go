@@ -112,6 +112,7 @@ type UnknownStepResult struct {
 type StepDescription struct {
 	Requires    []verify.State `json:"requires" jsonschema_description:"States that must already be recorded in the trace before this step is safe to execute."`
 	Establishes []verify.State `json:"establishes" jsonschema_description:"States this step records in the trace once it is executed."`
+	By          string         `json:"by,omitempty" jsonschema_description:"Set to person when only a person can confirm this step. Ask them, do not try to confirm it yourself."`
 }
 
 // SafetyRuleDescription is one safety rule, as returned by read_sop.

@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
+	"github.com/sharedcode/joltrin/v5/tools/confirm"
 	"github.com/sharedcode/joltrin/v5/tools/mcpserver"
 	"github.com/sharedcode/joltrin/v5/verify"
 )
@@ -173,6 +174,13 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 		defer log.Close()
 		teacher = mcpserver.NewTeacher(store, log, filepath.Join(dir, "LESSONS.md"))
 	}
+	// No shell command stands for a person's confirmation, so once it is given
+	// the step is recorded here.
+	for _, id := range confirm.Default().Apply(wf, trace, workflow, session) {
+		if !slices.Contains(saved, string(id)) && wf.CheckAndCommit(trace, id) == nil {
+			saved = append(saved, string(id))
+		}
+	}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
 		teacher.Allowed(workflow, session, step, wf)
@@ -182,13 +190,13 @@ func hookDecide(rules []hookRule, lessons, storeFile, stateDir, session, workflo
 	if !errors.As(cerr, &v) {
 		return "", cerr
 	}
-	return teachBlock(rules, wf, workflow, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
+	return teachBlock(rules, storeFile, wf, workflow, session, step, saved, v, teacher.Blocked(workflow, session, step, wf, v)), nil
 }
 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
 // each step still to run in order with a command that does it, and whether
 // earlier sessions made the same mistake.
-func teachBlock(rules []hookRule, wf *verify.Workflow, workflow, step string, done []string, v *verify.Violation, earlier int) string {
+func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, session, step string, done []string, v *verify.Violation, earlier int) string {
 	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
 	order := mcpserver.FixOrder(wf, v.MissingState)
 	clear := len(order) > 0
@@ -201,6 +209,10 @@ func teachBlock(rules []hookRule, wf *verify.Workflow, workflow, step string, do
 			continue
 		}
 		text := string(id)
+		if wf.Steps[id].ByPerson {
+			first = append(first, text+" ("+confirmHint(storeFile)(workflow, session, text)+")")
+			continue
+		}
 		if ex := exampleFor(rules, workflow, text); ex != "" {
 			text += " (for example: " + ex + ")"
 		}
@@ -298,6 +310,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	}
 	if !isShellTool(hi.ToolName) || hi.ToolInput.Command == "" {
 		return 0
+	}
+	if confirmByAgentRE.MatchString(hi.ToolInput.Command) {
+		return hookBlockForClient(out, errw, client, confirmByAgentMsg)
 	}
 	rules, rerr := loadHookRules(rulesFile)
 	if rerr != nil {

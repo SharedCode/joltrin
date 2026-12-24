@@ -194,6 +194,48 @@ With a file, the server serves exactly those runbooks. It refuses a file with a 
 
 What this catches: an agent that skips a required step, breaks a safety rule, or names a step that does not exist. What it does not do: judge whether an agent's own claim is true. That needs evidence from a tool the agent cannot fake, so it is not something a runbook file can add.
 
+## Steps only a person can approve
+
+Some actions can hurt people when they go wrong. An approval step does not help if the agent can approve itself, so a runbook step can say `"by": "person"`:
+
+```json
+{"id": "approve-shutdown", "by": "person", "requires": ["backup_serving"], "establishes": ["shutdown_approved"]}
+```
+
+The agent is refused at that step and shown a command to give to a person. The person runs it in their own terminal and types the step name:
+
+```bash
+"$HOME/.joltrin/bin/sop-mcp-server" confirm alarm-silence RUN confirm-someone-is-watching
+```
+
+The confirmation counts for that one step in that one run, for 15 minutes. It does not skip the other checks. The command hook refuses `confirm` when an agent runs it, even with `--warn`.
+
+Four runbooks are built in, next to the database one:
+
+| Runbook | What waits | For what |
+| --- | --- | --- |
+| `critical-system-maintenance` | `shut-down-critical-system` | the backup is serving, people on duty are told, a person approves |
+| `alarm-silence` | `silence-alarm` | no live emergency, a person says someone is watching |
+| `medication-order` | `send-medication-order` | patient, allergy, interaction and dose checks, a clinician signs off |
+| `public-emergency-alert` | `send-public-alert` | drill or real is known, a second person checks |
+
+Turning an alarm back on, bringing a system back and sending a correction never wait for anything.
+
+To use them, tell the agent to run its steps through Joltrin. To stop shell commands as well, map them in a rules file. Copy [`life_safety.json`](../tools/runbookstore/life_safety.json) and change the names to fit your systems:
+
+```json
+{"rules": [
+  {"match": "amtool\\s+silence\\s+add", "workflow": "alarm-silence", "step": "silence-alarm"}
+]}
+```
+
+What this does not do:
+
+- It checks order and a person's yes. It does not check a dose, an allergy or an alarm itself, and it is not a medical device or an emergency system.
+- It trusts the agent's word for the steps that are not marked `person`.
+- It stops an agent that would approve itself through its shell tool. A program running as your user can still write the confirmation file. Run the server as another user if that matters to you.
+- With the `http` server, the person runs `confirm` on the machine the server runs on. The A2A agent and the Kubernetes gate have no confirm command yet, so they always refuse these steps.
+
 ## Pick a way in
 
 The barrier is one Go binary. You do not need Go, or a binding for your language, to use it.
@@ -221,6 +263,7 @@ The binary builds for Linux, macOS and Windows. The CLI route is the one that wo
 | `sop-mcp-server setup [--apply] [--lessons DIR] [--runbooks FILE]` | Print, or with `--apply` run, the commands that register the server with Claude Code, Codex, the Gemini CLI, VS Code and Cursor by its full path. It can be run again. A runbook file that does not load is refused. |
 | `sop-mcp-server check [--json] [--diagnose] FILE` | Load a runbook file and show what it enforces, or why it does not load. `--json` prints one JSON document, including the error when the file is invalid. `--diagnose` also simulates a fresh trace and exits 1 for blocked steps or incomplete diagnostics. |
 | `sop-mcp-server try [--json] FILE WORKFLOW STEP...` | Replay steps in order against a runbook, in one fresh run, and show which are allowed or blocked. A blocked step changes nothing and the replay goes on. Exit 0 if all are allowed, 1 if any is blocked, 2 for an unknown workflow or step. |
+| `sop-mcp-server confirm [--runbooks FILE] WORKFLOW RUN STEP` | A person confirms a step marked `"by": "person"`, for one run and 15 minutes. It needs a terminal and asks you to type the step name. Exit 0 when confirmed, 1 when not, 2 for a usage error. |
 | `sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]` | Ask the barrier about one step and remember the answer between calls, for a hook or script that runs once per command. Allowed steps are kept in a small file per session (default: your user cache folder, `joltrin/gate`). Exit 0 when allowed, 1 when blocked (nothing is recorded, and the reason and the steps to run first go to stderr), 2 for a usage error. `--reset` clears the session. It checks ordering only. It does not run anything. |
 | `sop-mcp-server status` | Show which agents have Joltrin registered and which guards (Claude Code hooks, git pre-commit) are on here. It reads config files only, starts no agent, and exits 1 when no agent has it. Your VS Code user profile is not checked. |
 | `sop-mcp-server demo [--json]` | Watch the barrier block a database drop until a backup is validated. It needs no agent. `--json` prints each decision. |

@@ -72,7 +72,7 @@ func New(store *runbookstore.Store, opts ...Option) *server.MCPServer {
 			mcp.WithIdempotentHintAnnotation(true),
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
-		validateStepHandler(store),
+		validateStepHandler(store, cfg),
 	)
 
 	s.AddTool(
@@ -132,7 +132,7 @@ func readSOPHandler(store *runbookstore.Store) server.ToolHandlerFunc {
 	}
 }
 
-func validateStepHandler(store *runbookstore.Store) server.ToolHandlerFunc {
+func validateStepHandler(store *runbookstore.Store, cfg *config) server.ToolHandlerFunc {
 	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		name := req.GetString("workflow", "")
 		stepID := req.GetString("step", "")
@@ -152,6 +152,7 @@ func validateStepHandler(store *runbookstore.Store) server.ToolHandlerFunc {
 			return missingTraceResult(), nil
 		}
 		trace := store.TraceFor(traceID)
+		cfg.confirm.Apply(wf, trace, name, traceID)
 
 		err := wf.CheckSafety(trace, verify.StepID(stepID))
 		if err == nil {
@@ -203,6 +204,7 @@ func executeStepHandler(store *runbookstore.Store, cfg *config) server.ToolHandl
 			return missingTraceResult(), nil
 		}
 		trace := store.TraceFor(traceID)
+		cfg.confirm.Apply(wf, trace, name, traceID)
 		cfg.recordRun(name, traceID, wf)
 
 		// The barrier certificate: verify before acting, never act then
@@ -238,6 +240,9 @@ func executeStepHandler(store *runbookstore.Store, cfg *config) server.ToolHandl
 			return unknownStepResult(wf, name, stepID), nil
 		}
 		blocked := blockReason(wf, v)
+		if v.Rule == verify.RulePerson && cfg.confirmHint != nil {
+			blocked.Message += ". To go on, " + cfg.confirmHint(name, traceID, stepID)
+		}
 		if cfg.observeOnly {
 			// Dry run: let the step through. A replay already committed it
 			// the first time, so it is not committed again.
@@ -392,10 +397,11 @@ func unknownStepResult(wf *verify.Workflow, workflowName, step string) *mcp.Call
 func describeWorkflow(wf *verify.Workflow) WorkflowDescription {
 	steps := make(map[string]StepDescription, len(wf.Steps))
 	for id, step := range wf.Steps {
-		steps[string(id)] = StepDescription{
-			Requires:    step.Requires,
-			Establishes: step.Establishes,
+		d := StepDescription{Requires: step.Requires, Establishes: step.Establishes}
+		if step.ByPerson {
+			d.By = "person"
 		}
+		steps[string(id)] = d
 	}
 	safety := make([]SafetyRuleDescription, 0, len(wf.Safety))
 	for _, r := range wf.Safety {

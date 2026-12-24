@@ -175,7 +175,7 @@ func writeStatus(env statusEnv, out io.Writer) int {
 
 	fmt.Fprintln(out, "\nRunbooks:")
 	if path := env.getenv("SOP_RUNBOOKS"); path == "" {
-		fmt.Fprintln(out, "  built-in db-maintenance example (set SOP_RUNBOOKS or setup --runbooks FILE for your own)")
+		fmt.Fprintln(out, "  built-in database and life-safety runbooks (set SOP_RUNBOOKS or setup --runbooks FILE for your own)")
 	} else if _, names, err := loadRunbooks(path); err != nil {
 		fmt.Fprintf(out, "  %s does not load: %v\n", path, err)
 	} else {
