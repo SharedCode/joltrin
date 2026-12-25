@@ -20,10 +20,36 @@ test.describe('Homepage demo', () => {
     await page.goto('/', { waitUntil: 'load' });
     const lines = page.locator('#gd-dropdb .gd-line');
     await page.locator('.gd-stage').evaluate((e) => e.scrollIntoView({ block: 'center' }));
-    await expect(lines.nth(0)).toHaveCSS('opacity', '1');
-    await expect(lines.nth(4)).toHaveCSS('opacity', '0');
-    await expect(lines.nth(4)).toHaveCSS('opacity', '1', { timeout: 20_000 });
+    await expect(lines.nth(0).locator('div')).toHaveCSS('opacity', '1');
+    await expect(lines.nth(4).locator('div')).toHaveCSS('opacity', '0');
+    await expect(lines.nth(4).locator('div')).toHaveCSS('opacity', '1', { timeout: 20_000 });
     await expect(page.locator('.gd-bar [data-play]')).toHaveText('Replay');
+  });
+
+  test('is never an empty panel: the attempt and every step name show before it plays, and after each pick', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const check = async (id: string) => {
+      const lines = page.locator(`#gd-${id} .gd-line`);
+      // Read in one go, so a slow machine cannot let the replay move on in between.
+      const seen = await lines.evaluateAll((els) => els.map((e) => [getComputedStyle(e).opacity, getComputedStyle(e.querySelector('b')!).visibility, e.classList.contains('in')]));
+      expect(seen.map(([o, v]) => [o, v]), id).toEqual(Array(5).fill(['1', 'visible']));
+      expect(seen[0][2], `${id} shows the attempt`).toBe(true);
+    };
+    await check('dropdb');
+    for (const [i, id] of panels.entries()) {
+      await page.locator('.gd-tabs').getByRole('tab').nth(i).click();
+      await check(id);
+    }
+  });
+
+  test('says which step it is on, aloud only after the visitor pressed something', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    const where = page.locator('.gd-bar').getByRole('status');
+    await expect(where).toHaveText('Step 1 of 5: Agent runs');
+    await expect(where).toHaveAttribute('aria-live', 'off');
+    await page.locator('.gd-tabs').getByRole('tab').nth(1).click();
+    await expect(where).toHaveAttribute('aria-live', 'polite');
+    await expect(where).toHaveText('Step 2 of 5: Joltrin blocks');
   });
 
   test('pause holds it, play goes on from there', async ({ page }) => {
@@ -73,6 +99,7 @@ test.describe('Homepage demo', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'load' });
     for (const line of await page.locator('#gd-dropdb .gd-line').all()) await expect(line).toHaveCSS('opacity', '1');
+    for (const said of await page.locator('#gd-dropdb .gd-line div').all()) await expect(said).toHaveCSS('opacity', '1');
     await expect(page.locator('.gd-bar [data-play]')).toHaveCount(0);
     await page.locator('.gd-tabs').getByRole('tab').nth(2).click();
     await expect(page.locator('#gd-test .gd-line').last()).toHaveCSS('opacity', '1');
