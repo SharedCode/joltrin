@@ -31,11 +31,15 @@ jobs:
           errors=$(jq -r '
             .[] | .sha[0:7] as $s
             | ((.parents | length) > 1 or ((.author.login // "") | endswith("[bot]"))) as $skip
-            | (.commit.message | test("(^|\n)Signed-off-by: [^\n]+ <[^\n]+@[^\n]+>[ \t\r]*(\n|$)"; "i")) as $signed
+            | [.commit.message | scan("(?im)^Signed-off-by: [^\\n]*<([^<>\\s]+@[^<>\\s]+)>[ \\t\\r]*$")[0] | ascii_downcase] as $signers
+            | (.commit.author.email | ascii_downcase) as $author
             | if .commit.verification.verified != true
               then "::error::\($s) is not a Verified signed commit (\(.commit.verification.reason))" else empty end,
-              if ($skip | not) and ($signed | not)
-              then "::error::\($s) is missing a Signed-off-by line. Use git commit -s" else empty end
+              if $skip then empty
+              elif $signers == [] then "::error::\($s) has no Signed-off-by line. Use git commit -s"
+              elif ($signers | index($author)) == null
+              then "::error::\($s) is signed off by someone else. The sign-off email has to be the author email of the commit"
+              else empty end
           ' all.json)
           fail=0
           if [ -n "$errors" ]; then
@@ -43,7 +47,8 @@ jobs:
             fail=1
           fi
           if [ "$fail" -ne 0 ]; then
-            echo "See CONTRIBUTING.md: sign off with git commit -s and sign with git commit -S."
+            echo "To fix every commit on your branch: git rebase --signoff -S origin/master, then git push --force-with-lease"
+            echo "First time signing? https://github.com/$REPO/blob/master/.github/CONTRIBUTING.md#sign-off-and-signed-commits"
             exit 1
           fi
           echo "All commits are signed off and verified."
