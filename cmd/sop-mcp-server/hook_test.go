@@ -395,6 +395,33 @@ func TestSetupChecksCommandsInCodexAndGemini(t *testing.T) {
 	}
 }
 
+// Every hook command carries --enforce once, also when one agent's flag is
+// given together with --apply. That used to write it twice for Claude Code.
+func TestSetupWritesEnforceOncePerHook(t *testing.T) {
+	for _, args := range [][]string{{"--apply"}, {"--apply", "--enforce"}, {"--apply", "--codex-hook", "--gemini-hook"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			home := t.TempDir()
+			t.Setenv("HOME", home)
+			t.Setenv("USERPROFILE", home)
+			t.Setenv("CODEX_HOME", "")
+			rec := &recorder{have: map[string]bool{"claude": true, "codex": true, "gemini": true}}
+			if code, out, _ := setup(t, "/bin/sop-mcp-server", rec, args...); code != 0 {
+				t.Fatalf("exit %d\n%s", code, out)
+			}
+			for file, event := range map[string]string{
+				filepath.Join(home, ".claude", "settings.json"): "PreToolUse",
+				filepath.Join(home, ".codex", "hooks.json"):     hookEvents["codex"].command,
+				filepath.Join(home, ".gemini", "settings.json"): hookEvents["gemini"].command,
+			} {
+				hooks, _ := readJSON(file)["hooks"].(map[string]any)
+				if cmd := findHookCommand(hooks[event], "sop-mcp-server"); strings.Count(cmd, "--enforce") != 1 {
+					t.Errorf("%s: want --enforce once in %q", file, cmd)
+				}
+			}
+		})
+	}
+}
+
 func TestHookTeachesTheStepsAndTheNextSession(t *testing.T) {
 	dir, lessons := t.TempDir(), t.TempDir()
 	_, _, first := hookRun(t, dir, "a1", "dropdb prod", "--enforce", "--lessons", lessons)
