@@ -10,7 +10,7 @@
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
-- The replay on the homepage is never an empty panel. The attempt and the names of all five steps show from the first frame, the block follows in under a second, and blocked and allowed have a mark as well as a color.
+- The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - Search results show the whole title and description of every page on the site, every page has structured data, and llms.txt has the install commands.
 - On phones the sound button sits beside the headline, where it covers no text.

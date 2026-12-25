@@ -42,6 +42,20 @@ test.describe('Homepage demo', () => {
     }
   });
 
+  test('every session is over in under five seconds, and the box fits on a phone', async ({ page }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'load' });
+    // The banner and the menu cover the top 106px.
+    expect(await page.locator('.gd-box').evaluate((e) => e.offsetHeight)).toBeLessThan(844 - 106);
+    for (const [i, id] of panels.entries()) {
+      await page.locator('.gd-tabs').getByRole('tab').nth(i).click();
+      await page.clock.runFor(5000);
+      await expect(page.locator(`#gd-${id} .gd-line.in`), id).toHaveCount(5);
+      await expect(page.locator('.gd-bar [data-play]')).toHaveText('Replay');
+    }
+  });
+
   test('says which step it is on, aloud only after the visitor pressed something', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const where = page.locator('.gd-bar').getByRole('status');
