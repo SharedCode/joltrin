@@ -547,9 +547,18 @@ test.describe('About the founder in the top navigation', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const link = page.locator('header nav[aria-label="Main"] a[href="./about/"]');
     await expect(link).toBeVisible();
+    await expect(link).toHaveText('Meet the founders');
     await link.click();
     await expect(page).toHaveURL(/\/about\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'The people behind Joltrin' })).toBeVisible();
+  });
+
+  test('the homepage introduces the founders and leads to their page', async ({ page }) => {
+    await page.goto('/#founders', { waitUntil: 'load' });
+    const section = page.locator('#founders');
+    await expect(section.getByRole('heading', { name: 'Meet the founders.' })).toBeInViewport();
+    await section.getByRole('link', { name: 'Read their story' }).click();
+    await expect(page).toHaveURL(/\/about\/$/);
   });
 
   test('phone menu lists the founder page', async ({ page }) => {
