@@ -14,7 +14,7 @@ rm -rf "$SITE"
 mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/engine" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
 
 # The homepage: joltrinhq.com/
-cp demo/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
+cp demo/index.html demo/tailwind.css demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
 # The storage engine (WASM) lives at joltrinhq.com/engine/ and shares the homepage styles and icons.
 cp engine/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png "$SITE/engine/"
 # The documentation index lives at joltrinhq.com/docs/

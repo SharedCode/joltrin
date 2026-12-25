@@ -158,8 +158,13 @@ test.describe('Private Intent in the top navigation', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('#nav-more summary').click();
     await expect(page.locator('#nav-more a[href="./btree/"]')).toBeVisible();
-    await page.locator('#nav-more a[href="#under-the-hood"]').click();
+    await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
+    await page.locator('#nav-more a[href="#verification-barrier"]').click();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
+    // The engine has its own page now, so its link leaves the homepage.
+    await page.locator('#nav-more summary').click();
+    await page.locator('#nav-more a[href="./engine/"]').click();
+    await expect(page).toHaveURL(/\/engine\/$/);
   });
 });
 

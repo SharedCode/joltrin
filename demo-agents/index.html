@@ -29,6 +29,7 @@
   <meta name="description" content="Joltrin checks each agent action against the steps that really ran before it commits. Try the verification barrier live in your browser." />
   <meta name="keywords" content="AI agent memory, AI agent infrastructure, AI agent reliability, AI agent governance, AI agent safety, durable AI memory, AI agent checkpointing, AI DevOps, MCP infrastructure, agent governance, WebAssembly, Go" />
   <link rel="canonical" href="https://joltrinhq.com/agents/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Agent verification barrier", "url": "https://joltrinhq.com/agents/", "description": "Joltrin checks each agent action against the steps that really ran before it commits. Try the verification barrier live in your browser.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website" />
@@ -587,7 +588,7 @@ curl localhost:8087/.well-known/agent-card.json</pre>
         </div>
 
         <!-- Submission Status Alert -->
-        <div id="agents-form-status-alert" class="hidden mb-6 p-4 rounded-xl text-xs"></div>
+        <div id="agents-form-status-alert" role="status" aria-live="polite" class="hidden mb-6 p-4 rounded-xl text-xs"></div>
 
         <!-- Form Component -->
         <form id="interest-form-agents" onsubmit="handleAgentsFormSubmit(event)" class="space-y-4">
@@ -1169,17 +1170,18 @@ curl localhost:8087/.well-known/agent-card.json</pre>
       const statusAlert = document.getElementById('agents-form-status-alert');
       const submitBtn = document.getElementById('inq-submit-btn-agents');
 
-      // Honeypot anti-spam check
-      const hp = form.elements['website_hp'] ? form.elements['website_hp'].value : '';
-      if (hp) {
-        console.warn('Bot submission blocked via honeypot.');
-        return;
-      }
-
-      // Velocity check
-      const renderTs = parseInt(form.elements['render_ts'] ? form.elements['render_ts'].value : '0', 10);
-      if (renderTs && (Date.now() - renderTs < 1200)) {
-        console.warn('Bot submission blocked via velocity check.');
+      // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
+      // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
+      // The server checks the hidden field too, so a page without these fields still sends.
+      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
+      const filled = hidden && hidden.value;
+      const tooFast = shownAt && shownAt.value && Date.now() - Number(shownAt.value) < 1200;
+      if (filled || tooFast) {
+        if (hidden) hidden.value = '';
+        if (shownAt) shownAt.value = '';
+        statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block';
+        statusAlert.innerText = 'Not sent yet. Please press the button again.';
+        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
