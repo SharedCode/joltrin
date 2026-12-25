@@ -9,6 +9,11 @@ on:
     - cron: '0 7 * * 1'
   workflow_dispatch:
 
+# A new push to a PR stops the run of the push before it. On master every run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
