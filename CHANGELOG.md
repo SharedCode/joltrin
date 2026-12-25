@@ -20,6 +20,8 @@
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.
 - Search results show the whole title and description of every page on the site, every page has structured data, and llms.txt has the install commands.
+- The install panel has big buttons that add Joltrin to Claude Desktop, Cursor, VS Code and LM Studio. Claude Desktop needs no terminal. The others start the Joltrin the install line put on your computer. On a phone it says why Joltrin installs on a computer and opens the browser demo.
+- The install panel and the docs cover desktop apps besides Claude Desktop: ChatGPT, GitHub Copilot, LM Studio, Gemini for Mac, OpenCode, goose and Jan, and say Perplexity for Mac cannot run a local server yet.
 - On phones the sound button sits beside the headline, where it covers no text.
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
