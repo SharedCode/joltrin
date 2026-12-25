@@ -9,6 +9,14 @@ test.describe('About the founders', () => {
     await expect(page).toHaveTitle(/About the Founders/);
   });
 
+  test('says who started Joltrin and who gave it the name', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('li', { has: page.getByText('July 2026', { exact: true }) }))
+      .toContainText('Gerard starts Joltrin on top of that code, modernizes it, and changes the name to Joltrin that September.');
+    await expect(page.locator('main')).not.toContainText(/Gerardo and Gerard start|Co-founded/);
+    await expect(page.locator('.ab-person').first()).toContainText('Started Joltrin, modernized the codebase');
+  });
+
   test('links to the public sources it cites and the jump links resolve', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('a[href="https://github.com/grecinto"]').first()).toBeVisible();
