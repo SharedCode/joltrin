@@ -758,18 +758,13 @@
     @media (min-width: 413px) and (max-width: 639px) { #start { padding-top: 2rem; } } /* here the headline's first line fills the width */
     .sound-toggle .si { display: block; width: 20px; height: 20px; }
     .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    /* Give navigation its own row before the brand or actions can squeeze it. */
+    /* One row. The brand and the actions never shrink, and no label wraps. */
     .site-header-row > div { flex-shrink: 0; }
-    .site-header-tagline { line-height: 1.5; white-space: nowrap; margin: 0; }
     .site-header-nav > a, .site-header-nav summary { white-space: nowrap; }
-    @media (min-width: 1280px) {
-      .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
-      .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
-    }
     /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
     @media (min-width: 1280px) {
-      section[id] { scroll-margin-top: 9.5rem; }
+      section[id] { scroll-margin-top: 7rem; }
     }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
@@ -865,24 +860,13 @@
         <a href="./" tabindex="-1" aria-hidden="true" class="w-9 h-9 flex items-center justify-center">
           <img src="./logo-mark.png" alt="" class="w-9 h-9 object-contain" width="36" height="36" />
         </a>
-        <div>
-          <div class="flex items-center space-x-2">
-            <a href="./" class="font-extrabold tracking-tight text-white text-lg hover:text-brand-400 transition">Joltrin</a>
-          </div>
-          <p class="text-xs text-slate-400 hidden xl:block site-header-tagline">Independent verification for AI agent actions</p>
-        </div>
+        <p><a href="./" class="font-extrabold tracking-tight text-white text-lg hover:text-brand-400 transition">Joltrin</a></p>
       </div>
 
-      <!-- Primary navigation: the flagship pages first, the section anchors under More. -->
-      <nav class="hidden xl:flex items-center space-x-1 text-xs font-mono site-header-nav" aria-label="Main">
+      <!-- Primary navigation: the links people look for, then the other pages and sections under More. -->
+      <nav class="hidden xl:flex items-center space-x-1 text-sm site-header-nav" aria-label="Main">
         <a href="./private-intent/" class="px-2.5 py-1 rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30 transition flex items-center space-x-1">
           <span>Private Intent</span>
-        </a>
-        <a href="./secure-agents/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Secure agents</span>
-        </a>
-        <a href="./agents/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Agents</span>
         </a>
         <a href="./arena/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Arena</span>
@@ -893,9 +877,6 @@
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Meet the founders</span>
         </a>
-        <a href="#compare" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Compare</span>
-        </a>
         <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Pricing</span>
         </a>
@@ -903,12 +884,21 @@
           <summary class="list-none cursor-pointer select-none px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition flex items-center space-x-1">
             <span>More</span><span aria-hidden="true" class="text-[9px]">&#9662;</span>
           </summary>
-          <div class="absolute right-0 top-full mt-2 w-44 rounded-xl border border-dark-700 bg-dark-900 p-1 shadow-xl z-50">
-            <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Barrier</a>
-            <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
-            <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
-            <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
-            <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+          <div class="absolute right-0 top-full mt-2 w-96 rounded-xl border border-dark-700 bg-dark-900 p-2 shadow-xl z-50 grid grid-cols-2 gap-2">
+              <div role="group" aria-labelledby="nav-g-product">
+                <p id="nav-g-product" class="px-3 pt-2 pb-1 text-slate-400">Product</p>
+                <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
+                <a href="./secure-agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Secure agents</a>
+                <a href="#compare" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
+                <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
+                <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
+                <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+              </div>
+              <div role="group" aria-labelledby="nav-g-play">
+                <p id="nav-g-play" class="px-3 pt-2 pb-1 text-slate-400">Playground</p>
+                <a href="./agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Agent barrier</a>
+                <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
+              </div>
           </div>
         </details>
       </nav>
@@ -927,7 +917,7 @@
 
         <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline font-mono text-slate-400">$9.99/mo</span>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
         </button>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
@@ -941,6 +931,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
           <span class="hidden md:inline">GitHub</span>
         </a>
+
+        <a href="#start" id="top-get-link" onclick="var b = document.getElementById('get-joltrin'); if (b && b.getAttribute('aria-expanded') === 'false') b.click()"
+           class="hidden lg:flex items-center px-4 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold whitespace-nowrap transition">Get Joltrin</a>
 
         <!-- Mobile Menu Toggle: the primary navigation above is xl:flex-only,
              this is the only way to reach Arena, Agents, Pricing, or Enterprise below that breakpoint. -->
@@ -1213,7 +1206,7 @@
           <span class="block text-brand-400 font-semibold mb-1">Run the Go example →</span>
           <span class="text-slate-300">One command, no clone. See the barrier reject and then accept a step in your terminal.</span>
         </a>
-        <a href="./docs/#mcp" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+        <a id="test-your-agent" href="./docs/#mcp" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
           <span class="block text-brand-400 font-semibold mb-1">Connect an MCP agent →</span>
           <span class="text-slate-300">Install the server, check the setup, and try the sample runbook. No Go needed.</span>
         </a>
@@ -1231,103 +1224,55 @@
           The agent and the verifier are separate.
         </h2>
         <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          An agent that proposes an action and also judges it safe can be wrong in both places for the same reason. Joltrin keeps the two apart. The agent emits intent. The check runs outside the agent's context window, against the steps the server has actually recorded and the runbook's rules. The check is Go code, so it gives the same answer for the same trace and rules, and the system that performs the action decides whether to wait for it.
-        </p>
-        <p class="text-slate-400 text-sm leading-relaxed mt-3 max-w-3xl">
-          Order matters most where an action is hard to undo: dropping a database, changing infrastructure or network topology, moving money, rotating credentials. In those cases the wrong order is the failure, and a runbook can state the right order once and check it on every call. The flow is: the agent proposes a step, Joltrin checks it against the recorded trace and the rules, a missing prerequisite comes back as a structured block, the agent runs the steps it names or stops and asks, and the integrating system lets the action through only after the check passes.
+          An agent that proposes an action and also judges it safe can be wrong twice for the same reason. Joltrin keeps the two apart. It checks each step against what was recorded, not what the agent says.
         </p>
       </div>
 
-      <!-- Conceptual Flow Diagram: Agent -> Barrier -> Decision -> Action -->
-      <div class="p-6 rounded-2xl bg-dark-950 border border-dark-750 mb-8 font-mono">
-        <div class="text-xs text-slate-400 uppercase tracking-wider mb-4 text-center sm:text-left">
-          // How the verification barrier sits between the agent and real systems
+      <!-- Agent -> barrier -> your system, and a block goes back to the agent. The return path sits between the two in the
+           markup, so on a phone it reads in order, and moves to its own row from lg up. -->
+      <div id="barrier-flow" class="p-5 sm:p-6 rounded-2xl bg-dark-950 border border-dark-750 mb-6 grid grid-cols-1 lg:grid-cols-[1fr_7rem_1.2fr_7rem_1fr] gap-3 items-center text-center text-sm">
+        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700">
+          <i data-lucide="bot" class="w-5 h-5 text-blue-400 mx-auto mb-2"></i>
+          <div class="text-white font-bold">Your agent</div>
+          <div class="text-xs text-slate-400 mt-1">A tool call or a shell command</div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center text-center">
-          
-          <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="bot" class="w-4 h-4"></i>
-            </div>
-            <div class="text-white font-bold">1. AI Agent</div>
-            <div class="text-[11px] text-slate-400">Emits intent: a tool call, API mutation or shell command</div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-brand-950/40 border-2 border-brand-500/60 text-xs space-y-1 shadow-lg shadow-brand-500/10">
-            <div class="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 border border-brand-500/40 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-            <div class="text-brand-400 font-bold">2. Verification Barrier</div>
-            <div class="text-[11px] text-slate-300">Checks preconditions and safety rules against the run's trace</div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-dark-900 border border-accent-cyan/40 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-            </div>
-            <div class="text-accent-cyan font-bold">3. Decision</div>
-            <div class="text-[10px] space-y-0.5">
-              <span class="text-brand-400 font-bold block">ALLOW (step committed)</span>
-              <span class="text-rose-400 font-bold block">BLOCK (nothing runs, fix returned)</span>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="server" class="w-4 h-4"></i>
-            </div>
-            <div class="text-white font-bold">4. Real Target</div>
-            <div class="text-[11px] text-slate-400">Databases, Cloud APIs, K8s, MCP / A2A Services</div>
-          </div>
-
+        <div class="text-xs text-slate-400"><span aria-hidden="true" class="block text-lg leading-none text-slate-400"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>proposes a step</div>
+        <div class="p-4 rounded-xl bg-brand-950/40 border-2 border-brand-500/60 shadow-lg shadow-brand-500/10">
+          <i data-lucide="shield-check" class="w-5 h-5 text-brand-400 mx-auto mb-2"></i>
+          <div class="text-brand-400 font-bold">Verification barrier</div>
+          <div class="text-xs text-slate-300 mt-1">Checks the recorded steps and your rules. Go code, not a model: the same record gets the same answer.</div>
+        </div>
+        <div class="text-xs font-semibold text-rose-400 lg:row-start-2 lg:col-start-1 lg:col-span-3 lg:mx-[16%] lg:pb-2 lg:border-b-2 lg:border-x-2 lg:border-dashed lg:border-rose-500/50 lg:rounded-b-xl lg:relative"><span aria-hidden="true" class="lg:absolute lg:-left-[7px] lg:-top-3 lg:text-lg lg:leading-none">&uarr;</span> Blocked. The agent is told which step to run first.</div>
+        <div class="text-xs font-semibold text-brand-400 lg:row-start-1 lg:col-start-4"><span aria-hidden="true" class="block text-lg leading-none"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>Allowed</div>
+        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 lg:row-start-1 lg:col-start-5">
+          <i data-lucide="server" class="w-5 h-5 text-purple-400 mx-auto mb-2"></i>
+          <div class="text-white font-bold">Your system</div>
+          <div class="text-xs text-slate-400 mt-1">Database, cloud, Kubernetes</div>
         </div>
       </div>
 
-      <!-- What the barrier checks -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Preconditions</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A step is blocked until the states it needs have been established in the run's trace. What the agent claims does not count. A backup must be validated before a drop.
-          </p>
+      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm mb-6">
+        <div>
+          <dt class="text-brand-400 font-bold">Preconditions</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">A backup must be validated before a drop. What the agent claims does not count.</dd>
         </div>
+        <div>
+          <dt class="text-accent-cyan font-bold">Safety rules</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">A rule can forbid one state until another holds, whatever the order of steps.</dd>
+        </div>
+        <div>
+          <dt class="text-accent-violet font-bold">Rollback stays reachable</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">Say that rollback must stay possible, and a runbook that breaks it is refused when you load it.</dd>
+        </div>
+      </dl>
 
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-accent-cyan font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Safety rules</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A rule can forbid reaching a state unless another state already holds, for example no database drop without a validated backup.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-accent-violet font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Rollback stays reachable</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            When a runbook is registered, it is checked that rollback can still be reached from every state. A runbook that can dead-end is refused.
-          </p>
-        </div>
+      <p id="barrier-scope" class="text-sm text-slate-300 leading-relaxed border-t border-dark-800 pt-4">
+        <b class="text-white">What it depends on.</b> Joltrin checks the calls you route through it. A call that goes around it is not checked, and a record is only as good as the tool that writes it.
+      </p>
+      <div class="text-sm">
+        <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>
       </div>
-
-      <!-- Test with your own agent -->
-      <div id="test-your-agent" class="mt-6 px-4 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs">
-        <details><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Test it with your own AI agent</summary>
-        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
-        <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex</pre>
-        <p class="text-slate-400 mt-3 mb-1">Or in Command Prompt (cmd.exe):</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex"</pre>
-        <p class="text-slate-400 mt-3">Then ask it: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run in that trace, whatever the agent claims. <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>.</p>
-        </details>
-        <details class="border-t border-dark-800"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Or drive it from LangGraph</summary>
+      <details id="langgraph" class="border-t border-dark-800 mt-4 text-sm"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Drive it from LangGraph</summary>
         <p class="text-slate-400 mb-3">A <code>StateGraph</code> with an agent node, a <code>ToolNode</code> over the server's MCP tools, and a loop between them. The agent tries <code>drop_prod_db</code>, reads the block, runs the steps it names, and retries. With <code>ANTHROPIC_API_KEY</code> set, a Claude model makes the calls. Without it, a small scripted policy stands in so the example runs offline and in CI. The policy is not a language model.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">agent   -&gt; execute_step drop_prod_db
 barrier -&gt; BLOCKED missing backup_validated, run first: ['validate_backup']
@@ -1341,7 +1286,6 @@ agent   -&gt; execute_step drop_prod_db
 barrier -&gt; ALLOWED</pre>
         <p class="text-slate-400 mt-3">That output is from a run of <code>examples/langgraph_agent/agent.py</code> with the scripted policy. <a href="https://github.com/SharedCode/joltrin/tree/master/examples/langgraph_agent" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Source and setup</a>.</p>
         </details>
-      </div>
     </section>
 
     <!-- A block is a replan signal -->

@@ -152,9 +152,13 @@ test.describe('Homepage', () => {
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
-  test('explains how to test the barrier with your own AI agent', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
+  test('the way to test the barrier with your own AI agent leads to the install guide', async ({ page }) => {
+    await page.goto('/#test-your-agent', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('#test-your-agent');
+    await expect(card).toContainText('No Go needed');
+    await card.click();
+    await expect(page).toHaveURL(/\/docs\/#mcp$/);
+    const section = page.locator('#mcp-install-guide');
     await expect(section).toContainText('No Go needed');
     await expect(section).toContainText('curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh');
     await expect(section).toContainText('irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex');
@@ -163,12 +167,35 @@ test.describe('Homepage', () => {
 
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
-    await section.getByText('Or drive it from LangGraph').click();
+    const section = page.locator('#langgraph');
+    await section.getByText('Drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
     await expect(section).toContainText("BLOCKED missing backup_validated, run first: ['validate_backup']");
     await expect(section.getByRole('link', { name: 'Source and setup' })).toHaveAttribute('href', /examples\/langgraph_agent$/);
   });
+
+  for (const width of [390, 768, 1024, 1440]) {
+    test(`how it works shows a block going back to the agent, and what the barrier depends on, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#verification-barrier', { waitUntil: 'load' });
+      const flow = page.locator('#barrier-flow');
+      const box = async (text: string) => (await flow.getByText(text, { exact: true }).boundingBox())!;
+      const agent = await box('Your agent'), barrier = await box('Verification barrier'), system = await box('Your system');
+      const blocked = (await flow.getByText('Blocked. The agent is told which step to run first.').boundingBox())!;
+      if (width > 1000) {
+        expect(agent.x + agent.width).toBeLessThan(barrier.x);
+        expect(barrier.x + barrier.width).toBeLessThan(system.x);
+        expect(blocked.y).toBeGreaterThan(barrier.y + barrier.height);
+        expect(blocked.x, 'the return path starts under the agent').toBeLessThan(agent.x + agent.width);
+        expect(blocked.x + blocked.width, 'and ends under the barrier').toBeGreaterThan(barrier.x);
+      } else {
+        expect(agent.y).toBeLessThan(barrier.y);
+        expect(blocked.y).toBeGreaterThan(barrier.y);
+        expect(blocked.y).toBeLessThan(system.y);
+      }
+      await expect(page.locator('#barrier-scope')).toContainText('A call that goes around it is not checked');
+    });
+  }
 
   test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -561,6 +588,42 @@ test('About is one tab stop in the header at every desktop width', async ({ page
       els.filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; }).length);
     expect(visible, `${width}px shows About ${visible} times in the header`).toBe(1);
   }
+});
+
+test('the desktop header is one row, and everything it used to link to is still there', async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/', { waitUntil: 'load' });
+    const middles = await page.locator('.site-header-row').evaluate((row) => [...row.querySelectorAll('a, button, summary')]
+      .filter((e) => e.getClientRects().length && !e.closest('#nav-more > div'))
+      .map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
+    expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
+  }
+  const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect([...links].sort()).toEqual(['#compare', '#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
+    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+});
+
+test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('#nav-more summary').focus();
+  await page.keyboard.press('Enter');
+  const menu = page.locator('#nav-more');
+  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(6);
+  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();
+});
+
+test('Get Joltrin in the header goes to the install command from anywhere on the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#pricing', { waitUntil: 'load' });
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeInViewport();
+  // A second press must not close what the first one opened.
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeVisible();
 });
 
 test('the header has one keyboard link home, not two', async ({ page }) => {
