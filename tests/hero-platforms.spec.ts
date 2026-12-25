@@ -81,7 +81,7 @@ test.describe('Hero install order', () => {
   });
 });
 
-const firstRunControls = ['#quickstart-platforms a', '#desktop-bundle a', '#desktop-apps-more a', '#install-copy', '#quickstart-copy', '#hero-wrap a[href="#compare"]', '#hero-wrap a[href="#pricing"]'];
+const firstRunControls = ['#quickstart-platforms a', '#one-click a', '#desktop-bundle a', '#desktop-apps-more a', '#install-copy', '#quickstart-copy', '#hero-wrap a[href="#compare"]', '#hero-wrap a[href="#pricing"]'];
 
 test('first-run controls are at least 24px tall', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
