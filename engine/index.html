@@ -145,6 +145,9 @@
     main > section[class*="rounded-2xl"], #under-the-hood > div[class*="rounded-2xl"] { border-width: 0; border-radius: 28px; }
     main > section[id] { margin-bottom: 5rem; }
     h1, h2 { letter-spacing: -0.025em; }
+    /* Icons keep their size and tabs stay on one line; the tab row scrolls on a phone. */
+    main [data-lucide], main svg { flex-shrink: 0; }
+    .tab-btn { flex-shrink: 0; white-space: nowrap; }
     a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #34d399; outline-offset: 3px; }
     @media (pointer: coarse) {
       nav a, main button, main a:where(.flex, .inline-flex) { min-height: 44px; }
@@ -319,7 +322,7 @@
             </div>
 
             <!-- Transaction Guarantee Badges -->
-            <div class="mt-4 pt-3 border-t border-dark-800 grid grid-cols-4 gap-2 text-center">
+            <div class="mt-4 pt-3 border-t border-dark-800 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
               <div class="bg-dark-850 p-2 rounded-lg border border-dark-800">
                 <span class="text-brand-400 font-bold block font-mono text-xs">A</span>
                 <span class="text-[9px] text-slate-400 uppercase">Atomicity</span>

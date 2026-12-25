@@ -5,7 +5,7 @@
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - On phones the sound button sits beside the headline, where it covers no text.
-- The storage engine demos moved from the homepage to https://joltrinhq.com/engine/. The homepage is shorter and never downloads the 6 MB engine. Old links to `#under-the-hood`, `#durable-memory` and `#live-experiences` go to the new page.
+- New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
 
 ## v5.20.0

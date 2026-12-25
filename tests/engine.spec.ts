@@ -1,0 +1,55 @@
+import { test, expect } from '@playwright/test';
+import { waitForWasmReady } from './helpers/wasm-lifecycle';
+
+// The storage engine page. It loads the 6 MB engine itself, so a failed download has to say so.
+test('a transfer commits and a conflict rolls back in the real engine', async ({ page }) => {
+  await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
+  await waitForWasmReady(page);
+  const log = page.locator('#terminal-logs');
+  await page.getByRole('button', { name: /execute atomic transfer/i }).click();
+  await expect(log).toContainText(/commit/i);
+  await page.getByRole('button', { name: /simulate conflict/i }).click();
+  await expect(log).toContainText('[ACID Rollback]');
+});
+
+test('every tab opens its own panel', async ({ page }) => {
+  await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
+  await waitForWasmReady(page);
+  const ids = await page.locator('.tab-btn').evaluateAll((els) => els.map((el) => el.id.replace('btn-', '')));
+  expect(ids.length).toBeGreaterThanOrEqual(4);
+  for (const id of ids) {
+    await page.locator(`#btn-${id}`).click();
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator('.tab-content:visible')).toHaveCount(1);
+  }
+});
+
+test('says what happened when the engine cannot load, and offers a retry', async ({ page }) => {
+  await page.route('**/sop.wasm', (route) => route.abort());
+  await page.goto('/engine/', { waitUntil: 'load' });
+  await expect(page.locator('#wasm-loader-overlay')).toContainText('The engine did not load');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+});
+
+for (const id of ['under-the-hood', 'durable-memory', 'live-experiences']) {
+  test(`an old homepage link to #${id} lands on the engine page`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await expect(page).toHaveURL(new RegExp(`/engine/#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test('labels stay inside their boxes and icons keep their size', async ({ page }) => {
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
+    await waitForWasmReady(page);
+    const cells = page.locator('#tx-tab span.uppercase', { hasText: /^(Atomicity|Consistency|Isolation|Durability)$/ });
+    await expect(cells).toHaveCount(4);
+    for (const cell of await cells.all()) {
+      expect(await cell.evaluate((el) => el.getBoundingClientRect().right <= el.parentElement!.getBoundingClientRect().right)).toBe(true);
+    }
+    const widths = await page.locator('.tab-btn svg').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+    expect(widths).toEqual(widths.map(() => 16));
+  });
+});
