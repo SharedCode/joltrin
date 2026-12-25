@@ -116,9 +116,13 @@ test.describe('Homepage', () => {
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
-  test('explains how to test the barrier with your own AI agent', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
+  test('the way to test the barrier with your own AI agent leads to the install guide', async ({ page }) => {
+    await page.goto('/#test-your-agent', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('#test-your-agent');
+    await expect(card).toContainText('No Go needed');
+    await card.click();
+    await expect(page).toHaveURL(/\/docs\/#mcp$/);
+    const section = page.locator('#mcp-install-guide');
     await expect(section).toContainText('No Go needed');
     await expect(section).toContainText('curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh');
     await expect(section).toContainText('irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex');
@@ -127,12 +131,35 @@ test.describe('Homepage', () => {
 
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
-    await section.getByText('Or drive it from LangGraph').click();
+    const section = page.locator('#langgraph');
+    await section.getByText('Drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
     await expect(section).toContainText("BLOCKED missing backup_validated, run first: ['validate_backup']");
     await expect(section.getByRole('link', { name: 'Source and setup' })).toHaveAttribute('href', /examples\/langgraph_agent$/);
   });
+
+  for (const width of [390, 768, 1024, 1440]) {
+    test(`how it works shows a block going back to the agent, and what the barrier depends on, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#verification-barrier', { waitUntil: 'load' });
+      const flow = page.locator('#barrier-flow');
+      const box = async (text: string) => (await flow.getByText(text, { exact: true }).boundingBox())!;
+      const agent = await box('Your agent'), barrier = await box('Verification barrier'), system = await box('Your system');
+      const blocked = (await flow.getByText('Blocked. The agent is told which step to run first.').boundingBox())!;
+      if (width > 1000) {
+        expect(agent.x + agent.width).toBeLessThan(barrier.x);
+        expect(barrier.x + barrier.width).toBeLessThan(system.x);
+        expect(blocked.y).toBeGreaterThan(barrier.y + barrier.height);
+        expect(blocked.x, 'the return path starts under the agent').toBeLessThan(agent.x + agent.width);
+        expect(blocked.x + blocked.width, 'and ends under the barrier').toBeGreaterThan(barrier.x);
+      } else {
+        expect(agent.y).toBeLessThan(barrier.y);
+        expect(blocked.y).toBeGreaterThan(barrier.y);
+        expect(blocked.y).toBeLessThan(system.y);
+      }
+      await expect(page.locator('#barrier-scope')).toContainText('A call that goes around it is not checked');
+    });
+  }
 
   test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });

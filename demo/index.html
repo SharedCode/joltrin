@@ -1213,7 +1213,7 @@
           <span class="block text-brand-400 font-semibold mb-1">Run the Go example →</span>
           <span class="text-slate-300">One command, no clone. See the barrier reject and then accept a step in your terminal.</span>
         </a>
-        <a href="./docs/#mcp" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
+        <a id="test-your-agent" href="./docs/#mcp" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
           <span class="block text-brand-400 font-semibold mb-1">Connect an MCP agent →</span>
           <span class="text-slate-300">Install the server, check the setup, and try the sample runbook. No Go needed.</span>
         </a>
@@ -1231,103 +1231,55 @@
           The agent and the verifier are separate.
         </h2>
         <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          An agent that proposes an action and also judges it safe can be wrong in both places for the same reason. Joltrin keeps the two apart. The agent emits intent. The check runs outside the agent's context window, against the steps the server has actually recorded and the runbook's rules. The check is Go code, so it gives the same answer for the same trace and rules, and the system that performs the action decides whether to wait for it.
-        </p>
-        <p class="text-slate-400 text-sm leading-relaxed mt-3 max-w-3xl">
-          Order matters most where an action is hard to undo: dropping a database, changing infrastructure or network topology, moving money, rotating credentials. In those cases the wrong order is the failure, and a runbook can state the right order once and check it on every call. The flow is: the agent proposes a step, Joltrin checks it against the recorded trace and the rules, a missing prerequisite comes back as a structured block, the agent runs the steps it names or stops and asks, and the integrating system lets the action through only after the check passes.
+          An agent that proposes an action and also judges it safe can be wrong twice for the same reason. Joltrin keeps the two apart. It checks each step against what was recorded, not what the agent says.
         </p>
       </div>
 
-      <!-- Conceptual Flow Diagram: Agent -> Barrier -> Decision -> Action -->
-      <div class="p-6 rounded-2xl bg-dark-950 border border-dark-750 mb-8 font-mono">
-        <div class="text-xs text-slate-400 uppercase tracking-wider mb-4 text-center sm:text-left">
-          // How the verification barrier sits between the agent and real systems
+      <!-- Agent -> barrier -> your system, and a block goes back to the agent. The return path sits between the two in the
+           markup, so on a phone it reads in order, and moves to its own row from lg up. -->
+      <div id="barrier-flow" class="p-5 sm:p-6 rounded-2xl bg-dark-950 border border-dark-750 mb-6 grid grid-cols-1 lg:grid-cols-[1fr_7rem_1.2fr_7rem_1fr] gap-3 items-center text-center text-sm">
+        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700">
+          <i data-lucide="bot" class="w-5 h-5 text-blue-400 mx-auto mb-2"></i>
+          <div class="text-white font-bold">Your agent</div>
+          <div class="text-xs text-slate-400 mt-1">A tool call or a shell command</div>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center text-center">
-          
-          <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="bot" class="w-4 h-4"></i>
-            </div>
-            <div class="text-white font-bold">1. AI Agent</div>
-            <div class="text-[11px] text-slate-400">Emits intent: a tool call, API mutation or shell command</div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-brand-950/40 border-2 border-brand-500/60 text-xs space-y-1 shadow-lg shadow-brand-500/10">
-            <div class="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 border border-brand-500/40 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-            </div>
-            <div class="text-brand-400 font-bold">2. Verification Barrier</div>
-            <div class="text-[11px] text-slate-300">Checks preconditions and safety rules against the run's trace</div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-dark-900 border border-accent-cyan/40 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-accent-cyan/10 text-accent-cyan border border-accent-cyan/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-            </div>
-            <div class="text-accent-cyan font-bold">3. Decision</div>
-            <div class="text-[10px] space-y-0.5">
-              <span class="text-brand-400 font-bold block">ALLOW (step committed)</span>
-              <span class="text-rose-400 font-bold block">BLOCK (nothing runs, fix returned)</span>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 text-xs space-y-1">
-            <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/30 mx-auto flex items-center justify-center mb-2">
-              <i data-lucide="server" class="w-4 h-4"></i>
-            </div>
-            <div class="text-white font-bold">4. Real Target</div>
-            <div class="text-[11px] text-slate-400">Databases, Cloud APIs, K8s, MCP / A2A Services</div>
-          </div>
-
+        <div class="text-xs text-slate-400"><span aria-hidden="true" class="block text-lg leading-none text-slate-400"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>proposes a step</div>
+        <div class="p-4 rounded-xl bg-brand-950/40 border-2 border-brand-500/60 shadow-lg shadow-brand-500/10">
+          <i data-lucide="shield-check" class="w-5 h-5 text-brand-400 mx-auto mb-2"></i>
+          <div class="text-brand-400 font-bold">Verification barrier</div>
+          <div class="text-xs text-slate-300 mt-1">Checks the recorded steps and your rules. Go code, not a model: the same record gets the same answer.</div>
+        </div>
+        <div class="text-xs font-semibold text-rose-400 lg:row-start-2 lg:col-start-1 lg:col-span-3 lg:mx-[16%] lg:pb-2 lg:border-b-2 lg:border-x-2 lg:border-dashed lg:border-rose-500/50 lg:rounded-b-xl lg:relative"><span aria-hidden="true" class="lg:absolute lg:-left-[7px] lg:-top-3 lg:text-lg lg:leading-none">&uarr;</span> Blocked. The agent is told which step to run first.</div>
+        <div class="text-xs font-semibold text-brand-400 lg:row-start-1 lg:col-start-4"><span aria-hidden="true" class="block text-lg leading-none"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>Allowed</div>
+        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 lg:row-start-1 lg:col-start-5">
+          <i data-lucide="server" class="w-5 h-5 text-purple-400 mx-auto mb-2"></i>
+          <div class="text-white font-bold">Your system</div>
+          <div class="text-xs text-slate-400 mt-1">Database, cloud, Kubernetes</div>
         </div>
       </div>
 
-      <!-- What the barrier checks -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Preconditions</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A step is blocked until the states it needs have been established in the run's trace. What the agent claims does not count. A backup must be validated before a drop.
-          </p>
+      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm mb-6">
+        <div>
+          <dt class="text-brand-400 font-bold">Preconditions</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">A backup must be validated before a drop. What the agent claims does not count.</dd>
         </div>
+        <div>
+          <dt class="text-accent-cyan font-bold">Safety rules</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">A rule can forbid one state until another holds, whatever the order of steps.</dd>
+        </div>
+        <div>
+          <dt class="text-accent-violet font-bold">Rollback stays reachable</dt>
+          <dd class="text-slate-400 leading-relaxed mt-1">Say that rollback must stay possible, and a runbook that breaks it is refused when you load it.</dd>
+        </div>
+      </dl>
 
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-accent-cyan font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Safety rules</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            A rule can forbid reaching a state unless another state already holds, for example no database drop without a validated backup.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-xl bg-dark-950 border border-dark-800 space-y-2">
-          <div class="flex items-center space-x-2 text-accent-violet font-bold text-sm">
-            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-            <span>Rollback stays reachable</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            When a runbook is registered, it is checked that rollback can still be reached from every state. A runbook that can dead-end is refused.
-          </p>
-        </div>
+      <p id="barrier-scope" class="text-sm text-slate-300 leading-relaxed border-t border-dark-800 pt-4">
+        <b class="text-white">What it depends on.</b> Joltrin checks the calls you route through it. A call that goes around it is not checked, and a record is only as good as the tool that writes it.
+      </p>
+      <div class="text-sm">
+        <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>
       </div>
-
-      <!-- Test with your own agent -->
-      <div id="test-your-agent" class="mt-6 px-4 py-2 rounded-xl bg-dark-950 border border-dark-800 text-xs">
-        <details><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Test it with your own AI agent</summary>
-        <p class="text-slate-400 mb-3">Any agent that supports MCP can use the barrier. This downloads a binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor and Antigravity, whichever are installed. No Go needed.</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh</pre>
-        <p class="text-slate-400 mt-3 mb-1">On Windows, in PowerShell:</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex</pre>
-        <p class="text-slate-400 mt-3 mb-1">Or in Command Prompt (cmd.exe):</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex"</pre>
-        <p class="text-slate-400 mt-3">Then ask it: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run in that trace, whatever the agent claims. <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>.</p>
-        </details>
-        <details class="border-t border-dark-800"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Or drive it from LangGraph</summary>
+      <details id="langgraph" class="border-t border-dark-800 mt-4 text-sm"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Drive it from LangGraph</summary>
         <p class="text-slate-400 mb-3">A <code>StateGraph</code> with an agent node, a <code>ToolNode</code> over the server's MCP tools, and a loop between them. The agent tries <code>drop_prod_db</code>, reads the block, runs the steps it names, and retries. With <code>ANTHROPIC_API_KEY</code> set, a Claude model makes the calls. Without it, a small scripted policy stands in so the example runs offline and in CI. The policy is not a language model.</p>
         <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">agent   -&gt; execute_step drop_prod_db
 barrier -&gt; BLOCKED missing backup_validated, run first: ['validate_backup']
@@ -1341,7 +1293,6 @@ agent   -&gt; execute_step drop_prod_db
 barrier -&gt; ALLOWED</pre>
         <p class="text-slate-400 mt-3">That output is from a run of <code>examples/langgraph_agent/agent.py</code> with the scripted policy. <a href="https://github.com/SharedCode/joltrin/tree/master/examples/langgraph_agent" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Source and setup</a>.</p>
         </details>
-      </div>
     </section>
 
     <!-- A block is a replan signal -->
