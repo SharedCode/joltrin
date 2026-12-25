@@ -45,4 +45,61 @@ test.describe('Pilot worksheet', () => {
     const res = await request.get('/sitemap.xml');
     expect(await res.text()).toContain('https://joltrinhq.com/pilot/');
   });
+
+  // The page used to name two settings that the installed hook does not read, so
+  // a pilot refused commands and counted nothing.
+  test('the commands start a pilot, read it and end it', async ({ page }) => {
+    await page.goto('/pilot/', { waitUntil: 'domcontentloaded' });
+    const start = await page.locator('#c-start').innerText();
+    expect(start).toContain('| JOLTRIN_NO_SETUP=1 sh'); // plain install turns refusing on
+    expect(start).toMatch(/~\/\.joltrin\/bin\/sop-mcp-server setup --observe$/);
+    await expect(page.locator('#c-report')).toHaveText('~/.joltrin/bin/sop-mcp-server report');
+    await expect(page.locator('#c-on')).toHaveText('~/.joltrin/bin/sop-mcp-server setup');
+    await expect(page.locator('main')).not.toContainText('SOP_MODE');
+  });
+
+  test('the pasted report fills in the counts', async ({ page }) => {
+    await page.goto('/pilot/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#paste').fill('Decisions: 40 across 6 traces\n  allowed:  28\n  would have been blocked (observe mode): 12\n\nRules that fired:\n    12  precondition');
+    await expect(page.locator('#pasted')).toContainText('12 of 40 would have been refused');
+    await expect(page.locator('#decisions')).toHaveValue('40');
+    await expect(page.locator('#blocked')).toHaveValue('12');
+    await page.locator('#paste').fill('Decisions: 3 across 1 traces\n  allowed:  3');
+    await expect(page.locator('#blocked')).toHaveValue('0');
+    await page.locator('#paste').fill('{"decisions": 9, "observed": 2}');
+    await expect(page.locator('#blocked')).toHaveValue('2');
+    await page.locator('#paste').fill('sop-mcp-server report: nothing counted yet.');
+    await expect(page.locator('#pasted')).toContainText('No counts found');
+    await expect(page.locator('#blocked')).toHaveValue('2');
+  });
+
+  test('follows light and dark, and fits a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    const bg: string[] = [];
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto('/pilot/', { waitUntil: 'domcontentloaded' });
+      await page.locator('summary').click();
+      bg.push(await page.evaluate(() => getComputedStyle(document.body).backgroundColor));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    }
+    expect(bg).toEqual(['rgb(244, 245, 248)', 'rgb(7, 9, 14)']);
+  });
+
+  for (const [name, clipboard] of [['refused', 'rejects'], ['missing', 'none']] as const) {
+    test(`Copy selects the command when the clipboard is ${name}`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addInitScript((mode) => {
+        const value = mode === 'none' ? undefined : { writeText: () => Promise.reject(new Error('denied')) };
+        Object.defineProperty(navigator, 'clipboard', { value, configurable: true });
+      }, clipboard);
+      await page.goto('/pilot/', { waitUntil: 'domcontentloaded' });
+      const button = page.locator('[data-copy="c-report"]');
+      await button.click();
+      await expect(button).toHaveText('Selected');
+      expect(await page.evaluate(() => String(getSelection()))).toContain('sop-mcp-server report');
+      expect(errors).toEqual([]);
+    });
+  }
 });

@@ -64,19 +64,20 @@ test.describe('About the founders', () => {
     await expect(page.locator('#save-pdf')).toBeVisible();
   });
 
-  for (const [scheme, background] of [['light', 'rgb(244, 245, 248)'], ['dark', 'rgb(7, 9, 14)']] as const) {
+  for (const [scheme, background, heading] of [['light', 'rgb(244, 245, 248)', 'rgb(24, 28, 36)'], ['dark', 'rgb(7, 9, 14)', 'rgb(255, 255, 255)']] as const) {
     test(`follows the ${scheme} setting like the homepage`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ['/', '/about/']) {
+      for (const path of ['/', '/about/', '/pilot/']) {
         await page.goto(path, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('body'), path).toHaveCSS('background-color', background);
+        if (path !== '/') await expect(page.locator('h1'), path).toHaveCSS('color', heading);
       }
     });
   }
 
-  test('the pages that share its stylesheet stay dark', async ({ page }) => {
+  test('the page that shares its stylesheet and has no light theme stays dark', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
-    for (const path of ['/pilot/', '/secure-agents/']) {
+    for (const path of ['/secure-agents/']) {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('h1'), path).toHaveCSS('color', 'rgb(255, 255, 255)');
       await expect(page.locator('body'), path).toHaveCSS('background-color', 'rgb(7, 9, 14)');

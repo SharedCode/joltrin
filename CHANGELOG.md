@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
+
 ## v5.20.0
 
 - `setup --observe` is for a pilot: nothing is refused, and `sop-mcp-server report` shows what would have been. Before, `SOP_MODE=observe` and `SOP_DECISION_LOG` did nothing for the command hook, so a pilot still refused commands and its report was empty.
