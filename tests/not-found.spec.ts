@@ -35,7 +35,7 @@ test.describe('A link to a page that does not exist', () => {
     await page.goto('/no-such-thing');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll(as => as.map(a => a.getAttribute('href')!));
     expect(hrefs.length).toBeGreaterThan(6);
-    for (const href of [...hrefs, '/btree/', '/arena/', '/pilot/', '/about/']) {
+    for (const href of [...hrefs, '/btree/', '/arena/', '/pilot/', '/engine/', '/about/']) {
       expect((await request.get(href)).status(), href).toBe(200);
     }
     await page.goto('/');
