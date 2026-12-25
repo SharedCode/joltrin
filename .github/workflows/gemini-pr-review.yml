@@ -108,8 +108,9 @@ jobs:
           started=$(gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at) || started=
           latest=$(gh api "repos/$REPO/commits/$sha/statuses?per_page=100" \
             --jq '[.[] | select(.context == "Gemini Review")][0] // empty | "\(.created_at) \(.state)"') || latest=
-          if [ -n "$started" ] && [[ "$latest" > "$started" ]] && [[ "$latest" == *" success" || "$latest" == *" failure" ]]; then
-            echo "This run wrote its verdict: $latest"
+          read -r written state <<< "$latest"
+          if [ -n "$started" ] && [[ "$written" > "$started" ]] && [[ "$state" = success || "$state" = failure ]]; then
+            echo "This run wrote its verdict: $state at $written"
             exit 0
           fi
           gh api "repos/$REPO/statuses/$sha" -f state=failure -f context="Gemini Review" \
