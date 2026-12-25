@@ -2,7 +2,8 @@ import { test, expect, Page } from '@playwright/test';
 
 /**
  * The barrier scene in the homepage hero: small agent figures walk toward a gate, and the one marked
- * risky is held until the earlier receipts are recorded. It is decoration, so these tests check what a
+ * risky is held until the earlier receipts are recorded. It is the picture of the product, so the sign on the
+ * gate must match what the gate does. The rest is decoration, so these tests check what a
  * visitor must never lose to it: no errors, no sideways scroll, no stolen clicks, no motion for people
  * who ask for less, text that stays readable, and a page that still works with scripts off.
  */
@@ -128,6 +129,73 @@ test.describe('Hero barrier scene', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await context.close();
   });
+
+  test('the sign, the gate, the receipts and the agent tell the same story at every step', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'load' });
+    // Freeze the 36 s loop at one point and read what a visitor sees there.
+    const at = (point: number) => page.locator(SCENE).evaluate((scene, t) => {
+      for (const a of scene.getAnimations({ subtree: true })) {
+        const { duration, delay } = a.effect!.getTiming();
+        a.pause();
+        if (duration === 36000) a.currentTime = delay! + 36000 + t * 36000;
+      }
+      const seen = (sel: string) => parseFloat(getComputedStyle(scene.querySelector(sel)!).opacity) > 0.5;
+      return {
+        sign: [...scene.querySelectorAll('.bs-say span')].filter((e) => parseFloat(getComputedStyle(e).opacity) > 0.5).map((e) => e.textContent!.split(':')[0]),
+        gateSolid: parseFloat(getComputedStyle(scene.querySelector('.gf')!).opacity) >= 0.5,
+        receipts: ['.p1', '.p2'].filter(seen).length,
+        agentGreen: seen('.oka'),
+        warning: seen('.mk'),
+      };
+    }, point);
+    expect(await at(0.10)).toEqual({ sign: ['Rule'], gateSolid: false, receipts: 0, agentGreen: false, warning: false });
+    expect(await at(0.30)).toEqual({ sign: ['Blocked'], gateSolid: true, receipts: 1, agentGreen: false, warning: true });
+    expect(await at(0.38)).toEqual({ sign: ['Blocked'], gateSolid: true, receipts: 1, agentGreen: false, warning: true });
+    expect(await at(0.43)).toEqual({ sign: ['Allowed'], gateSolid: false, receipts: 2, agentGreen: true, warning: false });
+    expect(await at(0.52)).toEqual({ sign: ['Allowed'], gateSolid: false, receipts: 2, agentGreen: true, warning: false });
+  });
+
+  test('the still frame says Blocked, and screen readers get the story in one sentence', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/', { waitUntil: 'load' });
+    const opacity = (n: number) => page.locator(`.bs-say .s${n}`).evaluate((e) => getComputedStyle(e).opacity);
+    expect([await opacity(0), await opacity(1), await opacity(2)]).toEqual(['0', '1', '0']);
+    await expect(page.locator('#start .sr-only', { hasText: 'Animation:' })).toContainText(/blocked .* until the backup is taken and checked/);
+  });
+
+  for (const vp of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
+    test(`the whole scene is on the first screen at ${vp.width}px, and the sign fits`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto('/', { waitUntil: 'load' });
+      const box = (await page.locator(SCENE).boundingBox())!;
+      expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+      for (const sign of await page.locator('.bs-say span').all()) {
+        const b = (await sign.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(8);
+        expect(b.x + b.width).toBeLessThanOrEqual(vp.width - 8);
+      }
+    });
+  }
+
+  for (const scheme of ['dark', 'light'] as const) {
+    test(`every sign keeps WCAG AA contrast on its own background in ${scheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.goto('/', { waitUntil: 'load' });
+      const ratios = await page.locator('.bs-say').evaluate((say) => {
+        const parts = (c: string) => c.match(/[\d.]+/g)!.map(Number); // r, g, b and, when see-through, alpha
+        const lum = (c: string) => parts(c).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+        return [...say.querySelectorAll('span, b')].map((e) => {
+          const colors = [getComputedStyle(e).color, getComputedStyle(e.closest('span')!).backgroundColor];
+          const pair = colors.map(lum);
+          return { text: e.textContent, solid: colors.every((c) => (parts(c)[3] ?? 1) === 1), ratio: (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) };
+        });
+      });
+      expect(ratios).toHaveLength(6);
+      expect(ratios.filter((r) => !r.solid), 'a see-through colour would make the ratio wrong').toEqual([]);
+      expect(ratios.filter((r) => r.ratio < 4.5)).toEqual([]);
+    });
+  }
 
   test('pauses while off screen and resumes when it comes back', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });

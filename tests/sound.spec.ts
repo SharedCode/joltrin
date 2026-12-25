@@ -241,6 +241,29 @@ test.describe('Sound button on a phone', () => {
     expect(wordsBox!.width).toBeLessThanOrEqual(2);
   });
 
+  for (const width of [320, 375, 430]) {
+    test(`covers no text on the first screen of a ${width}px phone, and stays under the open menu`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/', { waitUntil: 'load' });
+      await expect(page.locator('.sound-toggle')).toBeVisible();
+      const covered = await page.evaluate(() => {
+        const b = document.querySelector('.sound-toggle')!.getBoundingClientRect();
+        const hits: string[] = [];
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const el = n.parentElement!;
+          if (!n.textContent!.trim() || el.closest('.sound-toggle, script, style, .sr-only') || !el.checkVisibility()) continue;
+          const range = document.createRange(); range.selectNodeContents(n);
+          for (const r of range.getClientRects()) if (r.width > 1 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) hits.push(n.textContent!.trim().slice(0, 40));
+        }
+        return hits;
+      });
+      expect(covered).toEqual([]);
+      const order = await page.evaluate(() => ['.sound-toggle', 'body > header'].map((q) => Number(getComputedStyle(document.querySelector(q)!).zIndex)));
+      expect(order[0]).toBeLessThan(order[1]);
+    });
+  }
+
   test('sits on the right on a phone, where it covers less text', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });

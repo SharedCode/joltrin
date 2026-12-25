@@ -60,7 +60,7 @@
   <style>
     section[id] { scroll-margin-top: 7rem; }
     @media (prefers-reduced-motion: reduce) {
-      *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
     }
     /* Theme tokens as r g b channels. Dark is the default; the system light setting swaps them. */
     :root {
@@ -322,7 +322,7 @@
                   <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                   <span>Execute Atomic Transfer (Commit)</span>
                 </button>
-                <button onclick="triggerTransaction('simulate_conflict', 1)" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-amber-950/40 border border-amber-500/40 text-amber-400 hover:text-amber-300 font-semibold text-xs flex items-center justify-center space-x-2 transition transform active:scale-95">
+                <button onclick="triggerTransaction('simulate_conflict', 1)" class="px-4 py-2.5 rounded-xl bg-dark-900 hover:bg-amber-950/40 border border-amber-500/40 text-amber-400 hover:text-amber-300 font-semibold text-xs flex items-center justify-center space-x-2 transition transform active:scale-95">
                   <i data-lucide="alert-triangle" class="w-4 h-4"></i>
                   <span>Simulate Conflict (Rollback)</span>
                 </button>
