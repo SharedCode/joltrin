@@ -30,3 +30,26 @@ test('says what happened when the engine cannot load, and offers a retry', async
   await expect(page.locator('#wasm-loader-overlay')).toContainText('The engine did not load');
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
+
+for (const id of ['durable-memory', 'live-experiences']) {
+  test(`an old homepage link to #${id} lands on the engine page`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await expect(page).toHaveURL(new RegExp(`/engine/#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  });
+}
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 375, height: 812 } });
+  test('labels stay inside their boxes and icons keep their size', async ({ page }) => {
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
+    await waitForWasmReady(page);
+    const cells = page.locator('#tx-tab span.uppercase', { hasText: /^(Atomicity|Consistency|Isolation|Durability)$/ });
+    await expect(cells).toHaveCount(4);
+    for (const cell of await cells.all()) {
+      expect(await cell.evaluate((el) => el.getBoundingClientRect().right <= el.parentElement!.getBoundingClientRect().right)).toBe(true);
+    }
+    const widths = await page.locator('.tab-btn svg').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+    expect(widths).toEqual(widths.map(() => 16));
+  });
+});

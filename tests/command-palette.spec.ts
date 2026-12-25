@@ -57,13 +57,19 @@ test.describe('Search on the homepage', () => {
   });
 
   test('every section in the list can be reached', async ({ page, isMobile }) => {
-    for (const [query, id] of [['taint barrier', 'taint-barrier'], ['durable memory', 'durable-memory'], ['under the hood', 'under-the-hood'], ['pricing', 'pricing'], ['enterprise', 'enterprise']]) {
+    for (const [query, id] of [['taint barrier', 'taint-barrier'], ['under the hood', 'under-the-hood'], ['pricing', 'pricing'], ['enterprise', 'enterprise']]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
       await openSearch(page, isMobile);
       await pick(page, isMobile, query);
       await expectInView(page, id);
     }
+  });
+
+  test('durable memory opens on the engine page', async ({ page, isMobile }) => {
+    await openSearch(page, isMobile);
+    await pick(page, isMobile, 'durable memory');
+    await expect(page).toHaveURL(/\/engine\/#durable-memory$/);
   });
 
   test('opening the page on a section hash does not hide its top under the header', async ({ page }) => {
