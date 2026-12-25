@@ -420,7 +420,7 @@ test.describe('Homepage', () => {
     expect(await page.evaluate(() => (window as any).__events)).toContain('copy_quickstart');
     expect(await page.evaluate(() => (window as any).__copied)).toBe('go run github.com/sharedcode/joltrin/v5/examples/verify_barrier@latest');
   });
-  test('hero says what Joltrin does and the FAQ says Get Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
+  test('hero says what Joltrin does and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/stop unsafe ai actions/i);
     await expect(page.locator('#faq details')).toHaveCount(5);
@@ -429,23 +429,23 @@ test.describe('Homepage', () => {
     await expect(buy).toContainText('never charged');
   });
 
-  test('every way to buy has one name, and the page and the form say the same thing happens next', async ({ page }) => {
+  test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
     const ways = page.locator('[onclick*="openProCheckoutModal"]');
     expect(await ways.count()).toBeGreaterThanOrEqual(4);
-    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Get Pro');
+    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
     const all = await page.locator('body').innerText();
-    for (const old of ['Buy now', 'Request Pro', 'not switched on']) expect(all).not.toContain(old);
-    const card = page.locator('.tier-pro');
-    for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(card).toContainText(said);
+    for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
+    const pricing = page.locator('#pricing');
+    for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
     await page.locator('#top-pro-btn').click();
     const form = page.locator('#pro-checkout-modal');
-    for (const said of ['Get Pro', 'Nothing is charged before you confirm it there', 'set Pro up with your team', 'not an instant download']) await expect(form).toContainText(said);
-    await expect(page.locator('#pro-submit-btn')).toHaveText('Continue to Stripe');
+    for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
+    await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
   });
 
-  test('Get Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
+  test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
     const modal = page.locator('#pro-checkout-modal');
@@ -575,7 +575,7 @@ test('the simulated tools note follows the demo link, not the install button', a
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on Get Pro opens the form once the page has loaded', async ({ page }) => {
+test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
   // Tap as soon as the button is parsed, before the script that opens the form.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {

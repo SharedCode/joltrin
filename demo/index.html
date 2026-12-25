@@ -856,7 +856,7 @@
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
     <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Get Pro</span> <span aria-hidden="true">&#8250;</span>
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
     </button>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
@@ -927,7 +927,7 @@
 
         <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Get Pro</span><span class="sr-only sm:hidden">Get Pro</span><span class="hidden md:inline font-mono text-slate-400">$9.99/mo</span>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline font-mono text-slate-400">$9.99/mo</span>
         </button>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
@@ -966,7 +966,7 @@
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
       <a href="./about/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">About the founders</a>
       <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
-      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Get Pro, $9.99/mo</button>
+      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
       <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
@@ -1683,7 +1683,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </details>
         <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
           <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Select Get Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
+          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
         </details>
       </div>
     </section>
@@ -1753,7 +1753,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           <div>
             <button onclick="track('pro_click'); openProCheckoutModal()"
                     class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center transition cursor-pointer">
-              Get Pro
+              Request Pro
             </button>
             <p class="text-xs text-slate-400 mt-2">You review the plan on Stripe before you pay. Then we email you and set it up with your team. It is not an instant download: the policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
           </div>
@@ -2354,7 +2354,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
             <i data-lucide="zap" class="w-3.5 h-3.5"></i>
             <span>Joltrin Pro</span>
           </div>
-          <h3 class="text-xl font-bold text-white">Get Pro</h3>
+          <h3 class="text-xl font-bold text-white">Request Pro</h3>
           <p class="text-xs text-slate-400 mt-1">
             One set of rules in front of every agent your team runs. $9.99 per month, per team.
           </p>
@@ -2363,11 +2363,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <!-- What Happens Immediately -->
         <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
           <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
-          <ol class="list-decimal pl-4 space-y-1.5 leading-relaxed">
-            <li>You review the $9.99 plan on Stripe. Nothing is charged before you confirm it there.</li>
-            <li>We email you and set Pro up with your team. It is not an instant download.</li>
-          </ol>
-          <p class="leading-relaxed text-slate-400">If Stripe does not open, you can send us a ticket from here and we follow up by email.</p>
+          <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
         </div>
 
         <!-- Pro Checkout Form -->
@@ -2393,7 +2389,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           <button id="pro-submit-btn" type="submit"
                   class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
             <i data-lucide="credit-card" class="w-4 h-4"></i>
-            <span id="pro-btn-text">Continue to Stripe</span>
+            <span id="pro-btn-text">Request Pro</span>
           </button>
 
           <p class="text-[11px] text-slate-500 text-center font-mono">
@@ -2955,7 +2951,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       if (ticket.ok) {
         const id = ticket.data && (ticket.data.ticket);
         btn.disabled = false;
-        btnText.innerText = 'Continue to Stripe';
+        btnText.innerText = 'Request Pro';
         track('pro_ticket');
         if (statusBox) {
           statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
@@ -2975,7 +2971,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       // GitHub Pages deployment, which serves static files only). Be honest
       // about that instead of faking a checkout session.
       btn.disabled = false;
-      btnText.innerText = 'Continue to Stripe';
+      btnText.innerText = 'Request Pro';
 
       if (statusBox) {
         statusBox.className = 'p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-2.5';
