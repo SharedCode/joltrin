@@ -270,12 +270,13 @@ func TestShortTermMemoryStore_StartPeriodicCommitterFlushesAndPrunes(t *testing.
 
 	queue <- map[string]any{"id": "fresh-episode", "created_at": freshCreatedAt, "thought": "fresh"}
 
+	// Read before the committer starts: it can begin its transaction at once.
+	baselineBegins := db.beginCount.Load()
+	baselineCommits := db.commitCount.Load()
+
 	if err := store.StartPeriodicCommitter(ctx, db, queue); err != nil {
 		t.Fatalf("StartPeriodicCommitter failed: %v", err)
 	}
-
-	baselineBegins := db.beginCount.Load()
-	baselineCommits := db.commitCount.Load()
 
 	deadline := time.Now().Add(10 * time.Second)
 	for db.beginCount.Load() <= baselineBegins && time.Now().Before(deadline) {
