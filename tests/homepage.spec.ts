@@ -516,14 +516,14 @@ test('the desktop header is one row, and everything it used to link to is still 
     './arena/', './btree/', './docs/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
 });
 
-test('Explore opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
+test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/', { waitUntil: 'load' });
   await page.locator('#nav-more summary').focus();
   await page.keyboard.press('Enter');
   const menu = page.locator('#nav-more');
   await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(6);
-  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(3);
+  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();
 });
