@@ -11,6 +11,10 @@ on:
       - 'demo-btree/**'
       - 'demo-intent/**'
       - 'intent/**'
+      - 'about/**'
+      - 'engine/**'
+      - 'pilot/**'
+      - 'secure-agents/**'
       - 'sop-arena/**'
       - 'docs/**'
       - 'tests/**'
@@ -18,23 +22,12 @@ on:
       - 'playwright.config.ts'
       - 'package.json'
       - '.github/workflows/e2e.yml'
+  # No path filter here. "Browser tests" at the bottom has to report on every PR,
+  # or it can never be a required check. The first job looks at the files instead.
   pull_request:
     branches:
       - main
       - master
-    paths:
-      - 'demo/**'
-      - 'demo-agents/**'
-      - 'demo-btree/**'
-      - 'demo-intent/**'
-      - 'intent/**'
-      - 'sop-arena/**'
-      - 'docs/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - 'playwright.config.ts'
-      - 'package.json'
-      - '.github/workflows/e2e.yml'
   workflow_dispatch:
 
 concurrency:
@@ -45,8 +38,32 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Does this touch the site
+    runs-on: ubuntu-latest
+    outputs:
+      site: ${{ steps.files.outputs.site }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2 # the merge commit and the commit it merges into
+      - name: Look at the changed files
+        id: files
+        run: |
+          site=true
+          # git diff --quiet gives 0 only when none of these changed. Any error runs the tests.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            demo demo-agents demo-btree demo-intent intent about engine pilot secure-agents \
+            sop-arena docs tests scripts playwright.config.ts package.json package-lock.json \
+            .github/workflows/e2e.yml; then
+            site=false
+          fi
+          echo "site=$site" | tee -a "$GITHUB_OUTPUT"
+
   e2e-matrix:
     name: Run E2E Matrix (${{ matrix.project }})
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
     # ubuntu-latest moved to 26.04, where Playwright WebKit cannot find libicu 74 and fails to launch.
     runs-on: ubuntu-24.04
     strategy:
@@ -185,3 +202,23 @@ jobs:
           name: test-results-${{ matrix.project }}
           path: test-results/
           retention-days: 14
+
+  # One result for the five browsers, so branch protection can ask for it.
+  browser-tests:
+    name: Browser tests
+    needs: [changes, e2e-matrix]
+    # always(), since GitHub counts a skipped required check as passed.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pass if every browser passed, or if the site did not change
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          SITE: ${{ needs.changes.outputs.site }}
+          MATRIX: ${{ needs.e2e-matrix.result }}
+        run: |
+          echo "touches the site: ${SITE:-unknown}, five browsers: $MATRIX"
+          case "$CHANGES/$SITE/$MATRIX" in
+            success/true/success | success/false/skipped) ;;
+            *) exit 1 ;;
+          esac
