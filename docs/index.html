@@ -183,6 +183,24 @@ drop_prod_db      allowed</pre>
     <p>Restart your agent after installation. Ask it: “Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>first-run</code>.” Expect a block naming <code>backup_validated</code>, then ask it to run the missing steps and retry in the same trace. The sample tools do not change a real database.</p>
     <p>If the tools are missing, check the installer's registration output and your agent's MCP configuration. For manual installation or an agent that was not registered automatically, follow the setup guide below.</p>
     </section>
+
+    <section id="desktop-apps-guide" aria-labelledby="desktop-apps">
+    <h3 id="desktop-apps">Desktop apps</h3>
+    <p>Claude Desktop opens a bundle, no terminal needed: <a href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb">Mac</a>, <a href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb">Windows</a> or <a href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb">Linux</a>. The other apps start the installed server. Run the install command above first, then point the app at the full path, because a desktop app may not read <code>~</code>:</p>
+<pre tabindex="0">Mac:     /Users/YOUR_NAME/.joltrin/bin/sop-mcp-server
+Linux:   /home/YOUR_NAME/.joltrin/bin/sop-mcp-server
+Windows: C:\Users\YOUR_NAME\.joltrin\bin\sop-mcp-server.exe</pre>
+    <ul>
+      <li><strong>ChatGPT</strong><span>It shares its server list with Codex, so if you have the Codex CLI the installer already added it. If not: Settings, MCP servers, Add server, choose STDIO, paste the path, Save, Restart. The website cannot run a local server.</span></li>
+      <li><strong>GitHub Copilot</strong><span>With the Copilot CLI: <code>copilot mcp add joltrin -- PATH</code>. The app picks it up. Or in the app: Customize, MCP, add a custom server.</span></li>
+      <li><strong>Cursor and VS Code</strong><span>The installer adds both when it finds them.</span></li>
+      <li><strong>LM Studio</strong><span>Program tab, Install, Edit mcp.json, then add <code>"joltrin": {"command": "PATH"}</code> inside <code>mcpServers</code>. On Windows, write each backslash twice.</span></li>
+      <li><strong>Gemini for Mac</strong><span>Customize, Connectors, Add custom app, Local MCP, then paste the path as the command. This is the Mac app only. The Gemini CLI is added by the installer.</span></li>
+      <li><strong>OpenCode, goose and Jan</strong><span>Each takes a local server with the same path. The formats differ, so see <a href="/docs/agent-protocols/">Agent protocols</a>.</span></li>
+      <li><strong>Perplexity for Mac</strong><span>Not yet. It takes remote servers only, and Joltrin runs on your machine.</span></li>
+    </ul>
+    <p>Joltrin checks the steps an app sends through its tools. It does not see what the app does with its other tools.</p>
+    </section>
     <p>Building with Go, Windows, your own runbooks, and memory are covered in the <a href="https://github.com/SharedCode/joltrin#connect-it-to-an-mcp-agent" target="_blank" rel="noopener noreferrer">README</a> and <a href="/docs/agent-protocols/">Agent protocols</a>.</p>
 
     <h2>6. A2A integration</h2>

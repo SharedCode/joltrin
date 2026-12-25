@@ -74,6 +74,23 @@ Swap `"command"/"args"` for a prebuilt binary once you've run `go build -o sop-m
 claude mcp add --transport stdio joltrin -- go run ./cmd/sop-mcp-server
 ```
 
+## Other desktop apps
+
+Claude Desktop can open the [Mac](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb), [Windows](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb) or [Linux](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb) bundle. The apps below start the server the install script puts in `~/.joltrin/bin`. Use the full path, because a desktop app may not read `~`.
+
+| App | How to add it | Vendor docs |
+|---|---|---|
+| ChatGPT | Shares `~/.codex/config.toml` with the Codex CLI. Or Settings, MCP servers, Add server, STDIO | [OpenAI](https://developers.openai.com/codex/mcp) |
+| GitHub Copilot | `copilot mcp add joltrin -- PATH`, or Customize, MCP in the app | [GitHub](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) |
+| LM Studio | Program tab, Install, Edit mcp.json, same `mcpServers` format as above | [LM Studio](https://lmstudio.ai/docs/app/mcp) |
+| Gemini for Mac | Customize, Connectors, Add custom app, Local MCP | in the app |
+| OpenCode | A `local` server in `~/.config/opencode/opencode.json`. Versions 1 and 2 use different formats | [OpenCode](https://opencode.ai/docs/mcp-servers) |
+| goose | Add a `stdio` extension | [goose](https://goose-docs.ai/docs/getting-started/using-extensions) |
+| Jan | The + in the MCP settings, path as the command | [Jan](https://www.jan.ai/docs/desktop/mcp) |
+| Perplexity for Mac | Not possible yet, it takes remote servers only | [Perplexity](https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity) |
+
+ChatGPT, GitHub Copilot and OpenCode 1.17 were checked with a real registration. The other rows follow the vendor's docs or menus and were not run here.
+
 ## Wiring `sop-a2a-agent` into Claude (via `sop-a2a-bridge`)
 
 Claude doesn't speak A2A natively, MCP is the protocol its clients actually implement, so reaching an A2A agent means bridging the two, not writing an A2A client into Claude itself. `tools/a2abridge` is that bridge: an MCP server that resolves a running `sop-a2a-agent`'s card and re-exposes its `execute_step` skill as an MCP tool of the same name, translating each call into a real A2A task delegation over the wire and translating the resulting task state (`completed` / `input-required` / `failed`) back into an MCP tool result. It's built on the official `a2aclient` SDK package, not a hand-rolled JSON-RPC client, and it's covered by its own integration tests (`tools/a2abridge/bridge_test.go`) that drive the full MCP -> bridge -> real A2A wire protocol -> executor round trip, including the blocked, allowed, and remote-failure paths.
@@ -120,7 +137,7 @@ What this checker is, precisely, matters more than what it sounds like it might 
 
 ## Command hooks for other agents
 
-The MCP barrier only checks operations an agent sends through `execute_step`. To check matching shell commands before they run, install the optional pre-tool hook for Codex, Gemini CLI, or Antigravity:
+The MCP barrier only checks operations an agent sends through `execute_step`. Plain `sop-mcp-server setup` also adds a hook that checks matching shell commands before they run in Claude Code, Codex and Gemini CLI. Antigravity needs its flag. The flags also add the hook to one agent only:
 
 ```bash
 sop-mcp-server setup --codex-hook
@@ -144,7 +161,7 @@ sop-mcp-server setup             # start refusing
 
 The counts are in `~/.joltrin/decisions.log` on your machine. Each line has the time, the session id, the runbook step and the rule. The command itself is not saved. The agent is still told what it skipped. Two things still stop an agent during a pilot: testguard when it finishes, and trying to switch Joltrin off.
 
-This covers Claude Code. For the others, add `--codex-hook`, `--gemini-hook` or `--antigravity-hook` to the first and last command.
+This covers Claude Code, Codex and Gemini CLI. For Antigravity, add `--antigravity-hook` to the first and last command.
 
 ### An agent cannot switch it off
 

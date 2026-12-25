@@ -665,6 +665,19 @@ test('the install panel names every agent setup connects and offers the desktop 
   await expect(panel.locator('#desktop-bundle a')).toHaveCount(3);
 });
 
+test('the install panel sends other desktop apps to steps that name each one', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Get Joltrin' }).click();
+  await page.locator('#desktop-apps-more a').click();
+  await expect(page).toHaveURL(/\/docs\/#desktop-apps$/);
+  const guide = page.locator('#desktop-apps-guide');
+  await expect(guide.getByRole('heading', { name: 'Desktop apps' })).toBeInViewport();
+  for (const app of ['ChatGPT', 'GitHub Copilot', 'Cursor and VS Code', 'LM Studio', 'Gemini for Mac', 'OpenCode, goose and Jan', 'Perplexity for Mac']) {
+    await expect(guide.locator('li strong', { hasText: app })).toHaveCount(1);
+  }
+  await expect(guide.locator('a[href$=".mcpb"]')).toHaveCount(3);
+});
+
 for (const [width, height] of [[375, 812], [1440, 900]] as const) {
   test(`the hero says how Joltrin differs on the first screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
