@@ -3057,14 +3057,14 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
       }
       function step() {
-        var l = lines();
-        if (at >= l.length) return stop();
+        var l = lines(), line = l[at];
+        if (!line) return stop();
         l[at - 1].classList.remove('now');
-        l[at].classList.add('in', 'now');
+        line.classList.add('in', 'now');
         at++;
-        if (at >= l.length) return stop();
+        if (at === l.length) return stop();
         // Time to read the line that just arrived.
-        timer = setTimeout(step, 700 + Math.min(2600, l[at - 1].textContent.length * 14));
+        timer = setTimeout(step, 700 + Math.min(2600, line.textContent.length * 14));
         paint();
       }
       function stop() { clearTimeout(timer); playing = false; paint(); }
