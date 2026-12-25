@@ -87,7 +87,8 @@ mv -f "$dest/.sop-mcp-server.new" "$dest/sop-mcp-server" || { rm -f "$dest/.sop-
 echo "Installed $dest/sop-mcp-server"
 
 if [ "${JOLTRIN_NO_SETUP:-}" = 1 ]; then
-  echo "Register it with: $dest/sop-mcp-server setup --apply"
+  echo "Turn it on: $dest/sop-mcp-server setup --apply"
+  echo "Or only count what it would refuse: $dest/sop-mcp-server setup --observe"
 else
   "$dest/sop-mcp-server" setup --apply
 fi

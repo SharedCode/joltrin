@@ -94,6 +94,12 @@ func TestInstallerInstallsAGoodRelease(t *testing.T) {
 	if st, _ := os.Stat(filepath.Join(dest, "sop-mcp-server")); st.Mode()&0o100 == 0 {
 		t.Error("installed binary is not executable")
 	}
+	// The pilot page installs this way, so the pilot command has to be here too.
+	for _, want := range []string{" setup --apply\n", " setup --observe\n"} {
+		if !strings.Contains(out, filepath.Join(dest, "sop-mcp-server")+want) {
+			t.Errorf("the installer does not say how to run%s:\n%s", want, out)
+		}
+	}
 }
 
 func TestInstallerFailsClosed(t *testing.T) {

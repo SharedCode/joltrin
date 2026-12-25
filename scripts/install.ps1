@@ -83,7 +83,8 @@ function Install-Joltrin {
     Write-Host "Installed $exe"
 
     if ($env:JOLTRIN_NO_SETUP -eq '1') {
-      Write-Host "Register it with: & '$exe' setup --apply"
+      Write-Host "Turn it on: & '$exe' setup --apply"
+      Write-Host "Or only count what it would refuse: & '$exe' setup --observe"
     } else {
       & "$exe" setup --apply
       if ($LASTEXITCODE -ne 0) { throw "install: setup exited with code $LASTEXITCODE" }
