@@ -61,7 +61,7 @@ test.describe('Visual, Animation & Layout Stability Suite', () => {
   }) => {
     const guard = new NetworkConsoleGuard(page);
 
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
 
     // Overlay is initially present during boot
     const overlay = page.locator('#wasm-loader-overlay');
