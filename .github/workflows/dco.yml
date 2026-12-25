@@ -31,7 +31,7 @@ jobs:
           errors=$(jq -r '
             .[] | .sha[0:7] as $s
             | ((.parents | length) > 1 or ((.author.login // "") | endswith("[bot]"))) as $skip
-            | [.commit.message | split("\n")[] | scan("(?i)^Signed-off-by: .*<([^<>\\s]+@[^<>\\s]+)>\\s*$")[0] | ascii_downcase] as $signers
+            | [.commit.message | split("\n")[] | scan("(?i)^Signed-off-by: .*<([^<>[:space:]]+@[^<>[:space:]]+)>[[:space:]]*$")[0] | ascii_downcase] as $signers
             | (.commit.author.email | ascii_downcase) as $author
             | if .commit.verification.verified != true
               then "::error::\($s) is not a Verified signed commit (\(.commit.verification.reason))" else empty end,
