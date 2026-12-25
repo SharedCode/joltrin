@@ -79,10 +79,6 @@
       --c-dark-700: 34 48 78;
       --c-brand-950: 2 44 34;
       --c-dark-600: 51 65 85;
-      --grid-line: rgba(255, 255, 255, 0.03);
-      --aurora-a: rgba(16, 185, 129, 0.16);
-      --aurora-b: rgba(139, 92, 246, 0.13);
-      --aurora-c: rgba(6, 182, 212, 0.11);
       --scroll-thumb: #22304E;
     }
     @media (prefers-color-scheme: dark) {
@@ -107,10 +103,6 @@
         --c-dark-700: 208 212 220;
         --c-brand-950: 236 253 245;
         --c-dark-600: 160 168 180;
-        --grid-line: rgba(0, 0, 0, 0.045);
-        --aurora-a: rgba(16, 185, 129, 0.2);
-        --aurora-b: rgba(139, 92, 246, 0.14);
-        --aurora-c: rgba(6, 182, 212, 0.16);
         --scroll-thumb: #cbd2dc;
       }
       /* Accent text and tints need more weight on a light surface to stay readable. */
@@ -123,15 +115,10 @@
       .text-rose-200, .text-rose-300, .text-rose-400 { color: #be123c; }
       .text-amber-300, .text-amber-400 { color: #b45309; }
       .text-cyan-400 { color: #0e7490; }
-      .text-blue-400 { color: #1d4ed8; }
       .bg-rose-950\/40, .bg-rose-950\/60, .bg-rose-900\/60 { background-color: #fff1f2; }
       .bg-amber-950\/40 { background-color: #fffbeb; }
       .bg-brand-950\/40 { background-color: #ecfdf5; }
-      .border-rose-800\/60 { border-color: rgba(190, 18, 60, 0.35); }
-      .bg-black\/80 { background-color: rgba(244, 245, 248, 0.85); }
-      .glow-emerald { box-shadow: 0 10px 40px -12px rgba(16, 185, 129, 0.3); }
-      .glow-cyan { box-shadow: 0 10px 35px -10px rgba(6, 182, 212, 0.28); }
-      header.sticky, section.rounded-2xl { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 30px -14px rgba(0, 0, 0, 0.12); }
+      section.rounded-2xl { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 30px -14px rgba(0, 0, 0, 0.12); }
     }
     /* Local fallbacks sized to match Inter and JetBrains Mono. With display=optional the page never reflows when the web fonts arrive. */
     @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Roboto'); font-weight: 100 599; size-adjust: 107.12%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
@@ -142,18 +129,6 @@
       color: rgb(var(--c-slate-200));
       font-family: 'Inter', 'Inter Fallback', sans-serif;
     }
-    .bg-grid {
-      background-size: 32px 32px;
-      background-image: 
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    }
-    .glow-emerald {
-      box-shadow: 0 0 40px -10px rgba(16, 185, 129, 0.25);
-    }
-    .glow-cyan {
-      box-shadow: 0 0 35px -8px rgba(6, 182, 212, 0.2);
-    }
     .terminal-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -163,13 +138,6 @@
     .terminal-scroll::-webkit-scrollbar-thumb {
       background: var(--scroll-thumb);
       border-radius: 4px;
-    }
-    @keyframes pulse-slow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.6; transform: scale(1.05); }
-    }
-    .animate-pulse-slow {
-      animation: pulse-slow 3s ease-in-out infinite;
     }
   </style>
   <style>
