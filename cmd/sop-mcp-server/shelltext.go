@@ -255,7 +255,9 @@ func findLineBreaks(s string) lineBreaks {
 		case quote == 0 && (c == '\'' || c == '"'):
 			quote = c
 		case strings.HasPrefix(s[i:], "&&"):
-			for i++; i+1 < len(s) && strings.IndexByte(" \t\r\n", s[i+1]) >= 0; i++ {
+			i++ // now on the second &, and a line break after it does not end the command
+			for i+1 < len(s) && strings.IndexByte(" \t\r\n", s[i+1]) >= 0 {
+				i++
 			}
 		case c == '&' && (i > 0 && (s[i-1] == '>' || s[i-1] == '<') || strings.HasPrefix(s[i:], "&>")): // 2>&1 and &>file
 		case strings.IndexByte(";|&\n", c) >= 0 && quote != 0:
