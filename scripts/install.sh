@@ -30,6 +30,19 @@ base=${JOLTRIN_BASE_URL:-$default_base}
 dest=${JOLTRIN_BIN_DIR:-$HOME/.joltrin/bin}
 
 fail() { echo "install: $*" >&2; exit 1; }
+# A 5xx or a dropped connection is often over in a second, so try three times.
+# Not curl --retry: curl 8.14.1, which macOS ships, then exits 0 on a 404.
+get() {
+  for pause in 1 2 0; do
+    code=$(curl -fsSL -w '%{http_code}' -o "$1" "$base/$1") && return 0
+    case $code in
+      408 | 429) ;;
+      4*) return 1 ;;
+    esac
+    sleep "$pause"
+  done
+  return 1
+}
 
 os=$(uname -s | tr '[:upper:]' '[:lower:]')
 case $os in
@@ -56,11 +69,11 @@ cd "$tmp"
 echo "Downloading $name"
 # Newer releases also carry a gzipped copy, about 60% smaller. Older releases only have the raw file.
 file=$name.gz
-curl -fsSL -O "$base/sop-mcp-server-SHA256SUMS" || fail "download failed from $base"
+get sop-mcp-server-SHA256SUMS || fail "download failed from $base"
 # Without gzip there is nothing to unpack the smaller file with, so take the raw binary.
-if ! command -v gzip >/dev/null 2>&1 || ! curl -fsSL -O "$base/$file" 2>/dev/null; then
+if ! command -v gzip >/dev/null 2>&1 || ! get "$file" 2>/dev/null; then
   file=$name
-  curl -fsSL -O "$base/$file" || fail "download failed from $base"
+  get "$file" || fail "download failed from $base"
 fi
 
 if command -v shasum >/dev/null 2>&1; then sum="shasum -a 256"; else sum=sha256sum; fi

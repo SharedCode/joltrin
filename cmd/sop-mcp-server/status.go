@@ -208,7 +208,7 @@ func writeStatus(env statusEnv, out io.Writer) int {
 
 	fmt.Fprintln(out)
 	if on == 0 {
-		fmt.Fprintln(out, "Joltrin is not set up. Run: sop-mcp-server setup")
+		fmt.Fprintf(out, "Joltrin is not set up. Run: %s setup\n", ownCommand())
 		return 1
 	}
 	if broken {
