@@ -99,6 +99,7 @@ func TestPilotSaysWhenItCannotCount(t *testing.T) {
 // Someone who asked for a pilot must not be told to run the setup that refuses.
 func TestNextStepKeepsTheFlagsThatWereAsked(t *testing.T) {
 	const exe = "/opt/joltrin/sop-mcp-server"
+	const goRun, installed = "/tmp/go-build1/b001/exe/sop-mcp-server", `"$(go env GOPATH)/bin/sop-mcp-server"`
 	for _, c := range []struct {
 		exe, want string
 		args      []string
@@ -106,8 +107,8 @@ func TestNextStepKeepsTheFlagsThatWereAsked(t *testing.T) {
 		{exe, exe + " setup --apply --observe\n", []string{"--observe"}},
 		{exe, exe + " setup --apply --warn --runbooks 'my rules.json'\n", []string{"--warn", "--runbooks", "my rules.json"}},
 		{exe, exe + " setup --apply\n", nil},
-		{"/tmp/go-build1/b001/exe/sop-mcp-server", "/bin/sop-mcp-server\" setup --print\n", []string{"--print"}},
-		{"/tmp/go-build1/b001/exe/sop-mcp-server", "/bin/sop-mcp-server\" setup --apply --observe\n", []string{"--observe"}},
+		{goRun, installed + " setup --print\n", []string{"--print"}},
+		{goRun, installed + " setup --apply --observe\n", []string{"--observe"}},
 	} {
 		if strings.Contains(strings.Join(c.args, " "), "my rules") {
 			t.Chdir(t.TempDir())
