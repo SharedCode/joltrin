@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -92,6 +93,35 @@ func TestPilotSaysWhenItCannotCount(t *testing.T) {
 	code, out, _ = hookRun(t, t.TempDir(), "s1", "dropdb prod", "--log", folder)
 	if code != 0 || !strings.Contains(out, "could not count") || !strings.Contains(out, "drop_prod_db is blocked") {
 		t.Errorf("code %d, %s", code, out)
+	}
+}
+
+// Someone who asked for a pilot must not be told to run the setup that refuses.
+func TestNextStepKeepsTheFlagsThatWereAsked(t *testing.T) {
+	const exe = "/opt/joltrin/sop-mcp-server"
+	for _, c := range []struct {
+		exe, want string
+		args      []string
+	}{
+		{exe, exe + " setup --apply --observe\n", []string{"--observe"}},
+		{exe, exe + " setup --apply --warn --runbooks 'my rules.json'\n", []string{"--warn", "--runbooks", "my rules.json"}},
+		{exe, exe + " setup --apply\n", nil},
+		{"/tmp/go-build1/b001/exe/sop-mcp-server", "/bin/sop-mcp-server\" setup --print\n", []string{"--print"}},
+		{"/tmp/go-build1/b001/exe/sop-mcp-server", "/bin/sop-mcp-server\" setup --apply --observe\n", []string{"--observe"}},
+	} {
+		if strings.Contains(strings.Join(c.args, " "), "my rules") {
+			t.Chdir(t.TempDir())
+			if err := os.WriteFile("my rules.json", []byte(goodRunbook), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if runtime.GOOS == "windows" {
+				c.want = strings.ReplaceAll(c.want, "'", `"`)
+			}
+		}
+		_, out, errw := setup(t, c.exe, &recorder{}, applyByDefault(c.args)...)
+		if !strings.Contains(out+errw, c.want) {
+			t.Errorf("%q: want the next step %q:\n%s%s", c.args, c.want, out, errw)
+		}
 	}
 }
 

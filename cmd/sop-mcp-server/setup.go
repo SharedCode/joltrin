@@ -168,13 +168,17 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		*enforce = false
 	}
 
+	// The command to run again keeps the flags that were given, so a pilot
+	// (--observe) is not told to run the setup that starts refusing.
+	again := commandLine("setup", applyByDefault(args))
+
 	// "go run" builds a throwaway binary that is deleted afterwards, so a path to
 	// it would break the moment the run ends.
 	if strings.Contains(filepath.ToSlash(exe), "/go-build") {
 		fmt.Fprintln(errw, "setup: this is a temporary build from go run, so its path will not last.")
 		fmt.Fprintln(errw, "Install it first, then run setup from the installed binary:")
 		fmt.Fprintln(errw, `  go install github.com/sharedcode/joltrin/v5/cmd/sop-mcp-server@latest`)
-		fmt.Fprintln(errw, `  "$(go env GOPATH)/bin/sop-mcp-server" setup --apply`)
+		fmt.Fprintln(errw, `  "$(go env GOPATH)/bin/sop-mcp-server" `+again)
 		return 1
 	}
 
@@ -408,7 +412,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		}
 	}
 	if registered == 0 && !failed {
-		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s setup --apply\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe))
+		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
 		return 1
 	}
 	// One agent that failed to register must not leave the others unguarded.
