@@ -98,8 +98,6 @@ test.describe('Crawler & Deep Link Integrity Suite', () => {
     const criticalAssets = [
       '/favicon.svg',
       '/favicon.ico',
-      '/sop.wasm',
-      '/wasm_exec.js',
       '/engine/index.html',
       '/engine/sop.wasm',
       '/engine/wasm_exec.js',

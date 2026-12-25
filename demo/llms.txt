@@ -2,6 +2,13 @@
 
 > Joltrin is an open source (MIT) verification barrier and durable memory for AI agents. It blocks a risky agent step, such as dropping a database, until the steps before it are recorded, and tells the agent what to do first.
 
+## Install
+
+- macOS and Linux, no Go needed: `curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh`
+- Windows PowerShell: `irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex`
+- Try it without installing: https://joltrinhq.com/agents/
+- What it does not do: it checks the calls that go through it. An agent with another route to the target system is not checked.
+
 ## Pages
 
 - [Home](https://joltrinhq.com/): the barrier running in your browser

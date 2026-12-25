@@ -47,7 +47,7 @@ for (const width of [375, 1440]) {
   });
 }
 
-for (const id of ['durable-memory', 'live-experiences']) {
+for (const id of ['under-the-hood', 'durable-memory', 'live-experiences']) {
   test(`an old homepage link to #${id} lands on the engine page`, async ({ page }) => {
     await page.goto(`/#${id}`);
     await expect(page).toHaveURL(new RegExp(`/engine/#${id}$`));
