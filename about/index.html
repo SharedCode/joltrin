@@ -32,7 +32,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joltrinhq.com/about/" />
   <meta property="og:title" content="About the Founders | Joltrin" />
-  <meta property="og:description" content="Meet the founders of Joltrin, Gerardo Recinto and Gerard Louis Recinto." />
+  <meta property="og:description" content="Meet the founders of Joltrin, Gerard Louis Recinto and Gerardo Recinto." />
   <meta property="og:image" content="https://joltrinhq.com/about/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -40,7 +40,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://joltrinhq.com/about/" />
   <meta name="twitter:title" content="About the Founders | Joltrin" />
-  <meta name="twitter:description" content="Meet the founders of Joltrin, Gerardo Recinto and Gerard Louis Recinto." />
+  <meta name="twitter:description" content="Meet the founders of Joltrin, Gerard Louis Recinto and Gerardo Recinto." />
   <meta name="twitter:image" content="https://joltrinhq.com/about/og-image.png" />
   <meta name="twitter:image:alt" content="Joltrin" />
 
@@ -56,8 +56,8 @@
     "name": "About the Founders",
     "url": "https://joltrinhq.com/about/",
     "about": [
-      { "@type": "Person", "name": "Gerardo Recinto", "jobTitle": "Founder of Joltrin", "homeLocation": { "@type": "Place", "name": "Union City, California" }, "sameAs": ["https://github.com/grecinto"] },
-      { "@type": "Person", "name": "Gerard Louis Recinto", "jobTitle": "Founder of Joltrin", "homeLocation": { "@type": "Place", "name": "San Diego, California" }, "sameAs": ["https://github.com/gerardrecinto"], "worksFor": { "@type": "Organization", "name": "Qualcomm" }, "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of California, San Diego" }, "knowsAbout": ["Go", "Rust", "Python", "TypeScript", "Kubernetes", "Terraform", "AWS", "Model Context Protocol", "Agent2Agent protocol", "AI agents"] }
+      { "@type": "Person", "name": "Gerard Louis Recinto", "jobTitle": "Founder of Joltrin", "homeLocation": { "@type": "Place", "name": "San Diego, California" }, "sameAs": ["https://github.com/gerardrecinto"], "worksFor": { "@type": "Organization", "name": "Qualcomm" }, "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of California, San Diego" }, "knowsAbout": ["Go", "Rust", "Python", "TypeScript", "Kubernetes", "Terraform", "AWS", "Model Context Protocol", "Agent2Agent protocol", "AI agents"] },
+      { "@type": "Person", "name": "Gerardo Recinto", "jobTitle": "Founder of Joltrin", "homeLocation": { "@type": "Place", "name": "Union City, California" }, "sameAs": ["https://github.com/grecinto"] }
     ]
   }
   </script>
@@ -220,7 +220,7 @@
         <li class="ab-person">
           <img src="./gerard-louis-recinto.jpg" alt="Gerard Louis Recinto" width="192" height="192" decoding="async" />
           <p class="ab-name"><a href="#gerard-louis-recinto">Gerard Louis Recinto</a></p>
-          <p class="mt-1 text-slate-300">Built the MCP and A2A servers, the Kubernetes admission gate and the release pipeline.</p>
+          <p class="mt-1 text-slate-300">Started Joltrin, modernized the codebase, and built the MCP and A2A servers, the Kubernetes admission gate and the release pipeline.</p>
         </li>
         <li class="ab-person">
           <img src="./gerardo-recinto.jpg" alt="Gerardo Recinto" width="192" height="192" decoding="async" />
@@ -234,7 +234,7 @@
       <h2 id="story" class="ab-h2">How it got here</h2>
       <ol class="ab-story">
         <li><p class="ab-when">April 2015</p><p>Gerardo makes the first commit. The project is called SOP, for Scalable Objects Persistence: a Go library that stores objects durably, built around a transactional B-tree.</p></li>
-        <li><p class="ab-when">July 2026</p><p>Gerardo and Gerard start Joltrin on top of that code. Gerard brings what release pipelines do well: stop the risky step and say what comes first.</p></li>
+        <li><p class="ab-when">July 2026</p><p>Gerard starts Joltrin on top of that code, modernizes it, and changes the name to Joltrin that September. Gerard brings what release pipelines do well: stop the risky step and say what comes first.</p></li>
         <li><p class="ab-when">Today</p><p>Durable memory and a verification barrier for AI agents, in one Go library under the MIT license. The B-tree is still at its core.</p></li>
       </ol>
     </section>
@@ -283,6 +283,7 @@
         <li><strong class="text-white">MCP server</strong><p><code class="font-mono text-sm">sop-mcp-server</code> exposes the verification engine to agents over the Model Context Protocol. It installs with one line, ships as small prebuilt binaries on every release, and registers itself by full path so a missing PATH entry cannot break it. Blocked and malformed requests get structured, actionable errors.</p></li>
         <li><strong class="text-white">A2A agent and bridge</strong><p>An Agent2Agent endpoint over the same engine, its agent card, and an MCP-to-A2A bridge with tests and setup docs.</p></li>
         <li><strong class="text-white">Kubernetes admission gate</strong><p><code class="font-mono text-sm">sop-k8s-gate</code> is a validating admission webhook written with the standard library only, so the core module gained no dependencies. The API server refuses a delete until the steps before it are recorded for that trace. It reloads its certificate on rotation and ships with cert-manager manifests, Prometheus counters, an audit log, a deny-egress network policy, a signed and scanned image build, a Kyverno image check in the AKS demo, and a script that reproduces the checks on a real kind cluster.</p></li>
+        <li><strong class="text-white">Modernized codebase</strong><p>I moved the core packages to current Go: typed atomics, wrapped errors, and the standard <code class="font-mono text-sm">slices</code> and <code class="font-mono text-sm">maps</code> packages. I took out dead code that staticcheck found, and fixed the module path so <code class="font-mono text-sm">go get</code> works on tagged releases.</p></li>
         <li><strong class="text-white">Clients and examples</strong><p>A LangGraph agent over MCP that recovers from a block, with its own CI run, and a Rust client for the gate command.</p></li>
         <li><strong class="text-white">Delivery</strong><p>The race, coverage and staticcheck gates, release pipeline, site deploy and rollback that ship all of the above.</p></li>
       </ul>
@@ -313,7 +314,7 @@
         <li>
           <p class="font-mono text-xs uppercase text-slate-400">Jul 2026 to present</p>
           <p class="text-white font-semibold">Founder, Joltrin</p>
-          <p class="mt-1">Co-founded Joltrin with Gerardo Recinto. Built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline. Open source under the MIT license.</p>
+          <p class="mt-1">Started Joltrin on top of the SOP storage engine, gave it the name and modernized the codebase. Built the MCP and A2A servers, the Kubernetes admission gate and the delivery pipeline. Open source under the MIT license.</p>
         </li>
         <li>
           <p class="font-mono text-xs uppercase text-slate-400">Oct 2022 to present</p>

@@ -9,6 +9,14 @@ test.describe('About the founders', () => {
     await expect(page).toHaveTitle(/About the Founders/);
   });
 
+  test('says who started Joltrin and who gave it the name', async ({ page }) => {
+    await page.goto('/about/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('li', { has: page.getByText('July 2026', { exact: true }) }))
+      .toContainText('Gerard starts Joltrin on top of that code, modernizes it, and changes the name to Joltrin that September.');
+    await expect(page.locator('main')).not.toContainText(/Gerardo and Gerard start|Co-founded/);
+    await expect(page.locator('.ab-person').first()).toContainText('Started Joltrin, modernized the codebase');
+  });
+
   test('links to the public sources it cites and the jump links resolve', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('a[href="https://github.com/grecinto"]').first()).toBeVisible();
@@ -21,7 +29,7 @@ test.describe('About the founders', () => {
   test('structured data lists two people and the copy has no em dashes', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
-    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerardo Recinto', 'Gerard Louis Recinto']);
+    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerard Louis Recinto', 'Gerardo Recinto']);
     expect(await page.locator('main').innerText()).not.toContain('—');
   });
 
