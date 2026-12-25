@@ -29,7 +29,7 @@ test.describe('About the founders', () => {
   test('structured data lists two people and the copy has no em dashes', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
-    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerardo Recinto', 'Gerard Louis Recinto']);
+    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerard Louis Recinto', 'Gerardo Recinto']);
     expect(await page.locator('main').innerText()).not.toContain('—');
   });
 

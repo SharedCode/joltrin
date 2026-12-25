@@ -1,4 +1,4 @@
-# Contributing to SOP
+# Contributing to Joltrin
 
 Thank you for your interest in contributing to Joltrin (formerly SOP, Scalable Objects Persistence)! We welcome contributions from the community.
 
@@ -9,7 +9,7 @@ Thank you for your interest in contributing to Joltrin (formerly SOP, Scalable O
     *   **[ARCHITECTURE.md](../docs/ARCHITECTURE.md)**: Understanding the codebase structure, specifically the Public vs. Internal package split.
 
 2.  **Explore the Code**:
-    *   SOP V2 is written in Go. We prioritize simplicity and readability.
+    *   Joltrin is written in Go. We prioritize simplicity and readability.
     *   Check out the unit tests to understand the interfaces.
 
 ## Development Workflow
@@ -101,8 +101,25 @@ Don't be shy to ask questions in the [Discussions](https://github.com/SharedCode
 
 ## Sign-off and signed commits
 
-Every PR commit needs a DCO sign-off and a Verified signature. The "DCO sign-off and verified signatures" check fails the PR otherwise.
+Every commit in a PR needs two things, and CI checks both:
+
+- **A sign-off.** The `Signed-off-by` line says you wrote the change or have the right to submit it under the MIT license. The full text is one page: [developercertificate.org](https://developercertificate.org/). It has to carry the email of the commit's author. There is no CLA.
+- **A Verified signature.** It shows the commit really came from your account.
+
+One command does both:
 
     git commit -s -S -m "your message"
 
-Fix an existing branch with `git rebase --signoff -S origin/master` then force-push your own branch. Merge commits and bot commits skip the sign-off line but must still be Verified.
+First time signing? If you push over SSH, use the same key:
+
+    git config --global gpg.format ssh
+    git config --global user.signingkey ~/.ssh/id_ed25519.pub
+
+Then add that key once more at [github.com/settings/ssh/new](https://github.com/settings/ssh/new) with the type "Signing Key".
+
+To fix commits you already made:
+
+    git rebase --signoff -S origin/master
+    git push --force-with-lease
+
+Merge commits and bot commits do not need a sign-off, but they must be Verified.

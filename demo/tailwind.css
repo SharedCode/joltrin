@@ -195,7 +195,6 @@ img,video{max-width:100%;height:auto}
 .space-x-2>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.5rem*var(--tw-space-x-reverse));margin-left:calc(.5rem*(1 - var(--tw-space-x-reverse)))}
 .space-x-3>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.75rem*var(--tw-space-x-reverse));margin-left:calc(.75rem*(1 - var(--tw-space-x-reverse)))}
 .space-x-4>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem*var(--tw-space-x-reverse));margin-left:calc(1rem*(1 - var(--tw-space-x-reverse)))}
-.space-y-0\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.125rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.125rem*var(--tw-space-y-reverse))}
 .space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}
 .space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}
 .space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}
@@ -227,7 +226,6 @@ img,video{max-width:100%;height:auto}
 .border-accent-violet\/40{border-color:rgba(139,92,246,.4)}
 .border-amber-500\/30{border-color:rgba(245,158,11,.3)}
 .border-amber-500\/40{border-color:rgba(245,158,11,.4)}
-.border-blue-500\/30{border-color:rgba(59,130,246,.3)}
 .border-brand-400{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}
 .border-brand-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}
 .border-brand-500\/20{border-color:rgba(16,185,129,.2)}
@@ -241,7 +239,6 @@ img,video{max-width:100%;height:auto}
 .border-dark-800{--tw-border-opacity:1;border-color:rgb(var(--c-dark-800)/var(--tw-border-opacity,1))}
 .border-dark-850{--tw-border-opacity:1;border-color:rgb(var(--c-dark-850)/var(--tw-border-opacity,1))}
 .border-emerald-500\/30{border-color:rgba(16,185,129,.3)}
-.border-purple-500\/30{border-color:rgba(168,85,247,.3)}
 .border-rose-500\/30{border-color:rgba(244,63,94,.3)}
 .border-rose-500\/40{border-color:rgba(244,63,94,.4)}
 .border-rose-800{--tw-border-opacity:1;border-color:rgb(159 18 57/var(--tw-border-opacity,1))}
@@ -256,7 +253,6 @@ img,video{max-width:100%;height:auto}
 .bg-amber-950{--tw-bg-opacity:1;background-color:rgb(69 26 3/var(--tw-bg-opacity,1))}
 .bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}
 .bg-black\/80{background-color:rgba(0,0,0,.8)}
-.bg-blue-500\/10{background-color:rgba(59,130,246,.1)}
 .bg-brand-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}
 .bg-brand-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}
 .bg-brand-500\/10{background-color:rgba(16,185,129,.1)}
@@ -274,7 +270,6 @@ img,video{max-width:100%;height:auto}
 .bg-dark-950\/80{background-color:rgb(var(--c-dark-950)/.8)}
 .bg-dark-950\/90{background-color:rgb(var(--c-dark-950)/.9)}
 .bg-emerald-500\/10{background-color:rgba(16,185,129,.1)}
-.bg-purple-500\/10{background-color:rgba(168,85,247,.1)}
 .bg-rose-500\/10{background-color:rgba(244,63,94,.1)}
 .bg-rose-500\/20{background-color:rgba(244,63,94,.2)}
 .bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}
@@ -489,9 +484,11 @@ img,video{max-width:100%;height:auto}
 .sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sm\:flex-row{flex-direction:row}
 .sm\:gap-3{gap:.75rem}
+.sm\:gap-6{gap:1.5rem}
 .sm\:gap-8{gap:2rem}
 .sm\:space-x-4>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem*var(--tw-space-x-reverse));margin-left:calc(1rem*(1 - var(--tw-space-x-reverse)))}
 .sm\:p-10{padding:2.5rem}
+.sm\:p-6{padding:1.5rem}
 .sm\:p-8{padding:2rem}
 .sm\:px-3{padding-left:.75rem;padding-right:.75rem}
 .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
@@ -500,7 +497,6 @@ img,video{max-width:100%;height:auto}
 .sm\:pt-14{padding-top:3.5rem}
 .sm\:pt-16{padding-top:4rem}
 .sm\:pt-3{padding-top:.75rem}
-.sm\:text-left{text-align:left}
 .sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}
 .sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
 .sm\:text-5xl{font-size:3rem;line-height:1}
@@ -515,15 +511,37 @@ img,video{max-width:100%;height:auto}
 .md\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .md\:grid-cols-\[13rem_1fr\]{grid-template-columns:13rem 1fr}
 }
-@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}
+@media (min-width:1024px){.lg\:absolute{position:absolute}
+.lg\:relative{position:relative}
+.lg\:-left-\[7px\]{left:-7px}
+.lg\:-top-3{top:-.75rem}
+.lg\:col-span-2{grid-column:span 2/span 2}
+.lg\:col-span-3{grid-column:span 3/span 3}
 .lg\:col-span-5{grid-column:span 5/span 5}
 .lg\:col-span-7{grid-column:span 7/span 7}
+.lg\:col-start-1{grid-column-start:1}
+.lg\:col-start-4{grid-column-start:4}
+.lg\:col-start-5{grid-column-start:5}
+.lg\:row-start-1{grid-row-start:1}
+.lg\:row-start-2{grid-row-start:2}
+.lg\:mx-\[16\%\]{margin-left:16%;margin-right:16%}
+.lg\:inline{display:inline}
 .lg\:flex{display:flex}
+.lg\:hidden{display:none}
 .lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
 .lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lg\:grid-cols-\[1fr_7rem_1\.2fr_7rem_1fr\]{grid-template-columns:1fr 7rem 1.2fr 7rem 1fr}
+.lg\:rounded-b-xl{border-bottom-right-radius:.75rem;border-bottom-left-radius:.75rem}
+.lg\:border-x-2{border-left-width:2px;border-right-width:2px}
+.lg\:border-b-2{border-bottom-width:2px}
+.lg\:border-dashed{border-style:dashed}
+.lg\:border-rose-500\/50{border-color:rgba(244,63,94,.5)}
 .lg\:px-8{padding-left:2rem;padding-right:2rem}
+.lg\:pb-2{padding-bottom:.5rem}
+.lg\:text-lg{font-size:1.125rem;line-height:1.75rem}
+.lg\:leading-none{line-height:1}
 }
 @media (min-width:1280px){.xl\:block{display:block}
 .xl\:flex{display:flex}
