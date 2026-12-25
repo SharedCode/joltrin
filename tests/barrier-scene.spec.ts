@@ -183,14 +183,16 @@ test.describe('Hero barrier scene', () => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
       await page.goto('/', { waitUntil: 'load' });
       const ratios = await page.locator('.bs-say').evaluate((say) => {
-        const rgb = (c: string) => { const m = c.match(/[\d.]+/g)!.map(Number); if (m.length > 3) throw new Error(`see-through colour ${c}`); return m; };
-        const lum = (c: string) => rgb(c).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const parts = (c: string) => c.match(/[\d.]+/g)!.map(Number); // r, g, b and, when see-through, alpha
+        const lum = (c: string) => parts(c).slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
         return [...say.querySelectorAll('span, b')].map((e) => {
-          const pair = [lum(getComputedStyle(e).color), lum(getComputedStyle(e.closest('span')!).backgroundColor)];
-          return { text: e.textContent, ratio: (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) };
+          const colors = [getComputedStyle(e).color, getComputedStyle(e.closest('span')!).backgroundColor];
+          const pair = colors.map(lum);
+          return { text: e.textContent, solid: colors.every((c) => (parts(c)[3] ?? 1) === 1), ratio: (Math.max(...pair) + 0.05) / (Math.min(...pair) + 0.05) };
         });
       });
       expect(ratios).toHaveLength(6);
+      expect(ratios.filter((r) => !r.solid), 'a see-through colour would make the ratio wrong').toEqual([]);
       expect(ratios.filter((r) => r.ratio < 4.5)).toEqual([]);
     });
   }

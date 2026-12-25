@@ -747,7 +747,9 @@
     .sound-toggle[data-s="off"] .si-off { display: inline; }
     .sound-toggle[data-s="off"] .si-on, .sound-toggle[data-s="tap"] .si-on { display: none; }
     .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
-    @media (max-width: 767px) { .sound-toggle { left: auto; right: 12px; } } /* lines start on the left, so it covers less text here */
+    @media (max-width: 767px) { .sound-toggle { left: auto; right: 12px; top: 88px; bottom: auto; z-index: 39; } } /* beside the headline, clear of the text, under the open menu */
+    @media (max-width: 340px) { .sound-toggle { right: 4px; } }
+    @media (min-width: 413px) and (max-width: 639px) { #start { padding-top: 2rem; } } /* here the headline's first line fills the width */
     .sound-toggle .si { display: block; width: 20px; height: 20px; }
     .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     /* Give navigation its own row before the brand or actions can squeeze it. */
@@ -985,10 +987,10 @@
   <!-- Hero: first thing on the page, so the headline and the one primary action load in the first screen -->
   <div id="hero-wrap" role="region" aria-label="Introduction" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative">
     <!-- Hero -->
-    <section id="start" class="hero-calm relative mb-16 pt-3 sm:pt-14 scroll-mt-28">
+    <section id="start" class="hero-calm relative mb-16 pt-4 sm:pt-14 scroll-mt-28">
       <div class="relative z-10 flex flex-col gap-12 min-w-0">
         <div class="min-w-0 w-full text-center max-w-4xl mx-auto">
-          <h1 class="display text-[clamp(2.4rem,6.5vw,4.5rem)] text-white mb-4 sm:mb-6">
+          <h1 class="display text-[clamp(2.4rem,6.5vw,4.5rem)] text-white mb-3 sm:mb-6">
             Stop unsafe AI actions.
             <span class="block text-brand-300">Teach agents to do better.</span>
           </h1>
