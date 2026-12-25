@@ -2801,7 +2801,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
       // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
       // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
-      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
+      const hidden = form.elements['website_hp'] || {}, shownAt = form.elements['render_ts'] || {};
       if (hidden.value || (shownAt.value && Date.now() - Number(shownAt.value) < 1200)) {
         hidden.value = '';
         shownAt.value = '';
