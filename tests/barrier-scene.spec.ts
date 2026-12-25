@@ -156,6 +156,47 @@ test.describe('Hero barrier scene', () => {
     expect(await at(0.52)).toEqual({ sign: ['Allowed'], gateSolid: false, receipts: 2, agentGreen: true, warning: false });
   });
 
+  test('the green gate stays visible between stories, is solid while it blocks, and is gone while it is open', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'load' });
+    const gate = await page.locator(SCENE).evaluate((scene) => {
+      const bar = scene.querySelector('.gf')!;
+      const [fade] = bar.getAnimations();
+      fade.pause();
+      return [0.1, 0.3, 0.44, 0.8].map((t) => {
+        fade.currentTime = fade.effect!.getTiming().delay! + 36000 + t * 36000;
+        return parseFloat(getComputedStyle(bar).opacity);
+      });
+    });
+    const [rest, blocking, open, after] = gate;
+    expect(rest).toBeGreaterThanOrEqual(0.25);
+    expect(blocking).toBeGreaterThan(rest * 2);
+    expect(open).toBe(0);
+    expect(after).toBeCloseTo(rest, 2);
+  });
+
+  test('two signs are never on screen at once, and the change takes under a third of a second', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'load' });
+    const { together, longestGap } = await page.locator(SCENE).evaluate((scene) => {
+      const loop = scene.getAnimations({ subtree: true }).filter((a) => a.effect!.getTiming().duration === 36000);
+      loop.forEach((a) => a.pause());
+      const signs = [...scene.querySelectorAll('.bs-say span')];
+      const together: number[] = [];
+      let gap = 0, longestGap = 0;
+      for (let t = 0; t < 36000; t += 30) {
+        for (const a of loop) a.currentTime = a.effect!.getTiming().delay! + 36000 + t;
+        const shown = signs.map((e) => parseFloat(getComputedStyle(e).opacity));
+        if (shown.filter((o) => o > 0.02).length > 1) together.push(t);
+        gap = Math.max(...shown) < 0.5 ? gap + 30 : 0;
+        longestGap = Math.max(longestGap, gap);
+      }
+      return { together, longestGap };
+    });
+    expect(together, 'milliseconds into the loop with two signs showing').toEqual([]);
+    expect(longestGap).toBeLessThan(330);
+  });
+
   test('the still frame says Blocked, and screen readers get the story in one sentence', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/', { waitUntil: 'load' });
