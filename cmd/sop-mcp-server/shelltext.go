@@ -249,7 +249,7 @@ func findLineBreaks(s string) lineBreaks {
 		b.inside[i] = quote != 0
 		switch {
 		case c == '\\' && quote != '\'':
-			i++
+			i++ // on the escaped character, and the loop's own i++ goes past it
 		case quote != 0 && c == quote:
 			quote = 0
 		case quote == 0 && (c == '\'' || c == '"'):
