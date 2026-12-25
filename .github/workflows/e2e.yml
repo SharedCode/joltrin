@@ -51,6 +51,8 @@ jobs:
         id: files
         run: |
           site=true
+          # On pull_request the checkout is GitHub's merge commit. Its first parent is always the
+          # tip of master, however many commits the PR has, so HEAD^1 to HEAD is the whole PR.
           # git diff --quiet gives 0 only when none of these changed. Any error runs the tests.
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
             demo demo-agents demo-btree demo-intent intent about engine pilot secure-agents \
