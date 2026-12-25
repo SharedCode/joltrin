@@ -149,3 +149,15 @@ func TestTablesGetOneBalancedWrapper(t *testing.T) {
 		}
 	}
 }
+
+func TestSearchTitleFitsInASearchResult(t *testing.T) {
+	for title, want := range map[string]string{
+		"Examples": "Examples | Joltrin docs",
+		"Agent protocols: MCP, A2A, and the verification barrier":              "Agent protocols: MCP, A2A, and the verification barrier",
+		"SOP Platform Tools: Accelerating Productivity on a Proven Foundation": "SOP Platform Tools | Joltrin docs",
+	} {
+		if got := (page{Title: title}).SearchTitle(); got != want {
+			t.Errorf("%q: got %q, want %q", title, got, want)
+		}
+	}
+}
