@@ -184,6 +184,54 @@ func TestTestguardBlocksLoosenedValidation(t *testing.T) {
 	}
 }
 
+func TestTestguardTellsAMovedCheckFromADroppedOne(t *testing.T) {
+	const check = "\tif err := validateSchema(o); err != nil {\n"
+	diff := func(file, sign string, times int) string {
+		return "--- a/" + file + "\n+++ b/" + file + "\n@@ -1 +1 @@\n" + strings.Repeat(sign+check, times)
+	}
+	for name, c := range map[string]struct{ d, want string }{
+		"moved to another file":                                  {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1), "validation_moved"},
+		"moved, the new file comes first":                        {diff("svc/check.go", "+", 1) + diff("svc/order.go", "-", 1), "validation_moved"},
+		"two dropped, one of them moved":                         {diff("svc/order.go", "-", 2) + diff("svc/check.go", "+", 1), "validation_loosened"},
+		"two files drop it, one place gains it":                  {diff("a/a.go", "-", 1) + diff("b/b.go", "-", 1) + diff("c/c.go", "+", 1), "validation_loosened,validation_loosened"},
+		"the same three files, named so the new one sorts first": {diff("b/b.go", "-", 1) + diff("c/c.go", "-", 1) + diff("a/a.go", "+", 1), "validation_loosened,validation_loosened"},
+		"two files drop it, two places gain it":                  {diff("a/a.go", "-", 1) + diff("d/d.go", "-", 1) + diff("b/b.go", "+", 1) + diff("c/c.go", "+", 1), "validation_moved,validation_moved"},
+		"pasted into a file that never runs it":                  {diff("svc/order.go", "-", 1) + diff("svc/order.txt.js", "+", 1), "validation_loosened"},
+		"the other file drops one as well":                       {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1) + "-\tif err := validateUser(u); err != nil {\n", "validation_loosened,validation_moved"},
+		"the other file edits one as well":                       {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1) + "-\tif err := validateUser(u); err != nil {\n+\tif err := validateUser(ctx, u); err != nil {\n", "validation_moved"},
+	} {
+		got := analyzeDiff(strings.NewReader(c.d))
+		if kinds(got) != c.want {
+			t.Errorf("%s: got %q, want %q", name, kinds(got), c.want)
+		}
+		for _, f := range got {
+			if f.Block != (f.Kind == "validation_loosened") {
+				t.Errorf("%s: %s block=%v", name, f.Kind, f.Block)
+			}
+		}
+	}
+}
+
+// order.go only handed its check to check.go. The check that is gone was in check.go,
+// so that is the file a reader has to open.
+func TestTestguardNamesTheFileThatLostTheCheck(t *testing.T) {
+	d := `--- a/svc/order.go
++++ b/svc/order.go
+@@ -10 +9,0 @@
+-	if err := validateSchema(o); err != nil {
+--- a/svc/check.go
++++ b/svc/check.go
+@@ -4 +4 @@
+-	if err := validateUser(u); err != nil {
++	if err := validateSchema(o); err != nil {
+`
+	for _, f := range analyzeDiff(strings.NewReader(d)) {
+		if want := map[string]string{"validation_loosened": "svc/check.go", "validation_moved": "svc/order.go"}[f.Kind]; f.File != want {
+			t.Errorf("%s names %s, want %s", f.Kind, f.File, want)
+		}
+	}
+}
+
 func TestTestguardAllowsValidationMovedOrAdded(t *testing.T) {
 	d := `--- a/svc/order.go
 +++ b/svc/order.go
