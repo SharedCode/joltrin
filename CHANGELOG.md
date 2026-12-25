@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
+- The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
+- On phones the sound button sits beside the headline, where it covers no text.
+- With reduced motion on, Safari no longer runs tiny transitions on the homepage.
 
 ## v5.20.0
 
