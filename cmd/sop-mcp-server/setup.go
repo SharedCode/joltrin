@@ -248,11 +248,11 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		env = append(env, "SOP_RUNBOOKS="+path)
 		hookArgs = append(hookArgs, "--runbooks", path)
 	}
+	if *enforce {
+		hookArgs = append([]string{"--enforce"}, hookArgs...)
+	}
 	hasCommandHook := *codexHook || *geminiHook || *antigravityHook
 	if hasCommandHook {
-		if *enforce {
-			hookArgs = append([]string{"--enforce"}, hookArgs...)
-		}
 		fmt.Fprintf(out, "Joltrin command hook: %s\n", exe)
 		installers := []struct {
 			selected bool
@@ -472,44 +472,41 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// cannot avoid: Claude Code's "I am done" hook and the git commit every
 	// agent makes.
 	fmt.Fprintln(out, "\nGuards:")
+	risky := "refused"
+	if *observe {
+		risky = "run and are counted"
+	} else if !*enforce {
+		risky = "warned"
+	}
 	if outcomes[0].skipped || *noHook {
 		fmt.Fprintf(out, "  %-12s Claude Code hooks not installed\n", "Claude Code")
+	} else if err := installClaudeHook(exe, hookArgs); err != nil {
+		fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
 	} else {
-		if *enforce {
-			hookArgs = append([]string{"--enforce"}, hookArgs...)
-		}
-		if err := installClaudeHook(exe, hookArgs); err != nil {
-			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
-		} else if *enforce {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands refused\n", "Claude Code")
-		} else if *observe {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands run and are counted\n", "Claude Code")
-		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
-		}
+		fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands %s\n", "Claude Code", risky)
 	}
-	// Codex and Gemini CLI have a finish event too, so testguard runs there
-	// without any flag. Antigravity has none, so it is covered by git and CI.
+	// Codex and Gemini CLI get the same two checks. Antigravity has no finish
+	// event, so it is covered by git and CI, and its command hook is a flag.
 	for _, g := range []struct {
 		idx     int
 		name    string
 		client  string
 		install func(string, []string) (string, error)
+		command func(string, []string) (string, error)
 		trust   string
 	}{
-		{1, "Codex", "codex", installCodexFinishGuard, "Trust it with /hooks in Codex."},
-		{2, "Gemini CLI", "gemini", installGeminiFinishGuard, "Accept its hook trust prompt."},
+		{1, "Codex", "codex", installCodexFinishGuard, installCodexHook, "Trust it with /hooks in Codex."},
+		{2, "Gemini CLI", "gemini", installGeminiFinishGuard, installGeminiHook, "Accept its hook trust prompt."},
 	} {
 		if outcomes[g.idx].skipped || outcomes[g.idx].err != nil || *noHook {
 			continue
 		}
-		if path, err := g.install(exe, nil); err != nil {
-			fmt.Fprintf(out, "  %-12s finish guard not installed: %v\n", g.name, err)
+		if _, err := g.install(exe, nil); err != nil {
+			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", g.name, err)
+		} else if _, err := g.command(exe, hookArgs); err != nil {
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, but the command check was not installed: %v\n", g.name, hookEvents[g.client].finish, err)
 		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard on the %s event. %s\n", g.name, hookEvents[g.client].finish, g.trust)
-			if eventHook(readJSON(path), g.client, hookEvents[g.client].command) == "" {
-				fmt.Fprintf(out, "  %-12s %s\n", "", commandsNotChecked(g.client, shellQuote(exe)))
-			}
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, risky shell commands %s. %s\n", g.name, hookEvents[g.client].finish, risky, g.trust)
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {

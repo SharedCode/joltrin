@@ -119,7 +119,7 @@ func findHookCommand(v any, mark string) string {
 }
 
 // hookEvents names the event that checks a command and the one that runs
-// testguard at the end. Plain setup only installs the second for these agents.
+// testguard at the end. An older setup installed only the second for these agents.
 var hookEvents = map[string]struct{ command, finish string }{
 	"codex":  {"PreToolUse", "Stop"},
 	"gemini": {"BeforeTool", "AfterAgent"},
@@ -136,8 +136,8 @@ func commandsNotChecked(client, exe string) string {
 	return "risky commands are not checked. To refuse them, run: " + exe + " " + refuseSetup(client)
 }
 
-// refuseSetup is the setup that makes an agent's command hook refuse. Plain
-// setup does that for Claude Code only and leaves the other hooks as they are.
+// refuseSetup is the setup that makes one agent's command hook refuse and
+// leaves the other agents as they are.
 func refuseSetup(client string) string {
 	if client == "claude" {
 		return "setup"

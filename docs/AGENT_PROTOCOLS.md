@@ -120,7 +120,7 @@ What this checker is, precisely, matters more than what it sounds like it might 
 
 ## Command hooks for other agents
 
-The MCP barrier only checks operations an agent sends through `execute_step`. To check matching shell commands before they run, install the optional pre-tool hook for Codex, Gemini CLI, or Antigravity:
+The MCP barrier only checks operations an agent sends through `execute_step`. Plain `sop-mcp-server setup` also adds a hook that checks matching shell commands before they run in Claude Code, Codex and Gemini CLI. Antigravity needs its flag. The flags also add the hook to one agent only:
 
 ```bash
 sop-mcp-server setup --codex-hook
@@ -144,7 +144,7 @@ sop-mcp-server setup             # start refusing
 
 The counts are in `~/.joltrin/decisions.log` on your machine. Each line has the time, the session id, the runbook step and the rule. The command itself is not saved. The agent is still told what it skipped. Two things still stop an agent during a pilot: testguard when it finishes, and trying to switch Joltrin off.
 
-This covers Claude Code. For the others, add `--codex-hook`, `--gemini-hook` or `--antigravity-hook` to the first and last command.
+This covers Claude Code, Codex and Gemini CLI. For Antigravity, add `--antigravity-hook` to the first and last command.
 
 ### An agent cannot switch it off
 
