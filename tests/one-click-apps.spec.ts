@@ -42,6 +42,14 @@ test.describe('on a computer', () => {
     }
   });
 
+  test('the page shows the exact command the buttons add', async ({ page }) => {
+    await openPanel(page);
+    await page.getByText('Show the command these buttons add').click();
+    const shown = page.locator('#one-click-cmd');
+    await expect(shown).toBeVisible();
+    for (const { args } of await configs(page)) expect(await shown.textContent()).toBe(args[1]);
+  });
+
   test('the command starts an installed server, and installs it first when it is missing', async ({ page, request }) => {
     await openPanel(page);
     const [{ command, args }] = await configs(page);
@@ -86,6 +94,7 @@ for (const [system, userAgent, os] of [
       await expect(page.locator('#add-claude')).toHaveAttribute('href', bundle(os));
       // The other buttons run a shell command, which Windows does not have.
       await expect(page.locator('#one-click a')).toHaveCount(os === 'win32' ? 1 : 4);
+      await expect(page.locator('#one-click-cmd')).toHaveCount(os === 'win32' ? 0 : 1);
     });
   });
 }
