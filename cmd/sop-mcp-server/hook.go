@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -225,6 +226,9 @@ func personSteps(wf *verify.Workflow, step verify.StepID) (people []verify.StepI
 type hookLine struct {
 	call, transcript string               // the agent's id for this command, and its record of the earlier ones
 	states           map[string]gateState // session file to the steps done, once this line ran
+	before           map[string]gateState // the same before this line, less what a person's yes used up
+	sure             map[string]gateState // the steps that must have worked for the next command to run
+	unsure           bool                 // some steps on this line may have failed by then
 	yeses            map[personYes]bool
 	save             []func() error
 	why              *verify.Violation // set when the last command on this line was blocked
@@ -249,13 +253,32 @@ func (l *hookLine) commit() error {
 	return nil
 }
 
+// start notes the steps that were done before this line.
+func (l *hookLine) start(path string, st gateState) {
+	if l.before == nil {
+		l.before, l.sure, l.states = map[string]gateState{}, map[string]gateState{}, map[string]gateState{}
+	}
+	l.before[path], l.sure[path], l.states[path] = st, st, st
+}
+
+// did notes one more step. It is sure when the steps it needs are.
+func (l *hookLine) did(wf *verify.Workflow, dir, path, step string) {
+	if trace, err := replaySteps(wf, l.sure[path].Steps); err == nil && wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
+		l.sure[path] = l.sure[path].with(step, l.call)
+	}
+	l.set(dir, path, l.states[path].with(step, l.call))
+}
+
 // set notes that the session file at path will hold this state.
 func (l *hookLine) set(dir, path string, st gateState) {
-	if l.states == nil {
-		l.states = map[string]gateState{}
-	}
 	l.states[path] = st
 	l.save = append(l.save, func() error { return saveGateState(dir, path, st) })
+}
+
+// notJoined is called where the next command runs even if the ones before it
+// failed. The steps on this line so far are then no longer sure.
+func (l *hookLine) notJoined() {
+	l.sure, l.unsure = maps.Clone(l.before), len(l.states) > 0
 }
 
 // withoutFailed takes out the steps whose command failed, and the steps that
@@ -287,9 +310,11 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 
 // hookDecide checks one step for a session, and notes in line what to save when
 // it is allowed. It returns the reason a step is blocked, or "" when it is
-// allowed.
-func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session, workflow, step, action string) (blocked string, err error) {
+// allowed. A rule that only records a step is checked against every step so far.
+// A command that can be refused is checked against the steps that are sure.
+func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule hookRule, action string) (blocked string, err error) {
 	line.why = nil
+	workflow, step := rule.Workflow, rule.Step
 	store, names, err := newStore(storeFile)
 	if err != nil {
 		return "", err
@@ -308,12 +333,17 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	path := hookStateFile(stateDir, session, workflow)
 	var failed []string
-	saved, ok := line.states[path] // an earlier command on this line
-	if !ok {
-		if saved, err = loadGateState(path, workflow); err != nil {
+	if _, ok := line.before[path]; !ok { // the first command on this line for this runbook
+		st, err := loadGateState(path, workflow)
+		if err != nil {
 			return "", err
 		}
-		saved, failed = line.withoutFailed(wf, saved)
+		st, failed = line.withoutFailed(wf, st)
+		line.start(path, st)
+	}
+	saved := line.sure[path]
+	if rule.Records {
+		saved = line.states[path]
 	}
 	trace, err := replaySteps(wf, saved.Steps)
 	if err != nil {
@@ -356,7 +386,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 			return nil
 		})
 		if len(people) == 0 {
-			line.set(stateDir, path, saved.with(step, line.call))
+			line.did(wf, stateDir, path, step)
 			return "", nil
 		}
 		// The confirmation is used up, and the next one starts from the top. One
@@ -369,6 +399,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 				line.yeses[personYes{workflow, run, string(id)}] = true
 			}
 		}
+		line.start(path, gateState{Workflow: workflow})
 		line.set(stateDir, path, gateState{Workflow: workflow})
 		return "", nil
 	}
@@ -385,6 +416,9 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	earlier := 0
 	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
 	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, saved.Steps, v, earlier)
+	if line.unsure && len(line.states[path].Steps) > len(saved.Steps) {
+		blocked += " Steps on the same line count only when && joins them: after ; or | or a new line the next command runs even if they failed. Join them with &&, or run them first on their own."
+	}
 	slices.Sort(failed)
 	for _, id := range slices.Compact(failed) {
 		if !slices.Contains(saved.Steps, id) {
@@ -550,6 +584,9 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	line, warning := &hookLine{call: hi.ToolUseID, transcript: hi.TranscriptPath}, ""
 	var decided []reportLine
 	for _, r := range inLineOrder(rules, joined) {
+		if r.notJoined {
+			line.notJoined()
+		}
 		if r.OnMain && !onMain(hi.Cwd) {
 			continue
 		}
@@ -557,7 +594,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
 			books = "" // a default rule goes with a built-in runbook
 		}
-		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.Workflow, r.Step, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.hookRule, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
 		d := reportLine{Event: "execute_step", Workflow: r.Workflow, Trace: session, Step: r.Step, Outcome: "allowed"}
 		if line.why != nil {
 			d.Outcome, d.BlockedBy, d.Missing = "observed", line.why.Rule, string(line.why.MissingState)
@@ -627,7 +664,7 @@ const maxRepeats = 10
 
 // inLineOrder returns the rules that match, in the order their commands appear.
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
-func inLineOrder(rules []hookRule, command string) []hookRule {
+func inLineOrder(rules []hookRule, command string) []lineRule {
 	type match struct {
 		at   int
 		rule hookRule
@@ -646,11 +683,22 @@ func inLineOrder(rules []hookRule, command string) []hookRule {
 		}
 	}
 	slices.SortStableFunc(found, func(a, b match) int { return a.at - b.at })
-	ordered := make([]hookRule, len(found))
+	ordered := make([]lineRule, len(found))
+	breaks := findLineBreaks(command)
 	for i, f := range found {
-		ordered[i] = f.rule
+		ordered[i].hookRule = f.rule
+		if i > 0 {
+			ordered[i].notJoined = breaks.between(command, found[i-1].at, f.at)
+		}
 	}
 	return ordered
+}
+
+// lineRule is a rule that matched. notJoined is true when its command runs even
+// if the one that matched before it failed.
+type lineRule struct {
+	hookRule
+	notJoined bool
 }
 
 // hasWorkflow is true for a file that does not load, so the caller reports why.
