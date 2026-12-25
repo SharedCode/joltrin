@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
@@ -120,20 +121,52 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	msg, ok := registration(serverCommand(readJSON(filepath.Join(env.home, ".claude.json")), "mcpServers"))
 	line("Claude Code", msg, ok)
 
-	codex, _ := pathsafety.ReadFile(filepath.Join(env.home, ".codex", "config.toml"))
+	codexHome := env.getenv("CODEX_HOME")
+	if codexHome == "" {
+		codexHome = filepath.Join(env.home, ".codex")
+	}
+	codex, _ := pathsafety.ReadFile(filepath.Join(codexHome, "config.toml"))
 	msg, ok = registration(codexCommand(string(codex)))
 	line("Codex", msg, ok)
-	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".gemini", "settings.json")), "mcpServers"))
+	inFile := func(path, key string) (string, bool) {
+		if notJSON(path) {
+			return "cannot tell, " + path + " is not plain JSON", false
+		}
+		return registration(serverCommand(readJSON(path), key))
+	}
+	msg, ok = inFile(filepath.Join(env.home, ".gemini", "settings.json"), "mcpServers")
 	line("Gemini CLI", msg, ok)
-	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.home, ".cursor", "mcp.json")), "mcpServers"))
+	msg, ok = inFile(filepath.Join(env.home, ".cursor", "mcp.json"), "mcpServers")
 	line("Cursor", msg, ok)
-	msg, ok = registration(serverCommand(readJSON(filepath.Join(env.cwd, ".vscode", "mcp.json")), "servers"))
-	if ok {
-		msg += " in this folder"
-	} else if msg == "no" {
-		msg = "not in this folder's .vscode/mcp.json (your VS Code user profile is not checked)"
+	// setup writes to the VS Code user profile, setup --vscode to the folder.
+	msg, ok = inFile(filepath.Join(vscodeUserDir(runtime.GOOS, env.home), "mcp.json"), "servers")
+	if !ok {
+		if here, hereOK := inFile(filepath.Join(env.cwd, ".vscode", "mcp.json"), "servers"); hereOK {
+			msg, ok = here+" in this folder", true
+		} else if msg == "no" {
+			msg = here
+		}
 	}
 	line("VS Code", msg, ok)
+	// These have a line only when they are on this machine, as in setup.
+	desktop := claudeDesktopDir(runtime.GOOS, env.home)
+	for _, a := range []struct{ name, dir, file string }{
+		{"Claude app", desktop, "claude_desktop_config.json"},
+		{"Copilot", filepath.Join(env.home, ".copilot"), "mcp-config.json"},
+		{"Antigravity", filepath.Join(env.home, ".gemini", "antigravity"), "mcp_config.json"},
+		{"Antigravity CLI", filepath.Join(env.home, ".gemini", "antigravity-cli"), "mcp_config.json"},
+	} {
+		if _, err := os.Stat(a.dir); err != nil {
+			continue
+		}
+		msg, ok := inFile(filepath.Join(a.dir, a.file), "mcpServers")
+		if a.dir == desktop && !ok {
+			if found, _ := filepath.Glob(filepath.Join(desktop, "Claude Extensions", "*joltrin*")); len(found) > 0 {
+				msg, ok = "yes, as the Joltrin bundle", true
+			}
+		}
+		line(a.name, msg, ok)
+	}
 
 	fmt.Fprintln(out, "\nGuards:")
 	guard := func(name, msg string) { fmt.Fprintf(out, "  %-18s %s\n", name, msg) }
