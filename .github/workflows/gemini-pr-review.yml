@@ -86,10 +86,16 @@ jobs:
   # A job that is cancelled, times out, or dies before the reviewer can write
   # a status leaves the commit with a stale pending or missing status. Mark
   # it failed so the block is explicit rather than an indefinite wait.
+  # A verdict that this run did write stays, so a FAIL keeps saying that there
+  # are findings to read, and a PASS is not lost to a late cancel.
   gemini-review-failsafe:
     needs: gemini-review-run
     if: ${{ always() && needs.gemini-review-run.result != 'success' && needs.gemini-review-run.result != 'skipped' }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: read
+      statuses: write
     steps:
       - name: Mark Gemini Review failed
         env:
@@ -98,5 +104,13 @@ jobs:
           PR: ${{ github.event.pull_request.number || github.event.issue.number || github.event.inputs.pr_number }}
         run: |
           sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+          # When either answer is missing, nothing counts as a verdict and the status is failed.
+          started=$(gh api "repos/$REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at) || started=
+          latest=$(gh api "repos/$REPO/commits/$sha/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "Gemini Review")][0] // empty | "\(.created_at) \(.state)"') || latest=
+          if [ -n "$started" ] && [[ "$latest" > "$started" ]] && [[ "$latest" == *" success" || "$latest" == *" failure" ]]; then
+            echo "This run wrote its verdict: $latest"
+            exit 0
+          fi
           gh api "repos/$REPO/statuses/$sha" -f state=failure -f context="Gemini Review" \
             -f description="Gemini review did not complete"
