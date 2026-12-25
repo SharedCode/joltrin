@@ -140,12 +140,13 @@ func writeStatus(env statusEnv, out io.Writer) int {
 	line("Cursor", msg, ok)
 	// setup writes to the VS Code user profile, setup --vscode to the folder.
 	msg, ok = inFile(filepath.Join(vscodeUserDir(runtime.GOOS, env.home), "mcp.json"), "servers")
-	if !ok {
-		if here, hereOK := inFile(filepath.Join(env.cwd, ".vscode", "mcp.json"), "servers"); hereOK {
-			msg, ok = here+" in this folder", true
-		} else if msg == "no" {
-			msg = here
-		}
+	here, hereOK := inFile(filepath.Join(env.cwd, ".vscode", "mcp.json"), "servers")
+	switch {
+	case ok:
+	case hereOK:
+		msg, ok = here+" in this folder", true
+	case msg == "no":
+		msg = here
 	}
 	line("VS Code", msg, ok)
 	// These have a line only when they are on this machine, as in setup.
