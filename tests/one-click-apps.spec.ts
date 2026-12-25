@@ -50,36 +50,24 @@ test.describe('on a computer', () => {
     for (const { args } of await configs(page)) expect(await shown.textContent()).toBe(args[1]);
   });
 
-  test('the command starts an installed server, and installs it first when it is missing', async ({ page, request }) => {
+  test('the command starts the installed server and downloads nothing', async ({ page }) => {
     await openPanel(page);
+    await expect(page.locator('#one-click')).toContainText('run the install line above first');
     const [{ command, args }] = await configs(page);
-    const url = args[1].match(/https:\/\/joltrinhq\.com(\/\S+)/)!;
-    const served = await request.get(url[1]);
-    expect(served.status()).toBe(200);
-    expect(await served.text()).toContain('checksum does not match, nothing was installed');
+    expect(args.join(' ')).not.toMatch(/https?:|curl|wget/);
 
-    // A stand-in curl hands over an installer that writes a small server and talks on stdout,
-    // which an app would read as a broken reply.
     const home = mkdtempSync(join(tmpdir(), 'one click '));
-    const bin = join(home, 'fake');
-    mkdirSync(bin);
-    writeFileSync(join(bin, 'curl'), `#!/bin/sh
-echo "$*" >> "$HOME/curl.log"
-cat <<'SH'
-echo "Installed, setup skipped: $JOLTRIN_NO_SETUP"
-mkdir -p "$HOME/.joltrin/bin"
-printf '#!/bin/sh\\nread line; echo "reply to $line"\\n' > "$HOME/.joltrin/bin/sop-mcp-server"
-chmod +x "$HOME/.joltrin/bin/sop-mcp-server"
-SH
-`);
-    chmodSync(join(bin, 'curl'), 0o755);
-    const start = () => spawnSync(command, args, { input: 'hello\n', encoding: 'utf8', env: { HOME: home, PATH: `${bin}:/usr/bin:/bin` } });
-    const first = start();
-    expect(first.stdout).toBe('reply to hello\n');
-    expect(first.stderr).toContain('setup skipped: 1');
-    const second = start();
-    expect(second.stdout).toBe('reply to hello\n');
-    expect(second.stderr).toBe('');
+    const start = () => spawnSync(command, args, { input: 'hello\n', encoding: 'utf8', env: { HOME: home, PATH: '/usr/bin:/bin' } });
+    const missing = start();
+    expect(missing.status).not.toBe(0);
+    expect(missing.stdout).toBe('');
+    const bin = join(home, '.joltrin', 'bin');
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(join(bin, 'sop-mcp-server'), '#!/bin/sh\nread line; echo "reply to $line"\n');
+    chmodSync(join(bin, 'sop-mcp-server'), 0o755);
+    const installed = start();
+    expect(installed.stdout).toBe('reply to hello\n');
+    expect(installed.stderr).toBe('');
   });
 });
 

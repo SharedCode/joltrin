@@ -59,8 +59,6 @@ if [ "$(grep -cE '<loc>https://joltrinhq\.com/docs/[a-z0-9-]+/</loc>' "$SITE/sit
   exit 1
 fi
 # Response headers for the Cloudflare deployment.
-# The add-to-app buttons fetch the installer from this site, so they work when raw.githubusercontent.com does not.
-cp scripts/install.sh "$SITE/"
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).
 mkdir -p "$SITE/.well-known"
