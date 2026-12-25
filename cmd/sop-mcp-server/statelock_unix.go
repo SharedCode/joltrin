@@ -10,7 +10,12 @@ import (
 
 // tryLock locks the folder itself, so there is no lock file to leave behind.
 func tryLock(dir string) (unlock func(), err error) {
-	f, err := os.Open(dir)
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	f, err := root.Open(".")
 	if err != nil {
 		return nil, err
 	}

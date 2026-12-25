@@ -19,6 +19,9 @@ func tryLock(dir string) (unlock func(), err error) {
 	if err != nil {
 		return nil, err
 	}
+	if real, err := filepath.EvalSymlinks(full); err == nil {
+		full = real
+	}
 	sum := sha256.Sum256([]byte(strings.ToLower(full)))
 	path := filepath.Join(os.TempDir(), "joltrin-"+hex.EncodeToString(sum[:8])+".lock")
 	name, err := syscall.UTF16PtrFromString(path)
