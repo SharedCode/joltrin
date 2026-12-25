@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 
 /**
  * Every page names itself the same way for search and for link previews:
- * a Twitter card with an absolute image that really loads, and structured
- * data on the two pages that describe the product.
+ * a Twitter card with an absolute image that really loads, structured data
+ * that says what the page is, and text that a search result does not cut.
  */
 const PAGES = ['/', '/agents/', '/private-intent/', '/btree/', '/docs/'];
 
@@ -64,6 +64,37 @@ test.describe('Search result text', () => {
       expect(description!.length, description!).toBeLessThanOrEqual(160);
     });
   }
+});
+
+test('every page in the sitemap has its own short title, a description that fits, and structured data for its own address', async ({ request }) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(urls.length).toBeGreaterThan(20);
+  const text = (raw: string) => raw.replace(/&#39;/g, "'").replace(/&#34;|&quot;/g, '"').replace(/&amp;/g, '&');
+  const problems: string[] = [];
+  const titles = new Map<string, string>();
+  await Promise.all(urls.map(async (url) => {
+    const html = await (await request.get(new URL(url).pathname)).text();
+    const title = text(/<title>([^<]*)<\/title>/.exec(html)?.[1] ?? '');
+    const description = text(/<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? '');
+    if (title.length < 10 || title.length > 60) problems.push(`${url} title is ${title.length} long: ${title}`);
+    if (description.length < 50 || description.length > 160) problems.push(`${url} description is ${description.length} long`);
+    if (titles.has(title)) problems.push(`${url} has the same title as ${titles.get(title)}`);
+    titles.set(title, url);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const about = blocks.flatMap((b) => b['@graph'] ?? [b]);
+    if (!about.some((b) => b['@type'] && b.url === url)) problems.push(`${url} has no structured data for itself`);
+  }));
+  expect(problems).toEqual([]);
+});
+
+test('llms.txt tells an assistant how to install, with the commands the docs use', async ({ request }) => {
+  const llms = await (await request.get('/llms.txt')).text();
+  const docs = (await (await request.get('/docs/')).text()).replace(/&amp;/g, '&');
+  const commands = [...llms.matchAll(/`((?:curl|irm) [^`]+)`/g)].map((m) => m[1]);
+  expect(commands).toHaveLength(2);
+  for (const command of commands) expect(docs).toContain(command);
+  expect(llms).toContain('What it does not do');
 });
 
 test.describe('Page weight', () => {

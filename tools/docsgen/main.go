@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -277,15 +278,29 @@ func rewrite(dest string, byFile map[string]*page, image bool) string {
 	return repoURL + "/" + kind + "/master/" + repoPath + frag
 }
 
+// SearchTitle is the page's name in a search result, which cuts text at about 60 characters.
+// A long name drops the site's name first, then its subtitle.
+func (p page) SearchTitle() string {
+	const site, limit = " | Joltrin docs", 60
+	if utf8.RuneCountInString(p.Title+site) <= limit {
+		return p.Title + site
+	}
+	if utf8.RuneCountInString(p.Title) <= limit {
+		return p.Title
+	}
+	name, _, _ := strings.Cut(p.Title, ": ")
+	return name + site
+}
+
 const pageTemplate = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.Page.Title}} | Joltrin docs</title>
+<title>{{.Page.SearchTitle}}</title>
 <meta name="description" content="{{.Page.Desc}}">
 <link rel="canonical" href="{{.URL}}">
-<meta property="og:title" content="{{.Page.Title}} | Joltrin docs">
+<meta property="og:title" content="{{.Page.SearchTitle}}">
 <meta property="og:description" content="{{.Page.Desc}}">
 <meta property="og:url" content="{{.URL}}">
 <meta property="og:image" content="https://joltrinhq.com/og-image.png">
