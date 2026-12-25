@@ -1171,10 +1171,13 @@ curl localhost:8087/.well-known/agent-card.json</pre>
 
       // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
       // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
-      const hidden = form.elements['website_hp'] || {}, shownAt = form.elements['render_ts'] || {};
-      if (hidden.value || (shownAt.value && Date.now() - Number(shownAt.value) < 1200)) {
-        hidden.value = '';
-        shownAt.value = '';
+      // The server checks the hidden field too, so a page without these fields still sends.
+      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
+      const filled = hidden && hidden.value;
+      const tooFast = shownAt && shownAt.value && Date.now() - Number(shownAt.value) < 1200;
+      if (filled || tooFast) {
+        if (hidden) hidden.value = '';
+        if (shownAt) shownAt.value = '';
         statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block';
         statusAlert.innerText = 'Not sent yet. Please press the button again.';
         statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
