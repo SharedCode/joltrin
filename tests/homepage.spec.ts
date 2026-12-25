@@ -136,12 +136,12 @@ test.describe('Homepage', () => {
 
   test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#live-experiences');
+    const strip = page.locator('#engine');
     await expect(strip.locator('a')).toHaveCount(3);
-    await expect(strip.locator('a[href="#under-the-hood"]')).toBeVisible();
+    await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('durable-memory')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('demo')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 

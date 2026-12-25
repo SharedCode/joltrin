@@ -106,6 +106,7 @@ func TestNextStepKeepsTheFlagsThatWereAsked(t *testing.T) {
 	}{
 		{exe, exe + " setup --apply --observe\n", []string{"--observe"}},
 		{exe, exe + " setup --apply --warn --runbooks 'my rules.json'\n", []string{"--warn", "--runbooks", "my rules.json"}},
+		{exe, exe + " setup --apply --lessons 'a $(id) b'\n", []string{"--lessons", "a $(id) b"}}, // a name the shell would run comes back quoted
 		{exe, exe + " setup --apply\n", nil},
 		{goRun, installed + " setup --print\n", []string{"--print"}},
 		{goRun, installed + " setup --apply --observe\n", []string{"--observe"}},

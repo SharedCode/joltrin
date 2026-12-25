@@ -169,7 +169,8 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	}
 
 	// The command to run again keeps the flags that were given, so a pilot
-	// (--observe) is not told to run the setup that starts refusing.
+	// (--observe) is not told to run the setup that starts refusing. commandLine
+	// puts every argument through shellQuote.
 	again := commandLine("setup", applyByDefault(args))
 
 	// "go run" builds a throwaway binary that is deleted afterwards, so a path to

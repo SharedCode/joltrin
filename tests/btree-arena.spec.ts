@@ -112,7 +112,7 @@ test.describe('Joltrin Arena B-tree challenge', () => {
 test.describe('Finding the game', () => {
   test('it is linked from the homepage, the agents page, the docs and the command palette', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#live-experiences a[href="./btree/"]')).toBeVisible();
+    await expect(page.locator('#engine a[href="./btree/"]')).toBeVisible();
     await expect(page.locator('nav a[href="./btree/"]').first()).toHaveCount(1);
     await page.goto('/agents/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('a[href="../btree/"]').first()).toHaveCount(1);

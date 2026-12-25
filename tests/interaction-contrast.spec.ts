@@ -45,11 +45,11 @@ for (const width of [375, 1440]) {
 
     test('violet button and badge keep a contrast margin at rest, hover, and focus', async ({ page }) => {
       await installMeasurement(page);
-      await page.goto('/', { waitUntil: 'load' });
-      // The violet button in the Pricing section and the violet badge in Durable memory, both long on the page.
+      // The violet button in the homepage's Pricing section and the violet badge in Durable memory on the engine page.
       const button = page.locator('#pricing').getByRole('button', { name: 'Tell us what you need' });
       const badge = page.locator('#durable-memory .text-accent-violet').first();
-      for (const target of [button, badge]) {
+      for (const [path, target] of [['/engine/', badge], ['/', button]] as const) {
+        await page.goto(path, { waitUntil: 'load' });
         await target.scrollIntoViewIfNeeded();
         // Wait for this element's real reveal transition to finish, without
         // disabling motion or hiding the text that the existing axe scan checks.
