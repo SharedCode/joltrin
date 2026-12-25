@@ -42,9 +42,9 @@
     })();
   </script>
   <script>
-    // These sections moved to the engine page. Old links still land there.
+    // The storage engine moved to its own page. Old links to its sections still land there.
     (function () {
-      function forward() { if (/^#(durable-memory|live-experiences)$/.test(location.hash)) location.replace('./engine/' + location.hash); }
+      function forward() { if (/^#(under-the-hood|durable-memory|live-experiences)$/.test(location.hash)) location.replace('./engine/' + location.hash); }
       forward();
       window.addEventListener('hashchange', forward);
     })();
@@ -78,7 +78,6 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="alternate icon" href="./favicon.ico" />
 
-  <!-- Start the icon CDN connection while the HTML is still parsing. The 6 MB engine is fetched on first interaction, see startWasmEngine() -->
 
   <!-- Built by scripts/build-css.sh from this page; replaces the Tailwind CDN script -->
   <link rel="stylesheet" href="./tailwind.css" />
@@ -132,7 +131,6 @@
   </script>
 
   <!-- Go WebAssembly Runtime Support -->
-  <script src="wasm_exec.js" defer></script>
 
   <!--
     OPFS (Origin Private File System) bridge, called from Go via js.Global().Call(...).
@@ -259,7 +257,7 @@
       { label: 'Verification Barrier', hint: 'section', action: () => goToSection('verification-barrier') },
       { label: 'Taint Barrier demo', hint: 'section', action: () => goToSection('taint-barrier') },
       { label: 'Durable Memory', hint: 'go to', action: () => { location.href = './engine/#durable-memory'; } },
-      { label: 'Under the Hood', hint: 'section', action: () => goToSection('under-the-hood') },
+      { label: 'Storage Engine: under the hood', hint: 'go to', action: () => { location.href = './engine/'; } },
       { label: 'Pricing', hint: 'section', action: () => goToSection('pricing') },
       { label: 'Enterprise', hint: 'section', action: () => goToSection('enterprise') },
       { label: 'Joltrin Arena', hint: 'go to', action: () => location.href = './arena/' },
@@ -652,12 +650,13 @@
     @keyframes bs-rm { 0% { transform: translate3d(-400px, 0, 0); } 18%, 100% { transform: translate3d(1000px, 0, 0); } }
     @keyframes bs-glp { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.15); } }
     @keyframes bs-go { 0%, 38.5% { opacity: .6; } 40%, 47% { opacity: .06; } 51%, 100% { opacity: .6; } }
-    @keyframes bs-gfl { 0%, 23.5% { opacity: 0; } 24.5%, 39% { opacity: .6; } 40% { opacity: 1; } 41.5%, 100% { opacity: 0; } }
+    @keyframes bs-gfl { 0%, 23.5% { opacity: .28; } 24.5%, 39% { opacity: .6; } 40% { opacity: 1; } 41.5%, 47% { opacity: 0; } 51%, 100% { opacity: .28; } }
     @keyframes bs-ok { 0%, 40% { opacity: 0; } 41.5%, 100% { opacity: 1; } }
     @keyframes bs-rg { 0%, 39.5% { opacity: 0; transform: scale(.3); } 40.5% { opacity: .7; } 45%, 100% { opacity: 0; transform: scale(2.2); } }
-    @keyframes bs-s0 { 0%, 23.5% { opacity: 1; transform: none; } 24.3%, 55.5% { opacity: 0; transform: translate3d(0, -4px, 0); } 56.5%, 100% { opacity: 1; transform: none; } }
-    @keyframes bs-s1 { 0%, 23.8% { opacity: 0; transform: translate3d(0, 4px, 0); } 24.6%, 39.5% { opacity: 1; transform: none; } 40.3%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
-    @keyframes bs-s2 { 0%, 39.8% { opacity: 0; transform: translate3d(0, 4px, 0); } 40.6%, 55% { opacity: 1; transform: none; } 55.8%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
+    /* The signs take turns: one has left before the next arrives, so their words never overlap. */
+    @keyframes bs-s0 { 0%, 23.5% { opacity: 1; transform: none; } 23.85%, 55.35% { opacity: 0; transform: translate3d(0, -4px, 0); } 55.9%, 100% { opacity: 1; transform: none; } }
+    @keyframes bs-s1 { 0%, 23.85% { opacity: 0; transform: translate3d(0, 4px, 0); } 24.4%, 39.5% { opacity: 1; transform: none; } 39.85%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
+    @keyframes bs-s2 { 0%, 39.85% { opacity: 0; transform: translate3d(0, 4px, 0); } 40.4%, 55% { opacity: 1; transform: none; } 55.35%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
     @keyframes bs-p1 { 0%, 25.5% { opacity: 0; } 26.5%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
     @keyframes bs-p2 { 0%, 39% { opacity: 0; } 39.8%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
     @keyframes bs-rf1 { 0%, 25.5% { opacity: 0; transform: translate3d(600px, 100px, 0); } 26.2% { opacity: 1; } 29.5%, 100% { opacity: 0; transform: translate3d(591px, 12px, 0); } }
@@ -740,7 +739,7 @@
   <style>
     /* Calm skin: one quiet surface colour, no borders, large radii and generous spacing. Content and ids are unchanged. */
     .display { font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
-    main > section[class*="rounded-2xl"], main > section#under-the-hood > div[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
+    main > section[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
     main > section[id], main > section[aria-label] { margin-bottom: 5rem; }
     main > section#pricing { border-top-width: 0; padding-top: 0; margin-top: 7rem; }
     main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
@@ -858,7 +857,7 @@
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
     <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Buy now</span> <span aria-hidden="true">&#8250;</span>
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
     </button>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
@@ -907,7 +906,7 @@
           <div class="absolute right-0 top-full mt-2 w-44 rounded-xl border border-dark-700 bg-dark-900 p-1 shadow-xl z-50">
             <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Barrier</a>
             <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
-            <a href="#under-the-hood" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
+            <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
             <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
             <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
           </div>
@@ -916,7 +915,6 @@
 
       <!-- GitHub CTA -->
       <div class="flex items-center space-x-2 sm:space-x-4">
-        <span id="wasm-status-text" class="sr-only" role="status">Engine not started</span>
 
         <a href="./about/" id="header-about-link"
            class="hidden lg:flex xl:hidden items-center px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">Founders</a>
@@ -961,7 +959,7 @@
       <a href="./private-intent/" class="block px-3 py-2 rounded-lg text-accent-cyan hover:text-white hover:bg-dark-800 transition">Private Intent</a>
       <a href="#verification-barrier" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Barrier</a>
       <a href="./engine/#durable-memory" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Memory</a>
-      <a href="#under-the-hood" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Engine</a>
+      <a href="./engine/" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Engine</a>
       <a href="./arena/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Arena</a>
       <a href="./btree/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">B-tree game</a>
       <a href="./secure-agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Secure agents</a>
@@ -1003,10 +1001,10 @@
           </h1>
 
           <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-5 max-w-3xl mx-auto">
-            Joltrin checks what your coding agent does before it counts. When it blocks something, it tells the agent how to do it right, and checks that it did.</p>
+            Your agent wants to drop a database. Is there a checked backup on record? If not, Joltrin blocks the command and says what to run first.</p>
           <div class="mb-1 sm:mb-4">
             <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="mt-2 text-xs text-slate-400">Free, MIT licensed, no Go needed to install.</p>
+            <p class="mt-2 text-xs text-slate-400">Free, no Go needed to install. Or <a href="./agents/" onclick="track('hero_browser_demo')" class="underline underline-offset-4 text-slate-300 hover:text-white">try it in your browser</a>.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -1757,7 +1755,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
                     class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center transition cursor-pointer">
               Request Pro
             </button>
-            <p class="text-[11px] text-slate-500 mt-2 text-center">Pro is design-partner access today. We reply by email and set it up with you. Self-serve checkout is not switched on yet. The policy, record and workspace code exists in the open repository; wiring it into the barrier for your team is the work we do together.</p>
+            <p class="text-xs text-slate-400 mt-2">You review the plan on Stripe before you pay. Then we email you and set it up with your team. It is not an instant download: the policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
           </div>
         </div>
 
@@ -2029,7 +2027,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     <!-- Supporting capability: durable agent memory -->
 
-    <!-- Three live experiences, right after the hero -->
+
 
     <section id="engine" aria-labelledby="engine-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <h2 id="engine-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">The record survives a crash.</h2>
@@ -2040,318 +2038,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <a href="./btree/" class="inline-flex items-center min-h-[44px] underline underline-offset-4 text-brand-400 hover:text-brand-300">Play the B-tree game</a>
       </p>
     </section>
-    <!-- SECTION 8: UNDER THE HOOD (DATABASE & STORAGE ENGINEERING CREDIBILITY) -->
-    <section id="under-the-hood" class="relative mb-12">
-      <!-- WASM loading overlay. It covers only this section, so the rest of the page is usable while the engine loads. -->
-      <div id="wasm-loader-overlay" class="absolute inset-0 z-30 rounded-2xl bg-dark-950/90 backdrop-blur-md transition-opacity duration-500">
-        <div class="sticky top-32 flex flex-col items-center justify-center p-4">
-          <div class="w-16 h-16 relative flex items-center justify-center mb-6">
-            <div class="absolute inset-0 rounded-full border-4 border-brand-500/20"></div>
-            <div class="absolute inset-0 rounded-full border-4 border-brand-500 border-t-transparent animate-spin"></div>
-            <i data-lucide="cpu" class="w-6 h-6 text-brand-400"></i>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2">Loading the engine</h3>
-          <p class="text-sm text-slate-400 text-center max-w-md mb-4 font-mono">
-            Loading the WebAssembly build. The demos start when it is ready.
-          </p>
-          <div class="w-64 bg-dark-800 h-1.5 rounded-full overflow-hidden">
-            <div class="bg-gradient-to-r from-brand-500 to-accent-cyan h-full w-full animate-pulse"></div>
-          </div>
-        </div>
-      </div>
-      <div class="max-w-3xl mb-6">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan text-xs font-mono font-semibold uppercase tracking-wider mb-2">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i>
-          <span>Core engine</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Under the hood: the storage engine
-        </h2>
-        <p class="text-slate-400 text-xs sm:text-sm mt-1 leading-relaxed">
-          Underneath the agent layer is a storage engine: copy-on-write B-trees, write-ahead logging, two-phase-commit ACID transactions, and Reed-Solomon erasure coding. It compiles to native Go and to WebAssembly, so the demos below run in your browser.
-        </p>
-      </div>
-
-      <!-- Interactive Navigation Tabs -->
-      <div class="flex items-center space-x-2 border-b border-dark-800 pb-3 mb-6 overflow-x-auto">
-        <button onclick="switchTab('tx-tab')" id="btn-tx-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-brand-500/20 text-brand-400 border border-brand-500/30 transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span>1. ACID Transaction Lab</span>
-        </button>
-        <button onclick="switchTab('vector-tab')" id="btn-vector-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-dark-850 text-slate-400 hover:text-white border border-transparent hover:border-dark-700 transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>2. Vector Similarity Search</span>
-        </button>
-        <button onclick="switchTab('bench-tab')" id="btn-bench-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-dark-850 text-slate-400 hover:text-white border border-transparent hover:border-dark-700 transition">
-          <i data-lucide="activity" class="w-4 h-4"></i>
-          <span>3. Stress Benchmark</span>
-        </button>
-        <button onclick="switchTab('btree-tab')" id="btn-btree-tab" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-dark-850 text-slate-400 hover:text-white border border-transparent hover:border-dark-700 transition">
-          <i data-lucide="layers" class="w-4 h-4"></i>
-          <span>4. B-Tree State Inspector</span>
-        </button>
-      </div>
-
-    <!-- TAB 1: ACID TRANSACTION LAB -->
-    <div id="tx-tab" class="tab-content block space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Left Controls & Ledger (7 Cols) -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h3 class="text-base font-bold text-white flex items-center space-x-2">
-                  <i data-lucide="credit-card" class="w-4 h-4 text-brand-400"></i>
-                  <span>In-Memory B-Tree Financial Ledger</span>
-                </h3>
-                <p class="text-xs text-slate-400">Real-time balances stored in local B-Tree nodes.</p>
-              </div>
-              <button onclick="refreshLedgerUI()" class="text-xs text-brand-400 hover:text-brand-300 font-mono flex items-center space-x-1">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                <span>Sync View</span>
-              </button>
-            </div>
-
-            <!-- Ledger Accounts Grid -->
-            <div id="ledger-accounts-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-              <!-- Loaded dynamically via JS -->
-            </div>
-
-            <!-- Transaction Configuration Form -->
-            <div class="border-t border-dark-800 pt-5 space-y-4">
-              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 font-mono">Execute ACID Scenario</h4>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label for="tx-from" class="block text-[11px] text-slate-400 font-mono mb-1">Debit From</label>
-                  <select id="tx-from" class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                    <option value="acc:001">acc:001 (Acme Corp)</option>
-                    <option value="acc:002">acc:002 (Starlight Fund)</option>
-                    <option value="acc:004">acc:004 (Hyperion AI)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="tx-to" class="block text-[11px] text-slate-400 font-mono mb-1">Credit To</label>
-                  <select id="tx-to" class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                    <option value="acc:002">acc:002 (Starlight Fund)</option>
-                    <option value="acc:001">acc:001 (Acme Corp)</option>
-                    <option value="acc:003">acc:003 (Nexus Core)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="tx-amount" class="block text-[11px] text-slate-400 font-mono mb-1">Amount ($ USD)</label>
-                  <input id="tx-amount" type="number" value="250000" step="10000" class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none" />
-                </div>
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="flex flex-wrap gap-3 pt-2">
-                <button onclick="triggerTransaction('transfer', 0)" class="flex-1 min-w-[200px] px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-semibold text-xs text-black shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95">
-                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                  <span>Execute Atomic Transfer (Commit)</span>
-                </button>
-                <button onclick="triggerTransaction('simulate_conflict', 1)" class="px-4 py-2.5 rounded-xl bg-dark-800 hover:bg-amber-950/40 border border-amber-500/40 text-amber-400 hover:text-amber-300 font-semibold text-xs flex items-center justify-center space-x-2 transition transform active:scale-95">
-                  <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-                  <span>Simulate Conflict (Rollback)</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Live WAL & Telemetry (5 Cols) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 flex flex-col h-full">
-            <div class="flex items-center justify-between mb-3">
-              <div class="flex items-center space-x-2">
-                <div class="w-2.5 h-2.5 rounded-full bg-brand-400 animate-pulse"></div>
-                <h3 class="text-xs font-bold text-white uppercase tracking-wider font-mono">Browser WAL & Execution Log</h3>
-              </div>
-              <span id="tx-latency-badge" class="text-xs px-2 py-0.5 rounded bg-brand-500/10 border border-brand-500/30 text-brand-400 font-mono font-bold">
-                0 µs
-              </span>
-            </div>
-
-            <!-- Terminal Output Window -->
-            <div id="terminal-logs" class="bg-dark-950 rounded-xl p-4 border border-dark-800 font-mono text-[11px] leading-relaxed text-slate-300 h-80 overflow-y-auto terminal-scroll space-y-1.5 flex-grow">
-              <div class="text-slate-500">// Ready to process client-side ACID transactions.</div>
-              <div class="text-slate-500">// Click 'Execute Atomic Transfer' to dispatch transaction to Go WASM kernel.</div>
-            </div>
-
-            <!-- Transaction Guarantee Badges -->
-            <div class="mt-4 pt-3 border-t border-dark-800 grid grid-cols-4 gap-2 text-center">
-              <div class="bg-dark-850 p-2 rounded-lg border border-dark-800">
-                <span class="text-brand-400 font-bold block font-mono text-xs">A</span>
-                <span class="text-[9px] text-slate-400 uppercase">Atomicity</span>
-              </div>
-              <div class="bg-dark-850 p-2 rounded-lg border border-dark-800">
-                <span class="text-brand-400 font-bold block font-mono text-xs">C</span>
-                <span class="text-[9px] text-slate-400 uppercase">Consistency</span>
-              </div>
-              <div class="bg-dark-850 p-2 rounded-lg border border-dark-800">
-                <span class="text-brand-400 font-bold block font-mono text-xs">I</span>
-                <span class="text-[9px] text-slate-400 uppercase">Isolation</span>
-              </div>
-              <div class="bg-dark-850 p-2 rounded-lg border border-dark-800">
-                <span class="text-brand-400 font-bold block font-mono text-xs">D</span>
-                <span class="text-[9px] text-slate-400 uppercase">Durability</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- TAB 2: VECTOR SIMILARITY SEARCH -->
-    <div id="vector-tab" class="tab-content hidden space-y-6">
-      <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 sm:p-8">
-        <div class="max-w-2xl mb-6">
-          <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-accent-cyan/10 border border-accent-cyan/30 text-accent-cyan text-xs font-mono mb-2">
-            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
-            <span>128-Dimensional Dot-Product in WASM</span>
-          </div>
-          <h2 class="text-2xl font-bold text-white tracking-tight">Embedded Vector Similarity Search</h2>
-          <p class="text-slate-300 text-sm mt-1">
-            Execute cosine similarity searches across high-dimensional vector embeddings stored directly in browser memory. Ideal for client-side AI Copilots, semantic RAG cache, and local memory stores.
-          </p>
-        </div>
-
-        <!-- Search Input Bar -->
-        <div class="flex flex-col sm:flex-row gap-3 mb-6">
-          <div class="relative flex-grow">
-            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
-            <input id="vector-query-input" type="text" aria-label="Semantic query" value="ACID transaction guarantees and B-Tree storage" placeholder="Enter semantic query..."
-                   class="w-full bg-dark-950 border border-dark-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white font-medium focus:border-accent-cyan focus:outline-none transition" />
-          </div>
-          <button onclick="triggerVectorSearch()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-cyan to-blue-500 hover:from-cyan-400 hover:to-blue-400 font-semibold text-xs text-black shadow-lg shadow-cyan-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95">
-            <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span>Run Vector Search</span>
-          </button>
-        </div>
-
-        <!-- Query Presets -->
-        <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
-          <span class="text-slate-500 font-mono">Suggested Queries:</span>
-          <button onclick="setVectorQuery('ACID transaction guarantees and B-Tree storage')" class="px-2.5 py-1 rounded-md bg-dark-800 hover:bg-dark-700 text-slate-300 border border-dark-700 transition">Database Engine</button>
-          <button onclick="setVectorQuery('Zero-server client-side WebAssembly execution')" class="px-2.5 py-1 rounded-md bg-dark-800 hover:bg-dark-700 text-slate-300 border border-dark-700 transition">WASM Architecture</button>
-          <button onclick="setVectorQuery('Sub-millisecond financial ledger and escrow settlement')" class="px-2.5 py-1 rounded-md bg-dark-800 hover:bg-dark-700 text-slate-300 border border-dark-700 transition">Fintech Ledger</button>
-          <button onclick="setVectorQuery('High-dimensional cosine similarity and vector embeddings')" class="px-2.5 py-1 rounded-md bg-dark-800 hover:bg-dark-700 text-slate-300 border border-dark-700 transition">AI Embeddings</button>
-        </div>
-
-        <!-- Search Results Grid -->
-        <div id="vector-results-container" class="space-y-3">
-          <!-- Loaded dynamically via JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 3: STRESS BENCHMARK -->
-    <div id="bench-tab" class="tab-content hidden space-y-6">
-      <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 sm:p-8">
-        <div class="max-w-2xl mb-6">
-          <div class="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-accent-violet/10 border border-accent-violet/30 text-accent-violet text-xs font-mono mb-2">
-            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
-            <span>Local B-Tree Node Allocator Benchmark</span>
-          </div>
-          <h2 class="text-2xl font-bold text-white tracking-tight">Client-Side High-Throughput Benchmark</h2>
-          <p class="text-slate-300 text-sm mt-1">
-            Stress-test the Go B-Tree engine directly on your CPU. Executes thousands of concurrent insertions, node splits, and key queries in raw WebAssembly.
-          </p>
-          <p class="text-sm mt-3">
-            <a href="./btree/" class="text-accent-violet hover:text-purple-300 font-semibold underline underline-offset-2">Play the Joltrin Arena B-tree challenge</a>
-            <span class="text-slate-400"> to guess first, then run four short scenarios and see where the tree speeds up and where it stops.</span>
-          </p>
-        </div>
-
-        <!-- Benchmark Controls -->
-        <div class="flex flex-wrap items-center gap-4 mb-8 bg-dark-950 p-4 rounded-xl border border-dark-800">
-          <div>
-            <span id="bench-ops-label" class="block text-xs font-mono text-slate-400 mb-1">Batch Operations Count</span>
-            <div class="flex items-center space-x-2" role="group" aria-labelledby="bench-ops-label">
-              <button onclick="setBenchOps(2500)" aria-pressed="false" class="bench-op-btn px-3 py-1.5 rounded-lg bg-dark-800 text-slate-300 text-xs font-mono hover:bg-dark-700 transition">2,500</button>
-              <button onclick="setBenchOps(5000)" aria-pressed="true" class="bench-op-btn px-3 py-1.5 rounded-lg bg-accent-violet/20 border border-accent-violet/40 text-accent-violet text-xs font-mono font-bold transition">5,000</button>
-              <button onclick="setBenchOps(15000)" aria-pressed="false" class="bench-op-btn px-3 py-1.5 rounded-lg bg-dark-800 text-slate-300 text-xs font-mono hover:bg-dark-700 transition">15,000</button>
-              <button onclick="setBenchOps(30000)" aria-pressed="false" class="bench-op-btn px-3 py-1.5 rounded-lg bg-dark-800 text-slate-300 text-xs font-mono hover:bg-dark-700 transition">30,000</button>
-            </div>
-          </div>
-          <div class="flex-grow flex justify-end">
-            <button id="run-bench-btn" onclick="triggerBenchmark()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-accent-violet to-purple-600 hover:from-purple-500 hover:to-purple-400 font-semibold text-xs text-white shadow-lg shadow-purple-500/20 flex items-center space-x-2 transition transform active:scale-95">
-              <i data-lucide="play" class="w-4 h-4"></i>
-              <span>Launch WASM Stress Test</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Benchmark Metrics Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-dark-950 border border-dark-800 rounded-xl p-5">
-            <span class="text-xs text-slate-400 font-mono block mb-1">Throughput</span>
-            <div class="flex items-baseline space-x-2">
-              <span id="bench-ops-sec" class="text-3xl font-extrabold text-white font-mono">--</span>
-              <span class="text-xs text-brand-400 font-mono font-semibold">ops/sec</span>
-            </div>
-            <span class="text-[10px] text-slate-500 mt-2 block font-mono">Pure V8 / WASM Execution</span>
-          </div>
-          <div class="bg-dark-950 border border-dark-800 rounded-xl p-5">
-            <span class="text-xs text-slate-400 font-mono block mb-1">Average Latency</span>
-            <div class="flex items-baseline space-x-2">
-              <span id="bench-avg-lat" class="text-3xl font-extrabold text-accent-cyan font-mono">--</span>
-              <span class="text-xs text-slate-400 font-mono">µs / op</span>
-            </div>
-            <span class="text-[10px] text-slate-500 mt-2 block font-mono">0ms Network Overhead</span>
-          </div>
-          <div class="bg-dark-950 border border-dark-800 rounded-xl p-5">
-            <span class="text-xs text-slate-400 font-mono block mb-1">Total Exec Time</span>
-            <div class="flex items-baseline space-x-2">
-              <span id="bench-total-time" class="text-3xl font-extrabold text-accent-violet font-mono">--</span>
-            </div>
-            <span class="text-[10px] text-slate-500 mt-2 block font-mono">End-to-End in Browser</span>
-          </div>
-          <div class="bg-dark-950 border border-dark-800 rounded-xl p-5">
-            <span class="text-xs text-slate-400 font-mono block mb-1">Network Requests</span>
-            <div class="flex items-baseline space-x-2">
-              <span class="text-3xl font-extrabold text-brand-400 font-mono">0</span>
-              <span class="text-xs text-slate-400 font-mono">packets</span>
-            </div>
-            <span class="text-[10px] text-brand-500/80 mt-2 block font-mono">✓ Verified Zero-Server</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 4: B-TREE STATE INSPECTOR -->
-    <div id="btree-tab" class="tab-content hidden space-y-6">
-      <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 sm:p-8">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h2 class="text-2xl font-bold text-white tracking-tight">Embedded B-Tree Inspector</h2>
-            <p class="text-slate-300 text-sm mt-1">Live metadata for active node stores and in-memory key/value slots.</p>
-          </div>
-          <button onclick="refreshEngineInfo()" class="px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 text-xs font-mono text-slate-300 flex items-center space-x-1.5 border border-dark-700">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Refresh Stats</span>
-          </button>
-        </div>
-
-        <div class="bg-dark-950 rounded-xl border border-dark-800 overflow-hidden font-mono text-xs">
-          <div class="bg-dark-850 px-4 py-3 border-b border-dark-800 font-bold text-slate-300 flex justify-between">
-            <span>ENGINE STATUS & PROPERTIES</span>
-            <span class="text-brand-400">READY</span>
-          </div>
-          <div id="engine-info-table" class="p-4 space-y-2 text-slate-300">
-            <!-- Loaded dynamically via JS -->
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 5: AI AGENT MEMORY -->
-    </section> <!-- /#under-the-hood -->
-
-
-    <!-- Pro Checkout & Onboarding Modal -->
     <section id="plain-words" aria-labelledby="pw-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <h3 id="pw-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">Plain words</h3>
       <p class="mb-6 opacity-80">Every technical word on this page, in one sentence. Dotted words in the text show the same definition when you hover, focus or tap them.</p>
@@ -2465,7 +2151,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
   <!-- WebAssembly Engine Integration Script -->
   <script>
-    let selectedBenchOps = 5000;
 
     // The one place the billing API host is named. Only the production site calls it cross-origin.
     const BILLING_API_HOST = 'https://joltrin-app.livelybay-0f85ed7b.eastus.azurecontainerapps.io';
@@ -2517,269 +2202,9 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     // Initialize Lucide Icons
     document.addEventListener("DOMContentLoaded", () => {
-      // The engine (about 6 MB) starts when a section that needs it scrolls near, or when someone points at the hero actions or a link to it.
-      armWasmEngine();
       if (window.lucide) lucide.createIcons();
       else console.error('Icon script failed to load; icons will not render.');
     });
-
-    // Starts the engine once. Triggers: hover or focus on a call to action or a link to the demos,
-    // or the live engine sections scrolling within 800px of the viewport. Without IntersectionObserver it starts on load.
-    let wasmStarted = false;
-    function startWasmEngine() {
-      if (wasmStarted) return;
-      wasmStarted = true;
-      initWasmEngine();
-    }
-    function armWasmEngine() {
-      // The engine is about 6 MB. Scrolling past or hovering the menu must not pay for it.
-      // It starts when the live sections are within 800px, or when someone points at the hero actions or a link to the demos.
-      ['pointerover', 'focusin'].forEach((ev) => {
-        document.addEventListener(ev, (e) => { if (e.target.closest && e.target.closest('#start a, #start button, #gd-try, a[href="#under-the-hood"]')) startWasmEngine(); }, { passive: true });
-      });
-      const live = document.getElementById('under-the-hood');
-      if (!('IntersectionObserver' in window) || !live) return startWasmEngine();
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) { io.disconnect(); startWasmEngine(); }
-      }, { rootMargin: '800px 0px' });
-      io.observe(live);
-    }
-
-    // WASM Engine Initializer
-    async function initWasmEngine() {
-      try {
-        const go = new Go();
-        let wasmModule;
-
-        // Load and instantiate WebAssembly binary
-        if (WebAssembly.instantiateStreaming) {
-          try {
-            wasmModule = await WebAssembly.instantiateStreaming(fetch('sop.wasm'), go.importObject);
-          } catch (e) {
-            console.warn('instantiateStreaming failed, falling back to ArrayBuffer', e);
-            const response = await fetch('sop.wasm');
-            const bytes = await response.arrayBuffer();
-            wasmModule = await WebAssembly.instantiate(bytes, go.importObject);
-          }
-        } else {
-          const response = await fetch('sop.wasm');
-          const bytes = await response.arrayBuffer();
-          wasmModule = await WebAssembly.instantiate(bytes, go.importObject);
-        }
-
-        // Run Go runtime in non-blocking background
-        go.run(wasmModule.instance);
-
-        // Update UI state
-        setTimeout(() => {
-          document.getElementById('wasm-loader-overlay').classList.add('opacity-0', 'pointer-events-none');
-          document.getElementById('wasm-status-text').innerText = 'WASM ENGINE: ACTIVE';
-          
-          refreshLedgerUI();
-          triggerVectorSearch();
-          refreshEngineInfo();
-          lucide.createIcons();
-        }, 300);
-
-      } catch (err) {
-        console.error("Failed to load SOP WASM engine:", err);
-        document.getElementById('wasm-status-text').innerText = 'WASM LOAD ERROR';
-        document.getElementById('wasm-loader-overlay').innerHTML = `
-          <div class="text-center p-6 bg-dark-900 border border-rose-500/40 rounded-2xl max-w-md">
-            <i data-lucide="alert-circle" class="w-10 h-10 text-rose-400 mx-auto mb-3"></i>
-            <h3 class="text-lg font-bold text-white mb-2">WebAssembly Module Not Found</h3>
-            <p class="text-xs text-slate-400 mb-4 font-mono">Ensure 'sop.wasm' and 'wasm_exec.js' are compiled in the demo/ directory.</p>
-            <button onclick="location.reload()" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 rounded-lg text-xs font-bold text-[#fff]">Retry Boot</button>
-          </div>
-        `;
-        lucide.createIcons();
-      }
-    }
-
-    // Tab Switching
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-dark-850 text-slate-400 hover:text-white border border-transparent hover:border-dark-700 transition';
-      });
-
-      const targetTab = document.getElementById(tabId);
-      if (targetTab) targetTab.classList.remove('hidden');
-
-      const targetBtn = document.getElementById('btn-' + tabId);
-      if (targetBtn) {
-        targetBtn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 bg-brand-500/20 text-brand-400 border border-brand-500/30 transition';
-      }
-      lucide.createIcons();
-    }
-
-    // Refresh Financial Ledger UI from Go WASM State
-    function refreshLedgerUI() {
-      if (!window.sopGetLedgerAccounts) return;
-      const raw = window.sopGetLedgerAccounts();
-      const accounts = JSON.parse(raw);
-      const container = document.getElementById('ledger-accounts-container');
-      container.innerHTML = '';
-
-      accounts.forEach(acc => {
-        const card = document.createElement('div');
-        card.className = 'bg-dark-950 border border-dark-800 rounded-xl p-3.5 hover:border-dark-700 transition';
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="font-mono text-xs font-bold text-brand-400">${acc.id}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${acc.status === 'LOCKED' ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30' : 'bg-brand-500/10 text-brand-400 border border-brand-500/30'} font-mono">${acc.tier}</span>
-          </div>
-          <div class="text-xs text-slate-300 font-medium truncate mb-2">${acc.holder}</div>
-          <div class="text-base font-bold font-mono text-white">$${acc.balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-        `;
-        container.appendChild(card);
-      });
-    }
-
-    // Trigger ACID Transaction via Go WASM Bridge
-    function triggerTransaction(mode, failStep) {
-      if (!window.sopRunTransaction) {
-        alert("WASM Engine still loading. Please wait...");
-        return;
-      }
-
-      const from = document.getElementById('tx-from').value;
-      const to = document.getElementById('tx-to').value;
-      const amount = parseFloat(document.getElementById('tx-amount').value) || 250000;
-
-      const req = {
-        mode: mode,
-        accountFrom: from,
-        accountTo: to,
-        amount: amount,
-        failOnStep: failStep
-      };
-
-      const respJson = window.sopRunTransaction(JSON.stringify(req));
-      const resp = JSON.parse(respJson);
-
-      // Render execution log
-      const terminal = document.getElementById('terminal-logs');
-      terminal.innerHTML = '';
-
-      const header = document.createElement('div');
-      header.className = resp.success ? 'text-brand-400 font-bold' : 'text-amber-400 font-bold';
-      header.innerText = `>>> ${resp.status} in ${resp.durationFormatted} [Network Calls: ${resp.networkCalls}]`;
-      terminal.appendChild(header);
-
-      resp.logs.forEach(log => {
-        const item = document.createElement('div');
-        if (log.includes('[ACID Begin]')) item.className = 'text-cyan-400';
-        else if (log.includes('[Conflict Detected]') || log.includes('[ACID Rollback]')) item.className = 'text-amber-400 font-semibold';
-        else if (log.includes('[Atomic Commit]')) item.className = 'text-brand-400 font-semibold';
-        else if (log.includes('[Mutation]')) item.className = 'text-purple-300';
-        else item.className = 'text-slate-300';
-        item.innerText = log;
-        terminal.appendChild(item);
-      });
-
-      if (resp.errorMessage) {
-        const errDiv = document.createElement('div');
-        errDiv.className = 'text-rose-400 font-semibold mt-2';
-        errDiv.innerText = `[Error Details] ${resp.errorMessage}`;
-        terminal.appendChild(errDiv);
-      }
-
-      terminal.scrollTop = terminal.scrollHeight;
-      document.getElementById('tx-latency-badge').innerText = resp.durationFormatted;
-
-      refreshLedgerUI();
-      refreshEngineInfo();
-    }
-
-    // Trigger Vector Search via Go WASM Bridge
-    function triggerVectorSearch() {
-      if (!window.sopVectorSearch) return;
-      const query = document.getElementById('vector-query-input').value;
-      const raw = window.sopVectorSearch(query, 4);
-      const resp = JSON.parse(raw);
-
-      const container = document.getElementById('vector-results-container');
-      container.innerHTML = '';
-
-      resp.results.forEach(res => {
-        const percent = (res.similarity * 100).toFixed(1);
-        const card = document.createElement('div');
-        card.className = 'bg-dark-950 border border-dark-800 rounded-xl p-4 hover:border-accent-cyan/40 transition';
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center space-x-2">
-              <span class="w-5 h-5 rounded-full bg-accent-cyan/10 text-accent-cyan flex items-center justify-center font-mono text-xs font-bold">#${res.rank}</span>
-              <h3 class="font-bold text-white text-sm">${res.title}</h3>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-dark-800 text-slate-400 font-mono">${res.category}</span>
-            </div>
-            <span class="font-mono text-xs font-bold text-accent-cyan">${(res.similarity).toFixed(4)} score</span>
-          </div>
-          <p class="text-xs text-slate-300 mb-3">${res.snippet}</p>
-          <div class="w-full bg-dark-800 h-1.5 rounded-full overflow-hidden">
-            <div class="bg-gradient-to-r from-accent-cyan to-blue-500 h-full" style="width: ${percent}%"></div>
-          </div>
-        `;
-        container.appendChild(card);
-      });
-      lucide.createIcons();
-    }
-
-    function setVectorQuery(text) {
-      document.getElementById('vector-query-input').value = text;
-      triggerVectorSearch();
-    }
-
-    // Benchmark Execution
-    function setBenchOps(n) {
-      selectedBenchOps = n;
-      document.querySelectorAll('.bench-op-btn').forEach(btn => {
-        const selected = btn.innerText.includes(n.toLocaleString());
-        btn.setAttribute('aria-pressed', String(selected));
-        if (selected) {
-          btn.className = 'bench-op-btn px-3 py-1.5 rounded-lg bg-accent-violet/20 border border-accent-violet/40 text-accent-violet text-xs font-mono font-bold transition';
-        } else {
-          btn.className = 'bench-op-btn px-3 py-1.5 rounded-lg bg-dark-800 text-slate-300 text-xs font-mono hover:bg-dark-700 transition';
-        }
-      });
-    }
-
-    function triggerBenchmark() {
-      if (!window.sopBenchmark) return;
-      const btn = document.getElementById('run-bench-btn');
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Executing in Browser VM...</span>`;
-      lucide.createIcons();
-
-      setTimeout(() => {
-        const raw = window.sopBenchmark(selectedBenchOps);
-        const resp = JSON.parse(raw);
-
-        document.getElementById('bench-ops-sec').innerText = Math.round(resp.opsPerSecond).toLocaleString();
-        document.getElementById('bench-avg-lat').innerText = resp.avgLatencyUs.toFixed(2);
-        document.getElementById('bench-total-time').innerText = resp.durationFormatted;
-
-        btn.disabled = false;
-        btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Launch WASM Stress Test</span>`;
-        lucide.createIcons();
-      }, 50);
-    }
-
-    // Refresh Engine Stats Info Table
-    function refreshEngineInfo() {
-      if (!window.sopGetEngineInfo) return;
-      const raw = window.sopGetEngineInfo();
-      const info = JSON.parse(raw);
-      const table = document.getElementById('engine-info-table');
-      table.innerHTML = `
-        <div class="flex justify-between py-1 border-b border-dark-850"><span class="text-slate-500">Engine Core:</span><span class="text-white">${info.engineName}</span></div>
-        <div class="flex justify-between py-1 border-b border-dark-850"><span class="text-slate-500">Runtime Architecture:</span><span class="text-brand-400">${info.runtime}</span></div>
-        <div class="flex justify-between py-1 border-b border-dark-850"><span class="text-slate-500">Execution Mode:</span><span class="text-accent-cyan">${info.architecture}</span></div>
-        <div class="flex justify-between py-1 border-b border-dark-850"><span class="text-slate-500">ACID Concurrency:</span><span class="text-accent-violet">${info.acidCompliance}</span></div>
-        <div class="flex justify-between py-1 border-b border-dark-850"><span class="text-slate-500">Total Transactions Executed:</span><span class="text-white font-bold">${info.totalTx}</span></div>
-        <div class="flex justify-between py-1"><span class="text-slate-500">Active HTTP Network Calls:</span><span class="text-brand-400 font-bold">0 (Zero-Server Proof Verified)</span></div>
-      `;
-    }
 
     // ===== Commercial Funnel & Customer Interest Handlers =====
     function handleTierChange(tier) {

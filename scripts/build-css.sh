@@ -14,4 +14,7 @@ TAILWIND="$REPO_ROOT/sop-arena/node_modules/.bin/tailwindcss"
 printf '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n' > "${TMPDIR:-/tmp}/joltrin-tailwind-in.css"
 for dir in demo demo-agents demo-btree demo-intent about; do
   (cd "$REPO_ROOT/$dir" && "$TAILWIND" -c tailwind.config.cjs -i "${TMPDIR:-/tmp}/joltrin-tailwind-in.css" -o tailwind.css --minify)
+  # One rule per line. On a single line, two PRs that each add a class always
+  # conflict, and the second one cannot auto-merge. Strings, url() and escapes stay whole.
+  perl -0pi -e 's/(\\.|"(?:\\.|[^"\\])*"|\x27(?:\\.|[^\x27\\])*\x27|url\([^)]*\))|\}/defined $1 ? $1 : "}\n"/gse' "$REPO_ROOT/$dir/tailwind.css"
 done

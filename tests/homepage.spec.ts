@@ -22,6 +22,23 @@ test.describe('Homepage', () => {
     expect(fits, 'the headline fits the viewport').toBe(true);
   });
 
+  for (const [width, height] of [[375, 812], [1280, 800]] as const) {
+    test(`the first screen at ${width}px says what is checked, what comes back, and offers a try without installing`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/', { waitUntil: 'load' });
+      const says = page.locator('#start h1 + p');
+      for (const part of ['drop a database', 'checked backup on record', 'blocks the command', 'says what to run first']) await expect(says).toContainText(part);
+      const install = (await page.locator('#start').getByRole('button', { name: 'Get Joltrin' }).boundingBox())!;
+      const tryIt = page.locator('#start').getByRole('link', { name: 'try it in your browser' });
+      const link = (await tryIt.boundingBox())!;
+      expect(link.y, 'the link comes after the button').toBeGreaterThan(install.y + install.height);
+      expect(link.y + link.height).toBeLessThan(height);
+      expect(link.width * link.height, 'the button stays the dominant action').toBeLessThan(install.width * install.height / 2);
+      await tryIt.click();
+      await expect(page).toHaveURL(/\/agents\/$/);
+    });
+  }
+
   test('headline and the one primary action are in the first screen, and the engine is not preloaded', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const vh = page.viewportSize()!.height;
@@ -32,14 +49,33 @@ test.describe('Homepage', () => {
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
 
-  test('the 6 MB engine downloads only after the visitor interacts', async ({ page }) => {
+  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page }) => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    expect(fetched, 'no engine download before any interaction').toBe(0);
     await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
+    await page.locator('#engine').scrollIntoViewIfNeeded();
+    await page.locator('#engine a[href="./engine/"]').hover();
+    await page.waitForTimeout(500);
+    expect(fetched, 'the homepage does not pay for the engine').toBe(0);
+    await page.goto('/engine/', { waitUntil: 'load' });
     await expect.poll(() => fetched).toBeGreaterThan(0);
+  });
+
+  for (const [hash, target] of [['under-the-hood', 'under-the-hood'], ['durable-memory', 'durable-memory'], ['live-experiences', 'live-experiences']] as const) {
+    test(`an old link to /#${hash} lands on the engine page`, async ({ page }) => {
+      await page.goto(`/#${hash}`);
+      await expect(page).toHaveURL(new RegExp(`/engine/#${target}$`));
+      await expect(page.locator(`#${target}`)).toBeInViewport();
+    });
+  }
+
+  test('the engine page says what happened when the engine cannot load, and offers a retry', async ({ page }) => {
+    await page.route('**/sop.wasm', (route) => route.abort());
+    await page.goto('/engine/', { waitUntil: 'load' });
+    await expect(page.locator('#wasm-loader-overlay')).toContainText('The engine did not load');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.locator('#durable-memory')).toBeVisible();
   });
 
   test('scrolling and typing do not start the 6 MB engine', async ({ page }) => {
@@ -429,6 +465,22 @@ test.describe('Homepage', () => {
     await expect(buy).toContainText('never charged');
   });
 
+  test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/', { waitUntil: 'load' });
+    const ways = page.locator('[onclick*="openProCheckoutModal"]');
+    expect(await ways.count()).toBeGreaterThanOrEqual(4);
+    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
+    const all = await page.locator('body').innerText();
+    for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
+    const pricing = page.locator('#pricing');
+    for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
+    await page.locator('#top-pro-btn').click();
+    const form = page.locator('#pro-checkout-modal');
+    for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
+    await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
+  });
+
   test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
@@ -568,7 +620,7 @@ test('the simulated tools note follows the demo link, not the install button', a
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on Buy now opens the form once the page has loaded', async ({ page }) => {
+test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
   // Tap as soon as the button is parsed, before the script that opens the form.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
