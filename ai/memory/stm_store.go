@@ -349,12 +349,12 @@ func (s *ShortTermMemoryStore) commitBatch(ctx context.Context, systemDB Databas
 // that is under way can still be saved.
 func withGrace(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {
 	graced, cancel := context.WithCancel(context.WithoutCancel(ctx))
-	stop := context.AfterFunc(ctx, func() {
-		select {
-		case <-time.After(d):
-			cancel()
-		case <-graced.Done():
-		}
-	})
-	return graced, func() { stop(); cancel() }
+	timer := time.AfterFunc(d, cancel)
+	timer.Stop() // the time starts when ctx is done
+	stop := context.AfterFunc(ctx, func() { timer.Reset(d) })
+	return graced, func() {
+		stop()
+		timer.Stop()
+		cancel()
+	}
 }
