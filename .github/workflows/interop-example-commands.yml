@@ -2,7 +2,11 @@ name: Interop example commands
 
 on:
   pull_request:
+    # Site pages, browser tests and the changelog. Nothing here reads them. Not a required check, so skipping is safe.
+    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
+    branches: [master]
   push:
+    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
     branches: [master]
 
 permissions:
