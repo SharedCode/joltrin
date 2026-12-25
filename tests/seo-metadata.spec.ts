@@ -81,7 +81,14 @@ test('every page in the sitemap has its own short title, a description that fits
     if (description.length < 50 || description.length > 160) problems.push(`${url} description is ${description.length} long`);
     if (titles.has(title)) problems.push(`${url} has the same title as ${titles.get(title)}`);
     titles.set(title, url);
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
+      try {
+        return [JSON.parse(m[1])];
+      } catch (e) {
+        problems.push(`${url} has structured data that is not valid JSON: ${(e as Error).message}`);
+        return [];
+      }
+    });
     const about = blocks.flatMap((b) => b['@graph'] ?? [b]);
     if (!about.some((b) => b['@type'] && b.url === url)) problems.push(`${url} has no structured data for itself`);
   }));
