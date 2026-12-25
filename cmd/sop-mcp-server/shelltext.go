@@ -244,12 +244,15 @@ type lineBreaks struct {
 func findLineBreaks(s string) lineBreaks {
 	b := lineBreaks{inside: make([]bool, len(s))}
 	var quote byte
+	escaped := false // the byte before this one was a backslash that counts
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		b.inside[i] = quote != 0
 		switch {
+		case escaped:
+			escaped = false
 		case c == '\\' && quote != '\'':
-			i++ // on the escaped character, and the loop's own i++ goes past it
+			escaped = true
 		case quote != 0 && c == quote:
 			quote = 0
 		case quote == 0 && (c == '\'' || c == '"'):
