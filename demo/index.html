@@ -483,6 +483,8 @@
     .js .reveal { opacity: 0; transform: translate3d(0, 38px, 0) scale(0.985); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--reveal-delay, 0ms); }
     .js .reveal.in { opacity: 1; transform: none; }
     .js .reveal.in-done { will-change: auto; }
+    /* The form fades in without moving, so its button cannot slide away under a press. */
+    .js #enterprise.reveal { transform: none; }
     .pii-pair { position: relative; display: inline-block; }
     .pii-mask { position: absolute; left: 0; top: 0; color: rgb(52 211 153); white-space: nowrap; }
     .pii-raw { color: rgb(248 113 113); }
@@ -2798,17 +2800,18 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       const statusAlert = document.getElementById('form-status-alert');
       const submitBtn = document.getElementById('inq-submit-btn');
 
-      // Honeypot anti-spam check
-      const hp = form.elements['website_hp'] ? form.elements['website_hp'].value : '';
-      if (hp) {
-        console.warn('Bot submission blocked via honeypot.');
-        return;
-      }
-
-      // Check render timestamp (must be > 1.2s to prevent automated instant bots)
-      const renderTs = parseInt(form.elements['render_ts'] ? form.elements['render_ts'].value : '0', 10);
-      if (renderTs && (Date.now() - renderTs < 1200)) {
-        console.warn('Bot submission blocked via velocity check.');
+      // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
+      // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
+      // The server checks the hidden field too, so a page without these fields still sends.
+      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
+      const filled = hidden && hidden.value;
+      const tooFast = shownAt && shownAt.value && Date.now() - Number(shownAt.value) < 1200;
+      if (filled || tooFast) {
+        if (hidden) hidden.value = '';
+        if (shownAt) shownAt.value = '';
+        statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block';
+        statusAlert.innerText = 'Not sent yet. Please press the button again.';
+        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
 
