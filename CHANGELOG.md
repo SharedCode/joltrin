@@ -18,6 +18,7 @@
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
 - `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
+- `setup` adds Joltrin to Claude Desktop too, unless the bundle is there already. `installer/macos/build.sh` builds one Mac installer that puts Joltrin in place and runs `setup`. It is not in releases yet, because it has to be signed first.
 
 ## v5.20.0
 
