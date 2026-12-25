@@ -1,4 +1,0 @@
-#!/bin/sh
-# Joltrin installs for one person. With sudo, root would own the settings files
-# of that person's apps, and the apps could not change them any more.
-[ "$(id -u)" != 0 ] || { echo "Joltrin installs without sudo. Run the installer again as yourself." >&2; exit 1; }

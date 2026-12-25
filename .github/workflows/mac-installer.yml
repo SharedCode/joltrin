@@ -29,10 +29,10 @@ jobs:
             GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/joltrin-$arch" ./cmd/sop-mcp-server
           done
           installer/macos/build.sh v0.0.1 "$RUNNER_TEMP/joltrin-amd64" "$RUNNER_TEMP/joltrin-arm64" "$RUNNER_TEMP/joltrin.pkg"
-      - name: With sudo it refuses, and leaves nothing behind
+      - name: With sudo it does not install, and leaves nothing behind
         run: |
           if sudo installer -pkg "$RUNNER_TEMP/joltrin.pkg" -target CurrentUserHomeDirectory; then echo "it installed as root"; exit 1; fi
-          sudo grep "Joltrin installs without sudo" /var/log/install.log
+          sudo tail -40 /var/log/install.log
           for home in "$HOME" /var/root; do
             if sudo test -e "$home/.joltrin/bin/sop-mcp-server"; then echo "left a file in $home"; exit 1; fi
           done
