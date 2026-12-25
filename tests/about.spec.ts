@@ -88,7 +88,7 @@ test.describe('About the founders', () => {
     await page.goto('/about/', { waitUntil: 'load' });
     const cards = page.locator('.ab-person');
     await expect(cards).toHaveCount(2);
-    for (const [i, id] of ['gerardo-recinto', 'gerard-louis-recinto'].entries()) {
+    for (const [i, id] of ['gerard-louis-recinto', 'gerardo-recinto'].entries()) {
       await cards.nth(i).click({ position: { x: 8, y: 8 } });
       await expect(page).toHaveURL(new RegExp(`#${id}$`));
       await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -103,6 +103,25 @@ test.describe('About the founders', () => {
     await expect(page.locator('#experience')).toBeVisible();
     for (const gone of ['#page-title', '#story', '#next', 'body > header', '#save-pdf']) await expect(page.locator(gone), gone).toBeHidden();
   });
+
+  for (const [path, list] of [['/about/', '.ab-people'], ['/', '#founders ul']]) {
+    for (const width of [320, 390, 768, 1440]) {
+      test(`${path} shows Gerard on the left and Gerardo on the right, same size and level, at ${width}px`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path, { waitUntil: 'domcontentloaded' });
+        const photos = page.locator(`${list} img`);
+        await expect(photos).toHaveCount(2);
+        await photos.first().scrollIntoViewIfNeeded();
+        const [left, right] = await photos.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { src: e.getAttribute('src'), x: r.left, y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }));
+        expect(left.src).toContain('gerard-louis-recinto.jpg');
+        expect(right.src).toContain('gerardo-recinto.jpg');
+        expect(left.x + left.w).toBeLessThan(right.x);
+        expect([right.y, right.w, right.h]).toEqual([left.y, left.w, left.w]);
+        expect(left.w).toBeGreaterThanOrEqual(100);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      });
+    }
+  }
 
   test('shows a photo of each founder', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'load' });
