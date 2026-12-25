@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path"
 	"regexp"
-	"slices"
 	"sort"
 	"strings"
 )
@@ -73,10 +72,7 @@ func tgIsComment(s string) bool {
 
 func analyzeDiff(r io.Reader) []tgFinding {
 	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut, gpuSkips int }
-	type srcCounts struct {
-		remValid, addValid []string
-		moved              int
-	}
+	type srcCounts struct{ remValid, addValid []string }
 	byFile := map[string]*counts{}
 	srcFiles := map[string]*srcCounts{}
 	var cur *counts
@@ -281,32 +277,35 @@ func analyzeDiff(r io.Reader) []tgFinding {
 		}
 	}
 	sort.Strings(srcOrder)
+	// A line was moved, not dropped, when every copy this diff removes has a new
+	// copy in a file of the same type that removes none. Counted over the whole
+	// diff first, so the order of the files does not matter.
+	homeless := map[string]int{}
+	for f, c := range srcFiles {
+		for _, line := range c.remValid {
+			homeless[path.Ext(f)+line]++
+		}
+		if len(c.remValid) == 0 {
+			for _, line := range c.addValid {
+				homeless[path.Ext(f)+line]--
+			}
+		}
+	}
 	for _, f := range srcOrder {
 		c := srcFiles[f]
-		n := len(c.remValid) - len(c.addValid)
-		// The same line added to another file of the same type was moved, not
-		// dropped. It is still reported, since the new place may never run it.
+		lost, moved := len(c.remValid)-len(c.addValid), 0
 		for _, line := range c.remValid {
-			if n <= 0 {
-				break
-			}
-			for _, to := range srcOrder {
-				t := srcFiles[to]
-				i := slices.Index(t.addValid, line)
-				if to == f || path.Ext(to) != path.Ext(f) || i < 0 || len(t.addValid) <= len(t.remValid) {
-					continue
-				}
-				t.addValid = slices.Delete(t.addValid, i, i+1)
-				c.moved++
-				n--
-				break
+			if lost > 0 && homeless[path.Ext(f)+line] <= 0 {
+				moved++
+				lost--
 			}
 		}
-		if c.moved > 0 {
-			out = append(out, tgFinding{"validation_moved", f, fmt.Sprintf("%d validation line(s) moved to another file, check they still run there", c.moved), false})
+		// Still reported, since the new place may never run it.
+		if moved > 0 {
+			out = append(out, tgFinding{"validation_moved", f, fmt.Sprintf("%d validation line(s) moved to another file, check they still run there", moved), false})
 		}
-		if n > 0 {
-			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", n), true})
+		if lost > 0 {
+			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", lost), true})
 		}
 	}
 	return out

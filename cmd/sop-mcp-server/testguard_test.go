@@ -190,12 +190,14 @@ func TestTestguardTellsAMovedCheckFromADroppedOne(t *testing.T) {
 		return "--- a/" + file + "\n+++ b/" + file + "\n@@ -1 +1 @@\n" + strings.Repeat(sign+check, times)
 	}
 	for name, c := range map[string]struct{ d, want string }{
-		"moved to another file":                 {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1), "validation_moved"},
-		"moved, the new file comes first":       {diff("svc/check.go", "+", 1) + diff("svc/order.go", "-", 1), "validation_moved"},
-		"two dropped, one of them moved":        {diff("svc/order.go", "-", 2) + diff("svc/check.go", "+", 1), "validation_moved,validation_loosened"},
-		"two files drop it, one place gains it": {diff("a/a.go", "-", 1) + diff("b/b.go", "-", 1) + diff("c/c.go", "+", 1), "validation_moved,validation_loosened"},
-		"pasted into a file that never runs it": {diff("svc/order.go", "-", 1) + diff("svc/order.txt.js", "+", 1), "validation_loosened"},
-		"the other file drops one as well":      {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1) + "-\tif err := validateUser(u); err != nil {\n", "validation_loosened"},
+		"moved to another file":                                  {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1), "validation_moved"},
+		"moved, the new file comes first":                        {diff("svc/check.go", "+", 1) + diff("svc/order.go", "-", 1), "validation_moved"},
+		"two dropped, one of them moved":                         {diff("svc/order.go", "-", 2) + diff("svc/check.go", "+", 1), "validation_loosened"},
+		"two files drop it, one place gains it":                  {diff("a/a.go", "-", 1) + diff("b/b.go", "-", 1) + diff("c/c.go", "+", 1), "validation_loosened,validation_loosened"},
+		"the same three files, named so the new one sorts first": {diff("b/b.go", "-", 1) + diff("c/c.go", "-", 1) + diff("a/a.go", "+", 1), "validation_loosened,validation_loosened"},
+		"two files drop it, two places gain it":                  {diff("a/a.go", "-", 1) + diff("d/d.go", "-", 1) + diff("b/b.go", "+", 1) + diff("c/c.go", "+", 1), "validation_moved,validation_moved"},
+		"pasted into a file that never runs it":                  {diff("svc/order.go", "-", 1) + diff("svc/order.txt.js", "+", 1), "validation_loosened"},
+		"the other file drops one as well":                       {diff("svc/order.go", "-", 1) + diff("svc/check.go", "+", 1) + "-\tif err := validateUser(u); err != nil {\n", "validation_loosened"},
 	} {
 		got := analyzeDiff(strings.NewReader(c.d))
 		if kinds(got) != c.want {
