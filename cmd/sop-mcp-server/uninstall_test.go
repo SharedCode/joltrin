@@ -139,7 +139,7 @@ func TestUninstallLeavesOtherThingsAlone(t *testing.T) {
 	writeConfig(t, git, mixed)
 
 	code, out := uninstall(env, &recorder{}, false)
-	if code != 1 || !strings.Contains(out, cursor+" is not plain JSON") || !strings.Contains(out, "has other lines too") {
+	if code != 1 || !strings.Contains(out, cursor+" is not plain JSON") || !strings.Contains(out, "is not as Joltrin wrote it") {
 		t.Errorf("exit %d, the two files left alone are not named:\n%s", code, out)
 	}
 	for path, want := range map[string]string{cursor: broken, other: untouched, git: mixed} {
@@ -167,6 +167,41 @@ func TestUninstallArguments(t *testing.T) {
 		var out, errw bytes.Buffer
 		if code, _ := dispatch([]string{"uninstall", arg}, &out, &errw); code != want || !strings.Contains(out.String()+errw.String(), "usage: sop-mcp-server uninstall") {
 			t.Errorf("%s: exit %d, %s%s", arg, code, out.String(), errw.String())
+		}
+	}
+}
+
+// Only the hook exactly as it was written is deleted. An edit that keeps the
+// number of lines is still someone's edit.
+func TestUninstallDeletesOnlyItsOwnGitHook(t *testing.T) {
+	for _, exe := range []string{"/x/sop-mcp-server", "/Users/Jane Doe/bin/sop-mcp-server"} {
+		dir := t.TempDir()
+		path, err := installPreCommitHook(dir, exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := os.ReadFile(path)
+		own := string(b)
+		for name, text := range map[string]string{
+			"message changed":  strings.Replace(own, "Fix the code.", "Ask Jane.", 1),
+			"one line swapped": strings.Replace(own, "  exit 1", "  npm test", 1),
+			"command in front": strings.Replace(own, preCommitMarker+"\n", preCommitMarker+"\nnpm test; ", 1) + "\n",
+			"other program":    strings.Replace(own, "sop-mcp-server", "lint", 1),
+		} {
+			writeConfig(t, path, text)
+			if found, err := removePreCommitHook(path, false); found || err == nil {
+				t.Errorf("%s: found=%v err=%v", name, found, err)
+			}
+			if b, _ := os.ReadFile(path); string(b) != text {
+				t.Errorf("%s: the hook was changed or deleted", name)
+			}
+		}
+		writeConfig(t, path, own)
+		if found, err := removePreCommitHook(path, false); !found || err != nil {
+			t.Errorf("own hook for %s: found=%v err=%v", exe, found, err)
+		}
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("own hook for %s is still there", exe)
 		}
 	}
 }

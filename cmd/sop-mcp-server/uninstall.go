@@ -249,9 +249,10 @@ func removePreCommitHook(path string, dry bool) (bool, error) {
 	if err != nil || !strings.Contains(string(b), preCommitMarker) {
 		return false, nil
 	}
-	s := string(b)
-	if !strings.HasPrefix(s, "#!/bin/sh\n"+preCommitMarker+"\n") || strings.Count(s, "\n") != 6 || !strings.HasSuffix(s, "  exit 1\n}\n") {
-		return false, fmt.Errorf("%s has other lines too, left alone. Take the testguard lines out by hand", path)
+	program, head := strings.CutPrefix(string(b), preCommitHead)
+	program, tail := strings.CutSuffix(program, preCommitTail)
+	if !head || !tail || strings.Contains(program, "\n") || !strings.Contains(program, "sop-mcp-server") {
+		return false, fmt.Errorf("%s is not as Joltrin wrote it, left alone. Take the testguard lines out by hand", path)
 	}
 	if dry {
 		return true, nil
