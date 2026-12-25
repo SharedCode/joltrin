@@ -650,12 +650,13 @@
     @keyframes bs-rm { 0% { transform: translate3d(-400px, 0, 0); } 18%, 100% { transform: translate3d(1000px, 0, 0); } }
     @keyframes bs-glp { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.15); } }
     @keyframes bs-go { 0%, 38.5% { opacity: .6; } 40%, 47% { opacity: .06; } 51%, 100% { opacity: .6; } }
-    @keyframes bs-gfl { 0%, 23.5% { opacity: 0; } 24.5%, 39% { opacity: .6; } 40% { opacity: 1; } 41.5%, 100% { opacity: 0; } }
+    @keyframes bs-gfl { 0%, 23.5% { opacity: .28; } 24.5%, 39% { opacity: .6; } 40% { opacity: 1; } 41.5%, 47% { opacity: 0; } 51%, 100% { opacity: .28; } }
     @keyframes bs-ok { 0%, 40% { opacity: 0; } 41.5%, 100% { opacity: 1; } }
     @keyframes bs-rg { 0%, 39.5% { opacity: 0; transform: scale(.3); } 40.5% { opacity: .7; } 45%, 100% { opacity: 0; transform: scale(2.2); } }
-    @keyframes bs-s0 { 0%, 23.5% { opacity: 1; transform: none; } 24.3%, 55.5% { opacity: 0; transform: translate3d(0, -4px, 0); } 56.5%, 100% { opacity: 1; transform: none; } }
-    @keyframes bs-s1 { 0%, 23.8% { opacity: 0; transform: translate3d(0, 4px, 0); } 24.6%, 39.5% { opacity: 1; transform: none; } 40.3%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
-    @keyframes bs-s2 { 0%, 39.8% { opacity: 0; transform: translate3d(0, 4px, 0); } 40.6%, 55% { opacity: 1; transform: none; } 55.8%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
+    /* The signs take turns: one has left before the next arrives, so their words never overlap. */
+    @keyframes bs-s0 { 0%, 23.5% { opacity: 1; transform: none; } 23.85%, 55.35% { opacity: 0; transform: translate3d(0, -4px, 0); } 55.9%, 100% { opacity: 1; transform: none; } }
+    @keyframes bs-s1 { 0%, 23.85% { opacity: 0; transform: translate3d(0, 4px, 0); } 24.4%, 39.5% { opacity: 1; transform: none; } 39.85%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
+    @keyframes bs-s2 { 0%, 39.85% { opacity: 0; transform: translate3d(0, 4px, 0); } 40.4%, 55% { opacity: 1; transform: none; } 55.35%, 100% { opacity: 0; transform: translate3d(0, -4px, 0); } }
     @keyframes bs-p1 { 0%, 25.5% { opacity: 0; } 26.5%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
     @keyframes bs-p2 { 0%, 39% { opacity: 0; } 39.8%, 56% { opacity: 1; } 60%, 100% { opacity: 0; } }
     @keyframes bs-rf1 { 0%, 25.5% { opacity: 0; transform: translate3d(600px, 100px, 0); } 26.2% { opacity: 1; } 29.5%, 100% { opacity: 0; transform: translate3d(591px, 12px, 0); } }
