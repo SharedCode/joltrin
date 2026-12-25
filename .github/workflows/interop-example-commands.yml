@@ -5,7 +5,8 @@ on:
   push:
     branches: [master]
 
-# A new push to a PR stops the run of the push before it. On master every run finishes.
+# This runs on pull_request and on push to master. A new push to a PR stops the run of the push
+# before it. On master the group is the run id, so on purpose no run is stopped there.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
