@@ -22,6 +22,23 @@ test.describe('Homepage', () => {
     expect(fits, 'the headline fits the viewport').toBe(true);
   });
 
+  for (const [width, height] of [[375, 812], [1280, 800]] as const) {
+    test(`the first screen at ${width}px says what is checked, what comes back, and offers a try without installing`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/', { waitUntil: 'load' });
+      const says = page.locator('#start h1 + p');
+      for (const part of ['drop a database', 'checked backup on record', 'blocks the command', 'says what to run first']) await expect(says).toContainText(part);
+      const install = (await page.locator('#start').getByRole('button', { name: 'Get Joltrin' }).boundingBox())!;
+      const tryIt = page.locator('#start').getByRole('link', { name: 'try it in your browser' });
+      const link = (await tryIt.boundingBox())!;
+      expect(link.y, 'the link comes after the button').toBeGreaterThan(install.y + install.height);
+      expect(link.y + link.height).toBeLessThan(height);
+      expect(link.width * link.height, 'the button stays the dominant action').toBeLessThan(install.width * install.height / 2);
+      await tryIt.click();
+      await expect(page).toHaveURL(/\/agents\/$/);
+    });
+  }
+
   test('headline and the one primary action are in the first screen, and the engine is not preloaded', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const vh = page.viewportSize()!.height;
