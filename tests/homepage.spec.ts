@@ -32,14 +32,33 @@ test.describe('Homepage', () => {
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
 
-  test('the 6 MB engine downloads only after the visitor interacts', async ({ page }) => {
+  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page }) => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    expect(fetched, 'no engine download before any interaction').toBe(0);
     await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
+    await page.locator('#engine').scrollIntoViewIfNeeded();
+    await page.locator('#engine a[href="./engine/"]').hover();
+    await page.waitForTimeout(500);
+    expect(fetched, 'the homepage does not pay for the engine').toBe(0);
+    await page.goto('/engine/', { waitUntil: 'load' });
     await expect.poll(() => fetched).toBeGreaterThan(0);
+  });
+
+  for (const [hash, target] of [['under-the-hood', 'under-the-hood'], ['durable-memory', 'durable-memory'], ['live-experiences', 'live-experiences']] as const) {
+    test(`an old link to /#${hash} lands on the engine page`, async ({ page }) => {
+      await page.goto(`/#${hash}`);
+      await expect(page).toHaveURL(new RegExp(`/engine/#${target}$`));
+      await expect(page.locator(`#${target}`)).toBeInViewport();
+    });
+  }
+
+  test('the engine page says what happened when the engine cannot load, and offers a retry', async ({ page }) => {
+    await page.route('**/sop.wasm', (route) => route.abort());
+    await page.goto('/engine/', { waitUntil: 'load' });
+    await expect(page.locator('#wasm-loader-overlay')).toContainText('The engine did not load');
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.locator('#durable-memory')).toBeVisible();
   });
 
   test('scrolling and typing do not start the 6 MB engine', async ({ page }) => {
@@ -136,12 +155,12 @@ test.describe('Homepage', () => {
 
   test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#live-experiences');
+    const strip = page.locator('#engine');
     await expect(strip.locator('a')).toHaveCount(3);
-    await expect(strip.locator('a[href="#under-the-hood"]')).toBeVisible();
+    await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('durable-memory')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('demo')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 

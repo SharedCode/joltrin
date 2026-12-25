@@ -158,7 +158,8 @@ test.describe('Private Intent in the top navigation', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('#nav-more summary').click();
     await expect(page.locator('#nav-more a[href="./btree/"]')).toBeVisible();
-    await page.locator('#nav-more a[href="#under-the-hood"]').click();
+    await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
+    await page.locator('#nav-more a[href^="#"]').first().click();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
   });
 });

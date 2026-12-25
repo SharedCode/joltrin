@@ -94,7 +94,7 @@ test.describe('Critical Interactive Features Suite', () => {
     page,
   }) => {
     const guard = new NetworkConsoleGuard(page);
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
     await waitForWasmReady(page);
 
     // Initial Tab is tx-tab
@@ -359,14 +359,15 @@ test.describe('Critical Interactive Features Suite', () => {
   });
 
   test('Demo inputs carry an aria-label, not only a placeholder', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#vector-query-input')).toHaveAttribute('aria-label', 'Semantic query');
     await expect(page.locator('#agent-prompt-input')).toHaveAttribute('aria-label', 'Agent task');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#cmdk-input')).toHaveAttribute('aria-label', 'Jump to a section or page');
   });
 
   test('Batch size buttons report the selected count with aria-pressed', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
     await page.locator('#btn-bench-tab').click();
     const pressed = page.getByRole('group', { name: 'Batch Operations Count' });
     await expect(pressed.getByRole('button', { name: '5,000', exact: true })).toHaveAttribute('aria-pressed', 'true');

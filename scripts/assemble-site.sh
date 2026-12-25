@@ -11,10 +11,12 @@ cd "$REPO_ROOT"
 SITE="${1:-_site}"
 
 rm -rf "$SITE"
-mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
+mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/engine" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
 
-# Technical demo (WASM) lives at the site root: joltrinhq.com/
-cp demo/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
+# The homepage: joltrinhq.com/
+cp demo/index.html demo/tailwind.css demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
+# The storage engine (WASM) lives at joltrinhq.com/engine/ and shares the homepage styles and icons.
+cp engine/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png "$SITE/engine/"
 # The documentation index lives at joltrinhq.com/docs/
 cp docs/index.html "$SITE/docs/"
 # The Markdown files listed in docs/nav.json become pages at joltrinhq.com/docs/<name>/
@@ -76,7 +78,7 @@ done < <(grep -oE 'https://joltrinhq\.com/[a-z0-9/_-]*' demo/llms.txt | sort -u)
 # Every ./ path a page names must exist. This covers src, href and poster
 # attributes and ./assets/ paths written inside scripts, which is how the demo
 # video is loaded.
-for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html secure-agents/index.html docs/index.html; do
+for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html engine/index.html secure-agents/index.html docs/index.html; do
   dir="$(dirname "$page")"
   refs=$(grep -oE "(src|href|poster)=[\"']\./[^\"'#?]+[\"']|['\"]\./assets/[^\"'#?]+['\"]" "$SITE/$page" \
     | grep -oE '\./[^"'"'"'#?]+' | sed -E 's/^\.\///' | sort -u || true)
@@ -91,7 +93,7 @@ done
 
 # Videos are YouTube embeds only. A local video file or a <video> tag on a page
 # once shipped without its files and showed a black box, so neither is allowed.
-if grep -nE '<video|\.(mp4|webm|mov)' "$SITE/index.html" "$SITE/agents/index.html" "$SITE/btree/index.html" "$SITE/private-intent/index.html" "$SITE/about/index.html" "$SITE/pilot/index.html" "$SITE/docs/index.html"; then
+if grep -nE '<video|\.(mp4|webm|mov)' "$SITE/index.html" "$SITE/agents/index.html" "$SITE/btree/index.html" "$SITE/private-intent/index.html" "$SITE/about/index.html" "$SITE/pilot/index.html" "$SITE/engine/index.html" "$SITE/docs/index.html"; then
   echo "Error: pages must embed videos from YouTube, not a local video file or <video> tag" >&2
   fail=1
 fi

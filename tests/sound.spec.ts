@@ -267,7 +267,7 @@ test.describe('Sound button on a wide screen', () => {
     await expect(toggle.locator('.si')).toBeVisible();
     await expect(toggle).toHaveAttribute('title', 'Play sounds');
     const box = (await toggle.boundingBox())!;
-    const content = (await page.locator('#under-the-hood').boundingBox())!;
+    const content = (await page.locator('#engine').boundingBox())!;
     expect(box.x + box.width).toBeLessThan(content.x);
   });
 });
