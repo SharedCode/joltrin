@@ -2494,13 +2494,10 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
       }
       function step() {
-        var l = lines();
+        var l = lines(), line;
+        l.forEach(function (x, i) { x.classList.toggle('now', i === at); if (i === at) { x.classList.add('in'); line = x; } });
+        if (line) at++;
         if (at >= l.length) return stop();
-        var line = l[at];
-        l[at - 1].classList.remove('now');
-        line.classList.add('in', 'now');
-        at++;
-        if (at === l.length) return stop();
         // Time to read the line that just arrived.
         timer = setTimeout(step, 500 + Math.min(600, line.textContent.length * 6));
         paint();
