@@ -4,11 +4,14 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 - The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
+- `testguard` no longer blocks a commit that moves a validation line from one file to another file of the same type. It lists the move and asks you to check it still runs. A line that is only removed still blocks.
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
+- The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
+- The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - The founders are easy to find: "Meet the founders" is in the top menu, first screen of the phone menu and in its own section on the homepage. Their photos are the same size on the same line at every width.
@@ -20,6 +23,7 @@
 - On phones the sound button sits beside the headline, where it covers no text.
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
+- `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
 
 ## v5.20.0
 

@@ -68,7 +68,11 @@ func runAgentCLI(name string, args ...string) error {
 	// forever, so each call gets a limit.
 	ctx, cancel := context.WithTimeout(context.Background(), setupCommandTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, name, args...)
+	path, err := findAgentCLI(name)
+	if err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.WaitDelay = 2 * time.Second // a child that keeps the output pipe open must not hold setup
 	b, err := cmd.CombinedOutput()
 	if ctx.Err() == context.DeadlineExceeded {
@@ -80,6 +84,24 @@ func runAgentCLI(name string, args ...string) error {
 		}
 	}
 	return err
+}
+
+// chatGPTApp is where the ChatGPT desktop app for Mac is installed. It carries
+// its own codex and reads the same ~/.codex/config.toml, so someone with only
+// the app can still be registered.
+// https://developers.openai.com/codex/mcp
+var chatGPTApp = "/Applications/ChatGPT.app"
+
+// findAgentCLI finds an agent CLI on the PATH, and falls back to the codex
+// inside the ChatGPT app.
+func findAgentCLI(name string) (string, error) {
+	path, err := exec.LookPath(name)
+	if err != nil && name == "codex" {
+		if inApp, aerr := exec.LookPath(filepath.Join(chatGPTApp, "Contents", "Resources", "codex-cli", "bin", "codex")); aerr == nil {
+			return inApp, nil
+		}
+	}
+	return path, err
 }
 
 // setupCommandTimeout is how long setup waits for each agent CLI.
@@ -390,6 +412,20 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s registered in %s\n", "Cursor", path)
 		registered++
 	}
+	// The Copilot CLI and the GitHub Copilot desktop app read the same file.
+	// copilot mcp add refuses a name it already has, so the file is written here.
+	copilot := filepath.Join(home, ".copilot")
+	_, perr := lookPath("copilot")
+	_, serr := os.Stat(copilot)
+	if herr != nil || (perr != nil && serr != nil) {
+		fmt.Fprintf(out, "  %-12s copilot is not installed here, skipped\n", "Copilot")
+	} else if path, err := installCopilotConfig(copilot, exe, env); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "Copilot", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in %s\n", "Copilot", path)
+		registered++
+	}
 	// Antigravity reads MCP servers from mcp_config.json inside its own folder
 	// under ~/.gemini. Only folders that already exist are used, so nothing is
 	// created for a tool that is not installed.
@@ -413,7 +449,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		}
 	}
 	if registered == 0 && !failed {
-		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
+		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, copilot, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
 		return 1
 	}
 	// One agent that failed to register must not leave the others unguarded.
@@ -528,7 +564,7 @@ func setupMain(args []string, out, errw io.Writer) int {
 	}
 	// The CLIs run at the same time, so their output is held back and shown
 	// only when one fails. On success each of them just repeats "added".
-	return runSetup(args, out, errw, exe, exec.LookPath, runAgentCLI)
+	return runSetup(args, out, errw, exe, findAgentCLI, runAgentCLI)
 }
 
 // addToVSCodeUser registers the server in the VS Code user profile with

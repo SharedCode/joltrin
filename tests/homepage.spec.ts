@@ -590,6 +590,42 @@ test('About is one tab stop in the header at every desktop width', async ({ page
   }
 });
 
+test('the desktop header is one row, and everything it used to link to is still there', async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/', { waitUntil: 'load' });
+    const middles = await page.locator('.site-header-row').evaluate((row) => [...row.querySelectorAll('a, button, summary')]
+      .filter((e) => e.getClientRects().length && !e.closest('#nav-more > div'))
+      .map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
+    expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
+  }
+  const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect([...links].sort()).toEqual(['#compare', '#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
+    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+});
+
+test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('#nav-more summary').focus();
+  await page.keyboard.press('Enter');
+  const menu = page.locator('#nav-more');
+  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(6);
+  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();
+});
+
+test('Get Joltrin in the header goes to the install command from anywhere on the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#pricing', { waitUntil: 'load' });
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeInViewport();
+  // A second press must not close what the first one opened.
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeVisible();
+});
+
 test('the header has one keyboard link home, not two', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const stops = await page.locator('header a[href="./"]').evaluateAll((els) =>

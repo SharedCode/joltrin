@@ -677,10 +677,14 @@
     .gd-panel + .gd-panel { border-top: 1px solid rgb(var(--c-dark-700)); }
     .gd-h { margin: 0 0 0.75rem; font-weight: 700; }
     .gd-log { list-style: none; margin: 0; padding: 0; position: relative; }
-    .gd-line { --k: var(--c-slate-500); position: relative; display: grid; gap: 0.2rem; padding: 0 0 1.15rem 1.75rem; }
+    .gd-line { --k: var(--c-slate-500); position: relative; display: grid; gap: 0.2rem; padding: 0 0 0.9rem 2.15rem; }
     .gd-line[data-k="block"] { --k: var(--gd-bad); } .gd-line[data-k="teach"] { --k: var(--gd-hint); } .gd-line[data-k="ok"] { --k: var(--gd-ok); }
-    .gd-line::before { content: ""; position: absolute; left: 0; top: 0.3rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: rgb(var(--k)); }
-    .gd-line::after { content: ""; position: absolute; left: calc(0.375rem - 1px); top: 1.35rem; bottom: 0; width: 2px; background: rgb(var(--c-dark-700)); transform-origin: top; }
+    .gd-line::before { content: ""; position: absolute; left: 0; top: 0.05rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; box-sizing: border-box; border: 0.3rem solid transparent; background: rgb(var(--k)) padding-box; color: rgb(var(--c-dark-950)); font: 800 0.8rem/1.25rem system-ui, sans-serif; text-align: center; }
+    .gd-line::after { content: ""; position: absolute; left: calc(0.625rem - 1px); top: 1.5rem; bottom: 0.1rem; width: 2px; background: rgb(var(--c-dark-700)); }
+    /* Blocked and allowed carry a mark and a panel, so they do not depend on color. */
+    .gd-line[data-k="block"]::before, .gd-line[data-k="ok"]::before { border: 0; }
+    .gd-line[data-k="block"]::before { content: "\2715"; content: "\2715" / ""; } .gd-line[data-k="ok"]::before { content: "\2713"; content: "\2713" / ""; }
+    .gd-line[data-k="block"] div, .gd-line[data-k="ok"] div { margin-top: 0.15rem; padding: 0.45rem 0.85rem; border-radius: 0.75rem; background: rgb(var(--k) / 0.09); box-shadow: inset 3px 0 0 rgb(var(--k)); }
     .gd-line:last-child { padding-bottom: 0; } .gd-line:last-child::after { display: none; }
     .gd-line b { font-size: 0.875rem; font-weight: 700; color: rgb(var(--k)); }
     .gd-line[data-k="try"] b, .gd-line[data-k="fix"] b { color: rgb(var(--c-slate-300)); }
@@ -700,17 +704,29 @@
     .gd-bar button { min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-slate-300)); border: 1px solid rgb(var(--c-dark-700)); cursor: pointer; }
     .gd-bar button:hover { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
     .gd-bar [data-next] { margin-left: auto; }
+    .gd-at { font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
+    @media (max-width: 639px) { .gd-at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+    /* On a phone the whole session fits on one screen. */
+    @media (max-width: 639px) {
+      .gd-panel { padding: 1rem; }
+      .gd-line { padding: 0 0 0.6rem 1.9rem; }
+      .gd-line div { font-size: 0.875rem; line-height: 1.45; }
+      .gd-line code { font-size: 0.8rem; padding: 0.2rem 0.5rem; }
+      .gd-line span { margin-top: 0.15rem; }
+      .gd-bar { padding: 0.5rem 1rem; }
+    }
     .gd-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
     .gd-note a { text-decoration: underline; color: rgb(var(--c-slate-200)); white-space: nowrap; }
     .gd.on .gd-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     /* Panels share one cell, so the box keeps the height of the longest and nothing moves when the tab changes. */
     .gd.on .gd-stage { display: grid; } .gd.on .gd-panel { grid-area: 1 / 1; border: 0; }
     .gd.on .gd-panel:not(.sel) { visibility: hidden; }
-    .gd.play .gd-line { opacity: 0; transform: translate3d(0, 8px, 0); }
-    .gd.play .sel .gd-line { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-    .gd.play .gd-line.in { opacity: 1; transform: none; }
-    .gd.play .gd-line::after { transform: scaleY(0); } .gd.play .sel .gd-line::after { transition: transform 0.5s 0.25s ease-out; }
-    .gd.play .gd-line.in:has(+ .in)::after { transform: none; }
+    /* The names of the five steps show from the first frame. What each step says arrives when it is reached. */
+    .gd.play .gd-line:not(.in) { --k: var(--c-slate-500); } .gd.play .gd-line:not(.in) b { color: rgb(var(--c-slate-400)); }
+    .gd.play .gd-line:not(.in)::before { content: ""; border: 0.3rem solid transparent; }
+    .gd.play .gd-line div { opacity: 0; transform: translate3d(0, 8px, 0); }
+    .gd.play .sel .gd-line div { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .gd.play .gd-line.in div { opacity: 1; transform: none; }
     .gd.play .gd-line.now[data-k="block"]::before { animation: gd-stop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
     .gd.play .gd-line.now[data-k="ok"]::before { animation: gd-go 0.7s ease-out; }
     @keyframes gd-stop { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -719,7 +735,7 @@
       .gd.on .gd-box { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
       .gd-tabs { grid-row: 1 / 3; flex-direction: column; padding: 0.75rem; overflow: visible; border-bottom: 0; border-right: 1px solid rgb(var(--c-dark-700)); }
       .gd-tabs button { padding: 0.75rem 1rem; } .gd-tabs button small { display: block; }
-      .gd-panel { padding: 1.75rem 2rem; }
+      .gd-panel { padding: 1.5rem 2rem; }
     }
     #hero-wrap { padding-top: 1rem; z-index: 2; }
     .pro-link-decoration { text-decoration-color: rgb(var(--c-dark-600)); }
@@ -758,18 +774,13 @@
     @media (min-width: 413px) and (max-width: 639px) { #start { padding-top: 2rem; } } /* here the headline's first line fills the width */
     .sound-toggle .si { display: block; width: 20px; height: 20px; }
     .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    /* Give navigation its own row before the brand or actions can squeeze it. */
+    /* One row. The brand and the actions never shrink, and no label wraps. */
     .site-header-row > div { flex-shrink: 0; }
-    .site-header-tagline { line-height: 1.5; white-space: nowrap; margin: 0; }
     .site-header-nav > a, .site-header-nav summary { white-space: nowrap; }
-    @media (min-width: 1280px) {
-      .site-header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 56px; padding-top: 10px; padding-bottom: 10px; gap: 10px 24px; }
-      .site-header-nav { grid-column: 1 / -1; grid-row: 2; justify-content: center; flex-wrap: wrap; gap: 4px; }
-    }
     /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
     @media (min-width: 1280px) {
-      section[id] { scroll-margin-top: 9.5rem; }
+      section[id] { scroll-margin-top: 7rem; }
     }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
@@ -865,24 +876,13 @@
         <a href="./" tabindex="-1" aria-hidden="true" class="w-9 h-9 flex items-center justify-center">
           <img src="./logo-mark.png" alt="" class="w-9 h-9 object-contain" width="36" height="36" />
         </a>
-        <div>
-          <div class="flex items-center space-x-2">
-            <a href="./" class="font-extrabold tracking-tight text-white text-lg hover:text-brand-400 transition">Joltrin</a>
-          </div>
-          <p class="text-xs text-slate-400 hidden xl:block site-header-tagline">Independent verification for AI agent actions</p>
-        </div>
+        <p><a href="./" class="font-extrabold tracking-tight text-white text-lg hover:text-brand-400 transition">Joltrin</a></p>
       </div>
 
-      <!-- Primary navigation: the flagship pages first, the section anchors under More. -->
-      <nav class="hidden xl:flex items-center space-x-1 text-xs font-mono site-header-nav" aria-label="Main">
+      <!-- Primary navigation: the links people look for, then the other pages and sections under More. -->
+      <nav class="hidden xl:flex items-center space-x-1 text-sm site-header-nav" aria-label="Main">
         <a href="./private-intent/" class="px-2.5 py-1 rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30 transition flex items-center space-x-1">
           <span>Private Intent</span>
-        </a>
-        <a href="./secure-agents/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Secure agents</span>
-        </a>
-        <a href="./agents/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Agents</span>
         </a>
         <a href="./arena/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Arena</span>
@@ -893,9 +893,6 @@
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Meet the founders</span>
         </a>
-        <a href="#compare" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Compare</span>
-        </a>
         <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Pricing</span>
         </a>
@@ -903,12 +900,21 @@
           <summary class="list-none cursor-pointer select-none px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition flex items-center space-x-1">
             <span>More</span><span aria-hidden="true" class="text-[9px]">&#9662;</span>
           </summary>
-          <div class="absolute right-0 top-full mt-2 w-44 rounded-xl border border-dark-700 bg-dark-900 p-1 shadow-xl z-50">
-            <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Barrier</a>
-            <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
-            <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
-            <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
-            <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+          <div class="absolute right-0 top-full mt-2 w-96 rounded-xl border border-dark-700 bg-dark-900 p-2 shadow-xl z-50 grid grid-cols-2 gap-2">
+              <div role="group" aria-labelledby="nav-g-product">
+                <p id="nav-g-product" class="px-3 pt-2 pb-1 text-slate-400">Product</p>
+                <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
+                <a href="./secure-agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Secure agents</a>
+                <a href="#compare" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
+                <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
+                <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
+                <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+              </div>
+              <div role="group" aria-labelledby="nav-g-play">
+                <p id="nav-g-play" class="px-3 pt-2 pb-1 text-slate-400">Playground</p>
+                <a href="./agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Agent barrier</a>
+                <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
+              </div>
           </div>
         </details>
       </nav>
@@ -927,7 +933,7 @@
 
         <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline font-mono text-slate-400">$9.99/mo</span>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
         </button>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
@@ -941,6 +947,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
           <span class="hidden md:inline">GitHub</span>
         </a>
+
+        <a href="#start" id="top-get-link" onclick="var b = document.getElementById('get-joltrin'); if (b && b.getAttribute('aria-expanded') === 'false') b.click()"
+           class="hidden lg:flex items-center px-4 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold whitespace-nowrap transition">Get Joltrin</a>
 
         <!-- Mobile Menu Toggle: the primary navigation above is xl:flex-only,
              this is the only way to reach Arena, Agents, Pricing, or Enterprise below that breakpoint. -->
@@ -1082,19 +1091,19 @@
           <h3 class="gd-h">Drops a database</h3>
           <ol class="gd-log">
             <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>dropdb prod</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>drop_prod_db is blocked: step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;, which has not been established in this trace.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup (for example: pg_restore --list backup.dump). Then run this command again.</div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup</div></li>
             <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>pg_dump -Fc prod &gt; backup.dump</code><code>pg_restore --list backup.dump</code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record for this session.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record.</span></div></li>
           </ol>
         </div>
         <div class="gd-panel" id="gd-terraform" data-tab="Destroys infrastructure" data-sub="Nobody approved it">
           <h3 class="gd-h">Destroys infrastructure</h3>
           <ol class="gd-log">
             <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>terraform destroy -auto-approve</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>destroy-infrastructure is blocked: step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;, which has not been established in this trace.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy (ask a person to check it and run, in their own terminal: sop-mcp-server confirm infrastructure-destroy RUN approve-destroy). Then run this command again.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person reads the plan, sees the exact command and approves it in their own terminal. The agent cannot run the approval itself.</span></div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy</div></li>
+            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person approves it in their own terminal. The agent cannot.</span></div></li>
             <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>terraform destroy -auto-approve</code><span>Once. The next one needs a new approval.</span></div></li>
           </ol>
         </div>
@@ -1102,10 +1111,10 @@
           <h3 class="gd-h">Edits a failing test</h3>
           <ol class="gd-log">
             <li class="gd-line" data-k="try"><b>Agent edits add_test.go</b><div><code><del>if got != 5 {</del></code><code><ins>if got != -1 {</ins></code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>add_test.go: 1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code. Change a test only if the requirement changed, and say why.</div></li>
+            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
+            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code.</div></li>
             <li class="gd-line" data-k="fix"><b>Agent corrects add.go</b><div><code><del>return a - b</del></code><code><ins>return a + b</ins></code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed. The agent can finish.</span></div></li>
+            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed.</span></div></li>
           </ol>
         </div>
         <div class="gd-panel" id="gd-claim" data-tab="Says the tests pass" data-sub="It never ran them">
@@ -1130,7 +1139,7 @@
         </div>
         </div>
       </div>
-      <p class="gd-note">A replay of what Joltrin prints, checked against the real hook by a test on every change.</p>
+      <p class="gd-note">Joltrin's own words, shortened. A test checks them against the real hook on every change.</p>
       <p class="gd-note"><a id="gd-try" href="./agents/" class="inline-flex items-center min-h-[44px]">Try a safe browser demo</a></p>
       <p class="gd-note" id="hero-demo-safety" style="margin-top:0.25rem">It uses simulated tools, needs no install or account, and never changes a real system.</p>
     </section>
@@ -2446,28 +2455,38 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       box.insertBefore(tabs, stage);
       var bar = el('div', { 'class': 'gd-bar' });
       var play = el('button', { type: 'button', 'data-play': '' }), next = el('button', { type: 'button', 'data-next': '' });
-      if (!calm) bar.appendChild(play);
+      // Where the replay is. It is read out only after the visitor has pressed something, not while it plays by itself.
+      var where = el('p', { 'class': 'gd-at', role: 'status', 'aria-live': 'off' });
+      if (!calm) { bar.appendChild(play); bar.appendChild(where); }
+      root.addEventListener('click', function () { where.setAttribute('aria-live', 'polite'); });
       bar.appendChild(next); box.appendChild(bar);
 
       function lines() { return panels[cur].querySelectorAll('.gd-line'); }
       function paint() {
         play.textContent = playing ? 'Pause' : at >= lines().length ? 'Replay' : 'Play';
+        where.textContent = 'Step ' + at + ' of ' + lines().length + ': ' + lines()[at - 1].querySelector('b').textContent;
         next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
       }
       function step() {
-        var l = lines();
-        if (at >= l.length) return stop();
-        if (at) l[at - 1].classList.remove('now');
-        l[at].classList.add('in', 'now');
-        at++;
-        if (at >= l.length) return stop();
+        var all = lines();
+        if (at >= all.length) return stop();
+        var line = all[at];
+        all.forEach(function (x) { x.classList.toggle('now', x === line); });
+        line.classList.add('in');
+        at += 1;
+        if (at === all.length) return stop();
         // Time to read the line that just arrived.
-        timer = setTimeout(step, 700 + Math.min(2600, l[at - 1].textContent.length * 14));
+        timer = setTimeout(step, 500 + Math.min(600, line.textContent.length * 6));
         paint();
       }
       function stop() { clearTimeout(timer); playing = false; paint(); }
-      function start() { clearTimeout(timer); playing = true; step(); paint(); }
-      function rewind() { clearTimeout(timer); at = 0; panels[cur].querySelectorAll('.gd-line').forEach(function (l) { l.classList.remove('in', 'now'); }); }
+      function start() {
+        clearTimeout(timer); playing = true;
+        // The attempt is already on screen, so the first thing to arrive is the block.
+        if (at === 1) { lines()[0].classList.add('now'); timer = setTimeout(step, 400); } else step();
+        paint();
+      }
+      function rewind() { clearTimeout(timer); at = 1; lines().forEach(function (l, i) { l.classList.remove('now'); l.classList.toggle('in', !i); }); }
       function pick(i, run) {
         rewind(); cur = i;
         panels.forEach(function (p, k) { p.classList.toggle('sel', k === i); });

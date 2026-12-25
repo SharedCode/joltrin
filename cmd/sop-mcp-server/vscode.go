@@ -30,7 +30,23 @@ func installAntigravityConfig(dir, exe string, env []string) (string, error) {
 	return installMCPConfig(filepath.Join(dir, "mcp_config.json"), "mcpServers", false, exe, env)
 }
 
+// installCopilotConfig adds Joltrin to dir/mcp-config.json in the form that
+// copilot mcp add writes. Without "tools" the agent is offered none of them.
+func installCopilotConfig(dir, exe string, env []string) (string, error) {
+	extra := map[string]any{"type": "local", "args": []string{}, "tools": []string{"*"}}
+	return installMCPEntry(filepath.Join(dir, "mcp-config.json"), "mcpServers", extra, exe, env)
+}
+
 func installMCPConfig(path, key string, withType bool, exe string, env []string) (string, error) {
+	if withType {
+		return installMCPEntry(path, key, map[string]any{"type": "stdio"}, exe, env)
+	}
+	return installMCPEntry(path, key, nil, exe, env)
+}
+
+// installMCPEntry adds the joltrin entry under key and keeps the rest of the
+// file. extra holds the fields one client needs beyond command and env.
+func installMCPEntry(path, key string, extra map[string]any, exe string, env []string) (string, error) {
 	cfg := map[string]any{}
 	if b, err := pathsafety.ReadFile(path); err == nil {
 		if err := json.Unmarshal(b, &cfg); err != nil {
@@ -44,8 +60,8 @@ func installMCPConfig(path, key string, withType bool, exe string, env []string)
 		servers = map[string]any{}
 	}
 	entry := map[string]any{"command": exe}
-	if withType {
-		entry["type"] = "stdio"
+	for k, v := range extra {
+		entry[k] = v
 	}
 	if len(env) > 0 {
 		m := map[string]string{}
