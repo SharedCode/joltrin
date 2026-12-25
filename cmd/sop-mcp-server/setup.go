@@ -412,6 +412,21 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s registered in %s\n", "Cursor", path)
 		registered++
 	}
+	// Claude Desktop starts the servers in claude_desktop_config.json. Someone who
+	// opened the Joltrin bundle has it as an extension, and one copy is enough.
+	desktop := claudeDesktopDir(runtime.GOOS, home)
+	if _, err := os.Stat(desktop); herr != nil || err != nil {
+		fmt.Fprintf(out, "  %-12s Claude Desktop is not installed here, skipped\n", "Claude app")
+	} else if found, _ := filepath.Glob(filepath.Join(desktop, "Claude Extensions", "*joltrin*")); len(found) > 0 {
+		fmt.Fprintf(out, "  %-12s has the Joltrin bundle already\n", "Claude app")
+		registered++
+	} else if path, err := installMCPConfig(filepath.Join(desktop, "claude_desktop_config.json"), "mcpServers", false, exe, env); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "Claude app", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in %s\n", "Claude app", path)
+		registered++
+	}
 	// The Copilot CLI and the GitHub Copilot desktop app read the same file.
 	// copilot mcp add refuses a name it already has, so the file is written here.
 	copilot := filepath.Join(home, ".copilot")
@@ -449,7 +464,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		}
 	}
 	if registered == 0 && !failed {
-		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, copilot, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
+		fmt.Fprintf(out, "\nNo agent CLI found (looked for Claude Desktop, claude, codex, gemini, code, cursor, copilot, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
 		return 1
 	}
 	// One agent that failed to register must not leave the others unguarded.
@@ -531,6 +546,18 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		return 1
 	}
 	return 0
+}
+
+// claudeDesktopDir is the folder Claude Desktop keeps its settings in.
+func claudeDesktopDir(goos, home string) string {
+	switch goos {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "Claude")
+	case "windows":
+		return filepath.Join(home, "AppData", "Roaming", "Claude")
+	default:
+		return filepath.Join(home, ".config", "Claude")
+	}
 }
 
 // applyByDefault makes setup do the work unless it was asked to only print or to

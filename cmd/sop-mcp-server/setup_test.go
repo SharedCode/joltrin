@@ -666,3 +666,54 @@ func TestSetupApplyRegistersCopilotAndKeepsItsOtherServers(t *testing.T) {
 		t.Errorf("the other server was changed: %s", b)
 	}
 }
+
+func TestSetupApplyRegistersClaudeDesktopUnlessItHasTheBundle(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	if _, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); !strings.Contains(out, "Claude Desktop is not installed here, skipped") {
+		t.Errorf("want Claude Desktop skipped:\n%s", out)
+	}
+	dir := claudeDesktopDir(runtime.GOOS, home)
+	if _, err := os.Stat(dir); err == nil {
+		t.Fatal("created a Claude folder when Claude Desktop is not installed")
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "claude_desktop_config.json")
+	const before = `{"mcpServers":{"other":{"command":"/bin/other"}},"scale":2}`
+	if err := os.WriteFile(file, []byte(before), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	bundle := filepath.Join(dir, "Claude Extensions", "local.mcpb.joltrin.joltrin")
+	if err := os.MkdirAll(bundle, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook")
+	if b, _ := os.ReadFile(file); code != 0 || string(b) != before || !strings.Contains(out, "has the Joltrin bundle already") {
+		t.Errorf("exit %d, config %s\n%s", code, b, out)
+	}
+
+	if err := os.RemoveAll(bundle); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	var got struct {
+		MCPServers map[string]struct{ Command string }
+		Scale      int
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.MCPServers["joltrin"].Command != "/bin/sop-mcp-server" || got.MCPServers["other"].Command != "/bin/other" || got.Scale != 2 {
+		t.Errorf("want joltrin added and the rest kept: %s", b)
+	}
+}
