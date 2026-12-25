@@ -2485,8 +2485,9 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
       }
       function step() {
-        var l = lines(), line = l[at];
-        if (!line) return stop();
+        var l = lines();
+        if (at >= l.length) return stop();
+        var line = l[at];
         l[at - 1].classList.remove('now');
         line.classList.add('in', 'now');
         at++;
