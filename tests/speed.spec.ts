@@ -11,7 +11,8 @@ for (const path of pages) {
   test(`${path} makes no request to a font or script CDN`, async ({ page }) => {
     const hosts = new Set<string>();
     page.on('request', (r) => hosts.add(new URL(r.url()).host));
-    await page.goto(path, { waitUntil: 'load' });
+    const res = await page.goto(path, { waitUntil: 'load' });
+    expect(res?.status(), 'the page itself loads').toBe(200);
     for (const host of BANNED_HOSTS) expect([...hosts]).not.toContain(host);
   });
 }
