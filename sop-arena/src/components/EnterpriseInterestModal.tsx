@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, 
   Building2, 
@@ -38,6 +38,7 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
     message: '',
   });
 
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [honeypot, setHoneypot] = useState('');
   const [renderTs, setRenderTs] = useState(Date.now());
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -69,6 +70,11 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
     }
   }, [isOpen, initialTier]);
 
+  // The message pushes the button down, out of view on a phone. Bring the button back, message above it.
+  useEffect(() => {
+    if (status === 'error') submitRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [status, errorMessage]);
+
   if (!isOpen) return null;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -79,15 +85,13 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Honeypot check
-    if (honeypot) {
-      console.warn('Bot blocked via honeypot.');
-      return;
-    }
-
-    // Velocity check
-    if (Date.now() - renderTs < 1200) {
-      console.warn('Bot blocked via velocity check.');
+    // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
+    // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
+    if (honeypot || Date.now() - renderTs < 1200) {
+      setHoneypot('');
+      setRenderTs(0);
+      setStatus('error');
+      setErrorMessage('Not sent yet. Please press the button again.');
       return;
     }
 
@@ -223,12 +227,6 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
                 autoComplete="off"
               />
             </div>
-
-            {status === 'error' && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
-                {errorMessage}
-              </div>
-            )}
 
             {/* Row 1: Name & Work Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -418,9 +416,15 @@ export const EnterpriseInterestModal: React.FC<EnterpriseInterestModalProps> = (
               />
             </div>
 
-            {/* Submit Button */}
+            {/* Submit Button. The answer is next to it, since the top of the form is out of view on a phone. */}
             <div className="pt-2">
+              {status === 'error' && (
+                <div role="alert" className="mb-3 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                  {errorMessage}
+                </div>
+              )}
               <button
+                ref={submitRef}
                 type="submit"
                 disabled={status === 'submitting'}
                 className="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-xs text-black shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 disabled:opacity-50"
