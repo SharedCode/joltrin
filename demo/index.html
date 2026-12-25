@@ -907,7 +907,7 @@
           <span>Docs</span>
         </a>
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>About</span>
+          <span>Meet the founders</span>
         </a>
         <a href="#compare" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Compare</span>
@@ -933,7 +933,7 @@
       <div class="flex items-center space-x-2 sm:space-x-4">
 
         <a href="./about/" id="header-about-link"
-           class="hidden lg:flex xl:hidden items-center px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">About</a>
+           class="hidden lg:flex xl:hidden items-center px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">Founders</a>
 
         <a href="#demo-video" id="watch-demo-btn"
            class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">
@@ -970,6 +970,7 @@
     <!-- Mobile Nav Panel: same destinations as the Funnel Navigation Links above, stacked for a narrow viewport. -->
     <nav id="mobile-menu-panel" class="hidden xl:hidden border-t border-dark-800 bg-dark-900 px-4 py-3 space-y-1 text-sm font-mono">
       <a href="#demo-video" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-brand-400 hover:text-white hover:bg-dark-800 transition">Watch demo</a>
+      <a href="./about/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Meet the founders</a>
       <button onclick="closeMobileMenu(); openCommandPalette();" class="block w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">🔍 Search</button>
       <a href="./private-intent/" class="block px-3 py-2 rounded-lg text-accent-cyan hover:text-white hover:bg-dark-800 transition">Private Intent</a>
       <a href="#verification-barrier" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Barrier</a>
@@ -980,7 +981,6 @@
       <a href="./secure-agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Secure agents</a>
       <a href="./agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Agents</a>
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
-      <a href="./about/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">About the founders</a>
       <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
       <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
       <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
@@ -1827,6 +1827,24 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       </p>
     </section>
 
+    <section id="founders" aria-labelledby="founders-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 text-center">
+      <h2 id="founders-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Meet the founders.</h2>
+      <p class="mt-2 text-sm sm:text-base text-slate-400">Two people build Joltrin, and the core is open source.</p>
+      <ul class="mt-8 mx-auto max-w-2xl grid grid-cols-2 gap-4 sm:gap-8">
+        <li>
+          <img src="./about/gerard-louis-recinto.jpg" alt="" width="144" height="144" loading="lazy" decoding="async" class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover" />
+          <p class="mt-4 font-bold text-white">Gerard Louis Recinto</p>
+          <p class="mt-1 text-sm text-slate-400">Built the agent servers, the Kubernetes gate and the release pipeline.</p>
+        </li>
+        <li>
+          <img src="./about/gerardo-recinto.jpg" alt="" width="144" height="144" loading="lazy" decoding="async" class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover" />
+          <p class="mt-4 font-bold text-white">Gerardo Recinto</p>
+          <p class="mt-1 text-sm text-slate-400">Started the storage engine in 2015 and wrote most of the code.</p>
+        </li>
+      </ul>
+      <a href="./about/" class="mt-8 inline-flex items-center min-h-[44px] px-5 rounded-xl border border-brand-500/40 hover:border-brand-500/70 hover:bg-dark-850 font-bold text-sm text-brand-400 transition">Read their story</a>
+    </section>
+
     <!-- SECTION 12: CUSTOMER INTEREST / ENTERPRISE INQUIRY FORM -->
     <section id="enterprise" class="mt-8 mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 relative overflow-hidden">
       <div class="max-w-2xl mx-auto">
@@ -2133,7 +2151,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <ul class="space-y-2 text-xs font-mono">
           <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="hover:text-white transition flex items-center space-x-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub (SharedCode/joltrin)</span></a></li>
           <li><a href="./docs/" class="hover:text-white transition">Documentation</a></li>
-          <li><a href="./about/" class="hover:text-white transition">About the founders</a></li>
+          <li><a href="./about/" class="hover:text-white transition">Meet the founders</a></li>
           <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">MIT License</a></li>
           <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Security Policy</a></li>
         </ul>
@@ -2494,10 +2512,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
       }
       function step() {
-        var l = lines(), line;
-        l.forEach(function (x, i) { x.classList.toggle('now', i === at); if (i === at) { x.classList.add('in'); line = x; } });
-        if (line) at++;
-        if (at >= l.length) return stop();
+        var line = lines()[at];
+        if (!line) return stop();
+        lines().forEach(function (x) { x.classList.toggle('now', x === line); });
+        line.classList.add('in');
+        if (++at === lines().length) return stop();
         // Time to read the line that just arrived.
         timer = setTimeout(step, 500 + Math.min(600, line.textContent.length * 6));
         paint();
