@@ -31,10 +31,27 @@ test('says what happened when the engine cannot load, and offers a retry', async
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
+for (const width of [375, 1440]) {
+  test(`nothing moves when the engine starts, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    await page.route('**/sop.wasm', async (route) => { await gate; await route.continue(); });
+    await page.goto('/engine/', { waitUntil: 'domcontentloaded' });
+    const top = () => page.locator('#durable-memory').evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    await page.evaluate(() => document.fonts.ready);
+    const before = await top();
+    release();
+    await expect(page.locator('#ledger-accounts-container')).toContainText('acc:005', { timeout: 30_000 });
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1);
+  });
+}
+
 for (const id of ['under-the-hood', 'durable-memory', 'live-experiences']) {
   test(`an old homepage link to #${id} lands on the engine page`, async ({ page }) => {
     await page.goto(`/#${id}`);
     await expect(page).toHaveURL(new RegExp(`/engine/#${id}$`));
+    await waitForWasmReady(page);
     await expect(page.locator(`#${id}`)).toBeInViewport();
   });
 }
