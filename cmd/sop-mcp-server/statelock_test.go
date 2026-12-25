@@ -114,6 +114,13 @@ func TestHookRefusesWhenTheLockIsStuck(t *testing.T) {
 	if code, msg := run("ship"); code != 0 || !strings.Contains(msg, "another Joltrin check") {
 		t.Errorf("warn only: exit %d: %s", code, msg)
 	}
+	// Saving without the lock could wipe out what the other check records.
+	if code, msg := run("step0"); code != 0 || !strings.Contains(msg, "could not save") {
+		t.Errorf("warn only: exit %d: %s", code, msg)
+	}
+	if files, err := os.ReadDir(state); err != nil || len(files) != 0 {
+		t.Errorf("a step was saved without the lock: %v %v", files, err)
+	}
 	if code, msg := run("ls", "--enforce"); code != 0 {
 		t.Errorf("a command with no rule must not wait for the lock: exit %d: %s", code, msg)
 	}

@@ -1,7 +1,6 @@
 package main
 
 import (
-	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -647,7 +646,11 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if err := logDecisions(logFile, decided...); err != nil {
 		warning = strings.TrimSpace(warning + " Joltrin could not count this command: " + err.Error())
 	}
-	if err := cmp.Or(line.commit(), lockErr); err != nil {
+	err := lockErr
+	if err == nil {
+		err = line.commit()
+	}
+	if err != nil {
 		blocked := "Joltrin could not save what this command does: " + err.Error()
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
