@@ -2,10 +2,11 @@
 
 ## Unreleased
 
+- `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - On phones the sound button sits beside the headline, where it covers no text.
-- `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
+- New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark and the B-tree inspector.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
 
 ## v5.20.0

@@ -52,7 +52,7 @@ test.describe('Search and link-preview metadata', () => {
 
 test.describe('Search result text', () => {
   // Longer text is cut off in search results, usually mid-sentence.
-  for (const path of ['/', '/private-intent/', '/btree/', '/arena/', '/pilot/', '/secure-agents/']) {
+  for (const path of ['/', '/private-intent/', '/btree/', '/arena/', '/pilot/', '/engine/', '/secure-agents/']) {
     test(`${path} title and description fit`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const html = await (await page.request.get(path)).text();
