@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+<!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 - The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
