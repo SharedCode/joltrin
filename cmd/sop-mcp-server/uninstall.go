@@ -100,6 +100,9 @@ func runUninstall(env statusEnv, goos, exe string, dry bool, out io.Writer, run 
 	}
 	gemini := filepath.Join(env.home, ".gemini")
 	desktop := claudeDesktopDir(goos, env.home)
+	// key is where the file lists its servers. It is "" for a file that holds only
+	// hooks: the servers of Claude Code and Codex were removed above, and
+	// Antigravity keeps its own in mcp_config.json.
 	type file struct{ name, path, key string }
 	files := []file{
 		{"Claude Code hooks", filepath.Join(env.home, ".claude", "settings.json"), ""},
@@ -243,7 +246,7 @@ func removeJoltrinHandlers(groups []any) []any {
 }
 
 // removePreCommitHook deletes the git hook that installPreCommitHook wrote. One
-// that someone added their own lines to is left for them.
+// that was changed since, in any way, is left alone.
 func removePreCommitHook(path string, dry bool) (bool, error) {
 	b, err := pathsafety.ReadFile(path)
 	if err != nil || !strings.Contains(string(b), preCommitMarker) {
