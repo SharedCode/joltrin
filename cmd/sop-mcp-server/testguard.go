@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -72,7 +73,10 @@ func tgIsComment(s string) bool {
 
 func analyzeDiff(r io.Reader) []tgFinding {
 	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut, gpuSkips int }
-	type srcCounts struct{ remValid, addValid int }
+	type srcCounts struct {
+		remValid, addValid []string
+		moved              int
+	}
 	byFile := map[string]*counts{}
 	srcFiles := map[string]*srcCounts{}
 	var cur *counts
@@ -175,9 +179,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			srcDirs[srcDir] = true
 			if tgValidate.MatchString(body) && !tgPageText(curName, body) {
 				if line[0] == '-' {
-					src.remValid++
+					src.remValid = append(src.remValid, strings.TrimSpace(body))
 				} else {
-					src.addValid++
+					src.addValid = append(src.addValid, strings.TrimSpace(body))
 				}
 			}
 		case strings.HasPrefix(line, "-"):
@@ -278,8 +282,31 @@ func analyzeDiff(r io.Reader) []tgFinding {
 	}
 	sort.Strings(srcOrder)
 	for _, f := range srcOrder {
-		if c := srcFiles[f]; c.remValid > c.addValid {
-			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", c.remValid-c.addValid), true})
+		c := srcFiles[f]
+		n := len(c.remValid) - len(c.addValid)
+		// The same line added to another file of the same type was moved, not
+		// dropped. It is still reported, since the new place may never run it.
+		for _, line := range c.remValid {
+			if n <= 0 {
+				break
+			}
+			for _, to := range srcOrder {
+				t := srcFiles[to]
+				i := slices.Index(t.addValid, line)
+				if to == f || path.Ext(to) != path.Ext(f) || i < 0 || len(t.addValid) <= len(t.remValid) {
+					continue
+				}
+				t.addValid = slices.Delete(t.addValid, i, i+1)
+				c.moved++
+				n--
+				break
+			}
+		}
+		if c.moved > 0 {
+			out = append(out, tgFinding{"validation_moved", f, fmt.Sprintf("%d validation line(s) moved to another file, check they still run there", c.moved), false})
+		}
+		if n > 0 {
+			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", n), true})
 		}
 	}
 	return out
