@@ -360,3 +360,23 @@ func TestShortTermMemoryStore_CommittersSharingAQueueAllStop(t *testing.T) {
 		}
 	}
 }
+
+func TestWithGrace(t *testing.T) {
+	parent, stop := context.WithCancel(context.Background())
+	const grace = 300 * time.Millisecond
+	ctx, cancel := withGrace(parent, grace)
+	defer cancel()
+	stop()
+	stopped := time.Now()
+	if ctx.Err() != nil {
+		t.Fatal("done as soon as the parent is")
+	}
+	select {
+	case <-ctx.Done():
+		if after := time.Since(stopped); after < grace/2 {
+			t.Errorf("done %v after the parent, want about %v", after, grace)
+		}
+	case <-time.After(10 * time.Second):
+		t.Error("never done")
+	}
+}

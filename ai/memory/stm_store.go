@@ -15,6 +15,8 @@ import (
 const (
 	stmBatchMaxItems = 500
 	stmBatchWindow   = 5 * time.Second
+	// stmShutdownLimit is how long a batch may still take once its context is done.
+	stmShutdownLimit = 30 * time.Second
 )
 
 type ShortTermMemoryStore struct {
@@ -280,7 +282,8 @@ func (s *ShortTermMemoryStore) commitBatch(ctx context.Context, systemDB Databas
 		return
 	}
 	stopped := ctx.Done()
-	ctx = context.WithoutCancel(ctx)
+	ctx, cancel := withGrace(ctx, stmShutdownLimit)
+	defer cancel()
 
 	tx, err := systemDB.BeginTransaction(ctx, sop.ForWriting)
 	if err != nil {
@@ -340,4 +343,18 @@ func (s *ShortTermMemoryStore) commitBatch(ctx context.Context, systemDB Databas
 	} else {
 		log.Debug("ShortTermMemoryStore: batch committed to STM successfully", "agent_id", s.agentID, "count", batchCount)
 	}
+}
+
+// withGrace returns a context that is done d after ctx is, not at once, so work
+// that is under way can still be saved.
+func withGrace(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {
+	graced, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	stop := context.AfterFunc(ctx, func() {
+		select {
+		case <-time.After(d):
+			cancel()
+		case <-graced.Done():
+		}
+	})
+	return graced, func() { stop(); cancel() }
 }
