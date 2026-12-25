@@ -17,6 +17,7 @@
 - On phones the sound button sits beside the headline, where it covers no text.
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
+- `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
 
 ## v5.20.0
 

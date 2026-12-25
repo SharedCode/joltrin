@@ -616,3 +616,53 @@ func TestClaudeHookCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestSetupApplyRegistersCopilotAndKeepsItsOtherServers(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	if _, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--no-hook"); !strings.Contains(out, "copilot is not installed here, skipped") {
+		t.Errorf("want Copilot skipped:\n%s", out)
+	}
+	dir := filepath.Join(home, ".copilot")
+	if _, err := os.Stat(dir); err == nil {
+		t.Fatal("created a Copilot folder when Copilot is not installed")
+	}
+
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "mcp-config.json")
+	if err := os.WriteFile(file, []byte(`{"mcpServers":{"other":{"type":"http","url":"https://example.com"}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Twice, because copilot mcp add refuses a name it already has.
+	for range 2 {
+		if code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); code != 0 || !strings.Contains(out, "registered in "+file) {
+			t.Fatalf("exit %d\n%s", code, out)
+		}
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		MCPServers map[string]struct {
+			Type    string
+			Command string
+			Tools   []string
+			URL     string
+		}
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	j := got.MCPServers["joltrin"]
+	if j.Type != "local" || j.Command != "/bin/sop-mcp-server" || len(j.Tools) != 1 || j.Tools[0] != "*" {
+		t.Errorf("not the entry copilot mcp add writes: %s", b)
+	}
+	if got.MCPServers["other"].URL != "https://example.com" {
+		t.Errorf("the other server was changed: %s", b)
+	}
+}
