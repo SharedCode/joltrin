@@ -12,6 +12,7 @@ on:
       - 'about/**'
       - 'secure-agents/**'
       - 'pilot/**'
+      - 'engine/**'
       - 'intent/**'
       - 'verify/**'
       - 'inmemory/**'
