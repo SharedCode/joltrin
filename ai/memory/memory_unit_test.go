@@ -2,6 +2,7 @@ package memory
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -324,5 +325,38 @@ func TestShortTermMemoryStore_StartPeriodicCommitterFlushesAndPrunes(t *testing.
 		t.Fatalf("failed finding fresh time index: %v", err)
 	} else if !found {
 		t.Fatalf("expected fresh time index to remain after commit")
+	}
+}
+
+// Two committers can share a queue. When both stop, neither may wait for an
+// episode that the other one took, so both have to commit or leave.
+func TestShortTermMemoryStore_CommittersSharingAQueueAllStop(t *testing.T) {
+	for range 200 {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		db := newFakeMemoryDB()
+		queue := make(chan map[string]any, 100)
+		for i := range 40 {
+			queue <- map[string]any{"id": fmt.Sprint(i), "created_at": time.Now().UnixMilli()}
+		}
+		var wg sync.WaitGroup
+		for i := range 4 {
+			first := <-queue
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				NewShortTermMemoryStore(fmt.Sprintf("agent-%d", i), MaxSTMEpisodeAge).commitBatch(ctx, db, queue, first)
+			}()
+		}
+		done := make(chan struct{})
+		go func() { wg.Wait(); close(done) }()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Fatal("a committer is still waiting for an episode")
+		}
+		if left := len(queue); left != 0 {
+			t.Fatalf("%d episodes were left in the queue", left)
+		}
 	}
 }

@@ -322,8 +322,15 @@ func (s *ShortTermMemoryStore) commitBatch(ctx context.Context, systemDB Databas
 			waiting = false
 		case <-stopped:
 			waiting = false
-			for n := len(queue); n > 0; n-- {
-				add(<-queue)
+			// Never wait here: another committer can be reading the same queue.
+			for more := true; more && batchCount < stmBatchMaxItems; {
+				select {
+				case payload, open := <-queue:
+					add(payload)
+					more = open
+				default:
+					more = false
+				}
 			}
 		}
 	}
