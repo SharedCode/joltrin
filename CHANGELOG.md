@@ -6,6 +6,7 @@
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
+- A backup on the same line as `dropdb` counts only when `&&` joins them. Before, `pg_dump ...; pg_restore --list ...; dropdb prod` was allowed, and the shell drops the database there even if the backup failed. The refusal says how to fix the line.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.

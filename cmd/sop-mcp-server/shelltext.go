@@ -3,6 +3,7 @@ package main
 import (
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -226,4 +227,57 @@ func joinLines(command string) string {
 		comment = strings.Contains(lastLine, "#") || comment && !startsLine
 	}
 	return b.String()
+}
+
+// lineBreaks are the places in a command line where a failure does not stop what
+// comes next. A command after && runs only when the ones before it worked. After
+// ; or a new line it always runs, after || it runs because they failed, & does
+// not wait for them, and | hides how they ended.
+type lineBreaks struct {
+	at     []int  // the ones the shell acts on
+	quoted []int  // the ones in quotes, which count for a command that is in quotes too
+	inside []bool // for each byte, whether it is in quotes
+}
+
+// findLineBreaks follows no more shell syntax than it needs. Where it cannot be
+// sure what is quoted, all of them count.
+func findLineBreaks(s string) lineBreaks {
+	b := lineBreaks{inside: make([]bool, len(s))}
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		b.inside[i] = quote != 0
+		switch {
+		case c == '\\' && quote != '\'':
+			i++
+		case quote != 0 && c == quote:
+			quote = 0
+		case quote == 0 && (c == '\'' || c == '"'):
+			quote = c
+		case strings.HasPrefix(s[i:], "&&"):
+			for i++; i+1 < len(s) && strings.IndexByte(" \t\r\n", s[i+1]) >= 0; i++ {
+			}
+		case c == '&' && (i > 0 && (s[i-1] == '>' || s[i-1] == '<') || strings.HasPrefix(s[i:], "&>")): // 2>&1 and &>file
+		case strings.IndexByte(";|&\n", c) >= 0 && quote != 0:
+			b.quoted = append(b.quoted, i)
+		case strings.IndexByte(";|&\n", c) >= 0:
+			b.at = append(b.at, i)
+		}
+	}
+	if quote != 0 || strings.ContainsAny(s, "#`") || strings.Contains(s, "$'") || strings.Contains(s, "$(") {
+		b.at = append(b.at, b.quoted...)
+	}
+	return b
+}
+
+// between is true when the command that matched at "to" runs even if the one
+// that matched at "from" failed.
+func (b lineBreaks) between(s string, from, to int) bool {
+	// A match can start with the mark in front of its command.
+	for ; from < to && strings.IndexByte(" \t\n;|&(){}", s[from]) >= 0; from++ {
+	}
+	for ; to < len(s) && strings.IndexByte(" \t\n;|&(){}", s[to]) >= 0; to++ {
+	}
+	in := func(at int) bool { return from <= at && at < to }
+	return slices.ContainsFunc(b.at, in) || from < len(s) && b.inside[from] && slices.ContainsFunc(b.quoted, in)
 }
