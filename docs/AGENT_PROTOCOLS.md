@@ -148,7 +148,7 @@ This covers Claude Code. For the others, add `--codex-hook`, `--gemini-hook` or 
 
 ### An agent cannot switch it off
 
-The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn`, `--observe`, `--no-hook` or `--enforce=false`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
+The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn`, `--observe`, `--no-hook` or `--enforce=false`, `uninstall`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
 
 It reads commands and edits, so a script that does the same is not seen. If you need that, keep the settings in a file the agent's user cannot write, such as [Claude Code managed settings](https://code.claude.com/docs/en/settings).
 
@@ -291,6 +291,7 @@ The binary builds for Linux, macOS and Windows. The CLI route is the one that wo
 | `sop-mcp-server try [--json] FILE WORKFLOW STEP...` | Replay steps in order against a runbook, in one fresh run, and show which are allowed or blocked. A blocked step changes nothing and the replay goes on. Exit 0 if all are allowed, 1 if any is blocked, 2 for an unknown workflow or step. |
 | `sop-mcp-server confirm [--runbooks FILE] WORKFLOW RUN STEP` | A person confirms a step marked `"by": "person"`, for one run and 15 minutes. It needs a terminal and asks you to type the step name. Exit 0 when confirmed, 1 when not, 2 for a usage error. |
 | `sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]` | Ask the barrier about one step and remember the answer between calls, for a hook or script that runs once per command. Allowed steps are kept in a small file per session (default: your user cache folder, `joltrin/gate`). Exit 0 when allowed, 1 when blocked (nothing is recorded, and the reason and the steps to run first go to stderr), 2 for a usage error. `--reset` clears the session. It checks ordering only. It does not run anything. |
+| `sop-mcp-server uninstall [--print]` | Take Joltrin's server and hooks out of every agent `setup` adds it to, and the git check out of this repo. Other settings are kept, a file it cannot read as JSON is left alone and named, and the program and `~/.joltrin` stay for you to delete. `--print` changes nothing. The Claude Desktop bundle is removed in the app. |
 | `sop-mcp-server status` | Show which agents have Joltrin registered and which guards (agent hooks, git pre-commit) are on here. On macOS and Linux it also hands each installed hook a sample command, to see that it really refuses. The sample is never run. It starts no agent, and exits 1 when no agent has Joltrin or a hook does not work. Your VS Code user profile is not checked. |
 | `sop-mcp-server demo [--json]` | Watch the barrier block a database drop until a backup is validated. It needs no agent. `--json` prints each decision. |
 | `sop-mcp-server version` | Print the version. A published binary reports its release tag, and a build from a working copy reports `dev`. |

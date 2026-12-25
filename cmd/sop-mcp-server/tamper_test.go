@@ -19,6 +19,8 @@ func TestAgentCannotSwitchJoltrinOff(t *testing.T) {
 		"sop-mcp-server setup -enforce=0",
 		"sop-mcp-server setup --apply -no-hook",
 		"sop-mcp-server setup --observe",
+		"sop-mcp-server uninstall",
+		`"$HOME/.joltrin/bin/sop-mcp-server" uninstall`,
 		`"$HOME/.joltrin/bin/sop-mcp-server" setup --apply --no-hook`,
 		"claude mcp remove --scope user joltrin",
 		"rm -rf ~/.joltrin",
