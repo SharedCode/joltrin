@@ -200,6 +200,12 @@ func runGate(args []string, out, errw io.Writer) int {
 		}
 		dir = d
 	}
+	unlock, err := lockState(dir)
+	if err != nil {
+		fmt.Fprintln(errw, "gate:", err)
+		return 1
+	}
+	defer unlock()
 	path := gateFile(dir, session)
 	if reset {
 		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {

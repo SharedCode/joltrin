@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -583,7 +584,18 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	session := hi.session()
 	line, warning := &hookLine{call: hi.ToolUseID, transcript: hi.TranscriptPath}, ""
 	var decided []reportLine
-	for _, r := range inLineOrder(rules, joined) {
+	matched := inLineOrder(rules, joined)
+	var lockErr error
+	if len(matched) > 0 {
+		unlock, err := lockHookState(stateDir)
+		if err == nil {
+			defer unlock()
+		} else if enforce {
+			return hookBlockForClient(out, errw, client, "Joltrin could not save what this command does: "+err.Error())
+		}
+		lockErr = err
+	}
+	for _, r := range matched {
 		if r.notJoined {
 			line.notJoined()
 		}
@@ -635,7 +647,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 	if err := logDecisions(logFile, decided...); err != nil {
 		warning = strings.TrimSpace(warning + " Joltrin could not count this command: " + err.Error())
 	}
-	if err := line.commit(); err != nil {
+	if err := cmp.Or(line.commit(), lockErr); err != nil {
 		blocked := "Joltrin could not save what this command does: " + err.Error()
 		if enforce {
 			return hookBlockForClient(out, errw, client, blocked)
@@ -646,6 +658,15 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		return hookWarnForClient(out, client, warning)
 	}
 	return 0
+}
+
+func lockHookState(dir string) (unlock func(), err error) {
+	if dir == "" {
+		if dir, err = gateDefaultDir(); err != nil {
+			return nil, err
+		}
+	}
+	return lockState(dir)
 }
 
 // onMain is true when the folder has main or master checked out.
