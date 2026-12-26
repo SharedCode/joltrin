@@ -41,7 +41,7 @@ func installClaudeHook(exe string, hookArgs []string) error {
 	switch {
 	case err == nil:
 		if len(strings.TrimSpace(string(data))) > 0 {
-			if err := json.Unmarshal(data, &settings); err != nil {
+			if err := decodeSettings(data, &settings); err != nil {
 				return fmt.Errorf("%s is not valid JSON, left alone", path)
 			}
 		}

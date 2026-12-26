@@ -24,6 +24,7 @@ const agentSettings = homeFolder + `(\.claude/settings(\.local)?\.json|\.codex/(
 var tamperRE = regexp.MustCompile(strings.Join([]string{
 	// Go takes one dash or two, and --enforce=false is --warn by another name.
 	`sop-mcp-server(\.exe)?["']?\s+setup\b[^\n;|&]*\s["']?--?(warn\b|no-hook\b|observe\b|enforce=["']?[0fF])`,
+	`sop-mcp-server(\.exe)?["']?\s+uninstall\b`,
 	`\b(claude|codex|gemini)\b[^\n;|&]*\bmcp\s+remove\b[^\n;|&]*\bjoltrin\b`,
 	`\b(rm|mv|unlink|truncate|shred|chmod)\s[^\n;|&]*(\.joltrin(["'\s/]|$)|` + agentSettings + `|\.git/hooks/pre-commit\b)`,
 	`\bsed\s+(-\S+\s+)*-i[^\n]*(joltrin|sop-mcp-server|[Hh]ooks)[^\n]*` + agentSettings,
