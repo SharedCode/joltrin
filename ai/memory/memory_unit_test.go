@@ -339,14 +339,18 @@ func TestShortTermMemoryStore_CommittersSharingAQueueAllStop(t *testing.T) {
 		for i := range 40 {
 			queue <- map[string]any{"id": fmt.Sprint(i), "created_at": time.Now().UnixMilli()}
 		}
+		// Take every first episode before anyone starts: the committers empty the queue.
+		var firsts [4]map[string]any
+		for i := range firsts {
+			firsts[i] = <-queue
+		}
 		var wg sync.WaitGroup
-		for i := range 4 {
-			first := <-queue
+		for i := range firsts {
 			wg.Add(1)
-			go func() {
+			go func(first map[string]any) {
 				defer wg.Done()
 				NewShortTermMemoryStore(fmt.Sprintf("agent-%d", i), MaxSTMEpisodeAge).commitBatch(ctx, db, queue, first)
-			}()
+			}(firsts[i])
 		}
 		done := make(chan struct{})
 		go func() { wg.Wait(); close(done) }()
