@@ -11,6 +11,7 @@
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
 - `setup` now refuses risky shell commands in Codex and Gemini CLI too, as it already did in Claude Code. Before, those two needed `--codex-hook` or `--gemini-hook`. Run `setup` again to turn it on, and trust the changed hook when the agent asks. `--warn`, `--observe` and `--no-hook` work for all three.
+- An agent is refused more ways of switching Joltrin off: `disableAllHooks` in any Claude Code settings file, an edit that only drops `--enforce`, copying over the settings, and removing the installed program or the whole settings folder.
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - A backup on the same line as `dropdb` counts only when `&&` joins them. Before, `pg_dump ...; pg_restore --list ...; dropdb prod` was allowed, and the shell drops the database there even if the backup failed. The refusal says how to fix the line.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
