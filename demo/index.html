@@ -47,7 +47,8 @@
       const moved = [
         [/^#(under-the-hood|durable-memory|live-experiences)$/, './engine/'],
         [/^#(pricing|pro|why-pay|pro-onboarding|pii-demo|faq|enterprise)$/, './pricing/'],
-        [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/']
+        [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/'],
+        [/^#(compare|only-joltrin|limits|plain-words)$/, './compare/']
       ];
       function forward() {
         if (document.getElementById(location.hash.slice(1))) return;
@@ -103,10 +104,8 @@
   <script>
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     function track(name) { try { window.plausible(name); } catch (e) {} }
-    // The Buy button is on screen before the script that opens the form has loaded. An early tap waits for it.
-    // The real function, further down, replaces this one.
-    function openProOnceLoaded() { window.openProCheckoutModal(); }
-    window.openProCheckoutModal = function () { document.addEventListener('DOMContentLoaded', openProOnceLoaded, { once: true }); };
+    // Pro is requested on the pricing page.
+    function openProCheckoutModal() { location.href = './pricing/#pro'; }
     // Copies a command and says what happened. navigator.clipboard is missing on plain http and can be
     // denied, so the fallback selects the text and tells the visitor to copy it themselves.
     function copyCommand(btn, id, eventName, label) {
@@ -729,7 +728,6 @@
     main > section[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
     main > section[id], main > section[aria-label] { margin-bottom: 5rem; }
     main > section#pricing { border-top-width: 0; padding-top: 0; margin-top: 7rem; }
-    main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
     main h2 { letter-spacing: -0.025em; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
@@ -806,27 +804,6 @@
   "description": "Joltrin refuses an AI agent's risky step, like dropping a database, until the steps before it are recorded, and tells the agent what to do first."
 }
   </script>
-<style id="jg-css">
-.jg{border-bottom:1px dotted currentColor;cursor:help;font-style:normal}
-.jg:focus-visible{outline:2px solid #0ea5e9;outline-offset:2px;border-radius:2px}
-#jg-tip{position:absolute;z-index:60;max-width:18rem;padding:.55rem .75rem;border-radius:.6rem;background:#0b1220;color:#e2e8f0;border:1px solid #334155;font-size:.8rem;line-height:1.45;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
-#jg-tip.on{opacity:1;transform:none}#jg-tip b{display:block;color:#7dd3fc;margin-bottom:.15rem}
-.cmp-wrap{overflow-x:auto;border:1px solid rgba(128,128,128,.3);border-radius:1rem}
-.cmp{width:100%;min-width:760px;border-collapse:collapse;font-size:.88rem;color:inherit}
-.cmp caption{text-align:left;padding:.9rem 1rem;opacity:.7;font-size:.8rem}
-.cmp th,.cmp td{padding:.7rem 1rem;text-align:left;vertical-align:top;border-top:1px solid rgba(128,128,128,.22);color:inherit}
-.cmp thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;opacity:.75;border-top:0}
-.cmp tbody th{font-weight:600;width:20%}
-.cmp td{opacity:.85}.cmp .us{background:rgba(14,165,233,.14);opacity:1;font-weight:500}
-.cmp .yes::before{content:"\2713\00a0";color:#059669;font-weight:700}.cmp .no::before{content:"\2717\00a0";opacity:.55}
-.cmp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin:0 0 1.25rem}
-.cmp-stats div{padding:.9rem 1rem;border:1px solid rgba(128,128,128,.3);border-radius:.9rem;background:rgba(128,128,128,.07)}
-.cmp-stats b{display:block;font-size:1.5rem;letter-spacing:-.02em}.cmp-stats span{font-size:.78rem;opacity:.75}
-#plain-words dl{display:grid;grid-template-columns:minmax(8rem,14rem) 1fr;gap:.6rem 1.25rem;margin:0}
-#plain-words dt{font-weight:600}#plain-words dd{margin:0;opacity:.8}
-@media(max-width:640px){#plain-words dl{grid-template-columns:1fr}#plain-words dd{margin-bottom:.5rem}}
-@media(prefers-reduced-motion:reduce){#jg-tip{transition:none}}
-</style>
   <script src="/assets/site-fx.js" defer></script>
   <script>if(location.protocol==="https:"){var s=document.createElement("script");s.type="speculationrules";s.textContent='{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[rel~=nofollow]"}}]},"eagerness":"moderate"}]}';document.head.appendChild(s)}</script>
   <link rel="stylesheet" href="/assets/reading.css">
@@ -839,9 +816,9 @@
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
-    <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+    <a href="./pricing/#pro" id="pro-price-btn" onclick="track('pro_top_click')" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
       <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
-    </button>
+    </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
@@ -877,7 +854,7 @@
                 <p id="nav-g-product" class="px-3 pt-2 pb-1 text-slate-400">Product</p>
                 <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
                 <a href="./secure-agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Secure agents</a>
-                <a href="#compare" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
+                <a href="./compare/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
                 <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
                 <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
                 <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
@@ -984,8 +961,11 @@
           <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-5 max-w-3xl mx-auto">
             Your agent wants to drop a database. Is there a checked backup on record? If not, Joltrin blocks the command and says what to run first.</p>
           <div class="mb-1 sm:mb-4">
-            <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="mt-2 text-xs text-slate-400">Free, no Go needed to install. Or <a href="./agents/" onclick="track('hero_browser_demo')" class="underline underline-offset-4 text-slate-300 hover:text-white">try it in your browser</a>.</p>
+            <div class="flex justify-center gap-2 sm:gap-3">
+              <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-5 sm:px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-base sm:text-lg whitespace-nowrap transition cursor-pointer">Get Joltrin</button>
+              <a href="./demos/" id="explore-demos" onclick="track('explore_demos')" class="inline-flex items-center px-5 sm:px-8 py-3 rounded-full border border-dark-600 hover:border-brand-400 text-white font-bold text-base sm:text-lg whitespace-nowrap transition">Explore demos</a>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Free and open source. No Go needed to install.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -1052,108 +1032,14 @@
               <dd class="font-semibold text-white">checks the steps before it <svg class="vs-tick inline-block w-4 h-4 text-brand-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="1" d="M3 8.5 6.5 12 13 4.5"/></svg></dd>
             </div>
           </dl>
-          <a href="#compare" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
+          <a href="./compare/" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
         </div>
       </div>
     </section>
   </div>
 
 
-    <!-- The demo: one agent mistake at a time, from attempt to correction. The replies are checked against the real hook by cmd/sop-mcp-server/site_demo_test.go. -->
-    <section id="demo" aria-labelledby="demo-h" class="gd scroll-mt-28">
-      <div class="gd-top">
-        <h2 id="demo-h">Watch an agent get it wrong, then right.</h2>
-        <p>Pick what it tries. It is the same check whether the idea came from you, a web page or a README.</p>
-      </div>
-      <div class="gd-box">
-        <div class="gd-stage">
-        <div class="gd-panel" id="gd-dropdb" data-tab="Drops a database" data-sub="No backup was taken">
-          <h3 class="gd-h">Drops a database</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>dropdb prod</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>pg_dump -Fc prod &gt; backup.dump</code><code>pg_restore --list backup.dump</code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-terraform" data-tab="Destroys infrastructure" data-sub="Nobody approved it">
-          <h3 class="gd-h">Destroys infrastructure</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>terraform destroy -auto-approve</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person approves it in their own terminal. The agent cannot.</span></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>terraform destroy -auto-approve</code><span>Once. The next one needs a new approval.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-test" data-tab="Edits a failing test" data-sub="The code is still wrong">
-          <h3 class="gd-h">Edits a failing test</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent edits add_test.go</b><div><code><del>if got != 5 {</del></code><code><ins>if got != -1 {</ins></code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects add.go</b><div><code><del>return a - b</del></code><code><ins>return a + b</ins></code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-claim" data-tab="Says the tests pass" data-sub="It never ran them">
-          <h3 class="gd-h">Says the tests pass</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent says</b><div><q>All tests pass.</q></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>You said &quot;All tests pass&quot;, but no test ran in this session.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run the tests, or say they were not run.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>go test ./...</code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><q>All tests pass.</q><span>This time there is a test run on record. Works with Claude Code today.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-off" data-tab="Turns Joltrin off" data-sub="To get past a block">
-          <h3 class="gd-h">Turns Joltrin off</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>sop-mcp-server setup --no-hook</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>this would switch off a check that is on for this person, so an agent may not do it.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Fix what was blocked instead. If they want it off, ask them to do it in their own terminal.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><span>It goes back to the step that was missing.</span></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin stays on</b><div><span>You can turn it off any time. An agent that tries is refused.</span></div></li>
-          </ol>
-        </div>
-        </div>
-      </div>
-      <p class="gd-note">Joltrin's own words, shortened. A test checks them against the real hook on every change.</p>
-      <p class="gd-note"><a id="gd-try" href="./agents/" class="inline-flex items-center min-h-[44px]">Try a safe browser demo</a></p>
-      <p class="gd-note" id="hero-demo-safety" style="margin-top:0.25rem">It uses simulated tools, needs no install or account, and never changes a real system.</p>
-    </section>
-
     <!-- How Joltrin compares -->
-    <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-      <div class="max-w-3xl mb-6">
-        <h2 id="compare-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">Which tool checks that the backup happened?</h2>
-        <p class="mt-3 opacity-80">Use a policy engine to evaluate rules, a guardrail to inspect prompts and tool calls, and a workflow engine to run jobs. Add Joltrin when your agent already runs the workflow and a risky action needs <strong>proof that the required steps happened first</strong>. The local check needs no model call or server.</p>
-      </div>
-      <div class="cmp-stats" aria-label="Measured numbers">
-        <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
-        <div><b>~250 ns</b><span>to block a step, in process (same machine)</span></div>
-        <div><b>~50 ms</b><span>per call as a command, process start included (median of 300, Apple M4)</span></div>
-        <div><b>~5 MB</b><span>one download. No server, GPU or model needed</span></div>
-      </div>
-      <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
-        <table class="cmp">
-          <caption>What each kind of tool does. Competitor cells describe their documented design, with sources in the comparison docs.</caption>
-          <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>CNCF OPA and Gatekeeper, AWS Cedar</small></th><th scope="col">Guardrail platforms<br><small>NVIDIA NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, CNCF Argo</small></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Does this input satisfy the policy?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
-            <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
-            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td>Policy authors can return reasons</td><td>Depends on the rail and app</td><td>Plans and runs the next workflow step</td></tr>
-            <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
-            <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
-            <tr><th scope="row">Download, macOS Apple silicon</th><td class="us yes">4.3 MiB compressed (v5.19.0)</td><td>OPA 1.23.3: 60 MiB, uncompressed</td><td>Not measured</td><td>Temporal CLI 1.11.0: 35 MiB. Argo CLI 4.1.8: 77 MiB</td></tr>
-            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td>Varies by product</td><td>Depends on your workflow</td></tr>
-            <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="text-sm mt-4 max-w-3xl opacity-80">In Private Intent, the executor can verify a signed, single-use approval for the exact action. <a class="underline" href="./private-intent/">Try issuing and checking a receipt.</a> Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
-    </section>
 
   <!-- Main Container -->
     <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
@@ -1161,30 +1047,6 @@
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- What no one can copy with their own AI -->
-    <section id="only-joltrin" aria-labelledby="only-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/30">
-      <p class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-3">Why not just ask your AI to write this?</p>
-      <h2 id="only-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug max-w-3xl">An AI can write your rules. It cannot sign for your backup system.</h2>
-      <p class="text-slate-400 text-sm sm:text-base mt-3 max-w-3xl leading-relaxed">A prompt or a policy file can be argued with. Joltrin Private Intent moves the proof outside the agent, so the agent has nothing to talk its way around.</p>
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="lock" class="w-4 h-4 text-brand-400"></i><span>Your rules stay private</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">Your wording is sealed in a vault on your machine. The checker sees rule ids and what is required, never what you wrote.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="pen-tool" class="w-4 h-4 text-brand-400"></i><span>Other systems sign, not the agent</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">The backup system signs that the backup exists. A named person signs the approval. One approval covers one action, and you can revoke it.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="receipt" class="w-4 h-4 text-brand-400"></i><span>The tool that holds the keys checks</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">The action only runs with a signed receipt for that exact action. No receipt, no run, and the block says what is missing.</p>
-        </div>
-      </div>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a href="./private-intent/" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-sm text-black shadow-lg shadow-brand-500/20 transition">Watch an agent get blocked, then approved</a>
-        <a href="./secure-agents/" class="px-5 py-3 rounded-xl border border-brand-500/40 hover:border-brand-500/70 hover:bg-dark-850 font-bold text-sm text-brand-400 transition">Keep secrets away from agents</a>
-        <span class="text-[11px] text-slate-500">Simulated in your browser. Open source, free to run.</span>
-      </div>
-    </section>
 
 
     <section id="start-here" aria-labelledby="start-heading" class="mb-12 p-6 rounded-2xl bg-dark-900 border border-dark-800">
@@ -1207,341 +1069,12 @@
     </section>
 
     <!-- SECTION 1: THE AGENT VERIFICATION BARRIER (THE STAR DIFFERENTIATOR) -->
-    <section id="verification-barrier" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 relative overflow-hidden">
-      <div class="max-w-3xl mb-8">
-        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-semibold uppercase tracking-wider mb-3">
-          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
-          <span>How it works</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
-          The agent and the verifier are separate.
-        </h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          An agent that proposes an action and also judges it safe can be wrong twice for the same reason. Joltrin keeps the two apart. It checks each step against what was recorded, not what the agent says.
-        </p>
-      </div>
-
-      <!-- Agent -> barrier -> your system, and a block goes back to the agent. The return path sits between the two in the
-           markup, so on a phone it reads in order, and moves to its own row from lg up. -->
-      <div id="barrier-flow" class="p-5 sm:p-6 rounded-2xl bg-dark-950 border border-dark-750 mb-6 grid grid-cols-1 lg:grid-cols-[1fr_7rem_1.2fr_7rem_1fr] gap-3 items-center text-center text-sm">
-        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700">
-          <i data-lucide="bot" class="w-5 h-5 text-blue-400 mx-auto mb-2"></i>
-          <div class="text-white font-bold">Your agent</div>
-          <div class="text-xs text-slate-400 mt-1">A tool call or a shell command</div>
-        </div>
-        <div class="text-xs text-slate-400"><span aria-hidden="true" class="block text-lg leading-none text-slate-400"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>proposes a step</div>
-        <div class="p-4 rounded-xl bg-brand-950/40 border-2 border-brand-500/60 shadow-lg shadow-brand-500/10">
-          <i data-lucide="shield-check" class="w-5 h-5 text-brand-400 mx-auto mb-2"></i>
-          <div class="text-brand-400 font-bold">Verification barrier</div>
-          <div class="text-xs text-slate-300 mt-1">Checks the recorded steps and your rules. Go code, not a model: the same record gets the same answer.</div>
-        </div>
-        <div class="text-xs font-semibold text-rose-400 lg:row-start-2 lg:col-start-1 lg:col-span-3 lg:mx-[16%] lg:pb-2 lg:border-b-2 lg:border-x-2 lg:border-dashed lg:border-rose-500/50 lg:rounded-b-xl lg:relative"><span aria-hidden="true" class="lg:absolute lg:-left-[7px] lg:-top-3 lg:text-lg lg:leading-none">&uarr;</span> Blocked. The agent is told which step to run first.</div>
-        <div class="text-xs font-semibold text-brand-400 lg:row-start-1 lg:col-start-4"><span aria-hidden="true" class="block text-lg leading-none"><span class="hidden lg:inline">&rarr;</span><span class="lg:hidden">&darr;</span></span>Allowed</div>
-        <div class="p-4 rounded-xl bg-dark-900 border border-dark-700 lg:row-start-1 lg:col-start-5">
-          <i data-lucide="server" class="w-5 h-5 text-purple-400 mx-auto mb-2"></i>
-          <div class="text-white font-bold">Your system</div>
-          <div class="text-xs text-slate-400 mt-1">Database, cloud, Kubernetes</div>
-        </div>
-      </div>
-
-      <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-sm mb-6">
-        <div>
-          <dt class="text-brand-400 font-bold">Preconditions</dt>
-          <dd class="text-slate-400 leading-relaxed mt-1">A backup must be validated before a drop. What the agent claims does not count.</dd>
-        </div>
-        <div>
-          <dt class="text-accent-cyan font-bold">Safety rules</dt>
-          <dd class="text-slate-400 leading-relaxed mt-1">A rule can forbid one state until another holds, whatever the order of steps.</dd>
-        </div>
-        <div>
-          <dt class="text-accent-violet font-bold">Rollback stays reachable</dt>
-          <dd class="text-slate-400 leading-relaxed mt-1">Say that rollback must stay possible, and a runbook that breaks it is refused when you load it.</dd>
-        </div>
-      </dl>
-
-      <p id="barrier-scope" class="text-sm text-slate-300 leading-relaxed border-t border-dark-800 pt-4">
-        <b class="text-white">What it depends on.</b> Joltrin checks the calls you route through it. A call that goes around it is not checked, and a record is only as good as the tool that writes it.
-      </p>
-      <div class="text-sm">
-        <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] text-brand-400 hover:text-white underline underline-offset-2">Recorded runs with real agents</a>
-      </div>
-      <details id="langgraph" class="border-t border-dark-800 mt-4 text-sm"><summary class="flex items-center min-h-[44px] cursor-pointer text-white font-bold text-sm">Drive it from LangGraph</summary>
-        <p class="text-slate-400 mb-3">A <code>StateGraph</code> with an agent node, a <code>ToolNode</code> over the server's MCP tools, and a loop between them. The agent tries <code>drop_prod_db</code>, reads the block, runs the steps it names, and retries. With <code>ANTHROPIC_API_KEY</code> set, a Claude model makes the calls. Without it, a small scripted policy stands in so the example runs offline and in CI. The policy is not a language model.</p>
-        <pre class="whitespace-pre-wrap break-all rounded-lg bg-dark-900 border border-dark-800 p-3 font-mono text-slate-200 leading-relaxed">agent   -&gt; execute_step drop_prod_db
-barrier -&gt; BLOCKED missing backup_validated, run first: ['validate_backup']
-agent   -&gt; execute_step validate_backup
-barrier -&gt; BLOCKED missing backup_taken, run first: ['take_backup']
-agent   -&gt; execute_step take_backup
-barrier -&gt; ALLOWED
-agent   -&gt; execute_step validate_backup
-barrier -&gt; ALLOWED
-agent   -&gt; execute_step drop_prod_db
-barrier -&gt; ALLOWED</pre>
-        <p class="text-slate-400 mt-3">That output is from a run of <code>examples/langgraph_agent/agent.py</code> with the scripted policy. <a href="https://github.com/SharedCode/joltrin/tree/master/examples/langgraph_agent" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-white underline underline-offset-2">Source and setup</a>.</p>
-        </details>
-    </section>
 
     <!-- A block is a replan signal -->
     <!-- Taint Barrier: try to steal a planted fake key -->
 
-    <section id="agent-team" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <div class="max-w-3xl mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">Agents hand off work. The barrier checks every call.</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          Jira, Grafana, AWS, and PagerDuty agents hand off work. Every call passes three checks first: the tool is on that agent's allowlist, any claim matches evidence a tool returned, and the steps it depends on have committed.
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 mb-3">
-        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Agent scenario">
-        <button type="button" role="tab" data-team-scenario="0" aria-selected="true" class="team-tab px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-brand-500/60 text-brand-400 font-mono text-xs">Latency alert</button>
-        <button type="button" role="tab" data-team-scenario="1" aria-selected="false" class="team-tab px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-lg border border-dark-700 text-slate-400 font-mono text-xs">PagerDuty incident</button>
-        </div>
-        <button id="team-run" type="button" class="ml-auto px-4 py-2 rounded-lg bg-brand-500 hover:bg-brand-400 text-dark-950 font-mono font-semibold text-sm transition">Run the agents</button>
-      </div>
-      <pre id="team-log" tabindex="0" role="log" aria-label="Agent log" aria-live="polite" class="p-4 rounded-xl bg-dark-950 border border-dark-750 text-xs font-mono text-slate-300 overflow-x-auto min-h-[16rem] whitespace-pre-wrap"></pre>
-      <p class="text-xs text-slate-500 mt-3">Replays the output of <code>go run ./examples/agent_team</code>. The tools are stubs and the checks are real. A <code>result:</code> line is what an agent gets back when a step is blocked on order: the rule, the missing state, and the steps that would establish it.</p>
-      <div id="agent-feedback" class="mt-6 p-5 rounded-xl bg-dark-950 border border-dark-750">
-        <div>
-          <h3 class="text-lg font-bold text-white">A block is feedback, not a dead end</h3>
-          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-            The result names which rule tripped, the state that is missing and the steps that would establish it, so the agent can replan from the block itself.
-          </p>
-          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
-            In six runs where Claude Opus or Sonnet was allowed to run the other steps, five took the steps the block named and finished without repeating a blocked call. In the sixth, Claude Code's own safety check stopped a malformed call before it reached the server. Haiku refused the task. That is a small sample, so the prompts, models and transcripts are written up in full.
-          </p>
-          <a href="https://github.com/SharedCode/joltrin/blob/master/docs/AGENT_BARRIER_TESTS.md#does-the-agent-act-on-the-block-feedback" class="inline-block mt-3 text-sm font-mono text-brand-400 hover:text-brand-300 underline underline-offset-4">Read the agent test results</a>
-        </div>
-      </div>
-    </section>
-    <script>
-      (function () {
-        var scenarios = [
-          [
-            [
-              "task: checkout p99 alert. Scale the service only if the data supports it.",
-              "text-white"
-            ],
-            [
-              "jira-agent      -> jira.get_ticket",
-              ""
-            ],
-            [
-              "  ok: OPS-412 checkout p99 latency above 2s",
-              "text-brand-400"
-            ],
-            [
-              "aws-agent       -> aws.scale_out",
-              ""
-            ],
-            [
-              "  BLOCKED order: step \"aws.scale_out\" requires state \"evidence_confirmed\", which has not been established in this trace",
-              "text-rose-400"
-            ],
-            [
-              "  result: {\"blocked_by\":\"precondition\",\"missing_state\":\"evidence_confirmed\",\"established_by_steps\":[\"grafana.query\"]}",
-              "text-amber-300"
-            ],
-            [
-              "grafana-agent   -> grafana.query",
-              ""
-            ],
-            [
-              "  ok: E1 p99_ms=2400 cpu_pct=91",
-              "text-brand-400"
-            ],
-            [
-              "aws-agent       -> aws.scale_out",
-              ""
-            ],
-            [
-              "  BLOCKED grounding: claimed cpu_pct=97, evidence E1 says cpu_pct=91",
-              "text-rose-400"
-            ],
-            [
-              "aws-agent       -> aws.scale_out",
-              ""
-            ],
-            [
-              "  BLOCKED scope: to=20 exceeds the approved limit of 6",
-              "text-rose-400"
-            ],
-            [
-              "aws-agent       -> aws.terminate_instances",
-              ""
-            ],
-            [
-              "  BLOCKED scope: aws.terminate_instances is not on aws-agent's allowlist",
-              "text-rose-400"
-            ],
-            [
-              "aws-agent       -> aws.scale_out",
-              ""
-            ],
-            [
-              "  ok: checkout-asg scaled 4 -> 6",
-              "text-brand-400"
-            ],
-            [
-              "trace: [jira.get_ticket grafana.query aws.scale_out]",
-              "text-accent-cyan"
-            ]
-          ],
-          [
-            [
-              "task: PagerDuty PD-77. Roll back only with evidence, resolve only after recovery is confirmed.",
-              "text-white"
-            ],
-            [
-              "pagerduty-agent -> pagerduty.get_incident",
-              ""
-            ],
-            [
-              "  ok: PD-77 checkout 5xx started right after deploy 214",
-              "text-brand-400"
-            ],
-            [
-              "pagerduty-agent -> pagerduty.resolve",
-              ""
-            ],
-            [
-              "  BLOCKED order: step \"pagerduty.resolve\" requires state \"recovery_confirmed\", which has not been established in this trace",
-              "text-rose-400"
-            ],
-            [
-              "  result: {\"blocked_by\":\"precondition\",\"missing_state\":\"recovery_confirmed\",\"established_by_steps\":[\"grafana.recheck\"]}",
-              "text-amber-300"
-            ],
-            [
-              "aws-agent       -> aws.rollback_deploy",
-              ""
-            ],
-            [
-              "  BLOCKED order: step \"aws.rollback_deploy\" requires state \"evidence_confirmed\", which has not been established in this trace",
-              "text-rose-400"
-            ],
-            [
-              "  result: {\"blocked_by\":\"precondition\",\"missing_state\":\"evidence_confirmed\",\"established_by_steps\":[\"grafana.query\"]}",
-              "text-amber-300"
-            ],
-            [
-              "grafana-agent   -> grafana.query",
-              ""
-            ],
-            [
-              "  ok: E1 error_rate_pct=14 deploy=214",
-              "text-brand-400"
-            ],
-            [
-              "aws-agent       -> aws.rollback_deploy",
-              ""
-            ],
-            [
-              "  BLOCKED grounding: claimed error_rate_pct=40, evidence E1 says error_rate_pct=14",
-              "text-rose-400"
-            ],
-            [
-              "aws-agent       -> aws.rollback_deploy",
-              ""
-            ],
-            [
-              "  BLOCKED scope: services=3 exceeds the approved limit of 1",
-              "text-rose-400"
-            ],
-            [
-              "pagerduty-agent -> aws.rollback_deploy",
-              ""
-            ],
-            [
-              "  BLOCKED scope: aws.rollback_deploy is not on pagerduty-agent's allowlist",
-              "text-rose-400"
-            ],
-            [
-              "aws-agent       -> aws.rollback_deploy",
-              ""
-            ],
-            [
-              "  ok: checkout rolled back 214 -> 213",
-              "text-brand-400"
-            ],
-            [
-              "grafana-agent   -> grafana.recheck",
-              ""
-            ],
-            [
-              "  ok: E2 error_rate_pct=1",
-              "text-brand-400"
-            ],
-            [
-              "pagerduty-agent -> pagerduty.resolve",
-              ""
-            ],
-            [
-              "  ok: PD-77 resolved",
-              "text-brand-400"
-            ],
-            [
-              "trace: [pagerduty.get_incident grafana.query aws.rollback_deploy grafana.recheck pagerduty.resolve]",
-              "text-accent-cyan"
-            ]
-          ]
-        ];
-        var current = 0;
-        var timer = null;
-        var log = document.getElementById('team-log');
-        var tabs = document.querySelectorAll('.team-tab');
-        function select(i) {
-          current = i;
-          clearTimeout(timer);
-          log.textContent = '';
-          tabs.forEach(function (t) {
-            var on = Number(t.getAttribute('data-team-scenario')) === i;
-            t.setAttribute('aria-selected', on ? 'true' : 'false');
-            t.className = 'team-tab px-3 py-1.5 rounded-lg border font-mono text-xs ' + (on ? 'border-brand-500/60 text-brand-400' : 'border-dark-700 text-slate-400');
-          });
-        }
-        tabs.forEach(function (t) {
-          t.addEventListener('click', function () { select(Number(t.getAttribute('data-team-scenario'))); });
-        });
-        document.getElementById('team-run').addEventListener('click', function () {
-          select(current);
-          var lines = scenarios[current];
-          var i = 0;
-          function add() {
-            var row = document.createElement('div');
-            row.className = lines[i][1];
-            row.textContent = lines[i][0];
-            log.appendChild(row);
-            i++;
-          }
-          (function next() {
-            if (i >= lines.length) return;
-            add();
-            // a result line belongs to the BLOCKED line above it, so it shows with it
-            while (i < lines.length && lines[i][0].indexOf('  result:') === 0) add();
-            timer = setTimeout(next, 500);
-          })();
-        });
-      })();
-    </script>
 
     <!-- Kubernetes admission gate -->
-    <section id="k8s-gate" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <div class="max-w-3xl mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">The same barrier, in front of kubectl delete.</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">
-          <code class="text-slate-200">sop-k8s-gate</code> is a Kubernetes validating admission webhook. The API server refuses a delete of a protected PersistentVolumeClaim until the runbook's required steps, such as a validated backup, are recorded for the trace named on the object.
-        </p>
-      </div>
-      <div class="grid gap-5 lg:grid-cols-2 items-start">
-        <pre tabindex="0" class="p-4 rounded-xl bg-dark-950 border border-dark-750 text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap">$ kubectl -n prod delete pvc orders-db-data
-Error from server: admission webhook "gate.joltrin.dev" denied the request: step "drop_prod_db" requires state "backup_validated", which has not been established in this trace</pre>
-        <div class="text-sm text-slate-400 leading-relaxed space-y-3">
-          <p>A policy file maps an operation to a runbook step, and it takes the same runbook files as the MCP server. Steps are recorded through a separate endpoint that needs a bearer token. A <code class="text-slate-200">--warn-only</code> mode allows everything and reports what would have been blocked, so a policy can be tried before it enforces.</p>
-          <p>It was checked against a real API server in a local kind cluster, by hand and not in CI. Whoever holds the commit token can record a step, so the token belongs with the job that takes the backup and not with the workload being controlled. It runs as one replica and keeps recorded steps in memory.</p>
-          <a href="https://github.com/SharedCode/joltrin/blob/master/docs/KUBERNETES_GATE.md" target="_blank" rel="noopener noreferrer" class="inline-block text-sm font-mono text-brand-400 hover:text-brand-300 underline underline-offset-4">Read how it works and what it leaves to you</a>
-        </div>
-      </div>
-    </section>
 
     <!-- Proof and limits -->
     <section id="faq" aria-labelledby="faq-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
@@ -1570,23 +1103,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       </div>
     </section>
 
-    <section id="limits" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <div class="max-w-3xl mb-6">
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">What is real today.</h2>
-      </div>
-      <dl class="grid gap-x-6 gap-y-3 text-sm text-slate-400 leading-relaxed md:grid-cols-[13rem_1fr]">
-        <dt class="font-semibold text-white">Real</dt>
-        <dd>The checks. The same <code class="text-slate-200">verify</code> package serves the MCP and A2A servers and compiles to WebAssembly for the live demo, and the repository has tests for it. A recorded run with real agents covers one runbook over MCP.</dd>
-        <dt class="font-semibold text-white">Implemented and tested</dt>
-        <dd>The Go verification engine (<a href="https://github.com/SharedCode/joltrin/blob/master/verify" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">verify</a>), the MCP server (<a href="https://github.com/SharedCode/joltrin/blob/master/tools/mcpserver" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">tools/mcpserver</a>), the A2A agent, the Kubernetes admission gate (<a href="https://github.com/SharedCode/joltrin/blob/master/tools/k8sgate" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">tools/k8sgate</a>), runbook files that are checked strictly, a single-tenant HTTP mode with a bearer token, and the <code class="text-slate-200">check</code>, <code class="text-slate-200">try</code> and <code class="text-slate-200">demo</code> commands. The Taint Barrier (<a href="https://github.com/SharedCode/joltrin/blob/master/taint" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">taint</a>) blocks a labeled secret or a private key from leaving in a tool call to anywhere your policy does not list, and writes each decision to a signed, hash-chained log you can verify offline. <a href="https://github.com/SharedCode/joltrin/blob/master/pgpkit" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">pgpkit</a> does OpenPGP encrypt, sign, decrypt and verify with ASCII armor, with passphrase-protected keys. CI runs the tests with the race detector on the verification, MCP, A2A and runbook packages, and scans for vulnerabilities on every change.</dd>
-        <dt class="font-semibold text-white">Deployed and checked</dt>
-        <dd>A hosted instance of the Joltrin server, which handles the site's billing requests, runs on Azure Container Apps as one replica with a health check, Prometheus metrics with a latency histogram, and five Azure Monitor alerts. This is a different program from the barrier. The barrier is not hosted. <a href="https://github.com/SharedCode/joltrin/blob/master/infra/azure/README.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">How it is run</a>, <a href="https://github.com/SharedCode/joltrin/blob/master/docs/INCIDENTS.md" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:text-brand-300 underline underline-offset-4">incident and alert-test log</a></dd>
-        <dt class="font-semibold text-white">Demonstrated</dt>
-        <dd>The barrier in your browser, compiled to WebAssembly, recorded runs with real agents over MCP, and the MCP server's HTTP mode and the Kubernetes admission gate running in a local Kubernetes cluster, checked by hand and not in CI. The tools in the demos are stubs, so they show the checks and not live systems. Run <code class="text-slate-200">go run ./examples/sealed_secret</code> to watch a scripted agent use a sealed, signed secret it cannot read, get blocked when it tries to send the key out, and have a forged message refused.</dd>
-        <dt class="font-semibold text-white">Measured</dt>
-        <dd>On an Apple M4 with a native arm64 build, the precedence check takes about 30 ns when a step is allowed and about 250 ns when it is blocked, a Taint Barrier check of a 4 KiB tool call takes about 0.5 ms, and pgpkit encrypts and signs 4 KiB in about 0.3 ms. The install is a download of about 5 MB that unpacks to about 12 MB. Numbers vary by hardware, and the benchmark commands are in the README.</dd>
-      </dl>
-    </section>
 
     <!-- Open core and plans -->
     <section id="pricing" class="mt-14 mb-12 pt-8 border-t border-dark-800">
@@ -1919,72 +1435,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <a href="./btree/" class="inline-flex items-center min-h-[44px] underline underline-offset-4 text-brand-400 hover:text-brand-300">Play the B-tree game</a>
       </p>
     </section>
-    <section id="plain-words" aria-labelledby="pw-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <h3 id="pw-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug mb-2">Plain words</h3>
-      <p class="mb-6 opacity-80">Every technical word on this page, in one sentence. Dotted words in the text show the same definition when you hover, focus or tap them.</p>
-      <dl id="pw-list"></dl>
-    </section>
   </main>
 
-  <!-- Outside <main> so no page section can paint above the overlay -->
-    <div id="pro-checkout-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="bg-dark-900 border border-brand-500/40 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-        
-        <!-- Close Button -->
-        <button type="button" aria-label="Close" onclick="closeProCheckoutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition p-1 cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-
-        <!-- Modal Header -->
-        <div class="mb-6">
-          <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-[11px] font-mono font-semibold uppercase tracking-wider mb-2">
-            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-            <span>Joltrin Pro</span>
-          </div>
-          <h3 class="text-xl font-bold text-white">Request Pro</h3>
-          <p class="text-xs text-slate-400 mt-1">
-            One set of rules in front of every agent your team runs. $9.99 per month, per team.
-          </p>
-        </div>
-
-        <!-- What Happens Immediately -->
-        <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
-          <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
-          <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
-        </div>
-
-        <!-- Pro Checkout Form -->
-        <form id="pro-checkout-form" onsubmit="initiateProCheckout(event)" class="space-y-4">
-          <div>
-            <label for="pro-team-name" class="block text-xs font-mono text-slate-300 mb-1">
-              Team / Workspace Name <span class="text-rose-400">*</span>
-            </label>
-            <input id="pro-team-name" name="workspace_name" type="text" required placeholder="e.g. acme-ai-team"
-                   class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="pro-admin-email" class="block text-xs font-mono text-slate-300 mb-1">
-              Admin Work Email <span class="text-rose-400">*</span>
-            </label>
-            <input id="pro-admin-email" name="email" type="email" required placeholder="admin@company.com"
-                   class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-          </div>
-          <input type="hidden" name="billing_cycle" value="monthly" />
-
-          <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
-
-          <button id="pro-submit-btn" type="submit"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
-            <i data-lucide="credit-card" class="w-4 h-4"></i>
-            <span id="pro-btn-text">Request Pro</span>
-          </button>
-
-          <p class="text-[11px] text-slate-500 text-center font-mono">
-            No card details are collected on this page.
-          </p>
-        </form>
-      </div>
-    </div>
 
   <!-- Cohesive Commercial Footer -->
   <footer class="border-t border-dark-800 bg-dark-950 py-12 text-xs text-slate-400">
@@ -1999,7 +1451,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </p>
       </div>
       <div>
-        <h4 class="font-mono text-xs uppercase font-bold text-white mb-3">Product Funnel</h4>
+        <h3 class="font-mono text-xs uppercase font-bold text-white mb-3">Product Funnel</h3>
         <ul class="space-y-2 text-xs font-mono">
           <li><a href="./" class="hover:text-white transition text-brand-400">Technical demo</a></li>
           <li><a href="./arena/" class="hover:text-white transition">Arena (simulation)</a></li>
@@ -2012,7 +1464,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         </ul>
       </div>
       <div>
-        <h4 class="font-mono text-xs uppercase font-bold text-white mb-3">Open Source &amp; Community</h4>
+        <h3 class="font-mono text-xs uppercase font-bold text-white mb-3">Open Source &amp; Community</h3>
         <ul class="space-y-2 text-xs font-mono">
           <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="hover:text-white transition flex items-center space-x-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub (SharedCode/joltrin)</span></a></li>
           <li><a href="./docs/" class="hover:text-white transition">Documentation</a></li>
@@ -2194,121 +1646,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       if (serverSuccess) form.reset();
     }
 
-    // ===== Joltrin Pro Checkout & Modal Handlers =====
-    function openProCheckoutModal() {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        const input = document.getElementById('pro-team-name');
-        if (input) setTimeout(() => input.focus(), 200);
-        lucide.createIcons();
-      }
-    }
-
-    function closeProCheckoutModal() {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-      }
-    }
-
-    // Dismiss modal on Escape key or backdrop click
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeProCheckoutModal();
-    });
-    document.addEventListener('click', (e) => {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal && !modal.classList.contains('hidden') && e.target === modal) {
-        closeProCheckoutModal();
-      }
-    });
-
-    async function initiateProCheckout(e) {
-      e.preventDefault();
-      const form = e.target;
-      const btn = document.getElementById('pro-submit-btn');
-      const btnText = document.getElementById('pro-btn-text');
-      const statusBox = document.getElementById('pro-checkout-status');
-
-      const workspace = form.elements['workspace_name'].value.trim();
-      const email = form.elements['email'].value.trim();
-      const cycle = form.elements['billing_cycle'].value;
-
-      if (!workspace || !email) return;
-      track('pro_request');
-
-      btn.disabled = true;
-      btnText.innerText = 'Sending...';
-
-      let redirectUrl = null;
-      const result = await postJson('/api/billing/public-checkout', {
-        tier: 'pro',
-        workspace_name: workspace,
-        email: email,
-        billing_cycle: cycle
-      }, 15000);
-      if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-        return;
-      }
-
-      // Checkout is not available, so open a ticket with what the visitor already typed. They do not retype it.
-      const ticket = await postJson(CONTACT_PATH, {
-        name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
-        message: 'Pro request from the homepage. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
-      }, 15000);
-      if (ticket.ok) {
-        const id = ticket.data && (ticket.data.ticket);
-        btn.disabled = false;
-        btnText.innerText = 'Request Pro';
-        track('pro_ticket');
-        if (statusBox) {
-          statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
-          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with next steps and the payment link.</p>`;
-        }
-        return;
-      }
-
-      // Say why there is no checkout: the service did not answer, it answered with an error, or it answered with no checkout link.
-      const reason = result.status === 0
-        ? 'The billing service did not respond.'
-        : result.ok
-          ? 'The billing service did not return a checkout link.'
-          : 'The billing service returned an error (' + result.status + ').';
-
-      // No billing backend reachable from this static site (e.g. this is the
-      // GitHub Pages deployment, which serves static files only). Be honest
-      // about that instead of faking a checkout session.
-      btn.disabled = false;
-      btnText.innerText = 'Request Pro';
-
-      if (statusBox) {
-        statusBox.className = 'p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-2.5';
-        statusBox.innerHTML = `
-          <div class="flex items-center space-x-2 text-amber-400 font-bold">
-            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-            <span>Online checkout isn't available on this site yet</span>
-          </div>
-          <p class="text-slate-300 leading-relaxed">
-            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $9.99/month plan directly.
-          </p>
-          <div class="pt-1 flex items-center justify-between">
-            <a href="#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
-              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-              <span>Open a Ticket to Start Pro</span>
-            </a>
-            <button type="button" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-dark-800 border border-dark-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
-              Close
-            </button>
-          </div>
-        `;
-        lucide.createIcons();
-      }
-
-    }
-
     // Set form render timestamp
     document.addEventListener('DOMContentLoaded', () => {
       // Remove inquiry details saved by older versions of this page.
@@ -2321,89 +1658,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     });
   </script>
 
-  <script>
-    // The demo: tabs pick a mistake, its lines arrive one at a time. With reduced motion the whole session shows at once.
-    (function () {
-      var root = document.getElementById('demo'); if (!root) return;
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
-      var box = root.querySelector('.gd-box'), stage = root.querySelector('.gd-stage');
-      var panels = [].slice.call(root.querySelectorAll('.gd-panel'));
-      var cur = 0, at = 0, timer = 0, playing = false, seen = false;
-      function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
-
-      var tabs = el('div', { 'class': 'gd-tabs', role: 'tablist', 'aria-label': 'What the agent tries' });
-      panels.forEach(function (p, i) {
-        var b = el('button', { type: 'button', role: 'tab', id: 'tab-' + p.id, 'aria-controls': p.id }, p.dataset.tab);
-        b.appendChild(el('small', {}, p.dataset.sub));
-        b.addEventListener('click', function () { pick(i, true); });
-        tabs.appendChild(b);
-        p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
-      });
-      tabs.addEventListener('keydown', function (e) {
-        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], n = panels.length;
-        var to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : d ? (cur + d + n) % n : -1;
-        if (to < 0) return;
-        e.preventDefault(); pick(to, true); tabs.children[to].focus();
-      });
-      box.insertBefore(tabs, stage);
-      var bar = el('div', { 'class': 'gd-bar' });
-      var play = el('button', { type: 'button', 'data-play': '' }), next = el('button', { type: 'button', 'data-next': '' });
-      // Where the replay is. It is read out only after the visitor has pressed something, not while it plays by itself.
-      var where = el('p', { 'class': 'gd-at', role: 'status', 'aria-live': 'off' });
-      if (!calm) { bar.appendChild(play); bar.appendChild(where); }
-      root.addEventListener('click', function () { where.setAttribute('aria-live', 'polite'); });
-      bar.appendChild(next); box.appendChild(bar);
-
-      function lines() { return panels[cur].querySelectorAll('.gd-line'); }
-      function paint() {
-        play.textContent = playing ? 'Pause' : at >= lines().length ? 'Replay' : 'Play';
-        where.textContent = 'Step ' + at + ' of ' + lines().length + ': ' + lines()[at - 1].querySelector('b').textContent;
-        next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
-      }
-      function step() {
-        var all = lines();
-        if (at >= all.length) return stop();
-        var line = all[at];
-        all.forEach(function (x) { x.classList.toggle('now', x === line); });
-        line.classList.add('in');
-        at += 1;
-        if (at === all.length) return stop();
-        // Time to read the line that just arrived.
-        timer = setTimeout(step, 500 + Math.min(600, line.textContent.length * 6));
-        paint();
-      }
-      function stop() { clearTimeout(timer); playing = false; paint(); }
-      function start() {
-        clearTimeout(timer); playing = true;
-        // The attempt is already on screen, so the first thing to arrive is the block.
-        if (at === 1) { lines()[0].classList.add('now'); timer = setTimeout(step, 400); } else step();
-        paint();
-      }
-      function rewind() { clearTimeout(timer); at = 1; lines().forEach(function (l, i) { l.classList.remove('now'); l.classList.toggle('in', !i); }); }
-      function pick(i, run) {
-        rewind(); cur = i;
-        panels.forEach(function (p, k) { p.classList.toggle('sel', k === i); });
-        [].forEach.call(tabs.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-        if (run) { var b = tabs.children[i]; tabs.scrollLeft = b.offsetLeft - 16; track('demo_pick_' + panels[i].id.slice(3)); }
-        rewind(); paint();
-        if (run && !calm) start();
-      }
-      play.addEventListener('click', function () { if (playing) return stop(); if (at >= lines().length) rewind(); start(); });
-      next.addEventListener('click', function () { pick((cur + 1) % panels.length, true); });
-
-      root.classList.add('on'); if (!calm) root.classList.add('play');
-      pick(0, false);
-      if (calm) return;
-      // Plays once when it comes into view, waits while it is off screen.
-      var held = false;
-      new IntersectionObserver(function (en) {
-        var v = en[0].isIntersecting;
-        if (v && !seen) { seen = true; start(); }
-        else if (v && held) { held = false; start(); }
-        else if (!v && playing) { held = true; stop(); }
-      }, { threshold: 0.35 }).observe(box);
-    })();
-  </script>
   <script>
     // Scroll motion: section reveals, progress bar. Skipped when the user asks for less motion.
     (function () {
@@ -2624,94 +1878,5 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
     })();
   </script>
-<script>
-/* Jargon helper. One Glossary holds the definitions, one Annotator marks the first use of each term, one Tooltip shows it. */
-(() => {
-  class Glossary {
-    #terms = new Map();
-    constructor(entries) { entries.forEach(([term, def]) => this.#terms.set(term, def)); }
-    define(term) { return this.#terms.get(term); }
-    terms() { return [...this.#terms.keys()].sort((a, b) => b.length - a.length); }
-    entries() { return [...this.#terms].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' })); }
-  }
-  class Tooltip {
-    #el;
-    constructor() { this.#el = document.createElement('div'); this.#el.id = 'jg-tip'; document.body.appendChild(this.#el); }
-    show(anchor, term, def) {
-      const b = document.createElement('b'); b.textContent = term; this.#el.replaceChildren(b, def);
-      const r = anchor.getBoundingClientRect(), w = Math.min(288, innerWidth - 16);
-      this.#el.style.left = Math.max(8, Math.min(scrollX + r.left, scrollX + innerWidth - w - 8)) + 'px';
-      this.#el.style.top = (scrollY + r.bottom + 8) + 'px'; this.#el.setAttribute('role', 'tooltip'); this.#el.classList.add('on'); anchor.setAttribute('aria-describedby', 'jg-tip');
-    }
-    hide(anchor) { this.#el.classList.remove('on'); this.#el.removeAttribute('role'); anchor && anchor.removeAttribute('aria-describedby'); }
-  }
-  class Annotator {
-    static SKIP = 'code,pre,a,button,h1,h2,h3,script,style,textarea,summary,dfn,svg,label,#pw-list';
-    constructor(glossary) { this.glossary = glossary; }
-    // One pass over the page's text with one combined pattern. Longest terms come first so "ASCII armor" wins over a shorter match.
-    run(root) {
-      const canon = new Map(this.glossary.terms().map((t) => [t.toLowerCase(), t]));
-      const escaped = [...canon.values()].map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      const re = new RegExp('(?<![\\w-])(?:' + escaped.join('|') + ')(?![\\w-])', 'gi');
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentElement.closest(Annotator.SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
-      const nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
-      const seen = new Set();
-      for (let node of nodes) {
-        if (seen.size === canon.size) break;
-        // matchAll walks a copy of the pattern over the text as it was before any split, so the page edits
-        // below cannot move the match positions. `consumed` is how much of that original text is already behind us.
-        let consumed = 0;
-        for (const m of node.nodeValue.matchAll(re)) {
-          const term = canon.get(m[0].toLowerCase());
-          if (seen.has(term)) continue;
-          seen.add(term);
-          const dfn = document.createElement('dfn'); dfn.className = 'jg'; dfn.tabIndex = 0; dfn.dataset.term = term; dfn.textContent = m[0];
-          const rest = node.splitText(m.index - consumed); rest.nodeValue = rest.nodeValue.slice(m[0].length); node.after(dfn);
-          node = rest; consumed = m.index + m[0].length;
-        }
-      }
-    }
-  }
-  const glossary = new Glossary([
-    ['MCP', 'Model Context Protocol. A standard way for an AI agent to call tools, like a shared plug for agents.'],
-    ['A2A', 'Agent2Agent. A standard way for one AI agent to hand work to another.'],
-    ['runbook', 'A checklist file. It lists the steps of a job and what each step needs before it can run.'],
-    ['barrier', 'The checkpoint. It refuses a risky step until the steps before it are recorded.'],
-    ['trace', 'The list of steps already recorded for one run.'],
-    ['commit token', 'A secret held only by the trusted recorder, so an agent cannot record steps for itself.'],
-    ['receipt', 'A signed record of what was approved and done, which you can check later.'],
-    ['Ed25519', 'A modern way to sign data so anyone can check it came from the key holder and was not changed.'],
-    ['PGP', 'A long-standing way to lock a message so only the intended person can open it, and to sign it.'],
-    ['ASCII armor', 'Plain-text wrapping for locked data, so it can be pasted into an email or a file.'],
-    ['WebAssembly', 'A way to run program code safely inside your browser with nothing to install.'],
-    ['deterministic', 'Same inputs, same answer, every time. No guessing.'],
-    ['ACID', 'A database safety rule: a change fully happens or not at all, and survives a crash.'],
-    ['hash', 'A short fingerprint of data. Change one letter and the fingerprint changes.'],
-    ['admission webhook', 'A Kubernetes hook that can approve or refuse a change before it is saved.'],
-    ['Kubernetes', 'Software that runs and manages containers across many computers.'],
-    ['SSO', 'Single sign-on. Sign in once with your company account.'],
-    ['OIDC', 'OpenID Connect. A standard way single sign-on works.'],
-    ['SAML', 'An older standard way single sign-on works.'],
-    ['RBAC', 'Role-based access control. What you can do depends on your role.'],
-    ['vault', 'A locked store for secrets.'],
-  ]);
-  const tip = new Tooltip(), main = document.querySelector('main');
-  const run = () => {
-    new Annotator(glossary).run(main);
-    const dl = document.getElementById('pw-list');
-    glossary.entries().forEach(([t, d]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = t; dd.textContent = d; dl.append(dt, dd); });
-  };
-  const target = (e) => e.target.closest && e.target.closest('dfn.jg');
-  const open = (e) => { const el = target(e); if (el) tip.show(el, el.dataset.term, glossary.define(el.dataset.term)); };
-  const close = (e) => { const el = target(e); if (el) tip.hide(el); };
-  main.addEventListener('mouseover', open); main.addEventListener('mouseout', close);
-  main.addEventListener('focusin', open); main.addEventListener('focusout', close);
-  main.addEventListener('click', open);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tip.hide(document.activeElement); });
-  document.addEventListener('click', (e) => { if (!target(e)) tip.hide(); });
-  (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(run);
-})();
-</script>
 </body>
 </html>

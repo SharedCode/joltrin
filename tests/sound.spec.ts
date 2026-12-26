@@ -19,7 +19,7 @@ async function scrollThrough(page: Page) {
   }
 }
 
-// Clicks "Next: ..." under the homepage demo, a button the demo script in demo/index.html makes.
+// Clicks "Next: ..." under the demo, a button the demo script in demos/index.html makes.
 // It starts the next session, and its first line plays a sound at once.
 const nextSession = (page: Page) => page.locator('#demo').getByRole('button', { name: /^Next: / }).click();
 
@@ -54,7 +54,7 @@ test.describe('Homepage sound toggle', () => {
       }
       (window as any).AudioContext = Counting;
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
   });
 
   test('starts on and switches off and on', async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
       }
       (window as any).AudioContext = Policy;
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const toggle = page.locator('.sound-toggle');
     await expect(toggle).toHaveText('Tap for sound');
     // Scrolling is not a click, tap or key press, so the browser keeps audio locked.
@@ -162,10 +162,10 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
       }
       (window as any).AudioContext = Policy;
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const toggle = page.locator('.sound-toggle');
     await expect(toggle).toHaveText('Tap for sound');
-    await page.mouse.click(300, 300);
+    await page.getByRole('heading', { level: 1 }).click();
     await expect(toggle).toHaveText('Sound on');
   });
 });
@@ -193,7 +193,7 @@ test.describe('Homepage sound when the browser refuses audio', () => {
       }
       (window as any).AudioContext = Refusing;
     });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     await page.locator('.sound-toggle').click();
     await page.locator('.sound-toggle').click();
     await scrollThrough(page);

@@ -13,7 +13,7 @@ test.describe('Homepage', () => {
     await expect(h1).toContainText(/stop unsafe ai actions/i);
     await expect(h1).toContainText(/teach agents to do better/i);
     await expect(page.locator('#start').getByRole('button', { name: 'Get Joltrin' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
+    await expect(page.getByRole('link', { name: 'Explore demos' })).toHaveAttribute('href', './demos/');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
       const r = document.querySelector('h1')!.getBoundingClientRect();
@@ -29,13 +29,16 @@ test.describe('Homepage', () => {
       const says = page.locator('#start h1 + p');
       for (const part of ['drop a database', 'checked backup on record', 'blocks the command', 'says what to run first']) await expect(says).toContainText(part);
       const install = (await page.locator('#start').getByRole('button', { name: 'Get Joltrin' }).boundingBox())!;
-      const tryIt = page.locator('#start').getByRole('link', { name: 'try it in your browser' });
+      const tryIt = page.locator('#start').getByRole('link', { name: 'Explore demos' });
       const link = (await tryIt.boundingBox())!;
-      expect(link.y, 'the link comes after the button').toBeGreaterThan(install.y + install.height);
+      expect(link.x, 'the demos come after the install button').toBeGreaterThan(install.x + install.width);
+      expect(Math.abs(link.y - install.y), 'on one row').toBeLessThan(4);
       expect(link.y + link.height).toBeLessThan(height);
-      expect(link.width * link.height, 'the button stays the dominant action').toBeLessThan(install.width * install.height / 2);
+      const fill = (el: import('@playwright/test').Locator) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(await fill(page.locator('#get-joltrin')), 'the install button is filled').toBe('rgb(16, 185, 129)');
+      expect(await fill(tryIt), 'the demos button is an outline, so install stays the main action').toBe('rgba(0, 0, 0, 0)');
       await tryIt.click();
-      await expect(page).toHaveURL(/\/agents\/$/);
+      await expect(page).toHaveURL(/\/demos\/$/);
     });
   }
 
@@ -53,7 +56,7 @@ test.describe('Homepage', () => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
+    await page.getByRole('link', { name: 'Explore demos' }).hover();
     await page.locator('#engine').scrollIntoViewIfNeeded();
     await page.locator('#engine a[href="./engine/"]').hover();
     await page.waitForTimeout(500);
@@ -112,7 +115,7 @@ test.describe('Homepage', () => {
   });
 
   test('the what-is-real section lists what is implemented, deployed and demonstrated', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/compare/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#limits');
     for (const row of ['Real', 'Implemented and tested', 'Deployed and checked', 'Demonstrated']) {
       await expect(section).toContainText(row);
@@ -171,7 +174,7 @@ test.describe('Homepage', () => {
   });
 
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#langgraph');
     await section.getByText('Drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
@@ -183,10 +186,19 @@ test.describe('Homepage', () => {
     test(`how it works shows a block going back to the agent, and what the barrier depends on, at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/#verification-barrier', { waitUntil: 'load' });
+      await expect(page).toHaveURL(/\/demos\/#verification-barrier$/);
       const flow = page.locator('#barrier-flow');
-      const box = async (text: string) => (await flow.getByText(text, { exact: true }).boundingBox())!;
-      const agent = await box('Your agent'), barrier = await box('Verification barrier'), system = await box('Your system');
-      const blocked = (await flow.getByText('Blocked. The agent is told which step to run first.').boundingBox())!;
+      const words = ['Your agent', 'Verification barrier', 'Your system'];
+      const back = 'Blocked. The agent is told which step to run first.';
+      for (const text of words) await expect(flow.getByText(text, { exact: true })).toBeVisible();
+      await expect(flow.getByText(back)).toBeVisible();
+      // Read every box in one go, so a page that is still settling cannot move between two reads.
+      // The way back has an arrow in front of its text, so match how each text ends.
+      const [agent, barrier, system, blocked] = await flow.evaluate((el, all) => all.map((text) => {
+        const found = [...el.querySelectorAll('*')].filter((e) => e.textContent!.trim().endsWith(text)).pop()!;
+        const { x, y, width, height } = found.getBoundingClientRect();
+        return { x, y, width, height };
+      }), [...words, back]);
       if (width > 1000) {
         expect(agent.x + agent.width).toBeLessThan(barrier.x);
         expect(barrier.x + barrier.width).toBeLessThan(system.x);
@@ -209,12 +221,12 @@ test.describe('Homepage', () => {
     await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('demo')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('start')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const log = page.locator('#team-log');
     // This section is far down a long page that is still loading images and reflowing, so the first
     // click can miss. The replay writes its first line at once, so retry the click until that line shows.
@@ -237,7 +249,7 @@ test.describe('Homepage', () => {
   });
 
   test('agent feedback callout explains the structured block and links the test results', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const callout = page.locator('#agent-feedback');
     await expect(callout).toContainText('A block is feedback, not a dead end');
     await expect(callout).toContainText('which rule tripped');
@@ -315,13 +327,12 @@ test.describe('Homepage', () => {
   });
 
   async function openProModal(page) {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await waitForWasmReady(page);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const modal = page.locator('#pro-checkout-modal');
-    // Starting the engine reflows the long page, and under load the first click can land on the wrong
-    // element. Retry the click until the modal opens instead of failing on that one miss.
+    // Under load the first click can come before the page's script has run. Retry the click until the
+    // modal opens instead of failing on that one miss.
     await expect(async () => {
-      await page.locator('#pricing').getByRole('button', { name: /request pro/i }).click();
+      await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
       await expect(modal).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
     await expect(modal).not.toContainText(/annual|\$99\.90/i);
@@ -372,7 +383,7 @@ test.describe('Homepage', () => {
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
-    await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
+    await expect(page.locator('#pro-checkout-status a[href="../#enterprise"]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
@@ -500,7 +511,7 @@ test.describe('Homepage', () => {
   test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"]');
+    const ways = page.locator('[onclick*="openProCheckoutModal"], #pro-price-btn');
     expect(await ways.count()).toBeGreaterThanOrEqual(4);
     for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
     const all = await page.locator('body').innerText();
@@ -508,13 +519,15 @@ test.describe('Homepage', () => {
     const pricing = page.locator('#pricing');
     for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
     await page.locator('#top-pro-btn').click();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await page.locator('#pro').getByRole('button', { name: 'Request Pro' }).click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
     await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
   });
 
-  test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('Request Pro opens above the page and nothing on the page paints over it', async ({ page }) => {
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
     const modal = page.locator('#pro-checkout-modal');
     await expect(modal).toBeVisible();
@@ -605,8 +618,8 @@ test('the desktop header is one row, and everything it used to link to is still 
     expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
   }
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  expect([...links].sort()).toEqual(['#compare', '#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
-    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+  expect([...links].sort()).toEqual(['#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
+    './arena/', './btree/', './compare/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
 });
 
 test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
@@ -695,14 +708,14 @@ for (const [width, height] of [[375, 812], [1440, 900]] as const) {
 }
 
 test('the simulated tools note follows the demo link, not the install button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demos/');
   const demo = (await page.getByRole('link', { name: 'Try a safe browser demo' }).boundingBox())!;
   const note = (await page.locator('#hero-demo-safety').boundingBox())!;
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
-  // Tap as soon as the button is parsed, before the script that opens the form.
+test('an early tap on the offer at the top leads to the Pro plan', async ({ page }) => {
+  // Tap as soon as the button is parsed, before the rest of the page.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const button = document.getElementById('pro-price-btn');
@@ -716,7 +729,8 @@ test('an early tap on the offer at the top opens the form once the page has load
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  await expect(page).toHaveURL(/\/pricing\/#pro$/);
+  await expect(page.locator('#pro')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 

@@ -41,3 +41,28 @@ test('the table says what is planned and what is not built', async ({ page }) =>
   await expect(row('Compliance exports')).toContainText('Not built');
   await expect(page.locator('#today')).toContainText('not certified to any compliance standard');
 });
+
+test('an early tap on Request Pro, before the page has loaded, still opens the form', async ({ page }) => {
+  await page.addInitScript(() => {
+    const watch = new MutationObserver(() => {
+      const button = document.querySelector<HTMLButtonElement>('#pro button');
+      if (!button) return;
+      watch.disconnect();
+      button.click();
+    });
+    watch.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/pricing/');
+  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+});
+
+test('from the keyboard: Request Pro opens the form, Escape closes it and gives the focus back', async ({ page }) => {
+  await page.goto('/pricing/#pro');
+  const request = page.locator('#pro').getByRole('button', { name: 'Request Pro' });
+  await request.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#pro-team-name')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pro-checkout-modal')).toBeHidden();
+  await expect(request).toBeFocused();
+});

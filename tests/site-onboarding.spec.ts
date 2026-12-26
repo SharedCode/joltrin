@@ -14,21 +14,20 @@ test.describe('First-run onboarding', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       const compare = page.locator('#hero-wrap').getByRole('link', { name: 'Compare tools' });
       await compare.click();
-      await expect(page).toHaveURL(/#compare$/);
+      await expect(page).toHaveURL(/\/compare\/$/);
       await expect(page.locator('#compare')).toContainText('OPA');
-      expect(await page.locator('#compare').evaluate((section) =>
-        Boolean(section.compareDocumentPosition(document.querySelector('main')!) & Node.DOCUMENT_POSITION_FOLLOWING),
-      )).toBe(true);
+      // The table is the first thing on its page.
+      expect(await page.locator('main > section').first().getAttribute('id')).toBe('compare');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     } finally {
       await context.close();
     }
   });
 
-  test('home explains that the browser demo is safe before opening it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('the demos page explains that the browser demo is safe before opening it', async ({ page }) => {
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const demoLink = page.getByRole('link', { name: 'Try a safe browser demo' });
-    await expect(demoLink).toHaveAttribute('href', './agents/');
+    await expect(demoLink).toHaveAttribute('href', '../agents/');
     await expect(page.locator('#hero-demo-safety')).toContainText('simulated tools');
     await expect(page.locator('#hero-demo-safety')).toContainText('needs no install or account');
     await expect(page.locator('#hero-demo-safety')).toContainText('never changes a real system');

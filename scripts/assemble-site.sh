@@ -11,14 +11,14 @@ cd "$REPO_ROOT"
 SITE="${1:-_site}"
 
 rm -rf "$SITE"
-mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/engine" "$SITE/demos" "$SITE/pricing" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
+mkdir -p "$SITE/arena" "$SITE/agents" "$SITE/btree" "$SITE/private-intent" "$SITE/about" "$SITE/pilot" "$SITE/engine" "$SITE/compare" "$SITE/demos" "$SITE/pricing" "$SITE/secure-agents" "$SITE/docs" "$SITE/assets"
 
 # The homepage: joltrinhq.com/
 cp demo/index.html demo/tailwind.css demo/404.html demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png demo/robots.txt demo/llms.txt demo/sitemap.xml "$SITE/"
 # The storage engine (WASM) lives at joltrinhq.com/engine/ and shares the homepage styles and icons.
 cp engine/index.html demo/tailwind.css demo/sop.wasm demo/wasm_exec.js demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png "$SITE/engine/"
-# The demos and the plans have a page each and share the homepage styles.
-for page in demos pricing; do
+# The tool comparison, the demos and the plans have a page each and share the homepage styles.
+for page in compare demos pricing; do
   cp "$page/index.html" demo/tailwind.css demo/favicon.svg demo/favicon.ico demo/og-image.png demo/logo-mark.png "$SITE/$page/"
 done
 # The documentation index lives at joltrinhq.com/docs/
@@ -82,7 +82,7 @@ done < <(grep -oE 'https://joltrinhq\.com/[a-z0-9/_-]*' demo/llms.txt | sort -u)
 # Every ./ path a page names must exist. This covers src, href and poster
 # attributes and ./assets/ paths written inside scripts, which is how the demo
 # video is loaded.
-for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html engine/index.html demos/index.html pricing/index.html secure-agents/index.html docs/index.html; do
+for page in index.html agents/index.html btree/index.html private-intent/index.html about/index.html pilot/index.html engine/index.html compare/index.html demos/index.html pricing/index.html secure-agents/index.html docs/index.html; do
   dir="$(dirname "$page")"
   refs=$(grep -oE "(src|href|poster)=[\"']\./[^\"'#?]+[\"']|['\"]\./assets/[^\"'#?]+['\"]" "$SITE/$page" \
     | grep -oE '\./[^"'"'"'#?]+' | sed -E 's/^\.\///' | sort -u || true)
@@ -97,7 +97,7 @@ done
 
 # Videos are YouTube embeds only. A local video file or a <video> tag on a page
 # once shipped without its files and showed a black box, so neither is allowed.
-if grep -nE '<video|\.(mp4|webm|mov)' "$SITE/index.html" "$SITE/agents/index.html" "$SITE/btree/index.html" "$SITE/private-intent/index.html" "$SITE/about/index.html" "$SITE/pilot/index.html" "$SITE/engine/index.html" "$SITE/demos/index.html" "$SITE/pricing/index.html" "$SITE/docs/index.html"; then
+if grep -nE '<video|\.(mp4|webm|mov)' "$SITE/index.html" "$SITE/agents/index.html" "$SITE/btree/index.html" "$SITE/private-intent/index.html" "$SITE/about/index.html" "$SITE/pilot/index.html" "$SITE/engine/index.html" "$SITE/compare/index.html" "$SITE/demos/index.html" "$SITE/pricing/index.html" "$SITE/docs/index.html"; then
   echo "Error: pages must embed videos from YouTube, not a local video file or <video> tag" >&2
   fail=1
 fi
@@ -146,6 +146,22 @@ if [ "$sitemap_pages" = 0 ]; then
   echo "Error: sitemap.xml contains no page URLs" >&2
   fail=1
 fi
+
+# Cloudflare refuses the whole deploy when one path has two redirect rules, and a
+# rule for a path that has its own page hides that page.
+twice=$(awk '!/^#/ && NF { print $1 }' "$SITE/_redirects" | sort | uniq -d)
+if [ -n "$twice" ]; then
+  echo "Error: _redirects has more than one rule for:" $twice >&2
+  fail=1
+fi
+while read -r from _; do
+  case "$from" in
+    */) if [ -f "$SITE${from}index.html" ]; then
+          echo "Error: _redirects sends $from away, but it is a page" >&2
+          fail=1
+        fi ;;
+  esac
+done < <(awk '!/^#/ && NF' "$SITE/_redirects")
 
 [ "$fail" = 0 ] || exit 1
 echo "Site assembled in $SITE and every referenced file is present."

@@ -237,6 +237,7 @@ img,video{max-width:100%;height:auto}
 .border-brand-500\/30{border-color:rgba(16,185,129,.3)}
 .border-brand-500\/40{border-color:rgba(16,185,129,.4)}
 .border-brand-500\/60{border-color:rgba(16,185,129,.6)}
+.border-dark-600{--tw-border-opacity:1;border-color:rgb(var(--c-dark-600)/var(--tw-border-opacity,1))}
 .border-dark-700{--tw-border-opacity:1;border-color:rgb(var(--c-dark-700)/var(--tw-border-opacity,1))}
 .border-dark-700\/60{border-color:rgb(var(--c-dark-700)/.6)}
 .border-dark-700\/80{border-color:rgb(var(--c-dark-700)/.8)}
@@ -301,7 +302,6 @@ img,video{max-width:100%;height:auto}
 .p-5{padding:1.25rem}
 .p-6{padding:1.5rem}
 .px-1\.5{padding-left:.375rem;padding-right:.375rem}
-.px-10{padding-left:2.5rem;padding-right:2.5rem}
 .px-2{padding-left:.5rem;padding-right:.5rem}
 .px-2\.5{padding-left:.625rem;padding-right:.625rem}
 .px-3{padding-left:.75rem;padding-right:.75rem}
@@ -500,8 +500,10 @@ img,video{max-width:100%;height:auto}
 .sm\:p-10{padding:2.5rem}
 .sm\:p-6{padding:1.5rem}
 .sm\:p-8{padding:2rem}
+.sm\:px-10{padding-left:2.5rem;padding-right:2.5rem}
 .sm\:px-3{padding-left:.75rem;padding-right:.75rem}
 .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
+.sm\:px-8{padding-left:2rem;padding-right:2rem}
 .sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}
 .sm\:pr-20{padding-right:5rem}
 .sm\:pt-14{padding-top:3.5rem}

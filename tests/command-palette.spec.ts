@@ -40,20 +40,20 @@ test.describe('Search on the homepage', () => {
 
   test('picking a section scrolls to it and closes the search', async ({ page, isMobile }) => {
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'verification barrier');
+    await pick(page, isMobile, 'pricing');
     await expect(page.locator('#cmdk-overlay')).toBeHidden();
-    await expectInView(page, 'verification-barrier');
-    expect(new URL(page.url()).hash).toBe('#verification-barrier');
+    await expectInView(page, 'pricing');
+    expect(new URL(page.url()).hash).toBe('#pricing');
   });
 
   test('picking the section the URL already points at still scrolls to it', async ({ page, isMobile }) => {
-    await page.goto('/#verification-barrier', { waitUntil: 'domcontentloaded' });
-    await expectInView(page, 'verification-barrier');
+    await page.goto('/#pricing', { waitUntil: 'domcontentloaded' });
+    await expectInView(page, 'pricing');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'verification barrier');
-    await expectInView(page, 'verification-barrier');
+    await pick(page, isMobile, 'pricing');
+    await expectInView(page, 'pricing');
   });
 
   test('every section in the list can be reached', async ({ page, isMobile }) => {
@@ -76,8 +76,8 @@ test.describe('Search on the homepage', () => {
   });
 
   test('opening the page on a section hash does not hide its top under the header', async ({ page }) => {
-    await page.goto('/#verification-barrier', { waitUntil: 'load' });
-    await expectInView(page, 'verification-barrier');
+    await page.goto('/#pricing', { waitUntil: 'load' });
+    await expectInView(page, 'pricing');
   });
 
   test('moving over the results does not rebuild them under a finger', async ({ page }) => {

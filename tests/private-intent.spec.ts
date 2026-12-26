@@ -159,7 +159,7 @@ test.describe('Private Intent in the top navigation', () => {
     await page.locator('#nav-more summary').click();
     await expect(page.locator('#nav-more a[href="./btree/"]')).toBeVisible();
     await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
-    await page.locator('#nav-more a[href="#verification-barrier"]').click();
+    await page.locator('#nav-more a[href="#enterprise"]').click();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
     // The engine has its own page now, so its link leaves the homepage.
     await page.locator('#nav-more summary').click();
@@ -221,12 +221,13 @@ test.describe('Private Intent walkthrough', () => {
 });
 
 test.describe('Finding Private Intent from the homepage', () => {
-  test('the top banner offers Pro at $9.99 and opens the Pro form', async ({ page }) => {
+  test('the top banner offers Pro at $9.99 and leads to the plan', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const strip = page.locator('#pro-price-btn');
     await expect(strip).toContainText('Pro is now $9.99');
     await strip.click();
-    await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await expect(page.locator('#pro')).toBeInViewport();
   });
 
   test('the banner follows the page down', async ({ page }) => {
@@ -238,9 +239,9 @@ test.describe('Finding Private Intent from the homepage', () => {
   });
 
   test('a section link lands below the sticky header and banner', async ({ page }) => {
-    await page.goto('/#compare', { waitUntil: 'load' });
+    await page.goto('/#founders', { waitUntil: 'load' });
     await expect.poll(() => page.evaluate(() =>
-      document.querySelector('#compare-h')!.getBoundingClientRect().top -
+      document.querySelector('#founders-h')!.getBoundingClientRect().top -
       document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 
