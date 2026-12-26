@@ -268,6 +268,9 @@ func rewrite(dest string, byFile map[string]*page, image bool) string {
 	if t := byFile[strings.ToLower(strings.TrimPrefix(repoPath, "docs/"))]; t != nil && strings.HasPrefix(repoPath, "docs/") {
 		return "/docs/" + t.Slug + "/" + frag
 	}
+	if asset, ok := strings.CutPrefix(repoPath, "docs/assets/"); ok && image {
+		return "/assets/" + asset
+	}
 	if image {
 		return "https://raw.githubusercontent.com/SharedCode/joltrin/master/" + repoPath
 	}
