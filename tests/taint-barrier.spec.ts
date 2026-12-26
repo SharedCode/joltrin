@@ -3,7 +3,7 @@ import { test, expect, Page } from '@playwright/test';
 /** The "Try to steal the key" demo. It is an in-browser simulation of the Go taint package, with fake secrets only. */
 
 async function open(page: Page) {
-  await page.goto('/');
+  await page.goto('/demos/');
   const section = page.locator('#taint-barrier');
   await section.scrollIntoViewIfNeeded();
   await expect(section).toHaveAttribute('data-ready', '1');

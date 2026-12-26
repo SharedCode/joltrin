@@ -256,7 +256,7 @@ test.describe('Hero barrier scene', () => {
   });
 
   test('the intro video is still a click-to-load thumbnail with no iframe', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto('/demos/', { waitUntil: 'load' });
     await page.waitForLoadState('networkidle');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await expect(page.locator('#demo-video-play')).toHaveCount(1);

@@ -132,7 +132,7 @@ test.describe('Homepage', () => {
   });
 
   test('intro video is a click-to-play thumbnail that loads YouTube only on click', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const play = page.locator('#demo-video-play');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await play.scrollIntoViewIfNeeded();
@@ -151,7 +151,12 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const btn = page.locator('#watch-demo-btn');
     await expect(btn).toBeVisible();
-    await expect(btn).toHaveAttribute('href', '#demo-video');
+    await expect(btn).toHaveAttribute('href', './demos/#demo-video');
+    await btn.click();
+    // The click leaves the homepage. The video is checked on /demos/, after that page has loaded.
+    await page.waitForURL(/\/demos\/#demo-video$/, { waitUntil: 'load' });
+    await expect(page).toHaveURL(/\/demos\/#demo-video$/);
+    await expect(page.locator('#demo-video-play')).toBeVisible();
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
