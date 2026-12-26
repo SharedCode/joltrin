@@ -136,11 +136,12 @@ public struct ReceiptSigner: Sendable {
         return ReceiptSigner(privateKey: key)
     }
 
-    /// Writes a new file that only the owner can open. The handle closes the file on every way out.
+    /// Writes a new file that only the owner can open.
     private static func writeOwnerOnly(_ data: Data, to url: URL) throws {
         let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
         guard descriptor >= 0 else { throw posixError() }
-        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        defer { close(descriptor) }
+        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: false)
         try file.write(contentsOf: data)
         try file.synchronize()
     }
