@@ -252,7 +252,7 @@
     // only add a history entry when the hash is new.
     function goToSection(id) {
       const el = document.getElementById(id);
-      if (!el) return;
+      if (!el) { location.hash = id; return; } // moved: the forwarder at the top opens its page
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
       if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
