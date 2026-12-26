@@ -75,7 +75,7 @@ test.describe('About the founders', () => {
   for (const [scheme, background, heading] of [['light', 'rgb(244, 245, 248)', 'rgb(24, 28, 36)'], ['dark', 'rgb(7, 9, 14)', 'rgb(255, 255, 255)']] as const) {
     test(`follows the ${scheme} setting like the homepage`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ['/', '/about/', '/pilot/', '/engine/']) {
+      for (const path of ['/', '/demos/', '/pricing/', '/about/', '/pilot/', '/engine/']) {
         await page.goto(path, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('body'), path).toHaveCSS('background-color', background);
         if (path !== '/') await expect(page.locator('h1'), path).toHaveCSS('color', heading);

@@ -23,6 +23,8 @@
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 /assets/icons.js
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
+/assets/site.css
+  Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 # Preview and workers.dev hostnames must never be indexed.
 https://:name.:account.workers.dev/*

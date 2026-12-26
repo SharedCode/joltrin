@@ -13,6 +13,8 @@ on:
       - 'secure-agents/**'
       - 'pilot/**'
       - 'engine/**'
+      - 'demos/**'
+      - 'pricing/**'
       - 'intent/**'
       - 'verify/**'
       - 'inmemory/**'

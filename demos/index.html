@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demos | Joltrin</title>
+  <meta name="description" content="Every Joltrin demo in one place. Watch an agent get blocked, learn what to run first and then get through. In your browser, no install, no account." />
+  <link rel="canonical" href="https://joltrinhq.com/demos/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Joltrin demos: watch an agent get blocked, then allowed", "url": "https://joltrinhq.com/demos/", "description": "Every Joltrin demo in one place. Watch an agent get blocked, learn what to run first and then get through. In your browser, no install, no account.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07090E" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/demos/" />
+  <meta property="og:title" content="Joltrin demos: watch an agent get blocked, then allowed" />
+  <meta property="og:description" content="Every Joltrin demo in one place. Watch an agent get blocked, learn what to run first and then get through. In your browser, no install, no account." />
+  <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Joltrin demos: watch an agent get blocked, then allowed" />
+  <meta name="twitter:description" content="Every Joltrin demo in one place. Watch an agent get blocked, learn what to run first and then get through. In your browser, no install, no account." />
+  <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <script>
+    window.lucide = { createIcons: function () {} };
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    function track(name) { try { window.plausible(name); } catch (e) {} }
+  </script>
+  <script src="/assets/icons.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
+  <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="brand" href="../"><img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" /><span>Joltrin</span></a>
+      <div class="links">
+        <a href="./" aria-current="page">Demos</a>
+        <a href="../docs/">Docs</a>
+        <a href="../pricing/">Pricing</a>
+        <a class="wide" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="get" href="../#get-joltrin">Get Joltrin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 flex-1">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h1 class="text-balance text-3xl sm:text-5xl font-extrabold text-white leading-tight">See Joltrin stop an agent.</h1>
+      <p class="text-balance mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">Pick a demo. Nothing to install, no account, and no real system is touched.</p>
+    </div>
+    <nav aria-label="All demos" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-20">
+        <a href="../agents/" class="card explore">
+          <i data-lucide="shield" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Verification Barrier</span>
+          <span class="say">An agent tries to drop a database. No backup, no delete.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../#taint-barrier" class="card explore">
+          <i data-lucide="lock" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Taint Barrier</span>
+          <span class="say">Send a secret to a stranger and watch the call stop.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../private-intent/" class="card explore">
+          <i data-lucide="pen-tool" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Private Intent</span>
+          <span class="say">Your rules, signed approvals and receipts.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../#demo" class="card explore">
+          <i data-lucide="file-check" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">TestGuard</span>
+          <span class="say">The agent edits the test. It has to fix the code.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../arena/" class="card explore">
+          <i data-lucide="users" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Agent Arena</span>
+          <span class="say">Crash a simulated cluster and watch it recover.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../engine/" class="card explore">
+          <i data-lucide="layers" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Storage Engine</span>
+          <span class="say">Commit, roll back, crash and resume.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../btree/" class="card explore">
+          <i data-lucide="workflow" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">B-tree game</span>
+          <span class="say">Find a key faster than the tree does.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+        <a href="../#demo-video" class="card explore">
+          <i data-lucide="play" class="w-7 h-7 text-brand-400"></i>
+          <span class="name">Intro video</span>
+          <span class="say">Joltrin, start to finish.</span>
+          <span class="go">Explore demo&nbsp;<span aria-hidden="true">&#8250;</span></span>
+        </a>
+    </nav>
+
+    <!-- Every demo below keeps the id it had on the homepage, so an old link opens it. -->
+
+    <!-- The Taint Barrier: secrets that try to leave. -->
+
+    <!-- The Verification Barrier: steps that run too early. -->
+
+  </main>
+
+  <footer class="foot">
+    <ul>
+      <li><a href="../">Home</a></li>
+      <li><a href="../demos/">Demos</a></li>
+      <li><a href="../docs/">Docs</a></li>
+      <li><a href="../#compare">Compare tools</a></li>
+      <li><a href="../pricing/">Pricing</a></li>
+      <li><a href="../about/">Meet the founders</a></li>
+      <li><a href="../secure-agents/">Keep secrets away from agents</a></li>
+      <li><a href="../pilot/">Run a pilot</a></li>
+      <li><a href="../#plain-words">Plain words</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a></li>
+    </ul>
+    <p class="mt-2">Open source core under the MIT license.</p>
+  </footer>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+</body>
+</html>
