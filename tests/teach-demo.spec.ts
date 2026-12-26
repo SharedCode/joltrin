@@ -72,6 +72,8 @@ test.describe('Homepage demo', () => {
     const play = page.locator('.gd-bar [data-play]');
     const shown = page.locator('#gd-dropdb .gd-line.in');
     await expect(shown).not.toHaveCount(0);
+    // The first line shows before it plays. A click that early starts the demo, it does not pause it.
+    await expect(play).toHaveText('Pause');
     await play.click();
     await expect(play).toHaveText('Play');
     const held = await shown.count();
