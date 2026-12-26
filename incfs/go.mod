@@ -1,6 +1,6 @@
 module github.com/sharedcode/joltrin/incfs
 
-go 1.26.12
+go 1.27.0
 
 require (
 	github.com/sharedcode/joltrin/adapters/cassandra v0.1.0
