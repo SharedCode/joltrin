@@ -91,6 +91,7 @@
 
   <!-- Built by scripts/build-css.sh from this page; replaces the Tailwind CDN script -->
   <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
 
   <!-- Google Fonts & Lucide Icons -->
   <script>
@@ -139,57 +140,8 @@
     });
   </script>
 
-  <!-- Go WebAssembly Runtime Support -->
-
-  <!--
-    OPFS (Origin Private File System) bridge, called from Go via js.Global().Call(...).
-    Runs on the main thread using the async File System Access API
-    (FileSystemFileHandle.createWritable / getFile), not the synchronous
-    createSyncAccessHandle -- that one only works inside a dedicated Worker, and this
-    demo's WASM binary runs on the main thread. Trade-off: no near-native sync I/O,
-    but real persistence across reloads with no architecture change. Every function
-    here is feature-detected; if OPFS isn't available (older Safari, some embedded
-    webviews), these all reject and the Go side just falls back to in-memory-only,
-    exactly like the demo behaved before this file existed.
-  -->
+  <!-- The menu and the command palette. -->
   <script>
-    function opfsSupported() {
-      return !!(navigator.storage && navigator.storage.getDirectory);
-    }
-
-    // Without this, the browser can evict this origin's OPFS data under disk
-    // pressure since it's "best-effort" storage by default. Requesting
-    // persistence doesn't guarantee it's granted (that's up to the browser's
-    // own heuristics, e.g. installed-as-PWA or high engagement), but not
-    // asking at all guarantees eviction risk stays entirely on the table.
-    // Fire-and-forget: this never blocks demo functionality either way.
-    if (opfsSupported() && navigator.storage.persist) {
-      navigator.storage.persist().catch(() => {});
-    }
-
-    async function opfsWriteFile(path, bytes) {
-      const root = await navigator.storage.getDirectory();
-      const fileHandle = await root.getFileHandle(path, { create: true });
-      const writable = await fileHandle.createWritable();
-      await writable.write(bytes);
-      await writable.close();
-      return true;
-    }
-
-    async function opfsReadFile(path) {
-      const root = await navigator.storage.getDirectory();
-      const fileHandle = await root.getFileHandle(path, { create: false });
-      const file = await fileHandle.getFile();
-      const buf = await file.arrayBuffer();
-      return new Uint8Array(buf);
-    }
-
-    async function opfsRemoveFile(path) {
-      const root = await navigator.storage.getDirectory();
-      await root.removeEntry(path);
-      return true;
-    }
-
     function toggleMobileMenu() {
       const panel = document.getElementById('mobile-menu-panel');
       const btn = document.getElementById('mobile-menu-btn');
@@ -361,118 +313,15 @@
   </script>
 
   <style>
-    section[id] { scroll-margin-top: 7rem; }
+    main section[id], section[id] { scroll-margin-top: 7rem; }
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important; }
     }
-    /* Theme tokens as r g b channels. Dark is the default; the system light setting swaps them. */
-    :root {
-      color-scheme: dark;
-      --c-fg: 255 255 255;
-      --c-slate-200: 226 232 240;
-      --c-slate-300: 203 213 225;
-      --c-slate-400: 148 163 184;
-      --c-slate-500: 128 143 165;
-      --c-slate-600: 71 85 105;
-      --c-dark-950: 7 9 14;
-      --c-dark-900: 11 15 23;
-      --c-dark-850: 17 23 38;
-      --c-dark-800: 24 34 56;
-      --c-dark-750: 29 41 67;
-      --c-dark-700: 34 48 78;
-      --c-brand-950: 2 44 34;
-      --c-dark-600: 51 65 85;
-      --grid-line: rgba(255, 255, 255, 0.03);
-      --aurora-a: rgba(16, 185, 129, 0.16);
-      --aurora-b: rgba(139, 92, 246, 0.13);
-      --aurora-c: rgba(6, 182, 212, 0.11);
-      --scroll-thumb: #22304E;
-    }
-    @media (prefers-color-scheme: dark) {
-      /* Separate text and filled-control shades so both keep a contrast margin. */
-      .text-accent-violet { color: #c4b5fd; }
-      .bg-accent-violet { background-color: #6d28d9; }
-    }
+    /* Theme colours, fonts and shared parts come from /assets/site.css. */
+    :root { --aurora-a: rgba(16, 185, 129, 0.16); --aurora-b: rgba(139, 92, 246, 0.13); --aurora-c: rgba(6, 182, 212, 0.11); }
     @media (prefers-color-scheme: light) {
-      :root {
-        color-scheme: light;
-        --c-fg: 24 28 36;
-        --c-slate-200: 24 28 36;
-        --c-slate-300: 51 56 66;
-        --c-slate-400: 83 91 105;
-        --c-slate-500: 99 108 122;
-        --c-slate-600: 115 122 134;
-        --c-dark-950: 244 245 248;
-        --c-dark-900: 255 255 255;
-        --c-dark-850: 250 250 252;
-        --c-dark-800: 226 228 233;
-        --c-dark-750: 217 220 227;
-        --c-dark-700: 208 212 220;
-        --c-brand-950: 236 253 245;
-        --c-dark-600: 160 168 180;
-        --grid-line: rgba(0, 0, 0, 0.045);
-        --aurora-a: rgba(16, 185, 129, 0.2);
-        --aurora-b: rgba(139, 92, 246, 0.14);
-        --aurora-c: rgba(6, 182, 212, 0.16);
-        --scroll-thumb: #cbd2dc;
-      }
-      /* Accent text and tints need more weight on a light surface to stay readable. */
-      .text-brand-300, .text-brand-400, .text-emerald-400 { color: #065f46; }
-      .text-accent-cyan { color: #155e75; }
-      .text-accent-violet { color: #6d28d9; }
-      .bg-accent-violet { background-color: #7c3aed; }
-      .bg-brand-500.text-dark-950 { background-color: #047857; }
-      .text-brand-500\/80 { color: rgba(4, 120, 87, 0.85); }
-      .text-rose-200, .text-rose-300, .text-rose-400 { color: #be123c; }
-      .text-amber-300, .text-amber-400 { color: #b45309; }
-      .text-cyan-400 { color: #0e7490; }
-      .text-blue-400 { color: #1d4ed8; }
-      .bg-rose-950\/40, .bg-rose-950\/60, .bg-rose-900\/60 { background-color: #fff1f2; }
-      .bg-amber-950\/40 { background-color: #fffbeb; }
-      .bg-brand-950\/40 { background-color: #ecfdf5; }
-      .border-rose-800\/60 { border-color: rgba(190, 18, 60, 0.35); }
-      .bg-black\/80 { background-color: rgba(244, 245, 248, 0.85); }
-      .glow-emerald { box-shadow: 0 10px 40px -12px rgba(16, 185, 129, 0.3); }
-      .glow-cyan { box-shadow: 0 10px 35px -10px rgba(6, 182, 212, 0.28); }
+      :root { --aurora-a: rgba(16, 185, 129, 0.2); --aurora-b: rgba(139, 92, 246, 0.14); --aurora-c: rgba(6, 182, 212, 0.16); }
       header.sticky, section.rounded-2xl { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 30px -14px rgba(0, 0, 0, 0.12); }
-    }
-    /* Local fallbacks sized to match Inter and JetBrains Mono. With display=optional the page never reflows when the web fonts arrive. */
-    @font-face { font-family: 'Inter Fallback'; src: local('Arial'), local('Liberation Sans'), local('Arimo'), local('Helvetica Neue'), local('Roboto'); font-weight: 100 599; size-adjust: 107.12%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
-    @font-face { font-family: 'Inter Fallback'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold'), local('Helvetica Neue Bold'), local('Roboto Bold'); font-weight: 600 900; size-adjust: 105%; ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
-    @font-face { font-family: 'JetBrains Fallback'; src: local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('Cascadia Mono'), local('Courier New'), local('Liberation Mono'), local('Cousine'), local('Roboto Mono'); size-adjust: 100%; ascent-override: 102%; descent-override: 30%; line-gap-override: 0%; }
-    body {
-      background-color: rgb(var(--c-dark-950));
-      color: rgb(var(--c-slate-200));
-      font-family: 'Inter', 'Inter Fallback', sans-serif;
-    }
-    .bg-grid {
-      background-size: 32px 32px;
-      background-image: 
-        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    }
-    .glow-emerald {
-      box-shadow: 0 0 40px -10px rgba(16, 185, 129, 0.25);
-    }
-    .glow-cyan {
-      box-shadow: 0 0 35px -8px rgba(6, 182, 212, 0.2);
-    }
-    .terminal-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-    .terminal-scroll::-webkit-scrollbar-track {
-      background: rgb(var(--c-dark-900));
-    }
-    .terminal-scroll::-webkit-scrollbar-thumb {
-      background: var(--scroll-thumb);
-      border-radius: 4px;
-    }
-    @keyframes pulse-slow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.6; transform: scale(1.05); }
-    }
-    .animate-pulse-slow {
-      animation: pulse-slow 3s ease-in-out infinite;
     }
   </style>
   <style>
@@ -636,85 +485,8 @@
     @keyframes bs-dr { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); } 18%, 80% { opacity: var(--o, .3); } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r)); } }
   </style>
   <style>
-    /* The demo: one panel per mistake. Every line is in the page and readable without scripts. With scripts, tabs pick a panel and its lines arrive one at a time. */
-    .gd { max-width: 64rem; width: 100%; margin: 0 auto 6rem; padding: 0 1rem; }
-    .gd-top { text-align: center; margin-bottom: 1.75rem; }
-    .gd-top h2 { margin: 0; font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.5rem); line-height: 1.12; letter-spacing: -0.03em; }
-    .gd-top p { margin: 0.6rem 0 0; color: rgb(var(--c-slate-400)); }
-    .gd { --gd-bad: 251 113 133; --gd-ok: 52 211 153; --gd-hint: 251 191 36; }
-    @media (prefers-color-scheme: light) { .gd { --gd-bad: 190 18 60; --gd-ok: 4 120 87; --gd-hint: 146 64 14; } }
-    .gd-box { border-radius: 1.5rem; background: rgb(var(--c-dark-900)); border: 1px solid rgb(var(--c-dark-700)); overflow: hidden; }
-    .gd-stage { min-width: 0; }
-    .gd-panel { padding: 1.25rem; }
-    .gd-panel + .gd-panel { border-top: 1px solid rgb(var(--c-dark-700)); }
-    .gd-h { margin: 0 0 0.75rem; font-weight: 700; }
-    .gd-log { list-style: none; margin: 0; padding: 0; position: relative; }
-    .gd-line { --k: var(--c-slate-500); position: relative; display: grid; gap: 0.2rem; padding: 0 0 0.9rem 2.15rem; }
-    .gd-line[data-k="block"] { --k: var(--gd-bad); } .gd-line[data-k="teach"] { --k: var(--gd-hint); } .gd-line[data-k="ok"] { --k: var(--gd-ok); }
-    .gd-line::before { content: ""; position: absolute; left: 0; top: 0.05rem; width: 1.25rem; height: 1.25rem; border-radius: 50%; box-sizing: border-box; border: 0.3rem solid transparent; background: rgb(var(--k)) padding-box; color: rgb(var(--c-dark-950)); font: 800 0.8rem/1.25rem system-ui, sans-serif; text-align: center; }
-    .gd-line::after { content: ""; position: absolute; left: calc(0.625rem - 1px); top: 1.5rem; bottom: 0.1rem; width: 2px; background: rgb(var(--c-dark-700)); }
-    /* Blocked and allowed carry a mark and a panel, so they do not depend on color. */
-    .gd-line[data-k="block"]::before, .gd-line[data-k="ok"]::before { border: 0; }
-    .gd-line[data-k="block"]::before { content: "\2715"; content: "\2715" / ""; } .gd-line[data-k="ok"]::before { content: "\2713"; content: "\2713" / ""; }
-    .gd-line[data-k="block"] div, .gd-line[data-k="ok"] div { margin-top: 0.15rem; padding: 0.45rem 0.85rem; border-radius: 0.75rem; background: rgb(var(--k) / 0.09); box-shadow: inset 3px 0 0 rgb(var(--k)); }
-    .gd-line:last-child { padding-bottom: 0; } .gd-line:last-child::after { display: none; }
-    .gd-line b { font-size: 0.875rem; font-weight: 700; color: rgb(var(--k)); }
-    .gd-line[data-k="try"] b, .gd-line[data-k="fix"] b { color: rgb(var(--c-slate-300)); }
-    .gd-line div { min-width: 0; color: rgb(var(--c-slate-200)); font-size: 0.95rem; line-height: 1.55; overflow-wrap: anywhere; }
-    .gd-line code { display: block; width: fit-content; max-width: 100%; margin-top: 0.25rem; padding: 0.3rem 0.6rem; border-radius: 0.5rem; background: rgb(var(--c-dark-950)); border: 1px solid rgb(var(--c-dark-700)); font: 500 0.85rem/1.5 'JetBrains Mono', 'JetBrains Fallback', monospace; }
-    .gd-line span { display: block; margin-top: 0.3rem; color: rgb(var(--c-slate-400)); }
-    .gd-line q { font-weight: 600; }
-    .gd-line del { text-decoration: none; color: rgb(var(--gd-bad)); } .gd-line del::before { content: "- "; }
-    .gd-line ins { text-decoration: none; color: rgb(var(--gd-ok)); } .gd-line ins::before { content: "+ "; }
-    .gd-tabs { display: flex; gap: 0.25rem; padding: 0.5rem; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; border-bottom: 1px solid rgb(var(--c-dark-700)); }
-    .gd-tabs button { flex: 0 0 auto; scroll-snap-align: start; min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 0.9rem; text-align: left; font-size: 0.9rem; font-weight: 600; color: rgb(var(--c-slate-400)); cursor: pointer; transition: background-color 0.2s, color 0.2s; }
-    .gd-tabs button small { display: none; font-weight: 400; font-size: 0.8rem; color: rgb(var(--c-slate-400)); }
-    .gd-tabs button:hover { color: rgb(var(--c-fg)); }
-    .gd-tabs button[aria-selected="true"] { background: rgb(var(--c-dark-800)); color: rgb(var(--c-fg)); }
-    .gd-tabs button:focus-visible, .gd-bar button:focus-visible { outline: 2px solid rgb(var(--gd-ok)); outline-offset: 2px; }
-    .gd-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid rgb(var(--c-dark-700)); }
-    .gd-bar button { min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: rgb(var(--c-slate-300)); border: 1px solid rgb(var(--c-dark-700)); cursor: pointer; }
-    .gd-bar button:hover { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
-    .gd-bar [data-next] { margin-left: auto; }
-    .gd-at { font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
-    @media (max-width: 639px) { .gd-at { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-    /* On a phone the whole session fits on one screen. */
-    @media (max-width: 639px) {
-      .gd-panel { padding: 1rem; }
-      .gd-line { padding: 0 0 0.6rem 1.9rem; }
-      .gd-line div { font-size: 0.875rem; line-height: 1.45; }
-      .gd-line code { font-size: 0.8rem; padding: 0.2rem 0.5rem; }
-      .gd-line span { margin-top: 0.15rem; }
-      .gd-bar { padding: 0.5rem 1rem; }
-    }
-    .gd-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.85rem; color: rgb(var(--c-slate-400)); }
-    .gd-note a { text-decoration: underline; color: rgb(var(--c-slate-200)); white-space: nowrap; }
-    .gd.on .gd-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    /* Panels share one cell, so the box keeps the height of the longest and nothing moves when the tab changes. */
-    .gd.on .gd-stage { display: grid; } .gd.on .gd-panel { grid-area: 1 / 1; border: 0; }
-    .gd.on .gd-panel:not(.sel) { visibility: hidden; }
-    /* The names of the five steps show from the first frame. What each step says arrives when it is reached. */
-    .gd.play .gd-line:not(.in) { --k: var(--c-slate-500); } .gd.play .gd-line:not(.in) b { color: rgb(var(--c-slate-400)); }
-    .gd.play .gd-line:not(.in)::before { content: ""; border: 0.3rem solid transparent; }
-    .gd.play .gd-line div { opacity: 0; transform: translate3d(0, 8px, 0); }
-    .gd.play .sel .gd-line div { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-    .gd.play .gd-line.in div { opacity: 1; transform: none; }
-    .gd.play .gd-line.now[data-k="block"]::before { animation: gd-stop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
-    .gd.play .gd-line.now[data-k="ok"]::before { animation: gd-go 0.7s ease-out; }
-    @keyframes gd-stop { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
-    @keyframes gd-go { from { box-shadow: 0 0 0 0 rgb(var(--gd-ok) / 0.6); } to { box-shadow: 0 0 0 0.9rem rgb(var(--gd-ok) / 0); } }
-    @media (min-width: 900px) {
-      .gd.on .gd-box { display: grid; grid-template-columns: 17rem minmax(0, 1fr); }
-      .gd-tabs { grid-row: 1 / 3; flex-direction: column; padding: 0.75rem; overflow: visible; border-bottom: 0; border-right: 1px solid rgb(var(--c-dark-700)); }
-      .gd-tabs button { padding: 0.75rem 1rem; } .gd-tabs button small { display: block; }
-      .gd-panel { padding: 1.5rem 2rem; }
-    }
     #hero-wrap { padding-top: 1rem; z-index: 2; }
     .pro-link-decoration { text-decoration-color: rgb(var(--c-dark-600)); }
-    .sound-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; border-radius: 999px; border: 1px solid rgb(var(--c-dark-700)); background: rgb(var(--c-dark-900) / 0.85); backdrop-filter: blur(8px); color: rgb(var(--c-slate-300)); cursor: pointer; transition: color 0.2s, border-color 0.2s; }
-    .sound-toggle:hover, .sound-toggle:focus-visible { color: rgb(var(--c-fg)); border-color: rgb(var(--c-slate-500)); }
-    .sound-toggle[aria-pressed="true"] { color: #10b981; border-color: #10b981; }
-    @media (prefers-color-scheme: light) { .sound-toggle[aria-pressed="true"] { color: #047857; border-color: #047857; } }
   </style>
   <style>
     /* Footer links are standalone targets, keep them at least 24px tall. */
@@ -732,23 +504,14 @@
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
     /* Touch screens get 44 pixel targets for buttons, header controls and standalone links. Links inside a sentence are left alone. */
     [hidden] { display: none !important; }
-    /* A round speaker button, so it does not cover the page. */
-    .sound-toggle .si-off { display: none; }
-    .sound-toggle[data-s="off"] .si-off { display: inline; }
-    .sound-toggle[data-s="off"] .si-on, .sound-toggle[data-s="tap"] .si-on { display: none; }
-    .sound-toggle { left: 12px; bottom: 12px; width: 44px; height: 44px; min-width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
-    @media (max-width: 767px) { .sound-toggle { left: auto; right: 12px; top: 88px; bottom: auto; z-index: 39; } } /* beside the headline, clear of the text, under the open menu */
-    @media (max-width: 340px) { .sound-toggle { right: 4px; } }
     @media (min-width: 413px) and (max-width: 639px) { #start { padding-top: 2rem; } } /* here the headline's first line fills the width */
-    .sound-toggle .si { display: block; width: 20px; height: 20px; }
-    .sound-toggle .st { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
     /* One row. The brand and the actions never shrink, and no label wraps. */
     .site-header-row > div { flex-shrink: 0; }
     .site-header-nav > a, .site-header-nav summary { white-space: nowrap; }
     /* The header holds the price banner, so it is taller: keep menus and anchors clear of it. */
     #mobile-menu-panel { max-height: calc(100vh - 6.5rem); max-height: calc(100dvh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
     @media (min-width: 1280px) {
-      section[id] { scroll-margin-top: 7rem; }
+      main section[id], section[id] { scroll-margin-top: 7rem; }
     }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
@@ -772,7 +535,7 @@
       input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
       /* WebKit draws a native dropdown at its own height, so it is drawn by the page here, with its own arrow. */
       select { -webkit-appearance: none; appearance: none; min-height: 44px; padding: 0.5rem 2.25rem 0.5rem 0.75rem; background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E"); }
-      main button, main summary, :where(#hero-wrap) button, .sound-toggle { min-height: 44px; }
+      main button, main summary, :where(#hero-wrap) button { min-height: 44px; }
       /* The Copy button is a full 44 pixel target, so its code box is tall enough to hold it. */
       #quickstart-cmd { min-height: 3.5rem; display: flex; align-items: center; }
       #quickstart-copy { top: 0.375rem; right: 0.375rem; display: flex; }
@@ -1375,152 +1138,6 @@
       if (!more) return;
       document.addEventListener('click', function (e) { if (!more.contains(e.target) || e.target.closest('a')) more.removeAttribute('open'); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') more.removeAttribute('open'); });
-    })();
-  </script>
-  <script>
-    // Optional sound for the scroll animations. On by default. Browsers only allow audio after a click, tap or key press, so sound starts at the visitor's first one.
-    // Every sound is synthesized here, so there are no audio files to load. It only watches the classes the motion scripts already set.
-    (function () {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      var ctx = null, on = true, last = {};
-
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'sound-toggle';
-      // "on" is what the visitor wants. The label only says "Sound on" once the browser has actually let audio run.
-      var SPEAKER = '<svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="si-on"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="si-off"><path d="m16 9 5 6"/><path d="m21 9-5 6"/></g></svg>';
-      function live() { return !!(on && ctx && ctx.state === 'running'); }
-      function paint() {
-        btn.setAttribute('aria-pressed', String(live()));
-        var state = !on ? 'off' : live() ? 'on' : 'tap';
-        btn.setAttribute('data-s', state);
-        // The words stay in the button for screen readers. Only the speaker icon is drawn.
-        btn.title = !on ? 'Turn sound on' : live() ? 'Turn sound off' : 'Play sounds';
-        btn.innerHTML = SPEAKER + '<span class="st">' + (state === 'off' ? 'Sound off' : state === 'on' ? 'Sound on' : 'Tap for sound') + '</span>';
-      }
-      function audio() {
-        if (!ctx) {
-          ctx = new AC();
-          ctx.addEventListener('statechange', paint);
-        }
-        // resume() rejects when the page is already navigating away, which is not an error worth reporting.
-        if (ctx.state !== 'running') ctx.resume().then(paint, function () {});
-        return ctx;
-      }
-      // A suspended context queues sounds and then plays them all at once, so skip them until the browser allows audio.
-      // It never creates the context itself. Only a click, tap or key press does, so timed motion cannot start audio on its own.
-      function ready() {
-        return on && !!ctx && ctx.state === 'running';
-      }
-      // Mouse, touch and keyboard presses all unlock audio. Capture phase, so the toggle's stopPropagation cannot hide them.
-      // livePress remembers whether sound was already playing when this press began, because the unlock below can finish before click fires.
-      var livePress = null;
-      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
-        window.addEventListener(ev, function () { livePress = live(); }, { passive: true, capture: true });
-      });
-      ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'].forEach(function (ev) {
-        window.addEventListener(ev, function () { if (on) audio(); }, { passive: true, capture: true });
-      });
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var wasLive = livePress === null ? live() : livePress;
-        livePress = null;
-        // The press that first unlocks audio only unlocks it. It must not flip the sound off.
-        if (on && !wasLive) {
-          audio().resume().then(function () { paint(); voice(660, 0, 0.12, 0.05, 'sine', 990); }, function () {});
-          return;
-        }
-        on = !on;
-        paint();
-        if (on) voice(660, 0, 0.12, 0.05, 'sine', 990);
-      });
-      paint();
-      var dock = document.createElement('aside');
-      dock.setAttribute('aria-label', 'Page sound');
-      dock.appendChild(btn);
-      document.body.appendChild(dock);
-
-      // gap is the minimum time between plays of the same sound, so fast scrolling stays calm.
-      function gate(name, gap) {
-        var now = performance.now();
-        if (last[name] && now - last[name] < gap) return false;
-        last[name] = now;
-        return true;
-      }
-      // One shared bus: a limiter so nothing clips, and a short filtered echo for air.
-      var bus = null;
-      function out(c) {
-        if (bus) return bus;
-        var comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain();
-        comp.threshold.value = -18; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
-        dry.gain.value = 0.9; wet.gain.value = 0.28;
-        var delay = c.createDelay(0.5), fb = c.createGain(), lp = c.createBiquadFilter();
-        delay.delayTime.value = 0.17; fb.gain.value = 0.32; lp.type = 'lowpass'; lp.frequency.value = 2400;
-        dry.connect(comp);
-        wet.connect(delay); delay.connect(lp); lp.connect(fb); fb.connect(delay); lp.connect(comp);
-        comp.connect(c.destination);
-        bus = { dry: dry, wet: wet };
-        return bus;
-      }
-      // A soft pluck: two slightly detuned oscillators, a quick attack and an exponential decay.
-      function voice(freq, at, dur, vol, type, glideTo) {
-        if (!ready()) return;
-        var c = audio(), b = out(c), t = c.currentTime + at;
-        [-4, 4].forEach(function (cents) {
-          var o = c.createOscillator(), g = c.createGain();
-          o.type = type || 'sine';
-          o.detune.value = cents;
-          o.frequency.setValueAtTime(freq, t);
-          if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(vol / 2, t + 0.008);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-          o.connect(g); g.connect(b.dry); g.connect(b.wet);
-          o.start(t);
-          o.stop(t + dur + 0.03);
-        });
-      }
-      // A smooth, quiet rise of filtered air.
-      function sweep(dur, vol) {
-        if (!ready()) return;
-        var c = audio(), b = out(c), t = c.currentTime, n = Math.floor(c.sampleRate * dur);
-        var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
-        for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        var src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
-        src.buffer = buf;
-        f.type = 'bandpass';
-        f.Q.value = 0.7;
-        f.frequency.setValueAtTime(500, t);
-        f.frequency.exponentialRampToValueAtTime(2600, t + dur);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.5);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-        src.connect(f); f.connect(g); g.connect(b.dry);
-        src.start(t);
-      }
-      // A minor pentatonic ladder, so rapid word ticks always sound consonant.
-      var LADDER = [880, 1046.5, 1175, 1318.5, 1568, 1760, 2093];
-      var play = {
-        reveal: function () { if (gate('reveal', 700)) sweep(0.5, 0.025); },
-        step: function () { if (gate('step', 250)) { voice(660, 0, 0.16, 0.045); voice(990, 0.05, 0.2, 0.03); } },
-        // Two short falling taps, muffled: reads as "no" without a harsh buzz.
-        block: function () { voice(311, 0, 0.14, 0.07, 'triangle'); voice(233, 0.1, 0.24, 0.07, 'triangle'); },
-        // A quick rising major arpeggio with a soft tail.
-        allow: function () { voice(523.25, 0, 0.18, 0.05); voice(659.25, 0.07, 0.18, 0.05); voice(783.99, 0.14, 0.34, 0.055); }
-      };
-
-      // Watch for the classes the existing scripts add: section reveals and the demo's lines.
-      var seen = new WeakSet();
-      new MutationObserver(function (list) {
-        if (!on) return;
-        list.forEach(function (m) {
-          var el = m.target, cl = el.classList;
-          if (!cl) return;
-          if (cl.contains('reveal') && cl.contains('in') && !seen.has(el)) { seen.add(el); play.reveal(); }
-          else if (cl.contains('gd-line') && cl.contains('now') && m.oldValue.indexOf('now') === -1) play[{ block: 'block', ok: 'allow' }[el.dataset.k] || 'step']();
-        });
-      }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
     })();
   </script>
 </body>
