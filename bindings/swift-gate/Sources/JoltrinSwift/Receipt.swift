@@ -141,9 +141,10 @@ public struct ReceiptSigner: Sendable {
         let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
         guard descriptor >= 0 else { throw posixError() }
         defer { close(descriptor) }
-        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: false)
-        try file.write(contentsOf: data)
-        try file.synchronize()
+        let written = data.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
+        guard written >= 0 else { throw posixError() }
+        guard written == data.count else { throw POSIXError(.ENOSPC) }
+        guard fsync(descriptor) == 0 else { throw posixError() }
     }
 
     private static func posixError() -> POSIXError {
