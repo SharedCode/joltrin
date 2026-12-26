@@ -108,6 +108,33 @@ test.describe('on a touch screen', () => {
   });
 });
 
+test.describe('text on a narrow phone', () => {
+  test.use({ hasTouch: true });
+  for (const width of [320, 375, 430]) {
+    test(`install paragraphs have even line spacing at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto('/');
+      await page.locator('#get-joltrin').click();
+      await expect(page.locator('#after-install')).toBeVisible();
+      const uneven = await page.locator('#quickstart-platforms p:not(.link-row)').evaluateAll((paragraphs) => paragraphs.flatMap((p) => {
+        const bottoms: number[] = [];
+        const texts = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          for (const box of range.getClientRects()) if (box.width > 1) bottoms.push(box.bottom);
+        }
+        // Inline code sits a pixel or two off the text around it, so boxes that close are one line.
+        const lines = bottoms.sort((a, b) => a - b).filter((bottom, i, all) => i === 0 || bottom - all[i - 1] > 6);
+        const gaps = lines.slice(1).map((bottom, i) => bottom - lines[i]);
+        return Math.max(...gaps) - Math.min(...gaps) > 4 ? [`${p.textContent!.trim().slice(0, 40)}: ${gaps.map(Math.round).join(', ')}`] : [];
+      }));
+      expect(uneven).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+  }
+});
+
 test.describe('copy buttons say what happened', () => {
   test('success is announced and the label resets', async ({ page }) => {
     await page.addInitScript(() => {

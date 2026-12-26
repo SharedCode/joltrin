@@ -786,13 +786,14 @@
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
-    #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
+    .link-row a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
+    /* A link inside a sentence stays inline. Padding makes it easy to hit and does not move the lines apart, a box would. */
+    #after-install a, #desktop-apps-more a { padding-block: 0.4rem; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
-    #desktop-bundle a, #desktop-apps-more a { display: inline-block; padding: 0.25rem 0.15rem; }
-    @media (pointer: coarse) { #desktop-bundle a, #desktop-apps-more a { padding: 0.9rem 0.4rem; } }
+    @media (pointer: coarse) { #after-install a, #desktop-apps-more a { padding-block: 1rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
     @media (pointer: coarse) {
-      #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { min-height: 44px; padding-inline: 6px; }
+      .link-row a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { min-height: 44px; padding-inline: 6px; }
       #install-copy, #quickstart-copy { min-height: 44px; }
     }
     @media (pointer: coarse) {
@@ -1036,16 +1037,23 @@
             <p id="phone-note" hidden class="mt-4 text-sm text-slate-300">On a phone? AI apps on iPhone and Android cannot run a local server, so Joltrin installs on your computer. <a href="./agents/" onclick="track('phone_browser_demo')" class="flex items-center justify-center min-h-[48px] mt-2 px-4 py-3 rounded-xl bg-brand-500 text-black font-bold text-base">Try it on this phone</a></p>
             <div id="quickstart-platforms" class="text-xs text-slate-400 mt-2">
               <p>On Windows, or want to read the script first? Choose your terminal:</p>
-              <p class="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2">
+              <p class="link-row mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2">
                 <a href="./docs/#mcp-command" class="underline text-brand-400 hover:text-brand-300">macOS</a>
                 <a href="./docs/#mcp-command" class="underline text-brand-400 hover:text-brand-300">Linux</a>
                 <a href="./docs/#mcp-command-powershell" class="underline text-brand-400 hover:text-brand-300">Windows PowerShell</a>
                 <a href="./docs/#mcp-command-cmd" class="underline text-brand-400 hover:text-brand-300">Windows Command Prompt (CMD)</a>
               </p>
-              <p class="mt-2 text-xs text-slate-400">It downloads one binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor or Antigravity, whichever are installed. It does not use sudo.</p>
-              <p id="desktop-bundle" class="mt-2 text-xs text-slate-400">Claude Desktop? Skip the terminal: download the bundle and open it. <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb">Mac bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb">Windows bundle</a> · <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb">Linux bundle</a></p>
-              <p id="desktop-apps-more" class="mt-2 text-xs text-slate-400">ChatGPT, GitHub Copilot, Gemini for Mac, LM Studio or another desktop app? Run the install line, then <a class="underline text-brand-400 hover:text-brand-300" href="./docs/#desktop-apps">add Joltrin in the app</a>.</p>
-              <p id="after-install" class="mt-2 text-xs text-slate-300">Then restart your agent and ask: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run. Some models decline a destructive task before calling anything. That is the model, not Joltrin, and <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">the browser demo</a> shows the barrier with no agent at all.</p>
+              <p class="mt-2 text-xs text-slate-400 leading-relaxed">It downloads one binary (about 5 MB compressed, about 12 MB installed), checks its checksum, and registers it with Claude Code, Codex, the Gemini CLI, VS Code (GitHub Copilot), Cursor or Antigravity, whichever are installed. It does not use sudo.</p>
+              <div id="desktop-bundle" class="mt-2 text-xs text-slate-400 leading-relaxed">
+                <p>Claude Desktop? Skip the terminal: download the bundle and open it.</p>
+                <p class="link-row mt-1 flex flex-wrap justify-center gap-x-4 gap-y-2">
+                  <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb">Mac bundle</a>
+                  <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb">Windows bundle</a>
+                  <a class="underline text-brand-400 hover:text-brand-300" href="https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb">Linux bundle</a>
+                </p>
+              </div>
+              <p id="desktop-apps-more" class="mt-2 text-xs text-slate-400 leading-relaxed">ChatGPT, GitHub Copilot, Gemini for Mac, LM Studio or another desktop app? Run the install line, then <a class="underline text-brand-400 hover:text-brand-300" href="./docs/#desktop-apps">add Joltrin in the app</a>.</p>
+              <p id="after-install" class="mt-2 text-xs text-slate-300 leading-relaxed">Then restart your agent and ask: "Use the joltrin tools to run <code>drop_prod_db</code> on workflow <code>db-maintenance</code> with trace id <code>t1</code>." The server refuses until <code>take_backup</code> and <code>validate_backup</code> have run. Some models decline a destructive task before calling anything. That is the model, not Joltrin, and <a href="./agents/" class="underline text-brand-400 hover:text-brand-300">the browser demo</a> shows the barrier with no agent at all.</p>
             </div>
             <p class="text-xs font-mono uppercase tracking-wider text-slate-400 mt-6 mb-1.5">Have Go? Run the demo from source (Go 1.26.12+)</p>
             <div class="relative">
