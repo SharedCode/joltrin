@@ -494,7 +494,7 @@ test.describe('Homepage', () => {
   test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"]');
+    const ways = page.locator('[onclick*="openProCheckoutModal"], #pro-price-btn');
     expect(await ways.count()).toBeGreaterThanOrEqual(4);
     for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
     const all = await page.locator('body').innerText();
