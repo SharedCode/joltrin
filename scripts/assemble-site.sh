@@ -147,5 +147,21 @@ if [ "$sitemap_pages" = 0 ]; then
   fail=1
 fi
 
+# Cloudflare refuses the whole deploy when one path has two redirect rules, and a
+# rule for a path that has its own page hides that page.
+twice=$(awk '!/^#/ && NF { print $1 }' "$SITE/_redirects" | sort | uniq -d)
+if [ -n "$twice" ]; then
+  echo "Error: _redirects has more than one rule for:" $twice >&2
+  fail=1
+fi
+while read -r from _; do
+  case "$from" in
+    */) if [ -f "$SITE${from}index.html" ]; then
+          echo "Error: _redirects sends $from away, but it is a page" >&2
+          fail=1
+        fi ;;
+  esac
+done < <(awk '!/^#/ && NF' "$SITE/_redirects")
+
 [ "$fail" = 0 ] || exit 1
 echo "Site assembled in $SITE and every referenced file is present."
