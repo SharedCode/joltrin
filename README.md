@@ -2,11 +2,11 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b7285,100:1f6feb&height=110&section=header&animation=fadeIn" alt="" width="100%" />
 
-<img src="docs/assets/joltrin-org-logo.jpg" alt="Joltrin logo" width="160" />
+<img src="https://joltrinhq.com/assets/joltrin-org-logo.jpg" alt="Joltrin logo" width="160" />
 
 # Joltrin
 
-<img src="docs/assets/hero-tagline.svg" alt="Independent, deterministic verification for AI agent actions." width="800" />
+<img src="https://joltrinhq.com/assets/hero-tagline.svg" alt="Independent, deterministic verification for AI agent actions." width="800" />
 
 <a href="https://joltrinhq.com/agents/"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1500&color=34D399&center=true&vCenter=true&width=760&height=44&lines=Blocks+a+risky+agent+step+until+the+safe+steps+are+recorded;MCP+server%2C+A2A+bridge+and+Kubernetes+admission+gate;Open+source+Go%2C+MIT+licensed;Try+the+barrier+in+your+browser%2C+no+install" alt="Typing animation: blocks a risky agent step until the safe steps are recorded" /></a>
 
@@ -31,7 +31,7 @@ Joltrin blocks an AI agent's risky step, like dropping a database, until the ste
 **What Joltrin does.** The agent emits intent. Joltrin checks the intent against the trace and the runbook's rules, outside the agent's context window. The check and the commit are one call, so a step is recorded only if it passed. A step whose required state is missing is refused. A claim that something happened is not evidence that it happened.
 
 <p align="center">
-  <img src="docs/assets/ltl-barrier.gif" alt="Terminal recording of go run ./examples/verify_barrier. The agent tries drop_prod_db and is blocked, takes and validates a backup, then the drop is allowed." width="760" />
+  <img src="https://joltrinhq.com/assets/ltl-barrier.gif" alt="Terminal recording of go run ./examples/verify_barrier. The agent tries drop_prod_db and is blocked, takes and validates a backup, then the drop is allowed." width="760" />
 </p>
 
 **See it work in your browser, no install:** [joltrinhq.com/agents](https://joltrinhq.com/agents/).
@@ -59,7 +59,7 @@ Just want to stop obviously dangerous commands first? [agent-guardrails](https:/
 ## A blocked step, then the safe order
 
 <p align="center">
-  <img src="docs/assets/barrier-animated.svg" alt="Animation: drop_prod_db is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed." width="760" />
+  <img src="https://joltrinhq.com/assets/barrier-animated.svg" alt="Animation: drop_prod_db is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed." width="760" />
 </p>
 
 A production database drop is blocked until the backup is taken and validated:
@@ -256,7 +256,7 @@ The agent cannot change the URL, the method or the header, `SOP_VAULT_SIGNER` re
 Jira, Grafana, AWS, and PagerDuty agents hand off work, and every call passes three checks first: the tool is on that agent's allowlist, any claim matches evidence a tool returned, and the steps it depends on have committed (`verify`). The tools are stubs and the checks are real.
 
 <p align="center">
-  <img src="docs/assets/agent-team-pagerduty.gif" alt="Terminal recording: PagerDuty, Grafana, and AWS agents resolve an incident while the barrier blocks a skipped step, a made-up number, and out-of-scope calls" width="900" />
+  <img src="https://joltrinhq.com/assets/agent-team-pagerduty.gif" alt="Terminal recording: PagerDuty, Grafana, and AWS agents resolve an incident while the barrier blocks a skipped step, a made-up number, and out-of-scope calls" width="900" />
 </p>
 
 Run it with `./scripts/demo.sh --team`, or watch it replay on [joltrinhq.com](https://joltrinhq.com/demos/#agent-team). When a step is blocked on order, the output includes a `result:` line: the structured block an MCP agent gets back from `execute_step`, with the rule, the missing state, and the steps that would establish it. The tools are stubs and the checks are real. Source: [examples/agent_team](examples/agent_team/main.go).

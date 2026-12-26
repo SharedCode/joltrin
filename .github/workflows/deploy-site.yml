@@ -278,8 +278,9 @@ jobs:
 
       - name: Check the live YouTube embeds
         run: |
-          curl -fsS "${SITE_URL}/" -o /tmp/live-index.html
-          mkdir -p /tmp/live && cp /tmp/live-index.html /tmp/live/index.html
+          # The video lives on the demos page, not the homepage.
+          mkdir -p /tmp/live
+          curl -fsSL "${SITE_URL}/demos/" -o /tmp/live/demos.html
           scripts/check-youtube.sh /tmp/live
 
   # Rollback. If the live site fails its smoke run right after a production deploy, put the
