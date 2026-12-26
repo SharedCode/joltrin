@@ -717,3 +717,34 @@ func TestSetupApplyRegistersClaudeDesktopUnlessItHasTheBundle(t *testing.T) {
 		t.Errorf("want joltrin added and the rest kept: %s", b)
 	}
 }
+
+// The next step a command prints has to run when it is pasted. The installer
+// does not change PATH, so the bare name is only right when it leads here.
+func TestOwnCommandCanBePasted(t *testing.T) {
+	name := "sop-mcp-server"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	dir := filepath.Join(t.TempDir(), "with space")
+	other := t.TempDir()
+	exe := filepath.Join(dir, name)
+	for _, f := range []string{exe, filepath.Join(other, name)} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range []struct{ what, path, exe, want string }{
+		{"not on PATH", t.TempDir(), exe, shellQuote(exe)},
+		{"another one is on PATH", other, exe, shellQuote(exe)},
+		{"on PATH", dir, exe, "sop-mcp-server"},
+		{"go run", t.TempDir(), "/tmp/go-build1/b001/exe/sop-mcp-server", "sop-mcp-server"},
+	} {
+		t.Setenv("PATH", c.path)
+		if got := ownCommandFor(c.exe, "sop-mcp-server"); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.what, got, c.want)
+		}
+	}
+}

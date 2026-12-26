@@ -49,7 +49,7 @@ func installMCPConfig(path, key string, withType bool, exe string, env []string)
 func installMCPEntry(path, key string, extra map[string]any, exe string, env []string) (string, error) {
 	cfg := map[string]any{}
 	if b, err := pathsafety.ReadFile(path); err == nil {
-		if err := json.Unmarshal(b, &cfg); err != nil {
+		if err := decodeSettings(b, &cfg); err != nil {
 			return path, fmt.Errorf("%s is not plain JSON (%v). Add this server by hand: command %q", path, err, exe)
 		}
 	} else if !os.IsNotExist(err) {

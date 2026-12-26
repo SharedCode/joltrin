@@ -222,6 +222,9 @@ func (e *Engine) evaluateLocked(a Action) Decision {
 	if !a.complete() {
 		return block("invalid_action", "the action is missing its agent, tool, resource or environment.")
 	}
+	if !a.utf8Only() {
+		return block("invalid_action", "the action holds text that is not valid UTF-8, so a receipt could not name it exactly.")
+	}
 
 	var denies, grants []Rule
 	for _, r := range rules {
