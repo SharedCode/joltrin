@@ -115,7 +115,7 @@ test.describe('Homepage', () => {
   });
 
   test('the what-is-real section lists what is implemented, deployed and demonstrated', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/compare/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#limits');
     for (const row of ['Real', 'Implemented and tested', 'Deployed and checked', 'Demonstrated']) {
       await expect(section).toContainText(row);

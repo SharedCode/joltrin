@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /** The tool comparison has its own page. Old homepage links to its sections still find it. */
 
-for (const id of ['compare', 'only-joltrin']) {
+for (const id of ['compare', 'only-joltrin', 'limits', 'plain-words']) {
   test(`an old link to /#${id} lands on the compare page`, async ({ page }) => {
     await page.goto(`/#${id}`);
     await expect(page).toHaveURL(new RegExp(`/compare/#${id}$`));
