@@ -166,7 +166,7 @@ test.describe('Homepage', () => {
   });
 
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#langgraph');
     await section.getByText('Drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
@@ -209,7 +209,7 @@ test.describe('Homepage', () => {
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const log = page.locator('#team-log');
     // This section is far down a long page that is still loading images and reflowing, so the first
     // click can miss. The replay writes its first line at once, so retry the click until that line shows.
@@ -232,7 +232,7 @@ test.describe('Homepage', () => {
   });
 
   test('agent feedback callout explains the structured block and links the test results', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const callout = page.locator('#agent-feedback');
     await expect(callout).toContainText('A block is feedback, not a dead end');
     await expect(callout).toContainText('which rule tripped');
