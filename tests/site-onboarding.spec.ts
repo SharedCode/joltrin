@@ -24,10 +24,10 @@ test.describe('First-run onboarding', () => {
     }
   });
 
-  test('home explains that the browser demo is safe before opening it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('the demos page explains that the browser demo is safe before opening it', async ({ page }) => {
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const demoLink = page.getByRole('link', { name: 'Try a safe browser demo' });
-    await expect(demoLink).toHaveAttribute('href', './agents/');
+    await expect(demoLink).toHaveAttribute('href', '../agents/');
     await expect(page.locator('#hero-demo-safety')).toContainText('simulated tools');
     await expect(page.locator('#hero-demo-safety')).toContainText('needs no install or account');
     await expect(page.locator('#hero-demo-safety')).toContainText('never changes a real system');
