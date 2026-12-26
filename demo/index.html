@@ -782,16 +782,16 @@
     @media (min-width: 1280px) {
       section[id] { scroll-margin-top: 7rem; }
     }
+    /* Pro links land on the Pro card. Where the cards are side by side, the heading above them stays in view. */
+    #pro { scroll-margin-top: 7rem; }
+    #pro:target { box-shadow: 0 0 0 3px rgb(52 211 153 / 0.55); }
+    @media (min-width: 768px) { #pro { scroll-margin-top: 21rem; } }
     /* Below 400 pixels the header cannot fit every control. The GitHub icon moves into the menu. */
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
     #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
-    /* Pro links land on the Pro card. Where the cards are side by side, the heading above them stays in view. */
-    #pro { scroll-margin-top: 7rem; }
-    #pro:target { box-shadow: 0 0 0 3px rgb(52 211 153 / 0.55); }
-    @media (min-width: 768px) { #pro { scroll-margin-top: 21rem; } }
     #desktop-bundle a, #desktop-apps-more a { display: inline-block; padding: 0.25rem 0.15rem; }
     @media (pointer: coarse) { #desktop-bundle a, #desktop-apps-more a { padding: 0.9rem 0.4rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
