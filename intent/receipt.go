@@ -59,6 +59,9 @@ func (r *Receipt) VerifySignature(pub ed25519.PublicKey) error {
 	if r == nil {
 		return errors.New("intent: no receipt")
 	}
+	if len(pub) != ed25519.PublicKeySize {
+		return fmt.Errorf("intent: receipt key must be %d bytes, got %d", ed25519.PublicKeySize, len(pub))
+	}
 	c := *r
 	c.Sig = nil
 	if r.Version != 1 || len(r.Sig) != ed25519.SignatureSize || !ed25519.Verify(pub, signedBytes("receipt", &c), r.Sig) {
@@ -75,6 +78,9 @@ func (r *Receipt) Verify(pub ed25519.PublicKey, action Action, now time.Time) er
 	}
 	if r.Verdict != Allow {
 		return errors.New("intent: receipt is not an ALLOW")
+	}
+	if !action.utf8Only() {
+		return errors.New("intent: action holds text that is not valid UTF-8")
 	}
 	if r.Tenant != action.Tenant || r.ActionHash != action.Hash() {
 		return errors.New("intent: receipt was issued for a different action")

@@ -81,6 +81,7 @@ If an agent can reach the database directly, with its own credentials or a shell
 | Prompt injection tells the agent to skip the check | The check is outside the model. The executor refuses without a receipt. | `TestToolIsGatedEndToEnd` |
 | Forged or edited receipt | Signature over every field. | `TestReceiptForgeryAndGuard`, `FuzzGuardNeverRunsOnGarbage` |
 | Receipt reused for another action | Action hash bound in the receipt and recomputed by the Guard. | `TestReceiptForgeryAndGuard` |
+| Two actions made to hash the same | Text that is not valid UTF-8 is refused by the engine and by the Guard. | `TestActionWithInvalidUTF8IsRefused` |
 | Replay | Single-use nonce in the Guard, short TTL, single-use approvals. | `TestReceiptForgeryAndGuard`, `TestOneApprovalSpentOnceUnderConcurrency` |
 | Approval for one action reused for another | Approval bound to the action hash, including params. | `TestApprovalBoundToAction` |
 | Stale authority | Expiry on rules, evidence, approvals and receipts. | `TestExpiry`, `TestRuleExpiry` |
