@@ -11,14 +11,14 @@
 
 ## Pages
 
-- [Home](https://joltrinhq.com/): the barrier running in your browser
+- [Home](https://joltrinhq.com/): what Joltrin does, in one screen
+- [Demos](https://joltrinhq.com/demos/): every demo in one place, from a blocked database drop to the Kubernetes gate
+- [Compare tools](https://joltrinhq.com/compare/): policy engines, guardrails and Joltrin side by side, what is real today, and plain words
 - [Agent verification barrier](https://joltrinhq.com/agents/): try the barrier on an agent runbook
 - [Private Intent](https://joltrinhq.com/private-intent/): your rules and signed approvals
 - [Keep secrets and PII away from agents](https://joltrinhq.com/secure-agents/): the Taint Barrier and pgpkit (OpenPGP with ASCII armor)
 - [Try Joltrin without blocking anything](https://joltrinhq.com/pilot/): run a pilot that only counts, then turn the counts into a number
 - [Storage engine](https://joltrinhq.com/engine/): the transactional engine that keeps the record, running in your browser
-- [Compare tools](https://joltrinhq.com/compare/): policy engines, guardrails and Joltrin side by side, what is real today, and plain words
-- [Demos](https://joltrinhq.com/demos/): every demo in one place
 - [Pricing](https://joltrinhq.com/pricing/): the free core, Pro at $9.99 per month per team, and what is planned
 - [Docs](https://joltrinhq.com/docs/)
 - [About](https://joltrinhq.com/about/)

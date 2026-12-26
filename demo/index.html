@@ -88,7 +88,6 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="alternate icon" href="./favicon.ico" />
 
-
   <!-- Built by scripts/build-css.sh from this page; replaces the Tailwind CDN script -->
   <link rel="stylesheet" href="./tailwind.css" />
   <link rel="stylesheet" href="/assets/site.css" />
@@ -191,7 +190,7 @@
       poll();
     }
 
-    // Covers opening a link such as /#pricing, and clicking an in-page link or using Back.
+    // Covers opening a link such as /#founders, and clicking an in-page link or using Back.
     const alignToHash = () => {
       const id = decodeURIComponent(location.hash.slice(1));
       const el = id && document.getElementById(id);
@@ -219,8 +218,9 @@
       { label: 'Taint Barrier demo', hint: 'section', action: () => goToSection('taint-barrier') },
       { label: 'Durable Memory', hint: 'go to', action: () => { location.href = './engine/#durable-memory'; } },
       { label: 'Storage Engine: under the hood', hint: 'go to', action: () => { location.href = './engine/'; } },
-      { label: 'Pricing', hint: 'section', action: () => goToSection('pricing') },
-      { label: 'Enterprise', hint: 'section', action: () => goToSection('enterprise') },
+      { label: 'Joltrin Pro', hint: 'section', action: () => goToSection('joltrin-pro') },
+      { label: 'Pricing', hint: 'page', action: () => { window.location.href = './pricing/'; } },
+      { label: 'Enterprise', hint: 'page', action: () => { window.location.href = './pricing/#enterprise'; } },
       { label: 'Joltrin Arena', hint: 'go to', action: () => location.href = './arena/' },
       { label: 'Joltrin Arena: B-tree challenge', hint: 'go to', action: () => location.href = './btree/' },
       { label: 'Agent Verification Barrier', hint: 'go to', action: () => location.href = './agents/' },
@@ -352,14 +352,6 @@
     @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
     .tilt-card { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s; }
     @media (hover: hover) { .tilt-card:hover { transform: translate3d(0, -4px, 0); } }
-    /* Pricing: the three plans rise in one after another and the Pro card gets a single light sweep. Added only when motion is allowed. */
-    .js #pricing .tier { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s; transition-delay: var(--tier-delay, 0ms); }
-    .js #pricing.in .tier { opacity: 1; transform: none; }
-    @media (hover: hover) { .js #pricing.in .tier:hover { transform: translate3d(0, -5px, 0); transition-delay: 0ms; } }
-    .tier-pro { overflow: hidden; }
-    .tier-pro::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgb(var(--c-fg) / 0.09), transparent); transform: translate3d(-130%, 0, 0); opacity: 0; pointer-events: none; }
-    .js #pricing.in .tier-pro::after { animation: tier-sweep 1.4s 1.1s ease-out 1 both; }
-    @keyframes tier-sweep { 0% { opacity: 1; transform: translate3d(-130%, 0, 0); } 100% { opacity: 1; transform: translate3d(330%, 0, 0); } }
     /* Calmer rhythm: larger section headings, more air between panels, softer corners, glassy header. */
     main h2.font-extrabold { font-size: clamp(1.75rem, 3.8vw, 2.75rem); letter-spacing: -0.03em; line-height: 1.08; }
     main > section.mb-12 { margin-bottom: clamp(3rem, 7vw, 5.5rem); }
@@ -498,7 +490,6 @@
     .display { font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
     main > section[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
     main > section[id], main > section[aria-label] { margin-bottom: 5rem; }
-    main > section#pricing { border-top-width: 0; padding-top: 0; margin-top: 7rem; }
     main h2 { letter-spacing: -0.025em; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
@@ -517,14 +508,14 @@
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
-    .link-row a, #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
+    .link-row a { display: inline-flex; align-items: center; min-height: 24px; }
     /* A link inside a sentence stays inline. Padding makes it easy to hit and does not move the lines apart, a box would. */
     #after-install a, #desktop-apps-more a { padding-block: 0.4rem; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
     @media (pointer: coarse) { #after-install a, #desktop-apps-more a { padding-block: 1rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
     @media (pointer: coarse) {
-      .link-row a, #hero-wrap a[href="#pricing"] { min-height: 44px; padding-inline: 6px; }
+      .link-row a { min-height: 44px; padding-inline: 6px; }
       #install-copy, #quickstart-copy { min-height: 44px; }
     }
     @media (pointer: coarse) {
@@ -604,7 +595,7 @@
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Meet the founders</span>
         </a>
-        <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
+        <a href="./pricing/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Pricing</span>
         </a>
         <details id="nav-more" class="relative">
@@ -619,7 +610,7 @@
                 <a href="./compare/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
                 <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
                 <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
-                <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+                <a href="./pricing/#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
               </div>
               <div role="group" aria-labelledby="nav-g-play">
                 <p id="nav-g-play" class="px-3 pt-2 pb-1 text-slate-400">Playground</p>
@@ -685,9 +676,9 @@
       <a href="./secure-agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Secure agents</a>
       <a href="./agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Agents</a>
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
-      <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
+      <a href="./pricing/" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
       <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
-      <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
+      <a href="./pricing/#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
   </header>
@@ -800,7 +791,6 @@
     </section>
   </div>
 
-
     <!-- How Joltrin compares -->
 
   <!-- Main Container -->
@@ -810,165 +800,21 @@
 
     <!-- What no one can copy with their own AI -->
 
-
-    <section id="start-here" aria-labelledby="start-heading" class="mb-12 p-6 rounded-2xl bg-dark-900 border border-dark-800">
-      <h2 id="start-heading" class="text-xl font-bold text-white mb-2">Three ways to start.</h2>
-      <p class="text-sm text-slate-400 mb-4">Pick one. The first needs no install. The third puts the same checks in front of your own agent.</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-        <a href="./agents/" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
-          <span class="block text-brand-400 font-semibold mb-1">Try in the browser →</span>
-          <span class="text-slate-300">No install. Block a database drop, record its prerequisites, and retry. Tools are simulated.</span>
-        </a>
-        <a href="./docs/#local-demo" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
-          <span class="block text-brand-400 font-semibold mb-1">Run the Go example →</span>
-          <span class="text-slate-300">One command, no clone. See the barrier reject and then accept a step in your terminal.</span>
-        </a>
-        <a id="test-your-agent" href="./docs/#mcp" class="block p-4 rounded-xl bg-dark-950 border border-dark-700 hover:border-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400">
-          <span class="block text-brand-400 font-semibold mb-1">Connect an MCP agent →</span>
-          <span class="text-slate-300">Install the server, check the setup, and try the sample runbook. No Go needed.</span>
-        </a>
-      </div>
-    </section>
-
     <!-- SECTION 1: THE AGENT VERIFICATION BARRIER (THE STAR DIFFERENTIATOR) -->
 
     <!-- A block is a replan signal -->
     <!-- Taint Barrier: try to steal a planted fake key -->
 
-
     <!-- Kubernetes admission gate -->
 
     <!-- Proof and limits -->
-    <section id="faq" aria-labelledby="faq-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <h2 id="faq-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug mb-6">Questions teams ask before trying it</h2>
-      <div class="space-y-3 text-sm text-slate-400 leading-relaxed max-w-3xl">
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">What do I have to build?</summary>
-          <p class="mt-2">You name the risky tool and the steps that must come first, then route the agent's call to that tool through Joltrin. It runs in your own environment as a Go library or as an MCP or A2A server. If the agent can reach the tool another way, Joltrin cannot stop that call.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">Can't the agent just say the backup is done?</summary>
-          <p class="mt-2">If the agent records its own steps, yes. Joltrin checks the recorded steps, not the real world. Steps that matter should be recorded by a tool you trust, such as the result of a backup check, and not by the agent's word.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">How is this different from permissions or approval prompts?</summary>
-          <p class="mt-2">Permissions decide who may call a tool. Approvals ask a person every time. Joltrin decides whether the earlier steps happened, so safe orders go through on their own and risky ones wait. Use them together.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">What does Pro add that the free version does not?</summary>
-          <p class="mt-2">The free version is the barrier, the MCP and A2A servers, and this demo, under the MIT license. Pro is for teams: one shared policy for every agent and a record of each allow and block. Some of that code is in the repository already, and bringing it into your setup is design-partner work today.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
-        </details>
-      </div>
-    </section>
-
 
     <!-- Open core and plans -->
-    <section id="pricing" class="mt-14 mb-12 pt-8 border-t border-dark-800">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Open core, paid governance</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
-          The engine, vector search, agent memory, and the verification barrier are MIT licensed and stay free. Paid plans add team governance on top.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-3">Open source</h3>
-            <div class="mb-4"><span class="text-3xl font-extrabold text-white font-mono">$0</span> <span class="text-xs text-slate-500 font-mono">MIT license</span></div>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Embedded ACID B-Tree engine</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Durable agent memory and vector search</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Verification barrier, MCP and A2A servers</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span><a href="./private-intent/" class="underline underline-offset-2 hover:text-white">Private Intent</a>: your rules, signed approvals and receipts for one owner</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Community support on GitHub</span></li>
-            </ul>
-          </div>
-          <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer"
-             class="w-full py-2.5 px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 text-slate-200 font-semibold text-xs flex items-center justify-center transition">
-            Get it on GitHub
-          </a>
-        </div>
-
-        <div class="relative bg-dark-900 border border-brand-500/60 ring-1 ring-brand-500/30 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-brand-500/10">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400">Pro</h3>
-              <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-black bg-brand-400 rounded-full px-2 py-0.5">For teams</span>
-            </div>
-            <div class="mb-2"><span class="text-3xl font-extrabold text-white font-mono">$9.99</span> <span class="text-xs text-slate-500 font-mono">per month, per team</span></div>
-            <p class="text-xs text-slate-300 mb-4">For teams that let agents touch real systems. Write the rules once as policy, and keep a hash-chained record of every allow and block, so you can answer "who let the agent do that?" in minutes.</p>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Everything in open source</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Policy-as-code: one set of rules for every agent</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Hash-chained audit log with JSON export, Ed25519 signatures you can verify offline, and PII masking before events are stored</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Team workspaces and quotas</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0"></i><span>Planned, set up with you: <a href="./private-intent/#pro" class="underline underline-offset-2 hover:text-white">Private Intent for teams</a> (shared rules, approval routing)</span></li>
-            </ul>
-          </div>
-          <div>
-            <button onclick="track('pro_click'); openProCheckoutModal()"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center transition cursor-pointer">
-              Request Pro
-            </button>
-            <p class="text-xs text-slate-400 mt-2">You review the plan on Stripe before you pay. Then we email you and set it up with your team. It is not an instant download: the policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
-          </div>
-        </div>
-
-        <div class="bg-dark-900 border border-accent-violet/30 rounded-2xl p-6 flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-accent-violet mb-3">Enterprise</h3>
-            <div class="mb-4"><span class="text-3xl font-extrabold text-white font-mono">Contact us</span></div>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Everything in Pro</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Okta and Microsoft Entra ID sign-in (OIDC code exists, not packaged)</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Custom safety rules for your runbooks</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Compliance exports, key management and retention policies (not built)</span></li>
-            </ul>
-            <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">Okta and Entra ID OIDC sign-in code, with tests, and a JSON audit export are in the open repository. Compliance exports, key management integration and retention policies are not built. Rollout, hosting and support are scoped with you, not a packaged product yet. Joltrin is not certified to any compliance standard.</p>
-          </div>
-          <button onclick="selectTierAndScroll('enterprise')"
-                  class="w-full py-2.5 px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 hover:border-accent-violet/50 text-slate-200 hover:text-white font-semibold text-xs flex items-center justify-center transition cursor-pointer">
-            Talk to us
-          </button>
-        </div>
-      </div>
-
-      <div id="pii-demo" class="pii-demo bg-dark-900 border border-dark-800 rounded-2xl p-5 mb-6" role="group" aria-labelledby="pii-h">
-        <h3 id="pii-h" class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-1">Privacy in the audit log</h3>
-        <p class="text-xs text-slate-300 leading-relaxed mb-3">Reason text and metadata are masked before an event is hashed and signed, so the original email or number never lands in the record. Masking is pattern based and catches well-formed values only. It is a safety net, not a guarantee. The signature and the masking are in the open <code>governance</code> package with tests. Both are libraries today, not a hosted service.</p>
-        <p class="pii-line font-mono text-xs sm:text-sm text-slate-200">
-          <span class="sr-only">Before: emailed bob@corp.io, ssn 123-45-6789. After: emailed [email], ssn [ssn].</span>
-          <span class="pii-visual" aria-hidden="true">emailed <span class="pii-pair"><span class="pii-raw">bob@corp.io</span><span class="pii-mask">[email]</span></span>, ssn <span class="pii-pair"><span class="pii-raw">123-45-6789</span><span class="pii-mask">[ssn]</span></span></span>
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-2">Start free</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">One developer, one agent, no account. Run the barrier on your own runbook and watch it block a bad step and say what to do next.</p>
-          <a href="./agents/" class="text-xs text-brand-400 hover:underline inline-block mt-3" style="padding-block:.4rem">Try the barrier in your browser</a>
-        </div>
-        <div class="bg-dark-900 border border-brand-500/40 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-2">Move to Pro when</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">More than one person edits runbooks and policies, and you want one place for them plus a record of who changed what. Policy compilation, the hash-chained audit log, and team workspaces are in the governance package in the public repo today.</p>
-          <a href="https://github.com/SharedCode/joltrin/blob/master/docs/MONETIZATION_AND_TIERS.md" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-400 hover:underline inline-block mt-3" style="padding-block:.4rem">What is built and what is not</a>
-        </div>
-        <div class="bg-dark-900 border border-accent-violet/30 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-accent-violet mb-2">Move to Enterprise when</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">Security or compliance asks for single sign-on, signed audit records, and a named owner for production approvals. Okta and Entra ID OIDC code exists as a building block. The audit log is hash-chained and can be signed with Ed25519 in the open code; key management integration is not built. We scope the rollout with each team instead of promising a checklist.</p>
-          <button onclick="selectTierAndScroll('enterprise')" class="text-xs text-accent-violet hover:underline mt-3 cursor-pointer" style="padding-block:.4rem">Tell us what you need</button>
-        </div>
-      </div>
-
-      <p class="text-xs text-slate-500 text-center">
-        Hosted Joltrin Cloud is planned and not available yet.
-        <button onclick="selectTierAndScroll('hosted')" class="text-accent-cyan hover:underline cursor-pointer" style="padding-block:.4rem">Join the waitlist</button>.
-      </p>
+    <section id="joltrin-pro" aria-labelledby="jp-h" class="p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/60">
+      <h2 id="jp-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Joltrin Pro</h2>
+      <p class="mt-3"><span class="text-3xl font-extrabold text-white">$9.99</span> <span class="text-slate-400">/month per team</span></p>
+      <p class="mt-2 text-slate-300">Shared policies and team governance. The core stays free and open source.</p>
+      <a href="./pricing/" onclick="track('pro_click')" class="mt-5 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm transition">Compare plans&nbsp;<span aria-hidden="true">&#8250;</span></a>
     </section>
 
     <section id="founders" aria-labelledby="founders-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 text-center">
@@ -993,18 +839,7 @@
 
     <!-- Supporting capability: durable agent memory -->
 
-
-    <section id="engine" aria-labelledby="engine-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <h2 id="engine-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">The record survives a crash.</h2>
-      <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed max-w-3xl">The barrier is only as good as the record it reads. Joltrin keeps that record in its own transactional storage engine, written in Go. The same engine runs in your browser.</p>
-      <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        <a href="./engine/" class="inline-flex items-center min-h-[44px] underline underline-offset-4 text-brand-400 hover:text-brand-300">Try the storage engine</a>
-        <a href="./arena/" class="inline-flex items-center min-h-[44px] underline underline-offset-4 text-brand-400 hover:text-brand-300">Crash a simulated cluster</a>
-        <a href="./btree/" class="inline-flex items-center min-h-[44px] underline underline-offset-4 text-brand-400 hover:text-brand-300">Play the B-tree game</a>
-      </p>
-    </section>
   </main>
-
 
   <!-- Cohesive Commercial Footer -->
   <footer class="border-t border-dark-800 bg-dark-950 py-12 text-xs text-slate-400">
@@ -1027,8 +862,8 @@
           <li><a href="./agents/" class="hover:text-white transition">Agent verification barrier</a></li>
           <li><a href="./private-intent/" class="hover:text-white transition">Private Intent (your rules, signed approvals)</a></li>
           <li><a href="./secure-agents/" class="hover:text-white transition">Keep secrets away from agents (Taint Barrier, PGP)</a></li>
-          <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
-          <li><a href="#enterprise" class="hover:text-white transition">Enterprise contact</a></li>
+          <li><a href="./pricing/" class="hover:text-white transition">Pricing</a></li>
+          <li><a href="./pricing/#enterprise" class="hover:text-white transition">Enterprise contact</a></li>
         </ul>
       </div>
       <div>
@@ -1084,13 +919,6 @@
       targets.forEach(function (el, i) {
         el.classList.add('reveal');
         io.observe(el);
-      });
-
-      // Pricing plans cascade, and the Pro card gets one light sweep.
-      Array.prototype.forEach.call(document.querySelector('#pricing > .grid').children, function (card, i) {
-        card.classList.add('tier');
-        if (i === 1) card.classList.add('tier-pro');
-        card.style.setProperty('--tier-delay', (i * 120) + 'ms');
       });
 
       var bar = document.querySelector('.scroll-progress');

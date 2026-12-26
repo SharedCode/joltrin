@@ -25,7 +25,7 @@ test('the font files and their licenses ship with the site', async ({ page, requ
   }
 });
 
-for (const path of ['/', '/agents/']) {
+for (const path of ['/demos/', '/agents/']) {
   test(`${path} draws every icon from the local bundle`, async ({ page }) => {
     await page.goto(path, { waitUntil: 'load' });
     await expect.poll(() => page.locator('svg.lucide').count()).toBeGreaterThan(10);

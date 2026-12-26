@@ -159,7 +159,7 @@ test.describe('Private Intent in the top navigation', () => {
     await page.locator('#nav-more summary').click();
     await expect(page.locator('#nav-more a[href="./btree/"]')).toBeVisible();
     await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
-    await page.locator('#nav-more a[href="#enterprise"]').click();
+    await page.locator('#nav-more a[href="./pricing/#enterprise"]').click();
     await expect(page).toHaveURL(/\/pricing\/#enterprise$/);
     await page.goBack();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
