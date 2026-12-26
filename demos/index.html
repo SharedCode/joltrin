@@ -399,7 +399,7 @@
           ctx.addEventListener('statechange', paint);
         }
         // resume() rejects when the page is already navigating away, which is not an error worth reporting.
-        if (ctx.state !== 'running') ctx.resume().then(paint, function () {});
+        if (ctx.state !== 'running') ctx.resume().then(paint).catch(function () {});
         return ctx;
       }
       // A suspended context queues sounds and then plays them all at once, so skip them until the browser allows audio.
@@ -422,7 +422,7 @@
         livePress = null;
         // The press that first unlocks audio only unlocks it. It must not flip the sound off.
         if (on && !wasLive) {
-          audio().resume().then(function () { paint(); voice(660, 0, 0.12, 0.05, 'sine', 990); }, function () {});
+          audio().resume().then(function () { paint(); voice(660, 0, 0.12, 0.05, 'sine', 990); }).catch(function () {});
           return;
         }
         on = !on;
