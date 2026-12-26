@@ -19,6 +19,7 @@
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - `status` lists every agent `setup` registers. Before, it left out the Claude app, Copilot, Antigravity and the VS Code user profile, so someone who uses only one of those was told that Joltrin is not set up. It also reads `CODEX_HOME`, and says so when it cannot read a settings file.
 - A backup on the same line as `dropdb` counts only when `&&` joins them. Before, `pg_dump ...; pg_restore --list ...; dropdb prod` was allowed, and the shell drops the database there even if the backup failed. The refusal says how to fix the line.
+- An agent is refused more ways of switching Joltrin off: `disableAllHooks` in any Claude Code settings file, an edit that only drops `--enforce`, copying over the settings, and removing the installed program or the whole settings folder.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.

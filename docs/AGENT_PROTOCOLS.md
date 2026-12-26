@@ -167,6 +167,8 @@ This covers Claude Code, Codex and Gemini CLI. For Antigravity, add `--antigravi
 
 The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn`, `--observe`, `--no-hook` or `--enforce=false`, `uninstall`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
 
+It also refuses removing the installed program, copying over the settings, or setting `disableAllHooks`. An edit in Claude Code is judged by what the settings would say after it: fewer hooks, a hook that only warns or all hooks off is refused.
+
 It reads commands and edits, so a script that does the same is not seen. If you need that, keep the settings in a file the agent's user cannot write, such as [Claude Code managed settings](https://code.claude.com/docs/en/settings).
 
 ### The barrier is optional
