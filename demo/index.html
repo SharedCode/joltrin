@@ -42,10 +42,19 @@
     })();
   </script>
   <script>
-    // The storage engine moved to its own page. Old links to its sections still land there.
+    // Sections of this page move to pages of their own. A link to one that is no longer here goes to its page.
     (function () {
-      function forward() { if (/^#(under-the-hood|durable-memory|live-experiences)$/.test(location.hash)) location.replace('./engine/' + location.hash); }
-      forward();
+      const moved = [
+        [/^#(under-the-hood|durable-memory|live-experiences)$/, './engine/'],
+        [/^#(pricing|pro|why-pay|pro-onboarding|pii-demo|faq|enterprise)$/, './pricing/'],
+        [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/']
+      ];
+      function forward() {
+        if (document.getElementById(location.hash.slice(1))) return;
+        const page = moved.find(([ids]) => ids.test(location.hash));
+        if (page) location.replace(page[1] + location.hash);
+      }
+      window.addEventListener('DOMContentLoaded', forward);
       window.addEventListener('hashchange', forward);
     })();
   </script>

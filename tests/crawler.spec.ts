@@ -99,6 +99,8 @@ test.describe('Crawler & Deep Link Integrity Suite', () => {
       '/favicon.svg',
       '/favicon.ico',
       '/engine/index.html',
+      '/demos/index.html',
+      '/pricing/index.html',
       '/engine/sop.wasm',
       '/engine/wasm_exec.js',
       '/arena/index.html',
