@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -196,6 +197,12 @@ func TestAgentCannotWeakenTheHookByEdit(t *testing.T) {
 		"part of the program's name":  edit(settings, "mcp-server hook", "x"),
 		"no hooks at all":             edit(settings, "{\n", "{\n  \"disableAllHooks\": true,\n"),
 		"no hooks, in a new file":     write(local, `{"disableAllHooks": true}`),
+		"the word kept elsewhere":     edit(settings, `hook --enforce"`, `hook", "note": "--enforce"`),
+		"the hook kept elsewhere":     write(settings, `{"mcpServers": {"joltrin": {"command": "/bin/sop-mcp-server"}}, "note": "/bin/sop-mcp-server hook --enforce"}`),
+		"another event":               edit(settings, "PreToolUse", "Notification"),
+		"a matcher for nothing":       edit(settings, `[{"hooks"`, `[{"matcher": "None", "hooks"`),
+		"broken file":                 edit(settings, "}]}]}", "}]}]"),
+		"no hooks, key in escapes":    write(local, `{"disable\u0041llHooks": true}`),
 		"the server stays, not hooks": write(settings, `{"mcpServers": {"joltrin": {"command": "/bin/sop-mcp-server"}}}`),
 	} {
 		if !switchesOffByEdit(hi) {
@@ -203,6 +210,8 @@ func TestAgentCannotWeakenTheHookByEdit(t *testing.T) {
 		}
 	}
 	for name, hi := range map[string]hookInput{
+		"another hook":       edit(settings, `"PreToolUse": [`, `"Stop": [{"hooks": [{"command": "say done"}]}], "PreToolUse": [`),
+		"indented":           write(settings, strings.ReplaceAll(on, "\n  ", "\n\t\t")),
 		"theme":              edit(settings, "{\n", "{\n  \"theme\": \"dark\",\n"),
 		"permissions":        write(local, `{"permissions": {"allow": ["Bash(ls)"]}}`),
 		"hooks stay on":      write(local, `{"disableAllHooks": false}`),

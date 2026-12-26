@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -55,9 +56,19 @@ var tamperRE = regexp.MustCompile(strings.Join([]string{
 var allHooksOff = regexp.MustCompile(`"disableAllHooks"\s*:\s*true`)
 
 // weaker reports whether after has less of Joltrin in it than before: fewer
-// hooks or servers, a hook that only warns, or all hooks off.
+// hooks or servers, a hook that only warns, or all hooks off. The words are
+// counted for text that is not a whole JSON file, such as one edit or a TOML
+// file. In a JSON file each hook has to be there still, since the same words
+// somewhere else would make up the count.
 func weaker(before, after string) bool {
-	return strings.Count(after, "sop-mcp-server") < strings.Count(before, "sop-mcp-server") ||
+	hooks, wasOff := joltrinHooks(before)
+	kept, off := joltrinHooks(after)
+	for h := range hooks {
+		if !kept[h] {
+			return true
+		}
+	}
+	return off && !wasOff || strings.Count(after, "sop-mcp-server") < strings.Count(before, "sop-mcp-server") ||
 		strings.Count(after, "--enforce") < strings.Count(before, "--enforce") ||
 		allHooksOff.MatchString(after) && !allHooksOff.MatchString(before)
 }
@@ -102,6 +113,33 @@ func switchesOffByEdit(hi hookInput) bool {
 		}
 	}
 	return weaker(before, after)
+}
+
+// joltrinHooks returns Joltrin's hooks in a JSON settings file, each with its
+// event, its matcher and every option it has, and whether all hooks are off.
+func joltrinHooks(settings string) (hooks map[string]bool, allOff bool) {
+	var cfg struct {
+		DisableAllHooks any `json:"disableAllHooks"`
+		Hooks           map[string]any
+	}
+	if json.Unmarshal([]byte(settings), &cfg) != nil {
+		return nil, false
+	}
+	hooks = map[string]bool{}
+	for event, v := range cfg.Hooks {
+		groups, _ := v.([]any)
+		for _, g := range groups {
+			group, _ := g.(map[string]any)
+			list, _ := group["hooks"].([]any)
+			for _, h := range list {
+				b, _ := json.Marshal([]any{event, group["matcher"], h})
+				if strings.Contains(string(b), "sop-mcp-server") {
+					hooks[string(b)] = true
+				}
+			}
+		}
+	}
+	return hooks, cfg.DisableAllHooks == true
 }
 
 func replaceText(s, old, text string) string {
