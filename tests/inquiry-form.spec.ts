@@ -3,7 +3,7 @@ import { waitForFormReady } from './helpers/wasm-lifecycle';
 
 // The form is how a buyer reaches us, so a press must never end in silence.
 const FORMS = [
-  { path: '/', ts: 'interest-ts', hidden: '#interest-hp', button: '#inq-submit-btn', status: '#form-status-alert' },
+  { path: '/pricing/', ts: 'interest-ts', hidden: '#interest-hp', button: '#inq-submit-btn', status: '#form-status-alert' },
   { path: '/agents/', ts: 'interest-ts-agents', hidden: '#interest-hp-agents', button: '#inq-submit-btn-agents', status: '#agents-form-status-alert' },
 ];
 
@@ -44,7 +44,7 @@ for (const f of FORMS) {
 
 test('the button stays under a press while the form is still appearing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/', { waitUntil: 'load' });
+  await page.goto('/pricing/', { waitUntil: 'load' });
   const top = () => page.locator('#inq-submit-btn').evaluate((el) => el.getBoundingClientRect().top);
   await page.evaluate(() => document.getElementById('inq-submit-btn')!.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }));
   const seen = [];

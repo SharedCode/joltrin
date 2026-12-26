@@ -66,3 +66,18 @@ test('from the keyboard: Request Pro opens the form, Escape closes it and gives 
   await expect(page.locator('#pro-checkout-modal')).toBeHidden();
   await expect(request).toBeFocused();
 });
+
+for (const [button, tier] of [['Talk to us', 'enterprise'], ['Join the waitlist', 'hosted']]) {
+  test(`"${button}" opens the contact form with the right choice picked`, async ({ page }) => {
+    await page.goto('/pricing/');
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(page.locator('#inq-name')).toBeFocused();
+    await expect(page.locator('#inq-tier')).toHaveValue(tier);
+  });
+}
+
+test('an old link to the contact form on the homepage lands on it', async ({ page }) => {
+  await page.goto('/#enterprise');
+  await expect(page).toHaveURL(/\/pricing\/#enterprise$/);
+  await expect(page.locator('#enterprise')).toBeInViewport();
+});
