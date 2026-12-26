@@ -183,9 +183,9 @@ jobs:
             # or audit all 26 call sites properly, rather than keep
             # whack-a-moling one test at a time. Still tested on
             # ubuntu-latest and macos-latest below.
-            go test -timeout 20m $(go list ./... | grep -v '^github.com/sharedcode/joltrin/ai/agent$')
+            go test -timeout 8m $(go list ./... | grep -v '^github.com/sharedcode/joltrin/ai/agent$')
           else
-            go test -timeout 20m ./...
+            go test -timeout 8m ./...
           fi
 
       # search, jsondb, incfs, adapters/cassandra, and adapters/redis are
