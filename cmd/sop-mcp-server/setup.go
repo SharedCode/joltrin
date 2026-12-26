@@ -583,6 +583,18 @@ func claudeDesktopDir(goos, home string) string {
 	}
 }
 
+// vscodeUserDir is the folder of the default VS Code user profile.
+func vscodeUserDir(goos, home string) string {
+	switch goos {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "Code", "User")
+	case "windows":
+		return filepath.Join(home, "AppData", "Roaming", "Code", "User")
+	default:
+		return filepath.Join(home, ".config", "Code", "User")
+	}
+}
+
 // applyByDefault makes setup do the work unless it was asked to only print or to
 // add one named tool. "setup --warn" used to print commands and change nothing.
 func applyByDefault(args []string) []string {
