@@ -40,24 +40,24 @@ test.describe('Search on the homepage', () => {
 
   test('picking a section scrolls to it and closes the search', async ({ page, isMobile }) => {
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'pricing');
+    await pick(page, isMobile, 'joltrin pro');
     await expect(page.locator('#cmdk-overlay')).toBeHidden();
-    await expectInView(page, 'pricing');
-    expect(new URL(page.url()).hash).toBe('#pricing');
+    await expectInView(page, 'joltrin-pro');
+    expect(new URL(page.url()).hash).toBe('#joltrin-pro');
   });
 
   test('picking the section the URL already points at still scrolls to it', async ({ page, isMobile }) => {
-    await page.goto('/#pricing', { waitUntil: 'domcontentloaded' });
-    await expectInView(page, 'pricing');
+    await page.goto('/#joltrin-pro', { waitUntil: 'domcontentloaded' });
+    await expectInView(page, 'joltrin-pro');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'pricing');
-    await expectInView(page, 'pricing');
+    await pick(page, isMobile, 'joltrin pro');
+    await expectInView(page, 'joltrin-pro');
   });
 
   test('every section in the list can be reached', async ({ page, isMobile }) => {
-    for (const [query, id] of [['pricing', 'pricing']]) {
+    for (const [query, id] of [['joltrin pro', 'joltrin-pro']]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
       await openSearch(page, isMobile);
@@ -67,7 +67,7 @@ test.describe('Search on the homepage', () => {
   });
 
   test('the entries that live on another page open it', async ({ page, isMobile }) => {
-    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/], ['taint barrier', /\/demos\/#taint-barrier$/], ['enterprise', /\/pricing\/#enterprise$/]] as const) {
+    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/], ['taint barrier', /\/demos\/#taint-barrier$/], ['enterprise', /\/pricing\/#enterprise$/], ['pricing', /\/pricing\/$/]] as const) {
       await page.goto('/', { waitUntil: 'load' });
       await openSearch(page, isMobile);
       await pick(page, isMobile, query);
@@ -76,8 +76,8 @@ test.describe('Search on the homepage', () => {
   });
 
   test('opening the page on a section hash does not hide its top under the header', async ({ page }) => {
-    await page.goto('/#pricing', { waitUntil: 'load' });
-    await expectInView(page, 'pricing');
+    await page.goto('/#joltrin-pro', { waitUntil: 'load' });
+    await expectInView(page, 'joltrin-pro');
   });
 
   test('moving over the results does not rebuild them under a finger', async ({ page }) => {

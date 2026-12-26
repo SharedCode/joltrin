@@ -311,7 +311,8 @@ test.describe('Critical Interactive Features Suite', () => {
     await expect(page.getByRole('button', { name: /pricing/i })).toBeVisible();
     await homeInput.press('Enter');
     await expect(homeOverlay).toBeHidden();
-    await expect(page).toHaveURL(/#pricing$/);
+    await expect(page).toHaveURL(/\/pricing\/$/);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Keyboard shortcut also toggles it open and Escape closes it
     await page.keyboard.press('ControlOrMeta+k');

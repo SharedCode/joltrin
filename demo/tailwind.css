@@ -90,7 +90,6 @@ img,video{max-width:100%;height:auto}
 .ml-auto{margin-left:auto}
 .mt-1{margin-top:.25rem}
 .mt-1\.5{margin-top:.375rem}
-.mt-14{margin-top:3.5rem}
 .mt-16{margin-top:4rem}
 .mt-2{margin-top:.5rem}
 .mt-3{margin-top:.75rem}
@@ -332,7 +331,6 @@ img,video{max-width:100%;height:auto}
 .pt-4{padding-top:1rem}
 .pt-5{padding-top:1.25rem}
 .pt-6{padding-top:1.5rem}
-.pt-8{padding-top:2rem}
 .text-left{text-align:left}
 .text-center{text-align:center}
 .font-mono{font-family:JetBrains Mono,JetBrains Fallback,Fira Code,monospace}
@@ -405,8 +403,6 @@ img,video{max-width:100%;height:auto}
 .shadow-cyan-500\/20{--tw-shadow-color:rgba(6,182,212,.2);--tw-shadow:var(--tw-shadow-colored)}
 .shadow-purple-500\/20{--tw-shadow-color:rgba(168,85,247,.2);--tw-shadow:var(--tw-shadow-colored)}
 .outline{outline-style:solid}
-.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
-.ring-brand-500\/30{--tw-ring-color:rgba(16,185,129,.3)}
 .blur{--tw-blur:blur(8px)}
 .blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
 .backdrop-blur-md{--tw-backdrop-blur:blur(12px)}
@@ -433,7 +429,6 @@ img,video{max-width:100%;height:auto}
 .hover\:border-accent-amber\/50:hover{border-color:rgba(245,158,11,.5)}
 .hover\:border-accent-cyan\/40:hover{border-color:rgba(6,182,212,.4)}
 .hover\:border-accent-cyan\/50:hover{border-color:rgba(6,182,212,.5)}
-.hover\:border-accent-violet\/50:hover{border-color:rgba(139,92,246,.5)}
 .hover\:border-brand-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}
 .hover\:border-brand-500\/70:hover{border-color:rgba(16,185,129,.7)}
 .hover\:border-dark-700:hover{--tw-border-opacity:1;border-color:rgb(var(--c-dark-700)/var(--tw-border-opacity,1))}
@@ -508,7 +503,6 @@ img,video{max-width:100%;height:auto}
 .sm\:pt-16{padding-top:4rem}
 .sm\:pt-3{padding-top:.75rem}
 .sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}
-.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
 .sm\:text-5xl{font-size:3rem;line-height:1}
 .sm\:text-base{font-size:1rem;line-height:1.5rem}
 .sm\:text-lg{font-size:1.125rem;line-height:1.75rem}
