@@ -143,6 +143,32 @@ func quoteFor(goos, s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
+// ownCommand is how to type this program in the next step a command prints. The
+// installer does not touch PATH, so the bare name is right only when it leads
+// here. A go run binary is gone afterwards and keeps the name.
+func ownCommand() string {
+	const name = "sop-mcp-server"
+	exe, err := os.Executable()
+	if err != nil {
+		return name
+	}
+	return ownCommandFor(exe, name)
+}
+
+func ownCommandFor(exe, name string) string {
+	if strings.Contains(filepath.ToSlash(exe), "/go-build") {
+		return name
+	}
+	if onPath, err := exec.LookPath(name); err == nil {
+		a, aerr := os.Stat(onPath)
+		b, berr := os.Stat(exe)
+		if aerr == nil && berr == nil && os.SameFile(a, b) {
+			return name
+		}
+	}
+	return shellQuote(exe)
+}
+
 func commandLine(cli string, args []string) string {
 	parts := []string{cli}
 	for _, a := range args {
@@ -554,6 +580,18 @@ func claudeDesktopDir(goos, home string) string {
 		return filepath.Join(home, "AppData", "Roaming", "Claude")
 	default:
 		return filepath.Join(home, ".config", "Claude")
+	}
+}
+
+// vscodeUserDir is the folder of the default VS Code user profile.
+func vscodeUserDir(goos, home string) string {
+	switch goos {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "Code", "User")
+	case "windows":
+		return filepath.Join(home, "AppData", "Roaming", "Code", "User")
+	default:
+		return filepath.Join(home, ".config", "Code", "User")
 	}
 }
 

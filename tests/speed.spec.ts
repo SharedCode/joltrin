@@ -4,14 +4,15 @@ import { test, expect } from '@playwright/test';
 // A third-party stylesheet or script on the first paint costs a DNS lookup, a TLS
 // handshake and a request before the page can render, and it is one more thing
 // that can be slow or blocked. These tests hold the line.
-const pages = ['/', '/agents/', '/btree/', '/about/', '/private-intent/', '/secure-agents/', '/pilot/'];
+const pages = ['/', '/agents/', '/btree/', '/about/', '/private-intent/', '/secure-agents/', '/pilot/', '/engine/', '/arena/'];
 const BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'];
 
 for (const path of pages) {
   test(`${path} makes no request to a font or script CDN`, async ({ page }) => {
     const hosts = new Set<string>();
     page.on('request', (r) => hosts.add(new URL(r.url()).host));
-    await page.goto(path, { waitUntil: 'load' });
+    const res = await page.goto(path, { waitUntil: 'load' });
+    expect(res?.status(), 'the page itself loads').toBe(200);
     for (const host of BANNED_HOSTS) expect([...hosts]).not.toContain(host);
   });
 }
