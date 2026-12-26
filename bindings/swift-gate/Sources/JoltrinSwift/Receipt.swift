@@ -127,18 +127,22 @@ public struct ReceiptSigner: Sendable {
         // The key goes to a file that only the owner can open from the start, and gets its real name when
         // it is complete. The rename fails if another caller was first. Then their key is the one to use.
         let draft = directory.appendingPathComponent(".receipt-key-\(UUID().uuidString)")
-        let descriptor = open(draft.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
-        guard descriptor >= 0 else { throw posixError() }
         defer { unlink(draft.path) }
-        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-        try file.write(contentsOf: Data(key.rawRepresentation.base64EncodedString().utf8))
-        try file.synchronize()
-        try file.close()
+        try writeOwnerOnly(Data(key.rawRepresentation.base64EncodedString().utf8), to: draft)
         guard renamex_np(draft.path, url.path, UInt32(RENAME_EXCL)) == 0 else {
             if errno == EEXIST { return try load(from: url) }
             throw posixError()
         }
         return ReceiptSigner(privateKey: key)
+    }
+
+    /// Writes a new file that only the owner can open. The handle closes the file on every way out.
+    private static func writeOwnerOnly(_ data: Data, to url: URL) throws {
+        let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
+        guard descriptor >= 0 else { throw posixError() }
+        let file = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        try file.write(contentsOf: data)
+        try file.synchronize()
     }
 
     private static func posixError() -> POSIXError {
