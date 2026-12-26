@@ -161,8 +161,14 @@ test.describe('Private Intent in the top navigation', () => {
     await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
     await page.locator('#nav-more a[href="./pricing/#enterprise"]').click();
     await expect(page).toHaveURL(/\/pricing\/#enterprise$/);
-    await page.goBack();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    // Stay on the page for one click, so this sees the menu close and not a fresh page with a closed menu.
+    await page.locator('#nav-more summary').click();
+    await expect(page.locator('#nav-more')).toHaveAttribute('open', '');
+    await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await page.locator('#nav-more a[href="./pricing/#enterprise"]').click();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
+    await expect(page).toHaveURL(/\/$/);
     // The engine has its own page now, so its link leaves the homepage.
     await page.locator('#nav-more summary').click();
     await page.locator('#nav-more a[href="./engine/"]').click();
