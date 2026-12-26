@@ -2325,6 +2325,10 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     }
 
     // ===== Joltrin Pro Checkout & Modal Handlers =====
+    // A link to the plans also moves the keyboard there, in every browser.
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#pro') document.getElementById('pro').focus({ preventScroll: true });
+    });
     let proOpener = null;
     function openProCheckoutModal() {
       const modal = document.getElementById('pro-checkout-modal');
