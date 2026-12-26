@@ -20,7 +20,7 @@ test.describe('A link to a page that does not exist', () => {
     ['/security', '/secure-agents/'],
     ['/agent/', '/agents/'],
     ['/joltrin/arena/old', '/arena/'],
-    ['/pro', '/#pricing'],
+    ['/pro', '/pricing/'],
     ['/protocol', '/'],
     ['/vs/opa', '/#compare'],
     ['/quickstart', '/#get-joltrin'],
@@ -39,7 +39,7 @@ test.describe('A link to a page that does not exist', () => {
       expect((await request.get(href)).status(), href).toBe(200);
     }
     await page.goto('/');
-    for (const id of ['compare', 'pricing', 'get-joltrin']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    for (const id of ['compare', 'get-joltrin']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
   });
 
   test('shows the address as text, whatever is in it', async ({ page }) => {

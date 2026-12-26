@@ -3,8 +3,8 @@ import { waitForWasmReady, waitForFormReady } from './helpers/wasm-lifecycle';
 
 /**
  * Homepage positioning, pricing honesty, and metadata.
- * Covers the simplified hero, the three live experiences, the open-core
- * plans, the Pro request flow on a static host, and the domain in metadata.
+ * Covers the simplified hero, the three live experiences, the pricing page and
+ * its Pro request flow on a static host, and the domain in metadata.
  */
 test.describe('Homepage', () => {
   test('hero states the product and offers one primary action', async ({ page }) => {
@@ -279,7 +279,7 @@ test.describe('Homepage', () => {
   });
 
   test('pricing explains when to move to Pro and Enterprise', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('Move to Pro when');
     await expect(pricing).toContainText('Move to Enterprise when');
@@ -287,22 +287,22 @@ test.describe('Homepage', () => {
   });
 
   test('pricing says what Private Intent is today and what is only planned for teams', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     const free = pricing.locator('li', { hasText: 'your rules, signed approvals and receipts for one owner' });
-    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', './private-intent/');
-    const team = pricing.locator('li', { hasText: 'Private Intent for teams' });
+    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', '../private-intent/');
+    const team = pricing.getByRole('row').filter({ hasText: 'Private Intent for teams' });
     await expect(team).toContainText('Planned');
-    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', './private-intent/#pro');
+    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', '../private-intent/#pro');
   });
 
   test('pricing shows open source, Pro, and Enterprise contact without live-checkout claims', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('$0');
     await expect(pricing).toContainText('$9.99');
     await expect(pricing.getByRole('button', { name: /talk to us/i })).toBeVisible();
-    await expect(pricing.getByRole('button', { name: /request pro/i })).toBeVisible();
+    await expect(page.locator('#pro').getByRole('button', { name: /request pro/i })).toBeVisible();
     const text = (await pricing.innerText()).toLowerCase();
     for (const claim of ['instant workspace', 'apple pay', 'google pay', 'automated stripe', 'most popular']) {
       expect(text, `pricing must not say "${claim}"`).not.toContain(claim);
@@ -310,13 +310,12 @@ test.describe('Homepage', () => {
   });
 
   async function openProModal(page) {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await waitForWasmReady(page);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const modal = page.locator('#pro-checkout-modal');
-    // Starting the engine reflows the long page, and under load the first click can land on the wrong
-    // element. Retry the click until the modal opens instead of failing on that one miss.
+    // Under load the first click can come before the page's script has run. Retry the click until the
+    // modal opens instead of failing on that one miss.
     await expect(async () => {
-      await page.locator('#pricing').getByRole('button', { name: /request pro/i }).click();
+      await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
       await expect(modal).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
     await expect(modal).not.toContainText(/annual|\$99\.90/i);
@@ -372,9 +371,10 @@ test.describe('Homepage', () => {
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
 
-  test('canonical and social metadata point at joltrinhq.com on all three pages', async ({ request }) => {
+  test('canonical and social metadata point at joltrinhq.com on the main pages', async ({ request }) => {
     for (const [path, expected] of [
       ['/', 'https://joltrinhq.com/'],
+      ['/pricing/', 'https://joltrinhq.com/pricing/'],
       ['/agents/', 'https://joltrinhq.com/agents/'],
       ['/arena/', 'https://joltrinhq.com/arena/'],
     ]) {
@@ -411,7 +411,7 @@ test.describe('Homepage', () => {
         return outcome === 'lost response' ? route.abort('failed')
           : route.fulfill({ status: outcome === 'accepted' ? 200 : 503, body: '{}' });
       });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
       await waitForFormReady(page, 'interest-ts');
       await page.fill('#inq-name', 'Test Person');
       await page.fill('#inq-email', 'test@example.test');
@@ -434,7 +434,7 @@ test.describe('Homepage', () => {
       localStorage.setItem('joltrin_pro_orders', '[{"email":"old@example.test"}]');
     });
     await page.route('**/api/billing/enterprise-contact', route => route.fulfill({ status: 503, body: '{}' }));
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => page.evaluate(() => [
       localStorage.getItem('joltrin_inquiries'),
       localStorage.getItem('joltrin_pro_orders'),
@@ -452,7 +452,7 @@ test.describe('Homepage', () => {
   });
 
   test('enterprise inquiry status is announced to screen readers', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#form-status-alert')).toHaveAttribute('role', 'status');
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
   });
@@ -486,30 +486,30 @@ test.describe('Homepage', () => {
   test('hero says what Joltrin does and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/stop unsafe ai actions/i);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#faq details')).toHaveCount(5);
-    const buy = page.locator('#faq details').last();
+    const buy = page.locator('#faq details').filter({ hasText: 'How do I buy' });
     await expect(buy).toContainText('opens a ticket');
     await expect(buy).toContainText('never charged');
   });
 
-  test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
+  test('the plan or its steps come before the form, and the page and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"]');
-    expect(await ways.count()).toBeGreaterThanOrEqual(4);
-    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
+    await page.goto('/pricing/', { waitUntil: 'load' });
+    await expect(page.locator('[onclick*="openProCheckoutModal"]')).toHaveCount(2);
+    for (const place of ['#pro', '#pro-onboarding']) await expect(page.locator(`${place} [onclick*="openProCheckoutModal"]`)).toHaveText('Request Pro');
     const all = await page.locator('body').innerText();
     for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
     const pricing = page.locator('#pricing');
     for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
-    await page.locator('#top-pro-btn').click();
+    await page.locator('#pro [onclick*="openProCheckoutModal"]').click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
     await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
   });
 
   test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
     const modal = page.locator('#pro-checkout-modal');
     await expect(modal).toBeVisible();
@@ -528,7 +528,7 @@ test.describe('Homepage', () => {
 
   // iOS shrinks or pins the page when anything is wider than the screen, which is what a phone
   // looks like after it rotates. Width alone is not enough: the header overflowed at 440 and 664.
-  for (const path of ['/', '/arena/']) {
+  for (const path of ['/', '/pricing/', '/arena/']) {
     test(`${path} never scrolls sideways at phone and landscape widths`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       for (const width of [360, 390, 430, 440, 460, 500, 568, 664, 740, 844, 932, 1024, 1180]) {
@@ -600,8 +600,8 @@ test('the desktop header is one row, and everything it used to link to is still 
     expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
   }
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  expect([...links].sort()).toEqual(['#compare', '#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
-    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+  expect([...links].sort()).toEqual(['#compare', '#verification-barrier', './about/', './agents/',
+    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './pricing/', './pricing/#enterprise', './private-intent/', './secure-agents/']);
 });
 
 test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
@@ -696,8 +696,8 @@ test('the simulated tools note follows the demo link, not the install button', a
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
-  // Tap as soon as the button is parsed, before the script that opens the form.
+test('an early tap on the offer at the top lands on the plans once the page has loaded', async ({ page }) => {
+  // Tap as soon as the link is parsed, before the plans further down are there.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const button = document.getElementById('pro-price-btn');
@@ -711,7 +711,8 @@ test('an early tap on the offer at the top opens the form once the page has load
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  await expect(page.locator('#pro')).toBeInViewport();
+  await expect(page.locator('#pro-checkout-modal')).toBeHidden();
   expect(errors).toEqual([]);
 });
 

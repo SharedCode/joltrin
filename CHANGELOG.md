@@ -23,6 +23,7 @@
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.
+- Pricing has its own page, joltrinhq.com/pricing/. It shows the three plans, what Pro adds, how it starts and what is only planned, and the forms come after that. Every Pro button leads there, and old links to the homepage sections still work. The homepage is 45 KB smaller.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - Private Intent refuses an action that holds text that is not valid UTF-8. Before, two such actions could share one hash, and a receipt for one was good for the other.
 - The founders are easy to find: "Meet the founders" is in the top menu, first screen of the phone menu and in its own section on the homepage. Their photos are the same size on the same line at every width.

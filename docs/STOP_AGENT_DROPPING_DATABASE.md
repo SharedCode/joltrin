@@ -69,4 +69,4 @@ It guards the steps you route through it. If an agent can reach the database by 
 ## Next
 
 - Run the same barrier in your browser, nothing to install: [joltrinhq.com/agents](https://joltrinhq.com/agents/)
-- Need shared rules for a team, with approvals and a signed record? [Request Pro](https://joltrinhq.com/#pricing).
+- Need shared rules for a team, with approvals and a signed record? [Request Pro](https://joltrinhq.com/pricing/).

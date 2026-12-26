@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing | Joltrin</title>
+  <meta name="description" content="Joltrin's core is free and open source. Pro is $9.99 per month, per team: shared policies, a signed audit log and setup with your team." />
+  <link rel="canonical" href="https://joltrinhq.com/pricing/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Joltrin pricing", "url": "https://joltrinhq.com/pricing/", "description": "Joltrin's core is free and open source. Pro is $9.99 per month, per team: shared policies, a signed audit log and setup with your team.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07090E" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/pricing/" />
+  <meta property="og:title" content="Joltrin pricing: start free, add Pro for your team" />
+  <meta property="og:description" content="Joltrin's core is free and open source. Pro is $9.99 per month, per team: shared policies, a signed audit log and setup with your team." />
+  <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Joltrin pricing: start free, add Pro for your team" />
+  <meta name="twitter:description" content="Joltrin's core is free and open source. Pro is $9.99 per month, per team: shared policies, a signed audit log and setup with your team." />
+  <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <style>
+    #pro { border: 2px solid #34d399; box-shadow: 0 24px 60px -30px rgb(16 185 129 / 0.55); scroll-margin-top: 1.5rem; }
+    #pro:target { box-shadow: 0 0 0 4px rgb(52 211 153 / 0.35), 0 24px 60px -30px rgb(16 185 129 / 0.55); }
+    @media (prefers-color-scheme: light) { #pro { border-color: #047857; } }
+    /* From tablet width up the three plans sit side by side, so a link to Pro keeps the page title in view. */
+    @media (min-width: 768px) { #pro { scroll-margin-top: 20rem; } }
+    @media (pointer: coarse) {
+      main button, main summary, main input:not([type="hidden"]), main select, main textarea, #pro-checkout-modal button, #pro-checkout-modal input { min-height: 44px; }
+      select { -webkit-appearance: none; appearance: none; padding-right: 2.25rem; background-repeat: no-repeat; background-position: right 0.75rem center; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E"); }
+      #pro-checkout-modal button[aria-label="Close"] { min-width: 44px; }
+    }
+    /* The masking demo: the raw values fade out and the masks fade in once it is on screen. */
+    .pii-pair { position: relative; display: inline-block; }
+    .pii-mask { position: absolute; left: 0; top: 0; color: rgb(52 211 153); white-space: nowrap; }
+    .pii-raw { color: rgb(248 113 113); }
+    .js .pii-mask { opacity: 0; }
+    .js .in .pii-raw { animation: pii-out 0.5s 0.6s ease-in forwards; }
+    .js .in .pii-mask { animation: pii-in 0.5s 0.9s ease-out forwards; }
+    @keyframes pii-out { to { opacity: 0; filter: blur(5px); } }
+    @keyframes pii-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    html:not(.js) .pii-mask { display: none; }
+    @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
+  </style>
+  <script>
+    window.lucide = { createIcons: function () {} };
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    function track(name) { try { window.plausible(name); } catch (e) {} }
+    // The Request Pro button is on screen before the script that opens the form has run. An early tap waits for it.
+    // The real function, further down, replaces this one.
+    function openProOnceLoaded() { window.openProCheckoutModal(); }
+    window.openProCheckoutModal = function () { document.addEventListener('DOMContentLoaded', openProOnceLoaded, { once: true }); };
+  </script>
+  <script src="/assets/icons.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
+  <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="brand" href="../"><img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" /><span>Joltrin</span></a>
+      <div class="links">
+        <a href="../#demo">Demos</a>
+        <a href="../docs/">Docs</a>
+        <a href="./" aria-current="page">Pricing</a>
+        <a class="wide" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="get" href="../#get-joltrin">Get Joltrin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="pricing" class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-16 flex-1">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <h1 class="text-balance text-3xl sm:text-5xl font-extrabold text-white leading-tight">Start free. Add Pro for your team.</h1>
+      <p class="text-balance mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">The core is MIT licensed and stays free. Paid plans add team governance on top.</p>
+    </div>
+
+    <div id="plans" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+      <div class="card p-6 flex flex-col">
+        <h2 class="text-lg font-bold text-white">Open source</h2>
+        <p class="mt-3"><span class="text-4xl font-extrabold text-white">$0</span> <span class="text-sm text-slate-400">MIT license</span></p>
+        <p class="mt-3 text-sm text-slate-300">The whole core, yours to run and change.</p>
+        <ul class="mt-5 mb-6 space-y-3 text-sm text-slate-300 flex-1">
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Verification barrier, MCP and A2A servers</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Agent memory, vector search and the ACID storage engine</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span><a href="../private-intent/" class="underline underline-offset-2 hover:text-white">Private Intent</a>: your rules, signed approvals and receipts for one owner</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Community support on GitHub</span></li>
+        </ul>
+        <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="w-full min-h-[48px] px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 text-slate-200 font-semibold text-sm flex items-center justify-center transition">Get it on GitHub</a>
+      </div>
+
+      <div id="pro" tabindex="-1" role="group" aria-labelledby="pro-h" class="card p-6 flex flex-col">
+        <h2 id="pro-h" class="text-lg font-bold text-brand-400">Pro</h2>
+        <p class="mt-3"><span class="text-4xl font-extrabold text-white">$9.99</span> <span class="text-sm text-slate-400">per month, per team</span></p>
+        <p class="mt-3 text-sm text-slate-300">For teams that let agents touch real systems.</p>
+        <ul class="mt-5 mb-6 space-y-3 text-sm text-slate-300 flex-1">
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Everything in open source</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Shared policies: one set of rules for every agent</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Signed audit log of every allow and block</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Team workspaces and quotas</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>We set it up with your team</span></li>
+        </ul>
+        <button type="button" onclick="track('pro_click'); openProCheckoutModal()" class="w-full min-h-[48px] px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm flex items-center justify-center transition cursor-pointer">Request Pro</button>
+        <p class="mt-3 text-xs text-slate-400 text-center">You review the plan on Stripe before you pay.</p>
+      </div>
+
+      <div class="card p-6 flex flex-col">
+        <h2 class="text-lg font-bold text-white">Enterprise</h2>
+        <p class="mt-3"><span class="text-4xl font-extrabold text-white">Custom</span></p>
+        <p class="mt-3 text-sm text-slate-300">For a rollout with your own rules and sign-in.</p>
+        <ul class="mt-5 mb-6 space-y-3 text-sm text-slate-300 flex-1">
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-accent-violet"></i><span>Everything in Pro</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-accent-violet"></i><span>Custom safety rules for your runbooks</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-accent-violet"></i><span>Okta and Microsoft Entra ID sign-in, scoped with you</span></li>
+              <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-accent-violet"></i><span>Rollout, hosting and support scoped with you</span></li>
+        </ul>
+        <button type="button" onclick="selectTierAndScroll('enterprise')" class="w-full min-h-[48px] px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 text-slate-200 hover:text-white font-semibold text-sm flex items-center justify-center transition cursor-pointer">Talk to us</button>
+      </div>
+    </div>
+
+    <section id="pro-benefits" aria-labelledby="benefits-h" class="mt-16">
+      <div class="max-w-2xl">
+        <h2 id="benefits-h" class="text-2xl sm:text-3xl font-extrabold text-white">What Pro adds</h2>
+        <p id="why-pay" class="mt-3 text-base text-slate-300 leading-relaxed"><strong class="text-white">Why pay when the core is free?</strong> The free core is all yours to use and set up yourself. With Pro we set it up with your team: one set of rules for every agent, and one record of every allow and block.</p>
+      </div>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="card p-6">
+          <i data-lucide="shield" class="w-6 h-6 text-brand-400"></i>
+          <h3 class="mt-3 text-lg font-bold text-white">Shared policies</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">Write the rules once as code. Every agent your team runs follows the same ones.</p>
+        </div>
+        <div class="card p-6">
+          <i data-lucide="receipt" class="w-6 h-6 text-brand-400"></i>
+          <h3 class="mt-3 text-lg font-bold text-white">Signed audit log</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">A hash-chained record of every allow and block, with JSON export. Ed25519 signatures you can verify offline, so you can answer "who let the agent do that?" in minutes.</p>
+        </div>
+        <div class="card p-6">
+          <i data-lucide="building" class="w-6 h-6 text-brand-400"></i>
+          <h3 class="mt-3 text-lg font-bold text-white">Team governance</h3>
+          <p class="mt-2 text-sm text-slate-300 leading-relaxed">A workspace for each team, with its own quotas.</p>
+        </div>
+      </div>
+      <div id="pii-demo" class="pii-demo card p-6 mt-5" role="group" aria-labelledby="pii-h">
+        <h3 id="pii-h" class="text-lg font-bold text-white">Privacy in the audit log</h3>
+        <p class="pii-line mt-3 font-mono text-sm text-slate-200">
+          <span class="sr-only">Before: emailed bob@corp.io, ssn 123-45-6789. After: emailed [email], ssn [ssn].</span>
+          <span class="pii-visual" aria-hidden="true">emailed <span class="pii-pair"><span class="pii-raw">bob@corp.io</span><span class="pii-mask">[email]</span></span>, ssn <span class="pii-pair"><span class="pii-raw">123-45-6789</span><span class="pii-mask">[ssn]</span></span></span>
+        </p>
+        <p class="mt-3 text-sm text-slate-300 leading-relaxed">Reason text and metadata are masked before an event is hashed and signed, so the original email or number never lands in the record. Masking is pattern based and catches well-formed values only. It is a safety net, not a guarantee.</p>
+      </div>
+    </section>
+
+    <section id="pro-onboarding" aria-labelledby="start-h" class="card mt-16 p-6 sm:p-10">
+      <h2 id="start-h" class="text-2xl sm:text-3xl font-extrabold text-white">How Pro starts</h2>
+      <ol class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-slate-300 leading-relaxed">
+        <li><strong class="block text-base text-white mb-1">1. Request Pro</strong>Your team name and a work email. No card on this page.</li>
+        <li><strong class="block text-base text-white mb-1">2. Review it on Stripe</strong>$9.99 per month, per team. If checkout is not available, you get a ticket and an email from us.</li>
+        <li><strong class="block text-base text-white mb-1">3. We set it up with you</strong>We email you, then put your rules and the record into your team's barrier.</li>
+      </ol>
+      <p class="mt-6 text-sm text-slate-400 leading-relaxed max-w-3xl">It is not an instant download. The policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
+      <button type="button" onclick="track('pro_click'); openProCheckoutModal()" class="mt-6 min-h-[48px] px-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm inline-flex items-center justify-center transition cursor-pointer">Request Pro</button>
+    </section>
+
+    <section id="today" aria-labelledby="today-h" class="mt-16">
+      <h2 id="today-h" class="text-2xl sm:text-3xl font-extrabold text-white">What works today, and what is planned</h2>
+      <div class="cmp-wrap mt-6" role="region" aria-label="Plan comparison, scrolls sideways on small screens" tabindex="0">
+        <table class="cmp">
+          <thead><tr><th scope="col">Capability</th><th scope="col">Open source</th><th scope="col">Pro</th><th scope="col">Enterprise</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Barrier, MCP and A2A servers, memory, storage engine</th><td class="yes">Included</td><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Shared policies, signed audit log, workspaces</th><td>Code in the repository, you wire it up</td><td class="yes">Set up with your team</td><td class="yes">Set up with your team</td></tr>
+            <tr><th scope="row">Okta and Microsoft Entra ID sign-in (OpenID Connect)</th><td>Code in the repository, not packaged</td><td>Code in the repository, not packaged</td><td>Scoped with you</td></tr>
+            <tr><th scope="row">Private Intent for teams</th><td class="no">One owner only</td><td>Planned: <a href="../private-intent/#pro" class="underline underline-offset-2 hover:text-white">Private Intent for teams</a> with shared rules and approval routing</td><td>Planned</td></tr>
+            <tr><th scope="row">Compliance exports, key management, retention policies</th><td class="no">Not built</td><td class="no">Not built</td><td class="no">Not built</td></tr>
+            <tr><th scope="row">Hosted Joltrin Cloud</th><td colspan="3">Planned, not available yet. <button type="button" onclick="selectTierAndScroll('hosted')" class="underline underline-offset-2 hover:text-white cursor-pointer">Join the waitlist</button></td></tr>
+            <tr><th scope="row">Support</th><td>Community, on GitHub</td><td>By email</td><td>Scoped with you</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-slate-400 leading-relaxed">Joltrin is not certified to any compliance standard. <a href="https://github.com/SharedCode/joltrin/blob/master/docs/MONETIZATION_AND_TIERS.md" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-white">What is built and what is not</a></p>
+    </section>
+
+    <section id="which-plan" aria-labelledby="which-h" class="mt-16">
+      <h2 id="which-h" class="text-2xl sm:text-3xl font-extrabold text-white">Which one is for you?</h2>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-slate-300 leading-relaxed">
+        <div class="card p-6">
+          <h3 class="text-lg font-bold text-white">Start free</h3>
+          <p class="mt-2">One developer, one agent, no account. Watch the barrier block a bad step and say what to do next.</p>
+          <a href="../agents/" class="mt-3 inline-flex items-center min-h-[44px] text-brand-400 hover:underline">Try the barrier in your browser</a>
+        </div>
+        <div class="card p-6">
+          <h3 class="text-lg font-bold text-white">Move to Pro when</h3>
+          <p class="mt-2">More than one person writes the rules, and you want them in one place with a record of what every agent was allowed to do.</p>
+          <a href="#pro" class="mt-3 inline-flex items-center min-h-[44px] text-brand-400 hover:underline">See the Pro plan</a>
+        </div>
+        <div class="card p-6">
+          <h3 class="text-lg font-bold text-white">Move to Enterprise when</h3>
+          <p class="mt-2">Security asks for single sign-on, signed records and a named owner for production approvals. We scope that with you instead of promising a checklist.</p>
+          <button type="button" onclick="selectTierAndScroll('enterprise')" class="mt-3 inline-flex items-center min-h-[44px] text-accent-violet hover:underline cursor-pointer">Tell us what you need</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-h" class="mt-16">
+      <h2 id="faq-h" class="text-2xl sm:text-3xl font-extrabold text-white">Questions teams ask</h2>
+      <div class="mt-6 space-y-3 text-sm max-w-3xl">
+        <details class="card p-5">
+          <summary class="font-bold text-white cursor-pointer">What does Pro add that the free version does not?</summary>
+          <p class="mt-3 text-slate-300 leading-relaxed">The free version is the barrier, the MCP and A2A servers, and this demo, under the MIT license. Pro is for teams: one shared policy for every agent and a record of each allow and block. Some of that code is in the repository already, and bringing it into your setup is design-partner work today.</p>
+        </details>
+        <details class="card p-5">
+          <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
+          <p class="mt-3 text-slate-300 leading-relaxed">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
+        </details>
+        <details class="card p-5">
+          <summary class="font-bold text-white cursor-pointer">What do I have to build?</summary>
+          <p class="mt-3 text-slate-300 leading-relaxed">You name the risky tool and the steps that must come first, then route the agent's call to that tool through Joltrin. It runs in your own environment as a Go library or as an MCP or A2A server. If the agent can reach the tool another way, Joltrin cannot stop that call.</p>
+        </details>
+        <details class="card p-5">
+          <summary class="font-bold text-white cursor-pointer">Can't the agent just say the backup is done?</summary>
+          <p class="mt-3 text-slate-300 leading-relaxed">If the agent records its own steps, yes. Joltrin checks the recorded steps, not the real world. Steps that matter should be recorded by a tool you trust, such as the result of a backup check, and not by the agent's word.</p>
+        </details>
+        <details class="card p-5">
+          <summary class="font-bold text-white cursor-pointer">How is this different from permissions or approval prompts?</summary>
+          <p class="mt-3 text-slate-300 leading-relaxed">Permissions decide who may call a tool. Approvals ask a person every time. Joltrin decides whether the earlier steps happened, so safe orders go through on their own and risky ones wait. Use them together.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="enterprise" aria-labelledby="form-h" class="card mt-16 p-6 sm:p-10">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-8">
+          <h2 id="form-h" class="text-2xl sm:text-3xl font-extrabold text-white">Tell us what you're building</h2>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+            A few details about your agents and what you need, and we'll follow up personally.
+          </p>
+        </div>
+
+        <!-- Submission Status Banner -->
+        <div id="form-status-alert" role="status" aria-live="polite" class="hidden mb-6 p-4 rounded-xl text-xs"></div>
+
+        <!-- Form Component -->
+        <form id="interest-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
+
+          <!-- Honeypot Anti-Spam Field (hidden) -->
+          <div style="display:none;" aria-hidden="true">
+            <label for="interest-hp">Do not fill this</label>
+            <input type="text" id="interest-hp" name="website_hp" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" id="interest-ts" name="render_ts" value="" />
+
+          <!-- Row 1: Name & Email -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inq-name" class="block text-sm text-slate-300 mb-1">
+                Full Name <span class="text-rose-400">*</span>
+              </label>
+              <input id="inq-name" name="name" type="text" required placeholder="Jane Doe"
+                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inq-email" class="block text-sm text-slate-300 mb-1">
+                Work Email <span class="text-rose-400">*</span>
+              </label>
+              <input id="inq-email" name="email" type="email" required placeholder="jane@company.com"
+                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Row 2: Company & Job Title -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inq-company" class="block text-sm text-slate-300 mb-1">
+                Company Name <span class="text-rose-400">*</span>
+              </label>
+              <input id="inq-company" name="company" type="text" required placeholder="Acme AI Corp"
+                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inq-role" class="block text-sm text-slate-300 mb-1">
+                Job Title / Role
+              </label>
+              <input id="inq-role" name="role" type="text" placeholder="Staff Infrastructure Engineer"
+                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Row 3: Tier -->
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label for="inq-tier" class="block text-sm text-slate-300 mb-1">
+                Tier Interested In <span class="text-rose-400">*</span>
+              </label>
+              <select id="inq-tier" name="tier" onchange="handleTierChange(this.value)"
+                      class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                <option value="pro">Pro ($9.99/mo team governance)</option>
+                <option value="enterprise" selected>Enterprise (sign-in, custom rules, rollout)</option>
+                <option value="hosted">Hosted cloud (planned, waitlist)</option>
+                <option value="not_sure">Not sure / Evaluating options</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 4: Primary Use Case -->
+          <div class="grid grid-cols-1 gap-4">
+            <div>
+              <label for="inq-usecase" class="block text-sm text-slate-300 mb-1">
+                Primary Use Case <span class="text-rose-400">*</span>
+              </label>
+              <select id="inq-usecase" name="use_cases"
+                      class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                <option value="ai_devops">AI DevOps &amp; Infrastructure Automation</option>
+                <option value="swe_agents">Software Engineering &amp; Coding Agents</option>
+                <option value="enterprise_workflows">Enterprise Workflow &amp; Approval Agents</option>
+                <option value="multi_agent">Multi-Agent Swarms &amp; Coordination</option>
+                <option value="mcp_infrastructure">MCP / Tool Verification Barrier</option>
+                <option value="other">Other Agent Deployment</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Optional details, collapsed so the first view is five fields -->
+          <details id="inq-more" class="group rounded-xl border border-dark-800 bg-dark-950/40">
+            <summary class="cursor-pointer select-none px-4 py-3 text-sm text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl">
+              More details (optional)
+            </summary>
+            <div class="space-y-4 p-4 pt-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inq-size" class="block text-sm text-slate-300 mb-1">
+                  Company Size
+                </label>
+                <select id="inq-size" name="company_size"
+                        class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                  <option value="1-10">1 – 10 employees</option>
+                  <option value="11-50">11 – 50 employees</option>
+                  <option value="51-200" selected>51 – 200 employees</option>
+                  <option value="201-1000">201 – 1,000 employees</option>
+                  <option value="1000+">1,000+ employees</option>
+                </select>
+              </div>
+              <div>
+                <label for="inq-agents" class="block text-sm text-slate-300 mb-1">
+                  Approx Number of AI Agents
+                </label>
+                <select id="inq-agents" name="approx_agents"
+                        class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                  <option value="1-5">1 – 5 agents</option>
+                  <option value="6-25" selected>6 – 25 agents</option>
+                  <option value="26-100">26 – 100 agents</option>
+                  <option value="100+">100+ agents</option>
+                </select>
+              </div>
+              </div>
+            <!-- Conditional Enterprise Fields: IDP & Deployment -->
+            <div id="enterprise-extras" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-dark-950/60 border border-dark-800 rounded-xl">
+              <div>
+                <label for="inq-idp" class="block text-sm text-slate-300 mb-1">
+                  Identity Provider (SSO)
+                </label>
+                <select id="inq-idp" name="idp"
+                        class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                  <option value="okta">Okta (OIDC)</option>
+                  <option value="entra_id">Microsoft Entra ID (Azure AD)</option>
+                  <option value="other">Other IdP / Custom SAML</option>
+                  <option value="none">None / Not required yet</option>
+                </select>
+              </div>
+              <div>
+                <label for="inq-deploy" class="block text-sm text-slate-300 mb-1">
+                  Deployment Preference
+                </label>
+                <select id="inq-deploy" name="deployment"
+                        class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 focus:outline-none">
+                  <option value="self_hosted" selected>Self-Hosted (Kubernetes / Docker)</option>
+                  <option value="hosted">Interested in Managed Cloud</option>
+                  <option value="hybrid">Hybrid Deployment</option>
+                  <option value="not_sure">Not sure</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Row 5: Website URL (optional) -->
+            <div>
+              <label for="inq-website" class="block text-sm text-slate-300 mb-1">
+                Company Website (Optional)
+              </label>
+              <input id="inq-website" name="website" type="url" placeholder="https://example.com"
+                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+            </div>
+            </div>
+          </details>
+
+          <!-- Row 6: Requirements Message -->
+          <div>
+            <label for="inq-message" class="block text-sm text-slate-300 mb-1">
+              What are you hoping to build with Joltrin?
+            </label>
+            <textarea id="inq-message" name="message" rows="3" placeholder="The agents you're deploying, how many, or any compliance questions you have..."
+                      class="w-full bg-dark-950 border border-dark-700 rounded-lg p-3 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"></textarea>
+          </div>
+
+          <!-- Submit Button & Security Note -->
+          <div class="pt-2">
+            <button id="inq-submit-btn" type="submit"
+                    class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-sm text-black shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span id="submit-btn-text">Send</span>
+            </button>
+            <p class="text-xs text-slate-400 text-center mt-2">
+              No credit card needed. We reply by email.
+            </p>
+          </div>
+
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Outside <main> so no page section can paint above the overlay -->
+  <div id="pro-checkout-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-dark-900 border border-brand-500/40 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      
+      <!-- Close Button -->
+      <button type="button" aria-label="Close" onclick="closeProCheckoutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition p-1 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="mb-6">
+        <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-[11px] font-mono font-semibold uppercase tracking-wider mb-2">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span>Joltrin Pro</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">Request Pro</h3>
+        <p class="text-xs text-slate-400 mt-1">
+          One set of rules in front of every agent your team runs. $9.99 per month, per team.
+        </p>
+      </div>
+
+      <!-- What Happens Immediately -->
+      <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
+        <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
+        <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
+      </div>
+
+      <!-- Pro Checkout Form -->
+      <form id="pro-checkout-form" onsubmit="initiateProCheckout(event)" class="space-y-4">
+        <div>
+          <label for="pro-team-name" class="block text-sm text-slate-300 mb-1">
+            Team / Workspace Name <span class="text-rose-400">*</span>
+          </label>
+          <input id="pro-team-name" name="workspace_name" type="text" required placeholder="e.g. acme-ai-team"
+                 class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="pro-admin-email" class="block text-sm text-slate-300 mb-1">
+            Admin Work Email <span class="text-rose-400">*</span>
+          </label>
+          <input id="pro-admin-email" name="email" type="email" required placeholder="admin@company.com"
+                 class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+        </div>
+        <input type="hidden" name="billing_cycle" value="monthly" />
+
+        <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
+
+        <button id="pro-submit-btn" type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <span id="pro-btn-text">Request Pro</span>
+        </button>
+
+        <p class="text-xs text-slate-400 text-center">
+          No card details are collected on this page.
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <ul>
+      <li><a href="../">Home</a></li>
+      <li><a href="../docs/">Docs</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="../about/">Meet the founders</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a></li>
+    </ul>
+    <p class="mt-2">Open source core under the MIT license.</p>
+  </footer>
+
+  <script>
+    // The one place the billing API host is named. Only the production site calls it cross-origin.
+    const BILLING_API_HOST = 'https://joltrin-app.livelybay-0f85ed7b.eastus.azurecontainerapps.io';
+    const BILLING_API = ['joltrinhq.com', 'www.joltrinhq.com'].includes(location.hostname) ? BILLING_API_HOST : '';
+    // On joltrinhq.com the contact form posts to the site's own /api/contact, which opens a ticket. Other hosts keep the billing endpoint.
+    const CONTACT_PATH = BILLING_API ? '/api/contact' : '/api/billing/enterprise-contact';
+
+    // POSTs JSON and resolves { ok, status, data }. status 0 means the request never got an answer (offline, blocked or timed out).
+    // A lost response leaves delivery unconfirmed, so POSTs are not retried. A 4xx is an answer and is not retried.
+    async function postJson(path, body, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        // A lost response does not prove a POST failed. Let the visitor choose whether to resubmit.
+        const res = await fetch((path === '/api/contact' ? '' : BILLING_API) + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        return { ok: res.ok, status: res.status, data };
+      } catch (_) {
+        return { ok: false, status: 0, data: null };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Anything a visitor typed goes through this before it is placed in markup.
+    function escapeHtml(v) { return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+
+    // ===== Commercial Funnel & Customer Interest Handlers =====
+    function handleTierChange(tier) {
+      const extras = document.getElementById('enterprise-extras');
+      const submitText = document.getElementById('submit-btn-text');
+      if (tier === 'pro') {
+        if (extras) extras.classList.add('hidden');
+        if (submitText) submitText.innerText = 'Ask about Pro';
+      } else if (tier === 'hosted') {
+        if (extras) extras.classList.remove('hidden');
+        if (submitText) submitText.innerText = 'Join the waitlist';
+      } else {
+        if (extras) extras.classList.remove('hidden');
+        if (submitText) submitText.innerText = 'Send';
+      }
+    }
+
+    function selectTierAndScroll(tier) {
+      const select = document.getElementById('inq-tier');
+      if (select) {
+        select.value = tier === 'hosted' ? 'hosted' : tier === 'pro' ? 'pro' : 'enterprise';
+        handleTierChange(select.value);
+      }
+      const section = document.getElementById('enterprise');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const nameInput = document.getElementById('inq-name');
+        if (nameInput) setTimeout(() => nameInput.focus(), 500);
+      }
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const form = e.target;
+      const statusAlert = document.getElementById('form-status-alert');
+      const submitBtn = document.getElementById('inq-submit-btn');
+
+      // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
+      // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
+      // The server checks the hidden field too, so a page without these fields still sends.
+      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
+      const filled = hidden && hidden.value;
+      const tooFast = shownAt && shownAt.value && Date.now() - Number(shownAt.value) < 1200;
+      if (filled || tooFast) {
+        if (hidden) hidden.value = '';
+        if (shownAt) shownAt.value = '';
+        statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block';
+        statusAlert.innerText = 'Not sent yet. Please press the button again.';
+        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const payload = {
+        name: form.elements['name'] ? form.elements['name'].value.trim() : '',
+        email: form.elements['email'] ? form.elements['email'].value.trim() : '',
+        company: form.elements['company'] ? form.elements['company'].value.trim() : '',
+        role: form.elements['role'] ? form.elements['role'].value.trim() : '',
+        company_size: form.elements['company_size'] ? form.elements['company_size'].value : '',
+        tier: form.elements['tier'] ? form.elements['tier'].value : '',
+        use_cases: form.elements['use_cases'] ? form.elements['use_cases'].value : '',
+        approx_agents: form.elements['approx_agents'] ? form.elements['approx_agents'].value : '',
+        website: form.elements['website'] ? form.elements['website'].value.trim() : '',
+        idp: form.elements['idp'] ? form.elements['idp'].value : '',
+        deployment: form.elements['deployment'] ? form.elements['deployment'].value : '',
+        message: form.elements['message'] ? form.elements['message'].value.trim() : '',
+        hp_check: form.elements['website_hp'] ? form.elements['website_hp'].value : '',
+        source: 'pricing',
+      };
+
+      if (!payload.name || !payload.email || !payload.company) {
+        if (statusAlert) {
+          statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300 block';
+          statusAlert.innerText = 'Please complete all required fields: Name, Work Email, and Company.';
+        }
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Sending...</span>';
+      lucide.createIcons();
+
+      const result = await postJson(CONTACT_PATH, payload, 8000);
+      const serverSuccess = result.ok;
+
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = serverSuccess
+        ? '<i data-lucide="check" class="w-4 h-4"></i><span>Sent</span>'
+        : '<i data-lucide="alert-triangle" class="w-4 h-4"></i><span>Submission Unconfirmed</span>';
+      lucide.createIcons();
+
+      const ticketId = result.data && (result.data.ticket || result.data.id) ? String(result.data.ticket || result.data.id) : '';
+      const receiptSent = !!(result.data && result.data.receipt);
+
+      if (statusAlert) {
+        statusAlert.className = serverSuccess
+          ? 'mb-6 p-5 rounded-xl text-xs bg-brand-500/10 border border-brand-500/30 text-slate-200 block space-y-3'
+          : 'mb-6 p-5 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-3';
+        statusAlert.innerHTML = serverSuccess ? `
+          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Thank you, ${escapeHtml(payload.name)}! Your inquiry has been received.</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            ${ticketId ? `Your ticket ID is <strong class="text-white font-mono">${escapeHtml(ticketId)}</strong>. ${receiptSent ? `We sent a receipt with it to <strong class="text-white font-mono">${escapeHtml(payload.email)}</strong>.` : 'Please save it in case you write to us again.'}<br>` : ''}
+            We read every inquiry personally and will reply at that address as soon as we can.
+            ${payload.tier === 'pro' ? "If Pro is the right fit, we'll walk you through workspace setup and billing." : ''}
+          </p>
+        ` : `
+          <div class="flex items-center space-x-2 text-amber-400 font-bold text-sm">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            <span>${escapeHtml(payload.name)}, ${result.status === 0 ? "we could not confirm delivery to our server." : 'our server returned an error (' + result.status + ').'}</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            We could not confirm this submission, so no ticket was opened. Your answers are still in the form. Please try again in a minute.
+          </p>
+        `;
+        lucide.createIcons();
+        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      // Keep the answers until the server confirms receipt.
+      if (serverSuccess) form.reset();
+    }
+
+    // ===== Joltrin Pro Checkout & Modal Handlers =====
+    // A link to the Pro plan also moves the keyboard there, in every browser.
+    function focusPro() {
+      if (location.hash === '#pro') document.getElementById('pro').focus({ preventScroll: true });
+    }
+    window.addEventListener('DOMContentLoaded', focusPro);
+    window.addEventListener('hashchange', focusPro);
+    let proOpener = null;
+    function openProCheckoutModal() {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal) {
+        proOpener = document.activeElement;
+        modal.classList.remove('hidden');
+        const input = document.getElementById('pro-team-name');
+        if (input) setTimeout(() => input.focus(), 200);
+        lucide.createIcons();
+      }
+    }
+
+    function closeProCheckoutModal() {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        // Back to the button that opened the form, not to the top of the page.
+        if (proOpener && proOpener !== document.body) proOpener.focus({ preventScroll: true });
+      }
+    }
+
+    // Dismiss modal on Escape key or backdrop click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProCheckoutModal();
+    });
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+        closeProCheckoutModal();
+      }
+    });
+
+    async function initiateProCheckout(e) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('pro-submit-btn');
+      const btnText = document.getElementById('pro-btn-text');
+      const statusBox = document.getElementById('pro-checkout-status');
+
+      const workspace = form.elements['workspace_name'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const cycle = form.elements['billing_cycle'].value;
+
+      if (!workspace || !email) return;
+      track('pro_request');
+
+      btn.disabled = true;
+      btnText.innerText = 'Sending...';
+
+      let redirectUrl = null;
+      const result = await postJson('/api/billing/public-checkout', {
+        tier: 'pro',
+        workspace_name: workspace,
+        email: email,
+        billing_cycle: cycle
+      }, 15000);
+      if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+        return;
+      }
+
+      // Checkout is not available, so open a ticket with what the visitor already typed. They do not retype it.
+      const ticket = await postJson(CONTACT_PATH, {
+        name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
+        message: 'Pro request from the pricing page. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
+      }, 15000);
+      if (ticket.ok) {
+        const id = ticket.data && (ticket.data.ticket);
+        btn.disabled = false;
+        btnText.innerText = 'Request Pro';
+        track('pro_ticket');
+        if (statusBox) {
+          statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
+          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with next steps and the payment link.</p>`;
+        }
+        return;
+      }
+
+      // Say why there is no checkout: the service did not answer, it answered with an error, or it answered with no checkout link.
+      const reason = result.status === 0
+        ? 'The billing service did not respond.'
+        : result.ok
+          ? 'The billing service did not return a checkout link.'
+          : 'The billing service returned an error (' + result.status + ').';
+
+      // No billing backend reachable from this static site (e.g. this is the
+      // GitHub Pages deployment, which serves static files only). Be honest
+      // about that instead of faking a checkout session.
+      btn.disabled = false;
+      btnText.innerText = 'Request Pro';
+
+      if (statusBox) {
+        statusBox.className = 'p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-2.5';
+        statusBox.innerHTML = `
+          <div class="flex items-center space-x-2 text-amber-400 font-bold">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            <span>Online checkout isn't available on this site yet</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $9.99/month plan directly.
+          </p>
+          <div class="pt-1 flex items-center justify-between">
+            <a href="#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Open a Ticket to Start Pro</span>
+            </a>
+            <button type="button" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-dark-800 border border-dark-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
+              Close
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+    }
+
+    // Set form render timestamp
+    document.addEventListener('DOMContentLoaded', () => {
+      // Remove inquiry details saved by older versions of this page.
+      try {
+        localStorage.removeItem('joltrin_inquiries');
+        localStorage.removeItem('joltrin_pro_orders');
+      } catch (_) {}
+      const ts = document.getElementById('interest-ts');
+      if (ts) ts.value = Date.now().toString();
+    });
+
+    // The masking demo plays once, when it comes into view. With reduced motion it stays as plain text.
+    (function () {
+      const demo = document.getElementById('pii-demo');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      document.documentElement.classList.add('js');
+      new IntersectionObserver((entries, seen) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        demo.classList.add('in');
+        seen.disconnect();
+      }, { threshold: 0.4 }).observe(demo);
+    })();
+  </script>
+</body>
+</html>

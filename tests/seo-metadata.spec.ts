@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * a Twitter card with an absolute image that really loads, structured data
  * that says what the page is, and text that a search result does not cut.
  */
-const PAGES = ['/', '/agents/', '/private-intent/', '/btree/', '/docs/'];
+const PAGES = ['/', '/pricing/', '/agents/', '/private-intent/', '/btree/', '/docs/'];
 
 test.describe('Search and link-preview metadata', () => {
   for (const path of PAGES) {
@@ -52,7 +52,7 @@ test.describe('Search and link-preview metadata', () => {
 
 test.describe('Search result text', () => {
   // Longer text is cut off in search results, usually mid-sentence.
-  for (const path of ['/', '/private-intent/', '/btree/', '/arena/', '/pilot/', '/engine/', '/secure-agents/']) {
+  for (const path of ['/', '/pricing/', '/private-intent/', '/btree/', '/arena/', '/pilot/', '/engine/', '/secure-agents/']) {
     test(`${path} title and description fit`, async ({ page }) => {
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const html = await (await page.request.get(path)).text();

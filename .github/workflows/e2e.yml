@@ -13,6 +13,7 @@ on:
       - 'intent/**'
       - 'about/**'
       - 'engine/**'
+      - 'pricing/**'
       - 'pilot/**'
       - 'secure-agents/**'
       - 'sop-arena/**'

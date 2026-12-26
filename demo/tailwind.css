@@ -78,6 +78,7 @@ img,video{max-width:100%;height:auto}
 .my-8{margin-top:2rem;margin-bottom:2rem}
 .mb-1{margin-bottom:.25rem}
 .mb-1\.5{margin-bottom:.375rem}
+.mb-10{margin-bottom:2.5rem}
 .mb-12{margin-bottom:3rem}
 .mb-16{margin-bottom:4rem}
 .mb-2{margin-bottom:.5rem}
@@ -89,7 +90,7 @@ img,video{max-width:100%;height:auto}
 .ml-auto{margin-left:auto}
 .mt-1{margin-top:.25rem}
 .mt-1\.5{margin-top:.375rem}
-.mt-14{margin-top:3.5rem}
+.mt-16{margin-top:4rem}
 .mt-2{margin-top:.5rem}
 .mt-3{margin-top:.75rem}
 .mt-4{margin-top:1rem}
@@ -174,6 +175,7 @@ img,video{max-width:100%;height:auto}
 .items-start{align-items:flex-start}
 .items-center{align-items:center}
 .items-baseline{align-items:baseline}
+.items-stretch{align-items:stretch}
 .justify-end{justify-content:flex-end}
 .justify-center{justify-content:center}
 .justify-between{justify-content:space-between}
@@ -205,9 +207,11 @@ img,video{max-width:100%;height:auto}
 .overflow-hidden{overflow:hidden}
 .overflow-x-auto{overflow-x:auto}
 .overflow-y-auto{overflow-y:auto}
+.scroll-smooth{scroll-behavior:smooth}
 .truncate{overflow:hidden;text-overflow:ellipsis}
 .truncate,.whitespace-nowrap{white-space:nowrap}
 .whitespace-pre-wrap{white-space:pre-wrap}
+.text-balance{text-wrap:balance}
 .break-all{word-break:break-all}
 .rounded{border-radius:.25rem}
 .rounded-2xl{border-radius:1rem}
@@ -303,6 +307,7 @@ img,video{max-width:100%;height:auto}
 .px-4{padding-left:1rem;padding-right:1rem}
 .px-5{padding-left:1.25rem;padding-right:1.25rem}
 .px-6{padding-left:1.5rem;padding-right:1.5rem}
+.px-8{padding-left:2rem;padding-right:2rem}
 .py-0\.5{padding-top:.125rem;padding-bottom:.125rem}
 .py-1{padding-top:.25rem;padding-bottom:.25rem}
 .py-1\.5{padding-top:.375rem;padding-bottom:.375rem}
@@ -314,6 +319,7 @@ img,video{max-width:100%;height:auto}
 .py-6{padding-top:1.5rem;padding-bottom:1.5rem}
 .py-8{padding-top:2rem;padding-bottom:2rem}
 .pb-1{padding-bottom:.25rem}
+.pb-16{padding-bottom:4rem}
 .pb-3{padding-bottom:.75rem}
 .pl-10{padding-left:2.5rem}
 .pr-4{padding-right:1rem}
@@ -326,7 +332,6 @@ img,video{max-width:100%;height:auto}
 .pt-4{padding-top:1rem}
 .pt-5{padding-top:1.25rem}
 .pt-6{padding-top:1.5rem}
-.pt-8{padding-top:2rem}
 .text-left{text-align:left}
 .text-center{text-align:center}
 .font-mono{font-family:JetBrains Mono,JetBrains Fallback,Fira Code,monospace}
@@ -399,8 +404,6 @@ img,video{max-width:100%;height:auto}
 .shadow-cyan-500\/20{--tw-shadow-color:rgba(6,182,212,.2);--tw-shadow:var(--tw-shadow-colored)}
 .shadow-purple-500\/20{--tw-shadow-color:rgba(168,85,247,.2);--tw-shadow:var(--tw-shadow-colored)}
 .outline{outline-style:solid}
-.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}
-.ring-brand-500\/30{--tw-ring-color:rgba(16,185,129,.3)}
 .blur{--tw-blur:blur(8px)}
 .blur,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}
 .backdrop-blur-md{--tw-backdrop-blur:blur(12px)}
@@ -427,7 +430,6 @@ img,video{max-width:100%;height:auto}
 .hover\:border-accent-amber\/50:hover{border-color:rgba(245,158,11,.5)}
 .hover\:border-accent-cyan\/40:hover{border-color:rgba(6,182,212,.4)}
 .hover\:border-accent-cyan\/50:hover{border-color:rgba(6,182,212,.5)}
-.hover\:border-accent-violet\/50:hover{border-color:rgba(139,92,246,.5)}
 .hover\:border-brand-400:hover{--tw-border-opacity:1;border-color:rgb(52 211 153/var(--tw-border-opacity,1))}
 .hover\:border-brand-500\/70:hover{border-color:rgba(16,185,129,.7)}
 .hover\:border-dark-700:hover{--tw-border-opacity:1;border-color:rgb(var(--c-dark-700)/var(--tw-border-opacity,1))}
@@ -499,9 +501,9 @@ img,video{max-width:100%;height:auto}
 .sm\:pt-16{padding-top:4rem}
 .sm\:pt-3{padding-top:.75rem}
 .sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}
-.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}
 .sm\:text-5xl{font-size:3rem;line-height:1}
 .sm\:text-base{font-size:1rem;line-height:1.5rem}
+.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}
 .sm\:text-sm{font-size:.875rem;line-height:1.25rem}
 .sm\:text-xl{font-size:1.25rem;line-height:1.75rem}
 }

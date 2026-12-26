@@ -79,7 +79,7 @@ test.describe('Agents page Pro link', () => {
     await page.goto('/agents/', { waitUntil: 'domcontentloaded' });
     const link = page.getByRole('link', { name: /explore pro/i });
     await link.scrollIntoViewIfNeeded();
-    await expect(link).toHaveAttribute('href', /#pricing$/);
+    await expect(link).toHaveAttribute('href', /\/pricing\/$/);
     // Stop the navigation so the event list can be read on this page.
     await link.evaluate((el) => el.addEventListener('click', (e) => e.preventDefault()));
     await link.click();

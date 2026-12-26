@@ -192,7 +192,7 @@
         <a href="../docs/" class="px-2.5 py-1.5 rounded-lg hover:bg-dark-800 text-slate-400 hover:text-slate-200 transition">
           <span>Docs</span>
         </a>
-        <a href="../#pricing" class="px-2.5 py-1.5 rounded-lg hover:bg-dark-800 text-slate-400 hover:text-slate-200 transition">
+        <a href="../pricing/" class="px-2.5 py-1.5 rounded-lg hover:bg-dark-800 text-slate-400 hover:text-slate-200 transition">
           <span>Pricing</span>
         </a>
         <a href="#enterprise-form" class="px-2.5 py-1.5 rounded-lg hover:bg-dark-800 text-slate-400 hover:text-slate-200 transition">
@@ -244,7 +244,7 @@
       <span class="block px-3 py-2 rounded-lg bg-accent-violet/20 text-violet-300 font-semibold">Agents</span>
       <a href="../private-intent/" class="block px-3 py-2 rounded-lg text-accent-cyan hover:text-white hover:bg-dark-800 transition">Private Intent</a>
       <a href="../docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
-      <a href="../#pricing" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
+      <a href="../pricing/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
       <a href="#enterprise-form" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
     </nav>
   </header>
@@ -572,7 +572,7 @@ curl localhost:8087/.well-known/agent-card.json</pre>
           </p>
 
           <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
-            <a href="../#pricing" onclick="track('pro_click')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-xs text-black shadow-lg shadow-brand-500/20 transition">
+            <a href="../pricing/" onclick="track('pro_click')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-xs text-black shadow-lg shadow-brand-500/20 transition">
               Explore Pro ($9.99/mo)
             </a>
             <button type="button" onclick="document.getElementById('inq-tier-agents').value='enterprise'; document.getElementById('inq-name-agents').focus();"
@@ -789,7 +789,7 @@ curl localhost:8087/.well-known/agent-card.json</pre>
           <li><a href="../btree/" class="hover:text-white transition">Joltrin Arena: B-tree game</a></li>
           <li><a href="./" class="hover:text-white transition text-violet-300">Joltrin Agents (Safety Barrier)</a></li>
           <li><a href="../private-intent/" class="hover:text-white transition">Private Intent (your rules, signed approvals)</a></li>
-          <li><a href="../#pricing" class="hover:text-white transition">Editions &amp; Pricing</a></li>
+          <li><a href="../pricing/" class="hover:text-white transition">Editions &amp; Pricing</a></li>
           <li><a href="#enterprise-form" class="hover:text-white transition">Enterprise Access</a></li>
         </ul>
       </div>
@@ -1004,7 +1004,7 @@ curl localhost:8087/.well-known/agent-card.json</pre>
       { label: 'Overview', hint: 'go to', action: () => location.href = '../' },
       { label: 'Joltrin Arena', hint: 'go to', action: () => location.href = '../arena/' },
       { label: 'Joltrin Arena: B-tree challenge', hint: 'go to', action: () => location.href = '../btree/' },
-      { label: 'Pricing', hint: 'go to', action: () => location.href = '../#pricing' },
+      { label: 'Pricing', hint: 'go to', action: () => location.href = '../pricing/' },
       { label: 'GitHub Repository', hint: 'external', action: () => window.open('https://github.com/SharedCode/joltrin', '_blank', 'noopener') },
     ];
     let cmdkFiltered = CMDK_COMMANDS;

@@ -42,9 +42,10 @@
     })();
   </script>
   <script>
-    // The storage engine moved to its own page. Old links to its sections still land there.
+    // The storage engine and the plans have their own pages. Old links to their sections still land there.
     (function () {
-      function forward() { if (/^#(under-the-hood|durable-memory|live-experiences)$/.test(location.hash)) location.replace('./engine/' + location.hash); }
+      var moved = [[/^#(under-the-hood|durable-memory|live-experiences)$/, './engine/'], [/^#(pricing|pro|why-pay|pro-onboarding|pii-demo|faq|enterprise)$/, './pricing/']];
+      function forward() { moved.forEach(function (m) { if (m[0].test(location.hash)) location.replace(m[1] + location.hash); }); }
       forward();
       window.addEventListener('hashchange', forward);
     })();
@@ -94,10 +95,6 @@
   <script>
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     function track(name) { try { window.plausible(name); } catch (e) {} }
-    // The Buy button is on screen before the script that opens the form has loaded. An early tap waits for it.
-    // The real function, further down, replaces this one.
-    function openProOnceLoaded() { window.openProCheckoutModal(); }
-    window.openProCheckoutModal = function () { document.addEventListener('DOMContentLoaded', openProOnceLoaded, { once: true }); };
     // Copies a command and says what happened. navigator.clipboard is missing on plain http and can be
     // denied, so the fallback selects the text and tells the visitor to copy it themselves.
     function copyCommand(btn, id, eventName, label) {
@@ -230,7 +227,7 @@
       poll();
     }
 
-    // Covers opening a link such as /#pricing, and clicking an in-page link or using Back.
+    // Covers opening a link such as /#compare, and clicking an in-page link or using Back.
     const alignToHash = () => {
       const id = decodeURIComponent(location.hash.slice(1));
       const el = id && document.getElementById(id);
@@ -258,8 +255,8 @@
       { label: 'Taint Barrier demo', hint: 'section', action: () => goToSection('taint-barrier') },
       { label: 'Durable Memory', hint: 'go to', action: () => { location.href = './engine/#durable-memory'; } },
       { label: 'Storage Engine: under the hood', hint: 'go to', action: () => { location.href = './engine/'; } },
-      { label: 'Pricing', hint: 'section', action: () => goToSection('pricing') },
-      { label: 'Enterprise', hint: 'section', action: () => goToSection('enterprise') },
+      { label: 'Pricing', hint: 'go to', action: () => { location.href = './pricing/'; } },
+      { label: 'Enterprise', hint: 'go to', action: () => { location.href = './pricing/#enterprise'; } },
       { label: 'Joltrin Arena', hint: 'go to', action: () => location.href = './arena/' },
       { label: 'Joltrin Arena: B-tree challenge', hint: 'go to', action: () => location.href = './btree/' },
       { label: 'Agent Verification Barrier', hint: 'go to', action: () => location.href = './agents/' },
@@ -481,19 +478,6 @@
     .js .reveal { opacity: 0; transform: translate3d(0, 38px, 0) scale(0.985); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); transition-delay: var(--reveal-delay, 0ms); }
     .js .reveal.in { opacity: 1; transform: none; }
     .js .reveal.in-done { will-change: auto; }
-    /* The form fades in without moving, so its button cannot slide away under a press. */
-    .js #enterprise.reveal { transform: none; }
-    .pii-pair { position: relative; display: inline-block; }
-    .pii-mask { position: absolute; left: 0; top: 0; color: rgb(52 211 153); white-space: nowrap; }
-    .pii-raw { color: rgb(248 113 113); }
-    .js .pii-mask { opacity: 0; }
-    .js .in .pii-raw { animation: pii-out 0.5s 0.6s ease-in forwards; }
-    .js .in .pii-mask { animation: pii-in 0.5s 0.9s ease-out forwards; }
-    @keyframes pii-out { to { opacity: 0; filter: blur(5px); } }
-    @keyframes pii-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-    html:not(.js) .pii-mask { display: none; }
-    @media (prefers-reduced-motion: reduce) { .js .pii-mask { opacity: 0; } .js .in .pii-raw, .js .in .pii-mask { animation: none; } .pii-mask { display: none; } }
-    @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
     /* Taint Barrier demo. Own classes only, so the Tailwind build does not change. */
     #taint-barrier { --tb-acc: 52 211 153; --tb-bad: 248 113 113; }
     @media (prefers-color-scheme: light) { #taint-barrier { --tb-acc: 4 120 87; --tb-bad: 185 28 28; } }
@@ -531,14 +515,6 @@
     @media (prefers-reduced-motion: reduce) { .tb-flash .tb-badge, .tb-flash::after { animation: none; } .tb-btn { transition: none; } }
     .tilt-card { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s; }
     @media (hover: hover) { .tilt-card:hover { transform: translate3d(0, -4px, 0); } }
-    /* Pricing: the three plans rise in one after another and the Pro card gets a single light sweep. Added only when motion is allowed. */
-    .js #pricing .tier { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s; transition-delay: var(--tier-delay, 0ms); }
-    .js #pricing.in .tier { opacity: 1; transform: none; }
-    @media (hover: hover) { .js #pricing.in .tier:hover { transform: translate3d(0, -5px, 0); transition-delay: 0ms; } }
-    .tier-pro { overflow: hidden; }
-    .tier-pro::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgb(var(--c-fg) / 0.09), transparent); transform: translate3d(-130%, 0, 0); opacity: 0; pointer-events: none; }
-    .js #pricing.in .tier-pro::after { animation: tier-sweep 1.4s 1.1s ease-out 1 both; }
-    @keyframes tier-sweep { 0% { opacity: 1; transform: translate3d(-130%, 0, 0); } 100% { opacity: 1; transform: translate3d(330%, 0, 0); } }
     /* Calmer rhythm: larger section headings, more air between panels, softer corners, glassy header. */
     main h2.font-extrabold { font-size: clamp(1.75rem, 3.8vw, 2.75rem); letter-spacing: -0.03em; line-height: 1.08; }
     main > section.mb-12 { margin-bottom: clamp(3rem, 7vw, 5.5rem); }
@@ -757,7 +733,6 @@
     .display { font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; }
     main > section[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
     main > section[id], main > section[aria-label] { margin-bottom: 5rem; }
-    main > section#pricing { border-top-width: 0; padding-top: 0; margin-top: 7rem; }
     main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
     main h2 { letter-spacing: -0.025em; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
@@ -786,14 +761,14 @@
     @media (max-width: 399px) { header a[aria-label="Joltrin on GitHub"] { display: none !important; } }
     @media (max-width: 359px) { #watch-demo-btn { display: none !important; } }
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
-    .link-row a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
+    .link-row a, #hero-wrap a[href="#demo-video"] { display: inline-flex; align-items: center; min-height: 24px; }
     /* A link inside a sentence stays inline. Padding makes it easy to hit and does not move the lines apart, a box would. */
     #after-install a, #desktop-apps-more a { padding-block: 0.4rem; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
     @media (pointer: coarse) { #after-install a, #desktop-apps-more a { padding-block: 1rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
     @media (pointer: coarse) {
-      .link-row a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { min-height: 44px; padding-inline: 6px; }
+      .link-row a, #hero-wrap a[href="#demo-video"] { min-height: 44px; padding-inline: 6px; }
       #install-copy, #quickstart-copy { min-height: 44px; }
     }
     @media (pointer: coarse) {
@@ -868,9 +843,9 @@
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
-    <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
-    </button>
+    <a href="./pricing/#pro" id="pro-price-btn" onclick="track('pro_top_click')" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">See Pro plans</span> <span aria-hidden="true">&#8250;</span>
+    </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
@@ -894,7 +869,7 @@
         <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Meet the founders</span>
         </a>
-        <a href="#pricing" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
+        <a href="./pricing/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
           <span>Pricing</span>
         </a>
         <details id="nav-more" class="relative">
@@ -909,7 +884,7 @@
                 <a href="#compare" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
                 <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
                 <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
-                <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+                <a href="./pricing/#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
               </div>
               <div role="group" aria-labelledby="nav-g-play">
                 <p id="nav-g-play" class="px-3 pt-2 pb-1 text-slate-400">Playground</p>
@@ -932,10 +907,10 @@
           <span class="sm:hidden">Demo</span><span class="hidden sm:inline">Watch demo</span>
         </a>
 
-        <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
+        <a href="./pricing/#pro" id="top-pro-btn" onclick="track('pro_click')"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
-        </button>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Get Pro</span><span class="sr-only sm:hidden">Get Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
+        </a>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
                 class="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs text-slate-400 hover:text-slate-200 transition">
@@ -975,9 +950,9 @@
       <a href="./secure-agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Secure agents</a>
       <a href="./agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Agents</a>
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
-      <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
-      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
-      <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
+      <a href="./pricing/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
+      <a href="./pricing/#pro" onclick="track('pro_click')" class="block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Get Pro, $9.99/mo</a>
+      <a href="./pricing/#enterprise" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
   </header>
@@ -1643,32 +1618,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     </section>
 
     <!-- Proof and limits -->
-    <section id="faq" aria-labelledby="faq-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
-      <h2 id="faq-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug mb-6">Questions teams ask before trying it</h2>
-      <div class="space-y-3 text-sm text-slate-400 leading-relaxed max-w-3xl">
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">What do I have to build?</summary>
-          <p class="mt-2">You name the risky tool and the steps that must come first, then route the agent's call to that tool through Joltrin. It runs in your own environment as a Go library or as an MCP or A2A server. If the agent can reach the tool another way, Joltrin cannot stop that call.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">Can't the agent just say the backup is done?</summary>
-          <p class="mt-2">If the agent records its own steps, yes. Joltrin checks the recorded steps, not the real world. Steps that matter should be recorded by a tool you trust, such as the result of a backup check, and not by the agent's word.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">How is this different from permissions or approval prompts?</summary>
-          <p class="mt-2">Permissions decide who may call a tool. Approvals ask a person every time. Joltrin decides whether the earlier steps happened, so safe orders go through on their own and risky ones wait. Use them together.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">What does Pro add that the free version does not?</summary>
-          <p class="mt-2">The free version is the barrier, the MCP and A2A servers, and this demo, under the MIT license. Pro is for teams: one shared policy for every agent and a record of each allow and block. Some of that code is in the repository already, and bringing it into your setup is design-partner work today.</p>
-        </details>
-        <details class="p-4 rounded-xl bg-dark-950 border border-dark-800">
-          <summary class="font-bold text-white cursor-pointer">How do I buy, and what happens next?</summary>
-          <p class="mt-2">Select Request Pro and enter your team name and work email. You’ll continue to Stripe to review the $9.99 per month plan. If Stripe checkout is unavailable, Joltrin opens a ticket and follows up by email. You are never charged on this page.</p>
-        </details>
-      </div>
-    </section>
-
     <section id="limits" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <div class="max-w-3xl mb-6">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">What is real today.</h2>
@@ -1688,108 +1637,12 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     </section>
 
     <!-- Open core and plans -->
-    <section id="pricing" class="mt-14 mb-12 pt-8 border-t border-dark-800">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">Open core, paid governance</h2>
-        <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
-          The engine, vector search, agent memory, and the verification barrier are MIT licensed and stay free. Paid plans add team governance on top.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-6 flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-3">Open source</h3>
-            <div class="mb-4"><span class="text-3xl font-extrabold text-white font-mono">$0</span> <span class="text-xs text-slate-500 font-mono">MIT license</span></div>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Embedded ACID B-Tree engine</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Durable agent memory and vector search</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Verification barrier, MCP and A2A servers</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span><a href="./private-intent/" class="underline underline-offset-2 hover:text-white">Private Intent</a>: your rules, signed approvals and receipts for one owner</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Community support on GitHub</span></li>
-            </ul>
-          </div>
-          <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer"
-             class="w-full py-2.5 px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 text-slate-200 font-semibold text-xs flex items-center justify-center transition">
-            Get it on GitHub
-          </a>
-        </div>
-
-        <div class="relative bg-dark-900 border border-brand-500/60 ring-1 ring-brand-500/30 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-brand-500/10">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400">Pro</h3>
-              <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-black bg-brand-400 rounded-full px-2 py-0.5">For teams</span>
-            </div>
-            <div class="mb-2"><span class="text-3xl font-extrabold text-white font-mono">$9.99</span> <span class="text-xs text-slate-500 font-mono">per month, per team</span></div>
-            <p class="text-xs text-slate-300 mb-4">For teams that let agents touch real systems. Write the rules once as policy, and keep a hash-chained record of every allow and block, so you can answer "who let the agent do that?" in minutes.</p>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Everything in open source</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Policy-as-code: one set of rules for every agent</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Hash-chained audit log with JSON export, Ed25519 signatures you can verify offline, and PII masking before events are stored</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-brand-400 shrink-0"></i><span>Team workspaces and quotas</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0"></i><span>Planned, set up with you: <a href="./private-intent/#pro" class="underline underline-offset-2 hover:text-white">Private Intent for teams</a> (shared rules, approval routing)</span></li>
-            </ul>
-          </div>
-          <div>
-            <button onclick="track('pro_click'); openProCheckoutModal()"
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center transition cursor-pointer">
-              Request Pro
-            </button>
-            <p class="text-xs text-slate-400 mt-2">You review the plan on Stripe before you pay. Then we email you and set it up with your team. It is not an instant download: the policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
-          </div>
-        </div>
-
-        <div class="bg-dark-900 border border-accent-violet/30 rounded-2xl p-6 flex flex-col justify-between">
-          <div>
-            <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-accent-violet mb-3">Enterprise</h3>
-            <div class="mb-4"><span class="text-3xl font-extrabold text-white font-mono">Contact us</span></div>
-            <ul class="space-y-2 text-xs text-slate-300 mb-6">
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Everything in Pro</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Okta and Microsoft Entra ID sign-in (OIDC code exists, not packaged)</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Custom safety rules for your runbooks</span></li>
-              <li class="flex items-start space-x-2"><i data-lucide="check" class="w-4 h-4 text-accent-violet shrink-0"></i><span>Compliance exports, key management and retention policies (not built)</span></li>
-            </ul>
-            <p class="mt-3 text-[11px] text-slate-500 leading-relaxed">Okta and Entra ID OIDC sign-in code, with tests, and a JSON audit export are in the open repository. Compliance exports, key management integration and retention policies are not built. Rollout, hosting and support are scoped with you, not a packaged product yet. Joltrin is not certified to any compliance standard.</p>
-          </div>
-          <button onclick="selectTierAndScroll('enterprise')"
-                  class="w-full py-2.5 px-4 rounded-xl bg-dark-800 hover:bg-dark-750 border border-dark-700 hover:border-accent-violet/50 text-slate-200 hover:text-white font-semibold text-xs flex items-center justify-center transition cursor-pointer">
-            Talk to us
-          </button>
-        </div>
-      </div>
-
-      <div id="pii-demo" class="pii-demo bg-dark-900 border border-dark-800 rounded-2xl p-5 mb-6" role="group" aria-labelledby="pii-h">
-        <h3 id="pii-h" class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-1">Privacy in the audit log</h3>
-        <p class="text-xs text-slate-300 leading-relaxed mb-3">Reason text and metadata are masked before an event is hashed and signed, so the original email or number never lands in the record. Masking is pattern based and catches well-formed values only. It is a safety net, not a guarantee. The signature and the masking are in the open <code>governance</code> package with tests. Both are libraries today, not a hosted service.</p>
-        <p class="pii-line font-mono text-xs sm:text-sm text-slate-200">
-          <span class="sr-only">Before: emailed bob@corp.io, ssn 123-45-6789. After: emailed [email], ssn [ssn].</span>
-          <span class="pii-visual" aria-hidden="true">emailed <span class="pii-pair"><span class="pii-raw">bob@corp.io</span><span class="pii-mask">[email]</span></span>, ssn <span class="pii-pair"><span class="pii-raw">123-45-6789</span><span class="pii-mask">[ssn]</span></span></span>
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-dark-900 border border-dark-800 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400 mb-2">Start free</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">One developer, one agent, no account. Run the barrier on your own runbook and watch it block a bad step and say what to do next.</p>
-          <a href="./agents/" class="text-xs text-brand-400 hover:underline inline-block mt-3" style="padding-block:.4rem">Try the barrier in your browser</a>
-        </div>
-        <div class="bg-dark-900 border border-brand-500/40 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-2">Move to Pro when</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">More than one person edits runbooks and policies, and you want one place for them plus a record of who changed what. Policy compilation, the hash-chained audit log, and team workspaces are in the governance package in the public repo today.</p>
-          <a href="https://github.com/SharedCode/joltrin/blob/master/docs/MONETIZATION_AND_TIERS.md" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-400 hover:underline inline-block mt-3" style="padding-block:.4rem">What is built and what is not</a>
-        </div>
-        <div class="bg-dark-900 border border-accent-violet/30 rounded-2xl p-5">
-          <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-accent-violet mb-2">Move to Enterprise when</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">Security or compliance asks for single sign-on, signed audit records, and a named owner for production approvals. Okta and Entra ID OIDC code exists as a building block. The audit log is hash-chained and can be signed with Ed25519 in the open code; key management integration is not built. We scope the rollout with each team instead of promising a checklist.</p>
-          <button onclick="selectTierAndScroll('enterprise')" class="text-xs text-accent-violet hover:underline mt-3 cursor-pointer" style="padding-block:.4rem">Tell us what you need</button>
-        </div>
-      </div>
-
-      <p class="text-xs text-slate-500 text-center">
-        Hosted Joltrin Cloud is planned and not available yet.
-        <button onclick="selectTierAndScroll('hosted')" class="text-accent-cyan hover:underline cursor-pointer" style="padding-block:.4rem">Join the waitlist</button>.
-      </p>
+    <!-- The plans, the comparison and the forms live on /pricing/. -->
+    <section id="joltrin-pro" aria-labelledby="jp-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/60">
+      <h2 id="jp-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Joltrin Pro</h2>
+      <p class="mt-3"><span class="text-3xl font-extrabold text-white">$9.99</span> <span class="text-slate-400">/month per team</span></p>
+      <p class="mt-2 text-slate-300">Shared policies and team governance. The core stays free and open source.</p>
+      <a href="./pricing/" onclick="track('pro_click')" class="mt-5 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm transition">Compare plans&nbsp;<span aria-hidden="true">&#8250;</span></a>
     </section>
 
     <section id="founders" aria-labelledby="founders-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 text-center">
@@ -1811,200 +1664,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     </section>
 
     <!-- SECTION 12: CUSTOMER INTEREST / ENTERPRISE INQUIRY FORM -->
-    <section id="enterprise" class="mt-8 mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 relative overflow-hidden">
-      <div class="max-w-2xl mx-auto">
-        <div class="text-center mb-8">
-          <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-xs font-mono font-semibold uppercase tracking-wider mb-2">
-            <i data-lucide="building" class="w-3.5 h-3.5"></i>
-            <span>Enterprise</span>
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Tell Us What You're Building
-          </h2>
-          <p class="text-slate-400 text-xs sm:text-sm mt-2 leading-relaxed">
-            A few details about your agents and what you need, and we'll follow up personally.
-          </p>
-        </div>
-
-        <!-- Submission Status Banner -->
-        <div id="form-status-alert" role="status" aria-live="polite" class="hidden mb-6 p-4 rounded-xl text-xs"></div>
-
-        <!-- Form Component -->
-        <form id="interest-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
-
-          <!-- Honeypot Anti-Spam Field (hidden) -->
-          <div style="display:none;" aria-hidden="true">
-            <label for="interest-hp">Do not fill this</label>
-            <input type="text" id="interest-hp" name="website_hp" tabindex="-1" autocomplete="off" />
-          </div>
-          <input type="hidden" id="interest-ts" name="render_ts" value="" />
-
-          <!-- Row 1: Name & Email -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="inq-name" class="block text-xs font-mono text-slate-300 mb-1">
-                Full Name <span class="text-rose-400">*</span>
-              </label>
-              <input id="inq-name" name="name" type="text" required placeholder="Jane Doe"
-                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-            </div>
-            <div>
-              <label for="inq-email" class="block text-xs font-mono text-slate-300 mb-1">
-                Work Email <span class="text-rose-400">*</span>
-              </label>
-              <input id="inq-email" name="email" type="email" required placeholder="jane@company.com"
-                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- Row 2: Company & Job Title -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="inq-company" class="block text-xs font-mono text-slate-300 mb-1">
-                Company Name <span class="text-rose-400">*</span>
-              </label>
-              <input id="inq-company" name="company" type="text" required placeholder="Acme AI Corp"
-                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-            </div>
-            <div>
-              <label for="inq-role" class="block text-xs font-mono text-slate-300 mb-1">
-                Job Title / Role
-              </label>
-              <input id="inq-role" name="role" type="text" placeholder="Staff Infrastructure Engineer"
-                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- Row 3: Tier -->
-          <div class="grid grid-cols-1 gap-4">
-            <div>
-              <label for="inq-tier" class="block text-xs font-mono text-slate-300 mb-1">
-                Tier Interested In <span class="text-rose-400">*</span>
-              </label>
-              <select id="inq-tier" name="tier" onchange="handleTierChange(this.value)"
-                      class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                <option value="pro">Pro ($9.99/mo team governance)</option>
-                <option value="enterprise" selected>Enterprise (SSO, RBAC &amp; SLAs)</option>
-                <option value="hosted">Hosted Cloud (Waitlist)</option>
-                <option value="not_sure">Not sure / Evaluating options</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Row 4: Primary Use Case -->
-          <div class="grid grid-cols-1 gap-4">
-            <div>
-              <label for="inq-usecase" class="block text-xs font-mono text-slate-300 mb-1">
-                Primary Use Case <span class="text-rose-400">*</span>
-              </label>
-              <select id="inq-usecase" name="use_cases"
-                      class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                <option value="ai_devops">AI DevOps &amp; Infrastructure Automation</option>
-                <option value="swe_agents">Software Engineering &amp; Coding Agents</option>
-                <option value="enterprise_workflows">Enterprise Workflow &amp; Approval Agents</option>
-                <option value="multi_agent">Multi-Agent Swarms &amp; Coordination</option>
-                <option value="mcp_infrastructure">MCP / Tool Verification Barrier</option>
-                <option value="other">Other Agent Deployment</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Optional details, collapsed so the first view is five fields -->
-          <details id="inq-more" class="group rounded-xl border border-dark-800 bg-dark-950/40">
-            <summary class="cursor-pointer select-none px-4 py-3 text-xs font-mono text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl">
-              More details (optional)
-            </summary>
-            <div class="space-y-4 p-4 pt-1">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="inq-size" class="block text-xs font-mono text-slate-300 mb-1">
-                  Company Size
-                </label>
-                <select id="inq-size" name="company_size"
-                        class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                  <option value="1-10">1 – 10 employees</option>
-                  <option value="11-50">11 – 50 employees</option>
-                  <option value="51-200" selected>51 – 200 employees</option>
-                  <option value="201-1000">201 – 1,000 employees</option>
-                  <option value="1000+">1,000+ employees</option>
-                </select>
-              </div>
-              <div>
-                <label for="inq-agents" class="block text-xs font-mono text-slate-300 mb-1">
-                  Approx Number of AI Agents
-                </label>
-                <select id="inq-agents" name="approx_agents"
-                        class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                  <option value="1-5">1 – 5 agents</option>
-                  <option value="6-25" selected>6 – 25 agents</option>
-                  <option value="26-100">26 – 100 agents</option>
-                  <option value="100+">100+ agents</option>
-                </select>
-              </div>
-              </div>
-            <!-- Conditional Enterprise Fields: IDP & Deployment -->
-            <div id="enterprise-extras" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3 bg-dark-950/60 border border-dark-800 rounded-xl">
-              <div>
-                <label for="inq-idp" class="block text-xs font-mono text-slate-300 mb-1">
-                  Identity Provider (SSO)
-                </label>
-                <select id="inq-idp" name="idp"
-                        class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                  <option value="okta">Okta (OIDC)</option>
-                  <option value="entra_id">Microsoft Entra ID (Azure AD)</option>
-                  <option value="other">Other IdP / Custom SAML</option>
-                  <option value="none">None / Not required yet</option>
-                </select>
-              </div>
-              <div>
-                <label for="inq-deploy" class="block text-xs font-mono text-slate-300 mb-1">
-                  Deployment Preference
-                </label>
-                <select id="inq-deploy" name="deployment"
-                        class="w-full bg-dark-900 border border-dark-700 rounded-lg px-3 py-2 text-xs font-mono text-white focus:border-brand-500 focus:outline-none">
-                  <option value="self_hosted" selected>Self-Hosted (Kubernetes / Docker)</option>
-                  <option value="hosted">Interested in Managed Cloud</option>
-                  <option value="hybrid">Hybrid Deployment</option>
-                  <option value="not_sure">Not sure</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Row 5: Website URL (optional) -->
-            <div>
-              <label for="inq-website" class="block text-xs font-mono text-slate-300 mb-1">
-                Company Website (Optional)
-              </label>
-              <input id="inq-website" name="website" type="url" placeholder="https://example.com"
-                     class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-            </div>
-            </div>
-          </details>
-
-          <!-- Row 6: Requirements Message -->
-          <div>
-            <label for="inq-message" class="block text-xs font-mono text-slate-300 mb-1">
-              What are you hoping to build with Joltrin?
-            </label>
-            <textarea id="inq-message" name="message" rows="3" placeholder="The agents you're deploying, how many, or any compliance questions you have..."
-                      class="w-full bg-dark-950 border border-dark-700 rounded-lg p-3 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none"></textarea>
-          </div>
-
-          <!-- Submit Button & Security Note -->
-          <div class="pt-2">
-            <button id="inq-submit-btn" type="submit"
-                    class="w-full py-3 px-6 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-xs text-black shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
-              <i data-lucide="send" class="w-4 h-4"></i>
-              <span id="submit-btn-text">Talk to Us</span>
-            </button>
-            <p class="text-[11px] text-slate-500 text-center font-mono mt-2">
-              No credit card needed. We reply by email.
-            </p>
-          </div>
-
-        </form>
-      </div>
-    </section>
 
     <!-- Supporting capability: durable agent memory -->
 
@@ -2025,66 +1684,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       <dl id="pw-list"></dl>
     </section>
   </main>
-
-  <!-- Outside <main> so no page section can paint above the overlay -->
-    <div id="pro-checkout-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="bg-dark-900 border border-brand-500/40 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
-        
-        <!-- Close Button -->
-        <button type="button" aria-label="Close" onclick="closeProCheckoutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition p-1 cursor-pointer">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-
-        <!-- Modal Header -->
-        <div class="mb-6">
-          <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-[11px] font-mono font-semibold uppercase tracking-wider mb-2">
-            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-            <span>Joltrin Pro</span>
-          </div>
-          <h3 class="text-xl font-bold text-white">Request Pro</h3>
-          <p class="text-xs text-slate-400 mt-1">
-            One set of rules in front of every agent your team runs. $9.99 per month, per team.
-          </p>
-        </div>
-
-        <!-- What Happens Immediately -->
-        <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
-          <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
-          <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
-        </div>
-
-        <!-- Pro Checkout Form -->
-        <form id="pro-checkout-form" onsubmit="initiateProCheckout(event)" class="space-y-4">
-          <div>
-            <label for="pro-team-name" class="block text-xs font-mono text-slate-300 mb-1">
-              Team / Workspace Name <span class="text-rose-400">*</span>
-            </label>
-            <input id="pro-team-name" name="workspace_name" type="text" required placeholder="e.g. acme-ai-team"
-                   class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-          </div>
-          <div>
-            <label for="pro-admin-email" class="block text-xs font-mono text-slate-300 mb-1">
-              Admin Work Email <span class="text-rose-400">*</span>
-            </label>
-            <input id="pro-admin-email" name="email" type="email" required placeholder="admin@company.com"
-                   class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
-          </div>
-          <input type="hidden" name="billing_cycle" value="monthly" />
-
-          <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
-
-          <button id="pro-submit-btn" type="submit"
-                  class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
-            <i data-lucide="credit-card" class="w-4 h-4"></i>
-            <span id="pro-btn-text">Request Pro</span>
-          </button>
-
-          <p class="text-[11px] text-slate-500 text-center font-mono">
-            No card details are collected on this page.
-          </p>
-        </form>
-      </div>
-    </div>
 
   <!-- Cohesive Commercial Footer -->
   <footer class="border-t border-dark-800 bg-dark-950 py-12 text-xs text-slate-400">
@@ -2107,8 +1706,8 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           <li><a href="./agents/" class="hover:text-white transition">Agent verification barrier</a></li>
           <li><a href="./private-intent/" class="hover:text-white transition">Private Intent (your rules, signed approvals)</a></li>
           <li><a href="./secure-agents/" class="hover:text-white transition">Keep secrets away from agents (Taint Barrier, PGP)</a></li>
-          <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
-          <li><a href="#enterprise" class="hover:text-white transition">Enterprise contact</a></li>
+          <li><a href="./pricing/" class="hover:text-white transition">Pricing</a></li>
+          <li><a href="./pricing/#enterprise" class="hover:text-white transition">Enterprise contact</a></li>
         </ul>
       </div>
       <div>
@@ -2133,38 +1732,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
   <!-- WebAssembly Engine Integration Script -->
   <script>
 
-    // The one place the billing API host is named. Only the production site calls it cross-origin.
-    const BILLING_API_HOST = 'https://joltrin-app.livelybay-0f85ed7b.eastus.azurecontainerapps.io';
-    const BILLING_API = ['joltrinhq.com', 'www.joltrinhq.com'].includes(location.hostname) ? BILLING_API_HOST : '';
-    // On joltrinhq.com the contact form posts to the site's own /api/contact, which opens a ticket. Other hosts keep the billing endpoint.
-    const CONTACT_PATH = BILLING_API ? '/api/contact' : '/api/billing/enterprise-contact';
-
-    // POSTs JSON and resolves { ok, status, data }. status 0 means the request never got an answer (offline, blocked or timed out).
-    // A lost response leaves delivery unconfirmed, so POSTs are not retried. A 4xx is an answer and is not retried.
-    async function postJson(path, body, timeoutMs) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        // A lost response does not prove a POST failed. Let the visitor choose whether to resubmit.
-        const res = await fetch((path === '/api/contact' ? '' : BILLING_API) + path, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          signal: controller.signal
-        });
-        let data = null;
-        try { data = await res.json(); } catch (_) {}
-        return { ok: res.ok, status: res.status, data };
-      } catch (_) {
-        return { ok: false, status: 0, data: null };
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    // Anything a visitor typed goes through this before it is placed in markup.
-    function escapeHtml(v) { return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
-
     // The intro video player is about 5 MB of scripts. It loads only when the visitor presses play.
     document.addEventListener("click", (e) => {
       const btn = e.target.closest && e.target.closest('#demo-video-play');
@@ -2187,254 +1754,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       else console.error('Icon script failed to load; icons will not render.');
     });
 
-    // ===== Commercial Funnel & Customer Interest Handlers =====
-    function handleTierChange(tier) {
-      const extras = document.getElementById('enterprise-extras');
-      const submitText = document.getElementById('submit-btn-text');
-      if (tier === 'pro') {
-        if (extras) extras.classList.add('hidden');
-        if (submitText) submitText.innerText = 'Start Pro ($9.99/mo)';
-      } else if (tier === 'hosted') {
-        if (extras) extras.classList.remove('hidden');
-        if (submitText) submitText.innerText = 'Join Hosted Cloud Waitlist';
-      } else {
-        if (extras) extras.classList.remove('hidden');
-        if (submitText) submitText.innerText = 'Submit Enterprise Inquiry';
-      }
-    }
-
-    function selectTierAndScroll(tier) {
-      const select = document.getElementById('inq-tier');
-      if (select) {
-        select.value = tier === 'hosted' ? 'hosted' : tier === 'pro' ? 'pro' : 'enterprise';
-        handleTierChange(select.value);
-      }
-      const section = document.getElementById('enterprise');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        const nameInput = document.getElementById('inq-name');
-        if (nameInput) setTimeout(() => nameInput.focus(), 500);
-      }
-    }
-
-    async function handleFormSubmit(e) {
-      e.preventDefault();
-      const form = e.target;
-      const statusAlert = document.getElementById('form-status-alert');
-      const submitBtn = document.getElementById('inq-submit-btn');
-
-      // A bot fills the hidden field or sends at once, and does not come back. A person can trip this too,
-      // for example when autofill fills the hidden field, so say it was not sent and let the next press through.
-      // The server checks the hidden field too, so a page without these fields still sends.
-      const hidden = form.elements['website_hp'], shownAt = form.elements['render_ts'];
-      const filled = hidden && hidden.value;
-      const tooFast = shownAt && shownAt.value && Date.now() - Number(shownAt.value) < 1200;
-      if (filled || tooFast) {
-        if (hidden) hidden.value = '';
-        if (shownAt) shownAt.value = '';
-        statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block';
-        statusAlert.innerText = 'Not sent yet. Please press the button again.';
-        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-
-      const payload = {
-        name: form.elements['name'] ? form.elements['name'].value.trim() : '',
-        email: form.elements['email'] ? form.elements['email'].value.trim() : '',
-        company: form.elements['company'] ? form.elements['company'].value.trim() : '',
-        role: form.elements['role'] ? form.elements['role'].value.trim() : '',
-        company_size: form.elements['company_size'] ? form.elements['company_size'].value : '',
-        tier: form.elements['tier'] ? form.elements['tier'].value : '',
-        use_cases: form.elements['use_cases'] ? form.elements['use_cases'].value : '',
-        approx_agents: form.elements['approx_agents'] ? form.elements['approx_agents'].value : '',
-        website: form.elements['website'] ? form.elements['website'].value.trim() : '',
-        idp: form.elements['idp'] ? form.elements['idp'].value : '',
-        deployment: form.elements['deployment'] ? form.elements['deployment'].value : '',
-        message: form.elements['message'] ? form.elements['message'].value.trim() : '',
-        hp_check: form.elements['website_hp'] ? form.elements['website_hp'].value : '',
-        source: 'homepage',
-      };
-
-      if (!payload.name || !payload.email || !payload.company) {
-        if (statusAlert) {
-          statusAlert.className = 'mb-6 p-4 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300 block';
-          statusAlert.innerText = 'Please complete all required fields: Name, Work Email, and Company.';
-        }
-        return;
-      }
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Submitting Inquiry...</span>';
-      lucide.createIcons();
-
-      const result = await postJson(CONTACT_PATH, payload, 8000);
-      const serverSuccess = result.ok;
-
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = serverSuccess
-        ? '<i data-lucide="check" class="w-4 h-4"></i><span>Inquiry Sent</span>'
-        : '<i data-lucide="alert-triangle" class="w-4 h-4"></i><span>Submission Unconfirmed</span>';
-      lucide.createIcons();
-
-      const ticketId = result.data && (result.data.ticket || result.data.id) ? String(result.data.ticket || result.data.id) : '';
-      const receiptSent = !!(result.data && result.data.receipt);
-
-      if (statusAlert) {
-        statusAlert.className = serverSuccess
-          ? 'mb-6 p-5 rounded-xl text-xs bg-brand-500/10 border border-brand-500/30 text-slate-200 block space-y-3'
-          : 'mb-6 p-5 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-3';
-        statusAlert.innerHTML = serverSuccess ? `
-          <div class="flex items-center space-x-2 text-brand-400 font-bold text-sm">
-            <i data-lucide="check-circle" class="w-4 h-4"></i>
-            <span>Thank you, ${escapeHtml(payload.name)}! Your inquiry has been received.</span>
-          </div>
-          <p class="text-slate-300 leading-relaxed">
-            ${ticketId ? `Your ticket ID is <strong class="text-white font-mono">${escapeHtml(ticketId)}</strong>. ${receiptSent ? `We sent a receipt with it to <strong class="text-white font-mono">${escapeHtml(payload.email)}</strong>.` : 'Please save it in case you write to us again.'}<br>` : ''}
-            We read every inquiry personally and will reply at that address as soon as we can.
-            ${payload.tier === 'pro' ? "If Pro is the right fit, we'll walk you through workspace setup and billing." : ''}
-          </p>
-        ` : `
-          <div class="flex items-center space-x-2 text-amber-400 font-bold text-sm">
-            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-            <span>${escapeHtml(payload.name)}, ${result.status === 0 ? "we could not confirm delivery to our server." : 'our server returned an error (' + result.status + ').'}</span>
-          </div>
-          <p class="text-slate-300 leading-relaxed">
-            We could not confirm this submission, so no ticket was opened. Your answers are still in the form. Please try again in a minute.
-          </p>
-        `;
-        lucide.createIcons();
-        statusAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-
-      // Keep the answers until the server confirms receipt.
-      if (serverSuccess) form.reset();
-    }
-
-    // ===== Joltrin Pro Checkout & Modal Handlers =====
-    function openProCheckoutModal() {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        const input = document.getElementById('pro-team-name');
-        if (input) setTimeout(() => input.focus(), 200);
-        lucide.createIcons();
-      }
-    }
-
-    function closeProCheckoutModal() {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal) {
-        modal.classList.add('hidden');
-      }
-    }
-
-    // Dismiss modal on Escape key or backdrop click
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeProCheckoutModal();
-    });
-    document.addEventListener('click', (e) => {
-      const modal = document.getElementById('pro-checkout-modal');
-      if (modal && !modal.classList.contains('hidden') && e.target === modal) {
-        closeProCheckoutModal();
-      }
-    });
-
-    async function initiateProCheckout(e) {
-      e.preventDefault();
-      const form = e.target;
-      const btn = document.getElementById('pro-submit-btn');
-      const btnText = document.getElementById('pro-btn-text');
-      const statusBox = document.getElementById('pro-checkout-status');
-
-      const workspace = form.elements['workspace_name'].value.trim();
-      const email = form.elements['email'].value.trim();
-      const cycle = form.elements['billing_cycle'].value;
-
-      if (!workspace || !email) return;
-      track('pro_request');
-
-      btn.disabled = true;
-      btnText.innerText = 'Sending...';
-
-      let redirectUrl = null;
-      const result = await postJson('/api/billing/public-checkout', {
-        tier: 'pro',
-        workspace_name: workspace,
-        email: email,
-        billing_cycle: cycle
-      }, 15000);
-      if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
-        return;
-      }
-
-      // Checkout is not available, so open a ticket with what the visitor already typed. They do not retype it.
-      const ticket = await postJson(CONTACT_PATH, {
-        name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
-        message: 'Pro request from the homepage. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
-      }, 15000);
-      if (ticket.ok) {
-        const id = ticket.data && (ticket.data.ticket);
-        btn.disabled = false;
-        btnText.innerText = 'Request Pro';
-        track('pro_ticket');
-        if (statusBox) {
-          statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
-          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with next steps and the payment link.</p>`;
-        }
-        return;
-      }
-
-      // Say why there is no checkout: the service did not answer, it answered with an error, or it answered with no checkout link.
-      const reason = result.status === 0
-        ? 'The billing service did not respond.'
-        : result.ok
-          ? 'The billing service did not return a checkout link.'
-          : 'The billing service returned an error (' + result.status + ').';
-
-      // No billing backend reachable from this static site (e.g. this is the
-      // GitHub Pages deployment, which serves static files only). Be honest
-      // about that instead of faking a checkout session.
-      btn.disabled = false;
-      btnText.innerText = 'Request Pro';
-
-      if (statusBox) {
-        statusBox.className = 'p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-2.5';
-        statusBox.innerHTML = `
-          <div class="flex items-center space-x-2 text-amber-400 font-bold">
-            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-            <span>Online checkout isn't available on this site yet</span>
-          </div>
-          <p class="text-slate-300 leading-relaxed">
-            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $9.99/month plan directly.
-          </p>
-          <div class="pt-1 flex items-center justify-between">
-            <a href="#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
-              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-              <span>Open a Ticket to Start Pro</span>
-            </a>
-            <button type="button" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-dark-800 border border-dark-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
-              Close
-            </button>
-          </div>
-        `;
-        lucide.createIcons();
-      }
-
-    }
-
-    // Set form render timestamp
-    document.addEventListener('DOMContentLoaded', () => {
-      // Remove inquiry details saved by older versions of this page.
-      try {
-        localStorage.removeItem('joltrin_inquiries');
-        localStorage.removeItem('joltrin_pro_orders');
-      } catch (_) {}
-      const ts = document.getElementById('interest-ts');
-      if (ts) ts.value = Date.now().toString();
-    });
+    // Remove inquiry details saved by older versions of this page.
+    try {
+      localStorage.removeItem('joltrin_inquiries');
+      localStorage.removeItem('joltrin_pro_orders');
+    } catch (_) {}
   </script>
 
   <script>
@@ -2538,13 +1862,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
       targets.forEach(function (el, i) {
         el.classList.add('reveal');
         io.observe(el);
-      });
-
-      // Pricing plans cascade, and the Pro card gets one light sweep.
-      Array.prototype.forEach.call(document.querySelector('#pricing > .grid').children, function (card, i) {
-        card.classList.add('tier');
-        if (i === 1) card.classList.add('tier-pro');
-        card.style.setProperty('--tier-delay', (i * 120) + 'ms');
       });
 
       var bar = document.querySelector('.scroll-progress');

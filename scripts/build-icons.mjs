@@ -12,7 +12,7 @@ import { createContext, runInContext } from 'node:vm';
 
 const SOURCE = 'https://unpkg.com/lucide@1.52.0/dist/umd/lucide.min.js';
 const SHA384 = 'SSRIJfpvnhji4rCcULgpNXRJjQ9P/odU9OaWxSumsZiokvJ7zAu4PGQVWyWxTG3u';
-const PAGES = ['demo', 'demo-agents', 'demo-btree', 'demo-intent', 'about', 'pilot', 'engine', 'secure-agents', 'docs'].map((d) => d + '/index.html');
+const PAGES = ['demo', 'demo-agents', 'demo-btree', 'demo-intent', 'about', 'pilot', 'engine', 'pricing', 'secure-agents', 'docs'].map((d) => d + '/index.html');
 // Names a page picks at run time, so they do not appear as data-lucide="name".
 const EXTRA = ['check-circle', 'alert-triangle'];
 const OUT = 'docs/assets/icons.js';
