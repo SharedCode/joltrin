@@ -788,6 +788,10 @@
     /* First-run controls are at least 24px tall for everyone (WCAG 2.2 target size) and 44px on touch screens. */
     #quickstart-platforms a, #hero-wrap a[href="#demo-video"], #hero-wrap a[href="#pricing"] { display: inline-flex; align-items: center; min-height: 24px; }
     #get-joltrin[hidden], #get-panel[hidden] { display: none; }
+    /* Pro links land on the Pro card. Where the cards are side by side, the heading above them stays in view. */
+    #pro { scroll-margin-top: 7rem; }
+    #pro:target { box-shadow: 0 0 0 3px rgb(52 211 153 / 0.55); }
+    @media (min-width: 768px) { #pro { scroll-margin-top: 21rem; } }
     #desktop-bundle a, #desktop-apps-more a { display: inline-block; padding: 0.25rem 0.15rem; }
     @media (pointer: coarse) { #desktop-bundle a, #desktop-apps-more a { padding: 0.9rem 0.4rem; } }
     #install-copy, #quickstart-copy { min-height: 24px; }
@@ -867,9 +871,9 @@
   <!-- Top Navbar -->
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
-    <button type="button" id="pro-price-btn" aria-haspopup="dialog" onclick="track('pro_top_click'); openProCheckoutModal()" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
-    </button>
+    <a href="#pro" id="pro-price-btn" onclick="track('pro_top_click')" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">See Pro plans</span> <span aria-hidden="true">&#8250;</span>
+    </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
         <!-- The text link next to it is the keyboard and screen reader link home, so the icon is not a second stop. -->
@@ -931,10 +935,10 @@
           <span class="sm:hidden">Demo</span><span class="hidden sm:inline">Watch demo</span>
         </a>
 
-        <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
+        <a href="#pro" id="top-pro-btn" onclick="track('pro_click')"
                 class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
-        </button>
+          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Get Pro</span><span class="sr-only sm:hidden">Get Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
+        </a>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
                 class="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs text-slate-400 hover:text-slate-200 transition">
@@ -975,7 +979,7 @@
       <a href="./agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Agents</a>
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
       <a href="#pricing" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
-      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
+      <a href="#pro" onclick="closeMobileMenu(); track('pro_click')" class="block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Get Pro, $9.99/mo</a>
       <a href="#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
@@ -1686,6 +1690,7 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
         <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">
           The engine, vector search, agent memory, and the verification barrier are MIT licensed and stay free. Paid plans add team governance on top.
         </p>
+        <p id="why-pay" class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed"><strong class="text-white">Why pay when the core is free?</strong> The free core is all yours to use and set up yourself. With Pro we set it up with your team: one set of rules for every agent, and one record of every allow and block.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
@@ -1707,10 +1712,10 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
           </a>
         </div>
 
-        <div class="relative bg-dark-900 border border-brand-500/60 ring-1 ring-brand-500/30 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-brand-500/10">
+        <div id="pro" tabindex="-1" role="group" aria-labelledby="pro-h" class="relative bg-dark-900 border border-brand-500/60 ring-1 ring-brand-500/30 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-brand-500/10">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400">Pro</h3>
+              <h3 id="pro-h" class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400">Pro</h3>
               <span class="text-[10px] font-mono font-semibold uppercase tracking-wider text-black bg-brand-400 rounded-full px-2 py-0.5">For teams</span>
             </div>
             <div class="mb-2"><span class="text-3xl font-extrabold text-white font-mono">$9.99</span> <span class="text-xs text-slate-500 font-mono">per month, per team</span></div>
@@ -1749,6 +1754,15 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
             Talk to us
           </button>
         </div>
+      </div>
+
+      <div id="pro-onboarding" class="bg-dark-900 border border-brand-500/40 rounded-2xl p-5 mb-6">
+        <h3 class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-3">How Pro starts</h3>
+        <ol class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-300 leading-relaxed">
+          <li><strong class="block text-white">1. Request Pro</strong>Your team name and a work email. No card on this page.</li>
+          <li><strong class="block text-white">2. Review it on Stripe</strong>$9.99 per month, per team. If checkout is not available, you get a ticket and an email from us.</li>
+          <li><strong class="block text-white">3. We set it up with you</strong>We email you, then put your rules and the record into your team's barrier.</li>
+        </ol>
       </div>
 
       <div id="pii-demo" class="pii-demo bg-dark-900 border border-dark-800 rounded-2xl p-5 mb-6" role="group" aria-labelledby="pii-h">
@@ -2303,9 +2317,11 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     }
 
     // ===== Joltrin Pro Checkout & Modal Handlers =====
+    let proOpener = null;
     function openProCheckoutModal() {
       const modal = document.getElementById('pro-checkout-modal');
       if (modal) {
+        proOpener = document.activeElement;
         modal.classList.remove('hidden');
         const input = document.getElementById('pro-team-name');
         if (input) setTimeout(() => input.focus(), 200);
@@ -2315,8 +2331,10 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
 
     function closeProCheckoutModal() {
       const modal = document.getElementById('pro-checkout-modal');
-      if (modal) {
+      if (modal && !modal.classList.contains('hidden')) {
         modal.classList.add('hidden');
+        // Back to the button that opened the form, not to the top of the page.
+        if (proOpener && proOpener !== document.body) proOpener.focus({ preventScroll: true });
       }
     }
 

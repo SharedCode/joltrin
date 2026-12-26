@@ -492,17 +492,17 @@ test.describe('Homepage', () => {
     await expect(buy).toContainText('never charged');
   });
 
-  test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
+  test('only the Pro card opens the form, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
     const ways = page.locator('[onclick*="openProCheckoutModal"]');
-    expect(await ways.count()).toBeGreaterThanOrEqual(4);
-    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
+    await expect(ways).toHaveCount(1);
+    await expect(page.locator('#pro [onclick*="openProCheckoutModal"]')).toHaveText('Request Pro');
     const all = await page.locator('body').innerText();
     for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
     const pricing = page.locator('#pricing');
     for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
-    await page.locator('#top-pro-btn').click();
+    await ways.click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
     await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
@@ -696,8 +696,8 @@ test('the simulated tools note follows the demo link, not the install button', a
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
-  // Tap as soon as the button is parsed, before the script that opens the form.
+test('an early tap on the offer at the top lands on the plans once the page has loaded', async ({ page }) => {
+  // Tap as soon as the link is parsed, before the plans further down are there.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const button = document.getElementById('pro-price-btn');
@@ -711,7 +711,8 @@ test('an early tap on the offer at the top opens the form once the page has load
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  await expect(page.locator('#pro')).toBeInViewport();
+  await expect(page.locator('#pro-checkout-modal')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
