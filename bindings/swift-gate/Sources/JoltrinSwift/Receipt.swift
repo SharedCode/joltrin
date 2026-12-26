@@ -48,6 +48,21 @@ public enum ReceiptError: Error, Equatable {
     case badEncoding
     case wrongKey
     case badSignature
+    /// The file at this path is there, but it does not hold a key.
+    case badKeyFile(String)
+}
+
+extension ReceiptError: LocalizedError {
+    public var errorDescription: String? {
+        switch self {
+        case .badEncoding: return "The receipt is not in the expected format."
+        case .wrongKey: return "The receipt was signed with another key."
+        case .badSignature: return "The receipt was changed after it was signed."
+        case .badKeyFile(let path):
+            return "\(path) does not hold a receipt key. Restore it from a backup. "
+                + "Or move it away to start with a new key, which will not match older receipts."
+        }
+    }
 }
 
 public struct ReceiptSigner: Sendable {
@@ -84,21 +99,58 @@ public struct ReceiptSigner: Sendable {
         return payload
     }
 
-    /// Reads the key from `url`, or creates it there with owner-only permissions. A real app should
-    /// keep the key in the Keychain. This file form keeps the example small.
+    /// Reads the key from `url`, or creates it there with owner-only permissions if there is no file yet.
+    /// A file that is there but cannot be read, or does not hold a key, is an error and is left alone: a
+    /// new key would not match the receipts signed so far. A real app should keep the key in the
+    /// Keychain. This file form keeps the example small.
     public static func loadOrCreate(at url: URL) throws -> ReceiptSigner {
-        if let text = try? String(contentsOf: url, encoding: .utf8),
-            let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)),
-            let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw)
-        {
-            return ReceiptSigner(privateKey: key)
+        do {
+            return try load(from: url)
+        } catch CocoaError.fileReadNoSuchFile {
+            return try create(at: url)
         }
-        let key = Curve25519.Signing.PrivateKey()
-        try FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try key.rawRepresentation.base64EncodedString().write(to: url, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+
+    private static func load(from url: URL) throws -> ReceiptSigner {
+        let text = String(decoding: try Data(contentsOf: url), as: UTF8.self)
+        guard let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+            let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw)
+        else { throw ReceiptError.badKeyFile(url.path) }
         return ReceiptSigner(privateKey: key)
+    }
+
+    private static func create(at url: URL) throws -> ReceiptSigner {
+        let key = Curve25519.Signing.PrivateKey()
+        let directory = url.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+
+        // The key goes to a file that only the owner can open from the start, and gets its real name when
+        // it is complete. The rename fails if another caller was first. Then their key is the one to use.
+        let draft = directory.appendingPathComponent(".receipt-key-\(UUID().uuidString)")
+        defer { unlink(draft.path) }
+        try writeOwnerOnly(Data(key.rawRepresentation.base64EncodedString().utf8), to: draft)
+        guard renamex_np(draft.path, url.path, UInt32(RENAME_EXCL)) == 0 else {
+            let renameError = errno
+            if renameError == EEXIST { return try load(from: url) }
+            throw posixError(renameError)
+        }
+        return ReceiptSigner(privateKey: key)
+    }
+
+    /// Writes a new file that only the owner can open.
+    private static func writeOwnerOnly(_ data: Data, to url: URL) throws {
+        let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
+        guard descriptor >= 0 else { throw posixError(errno) }
+        defer { close(descriptor) }
+        let written = data.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
+        let writeError = errno
+        guard written >= 0 else { throw posixError(writeError) }
+        guard written == data.count else { throw POSIXError(.ENOSPC) }
+        guard fsync(descriptor) == 0 else { throw posixError(errno) }
+    }
+
+    private static func posixError(_ code: Int32) -> POSIXError {
+        POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
     }
 
     static let encoder: JSONEncoder = {
