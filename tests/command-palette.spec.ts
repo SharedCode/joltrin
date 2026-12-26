@@ -57,7 +57,7 @@ test.describe('Search on the homepage', () => {
   });
 
   test('every section in the list can be reached', async ({ page, isMobile }) => {
-    for (const [query, id] of [['taint barrier', 'taint-barrier'], ['pricing', 'pricing'], ['enterprise', 'enterprise']]) {
+    for (const [query, id] of [['pricing', 'pricing'], ['enterprise', 'enterprise']]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
       await openSearch(page, isMobile);
@@ -66,8 +66,8 @@ test.describe('Search on the homepage', () => {
     }
   });
 
-  test('the storage engine and durable memory open on the engine page', async ({ page, isMobile }) => {
-    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/]] as const) {
+  test('the entries that live on another page open it', async ({ page, isMobile }) => {
+    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/], ['taint barrier', /\/demos\/#taint-barrier$/]] as const) {
       await page.goto('/', { waitUntil: 'load' });
       await openSearch(page, isMobile);
       await pick(page, isMobile, query);
