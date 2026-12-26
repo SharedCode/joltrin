@@ -42,11 +42,19 @@
     @keyframes pii-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     html:not(.js) .pii-mask { display: none; }
     @media (prefers-color-scheme: light) { .pii-raw { color: rgb(185 28 28); } .pii-mask { color: rgb(4 120 87); } }
+    @media (pointer: coarse) {
+      main button, main summary, main input:not([type="hidden"]), main select, main textarea, #pro-checkout-modal button, #pro-checkout-modal input { min-height: 44px; }
+      #pro-checkout-modal button[aria-label="Close"] { min-width: 44px; }
+    }
   </style>
   <script>
     window.lucide = { createIcons: function () {} };
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     function track(name) { try { window.plausible(name); } catch (e) {} }
+    // The Request Pro button is on screen before the script that opens the form has run. An early tap waits for it.
+    // The real function, further down, replaces this one.
+    function openProOnceLoaded() { window.openProCheckoutModal(); }
+    window.openProCheckoutModal = function () { document.addEventListener('DOMContentLoaded', openProOnceLoaded, { once: true }); };
   </script>
   <script src="/assets/icons.js" defer></script>
   <script src="/assets/site-fx.js" defer></script>
@@ -97,7 +105,7 @@
               <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>Team workspaces and quotas</span></li>
               <li class="flex items-start gap-2"><i data-lucide="check" class="w-5 h-5 text-brand-400"></i><span>We set it up with your team</span></li>
         </ul>
-        <a href="../#pro" onclick="track('pro_click')" class="w-full min-h-[48px] px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm flex items-center justify-center transition cursor-pointer">Request Pro</a>
+        <button type="button" onclick="track('pro_click'); openProCheckoutModal()" class="w-full min-h-[48px] px-4 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm flex items-center justify-center transition cursor-pointer">Request Pro</button>
         <p class="mt-3 text-xs text-slate-400 text-center">You review the plan on Stripe before you pay.</p>
       </div>
 
@@ -155,7 +163,7 @@
         <li><strong class="block text-base text-white mb-1">3. We set it up with you</strong>We email you, then put your rules and the record into your team's barrier.</li>
       </ol>
       <p class="mt-6 text-sm text-slate-400 leading-relaxed max-w-3xl">It is not an instant download. The policy, record and workspace code is in the open repository, and wiring it into the barrier for your team is the work we do together.</p>
-      <a href="../#pro" onclick="track('pro_click')" class="mt-6 min-h-[48px] px-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm inline-flex items-center justify-center transition cursor-pointer">Request Pro</a>
+      <button type="button" onclick="track('pro_click'); openProCheckoutModal()" class="mt-6 min-h-[48px] px-8 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm inline-flex items-center justify-center transition cursor-pointer">Request Pro</button>
     </section>
 
     <section id="today" aria-labelledby="today-h" class="mt-16">
@@ -226,6 +234,66 @@
 
   </main>
 
+  <!-- Outside <main> so no page section can paint above the overlay -->
+  <div id="pro-checkout-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-dark-900 border border-brand-500/40 rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      
+      <!-- Close Button -->
+      <button type="button" aria-label="Close" onclick="closeProCheckoutModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition p-1 cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal Header -->
+      <div class="mb-6">
+        <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-400 text-[11px] font-mono font-semibold uppercase tracking-wider mb-2">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span>Joltrin Pro</span>
+        </div>
+        <h3 class="text-xl font-bold text-white">Request Pro</h3>
+        <p class="text-xs text-slate-400 mt-1">
+          One set of rules in front of every agent your team runs. $9.99 per month, per team.
+        </p>
+      </div>
+
+      <!-- What Happens Immediately -->
+      <div class="mb-5 space-y-2 text-xs text-slate-300 bg-dark-950/60 p-4 rounded-xl border border-dark-800">
+        <div class="font-semibold text-white font-mono text-[11px] uppercase tracking-wider mb-1">What happens next</div>
+        <p class="leading-relaxed">Enter your team name and work email to continue to Stripe. If checkout is unavailable, we’ll send your request to our team and follow up by email. Nothing is charged here.</p>
+      </div>
+
+      <!-- Pro Checkout Form -->
+      <form id="pro-checkout-form" onsubmit="initiateProCheckout(event)" class="space-y-4">
+        <div>
+          <label for="pro-team-name" class="block text-sm text-slate-300 mb-1">
+            Team / Workspace Name <span class="text-rose-400">*</span>
+          </label>
+          <input id="pro-team-name" name="workspace_name" type="text" required placeholder="e.g. acme-ai-team"
+                 class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+        </div>
+        <div>
+          <label for="pro-admin-email" class="block text-sm text-slate-300 mb-1">
+            Admin Work Email <span class="text-rose-400">*</span>
+          </label>
+          <input id="pro-admin-email" name="email" type="email" required placeholder="admin@company.com"
+                 class="w-full bg-dark-950 border border-dark-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:border-brand-500 focus:outline-none" />
+        </div>
+        <input type="hidden" name="billing_cycle" value="monthly" />
+
+        <div id="pro-checkout-status" role="status" class="hidden p-3 rounded-xl text-xs"></div>
+
+        <button id="pro-submit-btn" type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-black font-bold text-xs shadow-lg shadow-brand-500/20 flex items-center justify-center space-x-2 transition transform active:scale-95 cursor-pointer">
+          <i data-lucide="credit-card" class="w-4 h-4"></i>
+          <span id="pro-btn-text">Request Pro</span>
+        </button>
+
+        <p class="text-xs text-slate-400 text-center">
+          No card details are collected on this page.
+        </p>
+      </form>
+    </div>
+  </div>
+
   <footer class="foot">
     <ul>
       <li><a href="../">Home</a></li>
@@ -245,6 +313,38 @@
   </footer>
 
   <script>
+    // The one place the billing API host is named. Only the production site calls it cross-origin.
+    const BILLING_API_HOST = 'https://joltrin-app.livelybay-0f85ed7b.eastus.azurecontainerapps.io';
+    const BILLING_API = ['joltrinhq.com', 'www.joltrinhq.com'].includes(location.hostname) ? BILLING_API_HOST : '';
+    // On joltrinhq.com the contact form posts to the site's own /api/contact, which opens a ticket. Other hosts keep the billing endpoint.
+    const CONTACT_PATH = BILLING_API ? '/api/contact' : '/api/billing/enterprise-contact';
+
+    // POSTs JSON and resolves { ok, status, data }. status 0 means the request never got an answer (offline, blocked or timed out).
+    // A lost response leaves delivery unconfirmed, so POSTs are not retried. A 4xx is an answer and is not retried.
+    async function postJson(path, body, timeoutMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        // A lost response does not prove a POST failed. Let the visitor choose whether to resubmit.
+        const res = await fetch((path === '/api/contact' ? '' : BILLING_API) + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: controller.signal
+        });
+        let data = null;
+        try { data = await res.json(); } catch (_) {}
+        return { ok: res.ok, status: res.status, data };
+      } catch (_) {
+        return { ok: false, status: 0, data: null };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Anything a visitor typed goes through this before it is placed in markup.
+    function escapeHtml(v) { return String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+
     document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
 
     // A link to the Pro plan also moves the keyboard there, in every browser.
@@ -253,6 +353,124 @@
     }
     window.addEventListener('DOMContentLoaded', focusPro);
     window.addEventListener('hashchange', focusPro);
+
+    let proOpener = null;
+    function openProCheckoutModal() {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal) {
+        proOpener = document.activeElement;
+        modal.classList.remove('hidden');
+        const input = document.getElementById('pro-team-name');
+        if (input) setTimeout(() => input.focus(), 200);
+        lucide.createIcons();
+      }
+    }
+
+    function closeProCheckoutModal() {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+        // Back to the button that opened the form, not to the top of the page.
+        if (proOpener && proOpener !== document.body) proOpener.focus({ preventScroll: true });
+      }
+    }
+
+    // Dismiss modal on Escape key or backdrop click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProCheckoutModal();
+    });
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('pro-checkout-modal');
+      if (modal && !modal.classList.contains('hidden') && e.target === modal) {
+        closeProCheckoutModal();
+      }
+    });
+
+    async function initiateProCheckout(e) {
+      e.preventDefault();
+      const form = e.target;
+      const btn = document.getElementById('pro-submit-btn');
+      const btnText = document.getElementById('pro-btn-text');
+      const statusBox = document.getElementById('pro-checkout-status');
+
+      const workspace = form.elements['workspace_name'].value.trim();
+      const email = form.elements['email'].value.trim();
+      const cycle = form.elements['billing_cycle'].value;
+
+      if (!workspace || !email) return;
+      track('pro_request');
+
+      btn.disabled = true;
+      btnText.innerText = 'Sending...';
+
+      let redirectUrl = null;
+      const result = await postJson('/api/billing/public-checkout', {
+        tier: 'pro',
+        workspace_name: workspace,
+        email: email,
+        billing_cycle: cycle
+      }, 15000);
+      if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+        return;
+      }
+
+      // Checkout is not available, so open a ticket with what the visitor already typed. They do not retype it.
+      const ticket = await postJson(CONTACT_PATH, {
+        name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
+        message: 'Pro request from the pricing page. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
+      }, 15000);
+      if (ticket.ok) {
+        const id = ticket.data && (ticket.data.ticket);
+        btn.disabled = false;
+        btnText.innerText = 'Request Pro';
+        track('pro_ticket');
+        if (statusBox) {
+          statusBox.className = 'p-4 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-slate-200 block space-y-2';
+          statusBox.innerHTML = `<div class="font-bold text-emerald-400">Request received</div><p class="text-slate-300 leading-relaxed">${id ? 'Ticket <strong class="text-white font-mono">' + escapeHtml(id) + '</strong>. ' : ''}We will reply to <strong class="text-white font-mono">${escapeHtml(email)}</strong> with next steps and the payment link.</p>`;
+        }
+        return;
+      }
+
+      // Say why there is no checkout: the service did not answer, it answered with an error, or it answered with no checkout link.
+      const reason = result.status === 0
+        ? 'The billing service did not respond.'
+        : result.ok
+          ? 'The billing service did not return a checkout link.'
+          : 'The billing service returned an error (' + result.status + ').';
+
+      // No billing backend reachable from this static site (e.g. this is the
+      // GitHub Pages deployment, which serves static files only). Be honest
+      // about that instead of faking a checkout session.
+      btn.disabled = false;
+      btnText.innerText = 'Request Pro';
+
+      if (statusBox) {
+        statusBox.className = 'p-4 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-slate-200 block space-y-2.5';
+        statusBox.innerHTML = `
+          <div class="flex items-center space-x-2 text-amber-400 font-bold">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+            <span>Online checkout isn't available on this site yet</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            ${reason} Checkout did not open. Send us your workspace name through the contact form and we'll set up <strong class="text-white font-mono">${escapeHtml(workspace)}</strong> on the $9.99/month plan directly.
+          </p>
+          <div class="pt-1 flex items-center justify-between">
+            <a href="../#enterprise" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-brand-500 text-black font-bold text-[11px] flex items-center space-x-1.5">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+              <span>Open a Ticket to Start Pro</span>
+            </a>
+            <button type="button" onclick="closeProCheckoutModal()" class="px-3 py-1.5 rounded-lg bg-dark-800 border border-dark-700 text-slate-300 font-semibold text-[11px] cursor-pointer">
+              Close
+            </button>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+    }
 
     // The masking demo plays once, when it comes into view. With reduced motion it stays as plain text.
     (function () {

@@ -221,12 +221,13 @@ test.describe('Private Intent walkthrough', () => {
 });
 
 test.describe('Finding Private Intent from the homepage', () => {
-  test('the top banner offers Pro at $9.99 and opens the Pro form', async ({ page }) => {
+  test('the top banner offers Pro at $9.99 and leads to the plan', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const strip = page.locator('#pro-price-btn');
     await expect(strip).toContainText('Pro is now $9.99');
     await strip.click();
-    await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await expect(page.locator('#pro')).toBeInViewport();
   });
 
   test('the banner follows the page down', async ({ page }) => {
