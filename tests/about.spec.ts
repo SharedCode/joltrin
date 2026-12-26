@@ -112,7 +112,7 @@ test.describe('About the founders', () => {
     for (const gone of ['#page-title', '#story', '#next', 'body > header', '#save-pdf']) await expect(page.locator(gone), gone).toBeHidden();
   });
 
-  for (const [path, list] of [['/about/', '.ab-people'], ['/', '#founders ul']]) {
+  for (const [path, list] of [['/about/', '.ab-people']]) {
     for (const width of [320, 390, 768, 1440]) {
       test(`${path} shows Gerard on the left and Gerardo on the right, same size and level, at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

@@ -22,7 +22,10 @@ async function pick(page: Page, isMobile: boolean, query: string) {
 
 async function expectInView(page: Page, id: string) {
   await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeGreaterThanOrEqual(56);
-  await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(160);
+  // The homepage is short: a section near its end stops where the page stops, fully on screen.
+  const atEnd = () => page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+  await expect.poll(async () => (await atEnd()) ? 0 : sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(160);
+  await expect(page.locator(`#${id} h2`).first()).toBeInViewport();
   // Wait until it has stopped moving, so the page's own correction cannot run after the test scrolls away.
   let last = NaN, stable = 0;
   await expect.poll(async () => {

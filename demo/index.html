@@ -48,6 +48,7 @@
         [/^#(under-the-hood|durable-memory|live-experiences)$/, './engine/'],
         [/^#(pricing|pro|why-pay|pro-onboarding|pii-demo|faq|enterprise)$/, './pricing/'],
         [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/'],
+        [/^#founders$/, './about/'],
         [/^#(compare|only-joltrin|limits|plain-words)$/, './compare/']
       ];
       function forward() {
@@ -105,7 +106,6 @@
     window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
     function track(name) { try { window.plausible(name); } catch (e) {} }
     // Pro is requested on the pricing page.
-    function openProCheckoutModal() { location.href = './pricing/#pro'; }
     function selectTierAndScroll() { location.href = './pricing/#enterprise'; }
     // Copies a command and says what happened. navigator.clipboard is missing on plain http and can be
     // denied, so the fallback selects the text and tells the visitor to copy it themselves.
@@ -190,7 +190,7 @@
       poll();
     }
 
-    // Covers opening a link such as /#founders, and clicking an in-page link or using Back.
+    // Covers opening a link such as /#joltrin-pro, and clicking an in-page link or using Back.
     const alignToHash = () => {
       const id = decodeURIComponent(location.hash.slice(1));
       const el = id && document.getElementById(id);
@@ -570,7 +570,7 @@
   <header class="border-b border-dark-800 bg-dark-900/80 backdrop-blur-xl backdrop-saturate-150 sticky top-0 z-40">
     <!-- Inside the sticky header so the offer stays on screen while the page scrolls. -->
     <a href="./pricing/#pro" id="pro-price-btn" onclick="track('pro_top_click')" class="block w-full bg-brand-500/15 hover:bg-brand-500/25 text-center text-xs sm:text-sm py-2 px-4 text-brand-300 transition cursor-pointer">
-      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">Request Pro</span> <span aria-hidden="true">&#8250;</span>
+      <span class="font-semibold text-white">Pro is now $9.99</span><span class="text-slate-400 sm:hidden">/mo</span><span class="text-slate-400 hidden sm:inline"> per month, per team</span> &middot; <span class="font-semibold underline underline-offset-4">See Pro plans</span> <span aria-hidden="true">&#8250;</span>
     </a>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between site-header-row">
       <div class="flex items-center space-x-3">
@@ -582,22 +582,10 @@
       </div>
 
       <!-- Primary navigation: the links people look for, then the other pages and sections under More. -->
-      <nav class="hidden xl:flex items-center space-x-1 text-sm site-header-nav" aria-label="Main">
-        <a href="./private-intent/" class="px-2.5 py-1 rounded-lg bg-accent-cyan/10 hover:bg-accent-cyan/20 text-accent-cyan border border-accent-cyan/30 transition flex items-center space-x-1">
-          <span>Private Intent</span>
-        </a>
-        <a href="./arena/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Arena</span>
-        </a>
-        <a href="./docs/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Docs</span>
-        </a>
-        <a href="./about/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Meet the founders</span>
-        </a>
-        <a href="./pricing/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">
-          <span>Pricing</span>
-        </a>
+      <nav class="hidden lg:flex items-center space-x-1 text-sm site-header-nav" aria-label="Main">
+        <a href="./demos/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Demos</a>
+        <a href="./docs/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Docs</a>
+        <a href="./pricing/" class="px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Pricing</a>
         <details id="nav-more" class="relative">
           <summary class="list-none cursor-pointer select-none px-2.5 py-1 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition flex items-center space-x-1">
             <span>More</span><span aria-hidden="true" class="text-[9px]">&#9662;</span>
@@ -605,16 +593,19 @@
           <div class="absolute right-0 top-full mt-2 w-96 rounded-xl border border-dark-700 bg-dark-900 p-2 shadow-xl z-50 grid grid-cols-2 gap-2">
               <div role="group" aria-labelledby="nav-g-product">
                 <p id="nav-g-product" class="px-3 pt-2 pb-1 text-slate-400">Product</p>
-                <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
+                <a href="./demos/#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
+                <a href="./private-intent/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Private Intent</a>
                 <a href="./secure-agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Secure agents</a>
                 <a href="./compare/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
                 <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
                 <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
                 <a href="./pricing/#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
+                <a href="./about/" id="header-about-link" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Meet the founders</a>
               </div>
               <div role="group" aria-labelledby="nav-g-play">
                 <p id="nav-g-play" class="px-3 pt-2 pb-1 text-slate-400">Playground</p>
                 <a href="./agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Agent barrier</a>
+                <a href="./arena/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Arena</a>
                 <a href="./btree/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">B-tree game</a>
               </div>
           </div>
@@ -624,19 +615,11 @@
       <!-- GitHub CTA -->
       <div class="flex items-center space-x-2 sm:space-x-4">
 
-        <a href="./about/" id="header-about-link"
-           class="hidden lg:flex xl:hidden items-center px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">Founders</a>
-
         <a href="./demos/#demo-video" id="watch-demo-btn"
            class="flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs font-medium text-slate-200 whitespace-nowrap transition">
           <svg viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           <span class="sm:hidden">Demo</span><span class="hidden sm:inline">Watch demo</span>
         </a>
-
-        <button type="button" id="top-pro-btn" onclick="track('pro_click'); openProCheckoutModal()"
-                class="flex items-center space-x-1.5 px-2 py-1.5 text-slate-300 hover:text-white underline underline-offset-4 pro-link-decoration text-xs font-medium whitespace-nowrap transition cursor-pointer">
-          <span class="sm:hidden" aria-hidden="true">Pro</span><span class="hidden sm:inline">Request Pro</span><span class="sr-only sm:hidden">Request Pro</span><span class="hidden md:inline xl:hidden font-mono text-slate-400">$9.99/mo</span>
-        </button>
 
         <button onclick="openCommandPalette()" aria-label="Open command palette"
                 class="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-xs text-slate-400 hover:text-slate-200 transition">
@@ -653,22 +636,23 @@
         <a href="#start" id="top-get-link" onclick="var b = document.getElementById('get-joltrin'); if (b && b.getAttribute('aria-expanded') === 'false') b.click()"
            class="hidden lg:flex items-center px-4 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-400 text-black text-xs font-bold whitespace-nowrap transition">Get Joltrin</a>
 
-        <!-- Mobile Menu Toggle: the primary navigation above is xl:flex-only,
-             this is the only way to reach Arena, Agents, Pricing, or Enterprise below that breakpoint. -->
+        <!-- Mobile Menu Toggle: the navigation above shows from lg up,
+             this is the only way to reach Docs, Pricing or the other pages below that breakpoint. -->
         <button onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" id="mobile-menu-btn"
-                class="xl:hidden w-9 h-9 flex items-center justify-center rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-slate-300 transition">
+                class="lg:hidden w-9 h-9 flex items-center justify-center rounded-lg bg-dark-800 hover:bg-dark-700 border border-dark-700 text-slate-300 transition">
           <span id="mobile-menu-icon" class="text-lg leading-none">☰</span>
         </button>
       </div>
     </div>
 
     <!-- Mobile Nav Panel: same destinations as the Funnel Navigation Links above, stacked for a narrow viewport. -->
-    <nav id="mobile-menu-panel" class="hidden xl:hidden border-t border-dark-800 bg-dark-900 px-4 py-3 space-y-1 text-sm font-mono">
+    <nav id="mobile-menu-panel" class="hidden lg:hidden border-t border-dark-800 bg-dark-900 px-4 py-3 space-y-1 text-sm font-mono">
+      <a href="./demos/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">All demos</a>
       <a href="./demos/#demo-video" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-brand-400 hover:text-white hover:bg-dark-800 transition">Watch demo</a>
       <a href="./about/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Meet the founders</a>
       <button onclick="closeMobileMenu(); openCommandPalette();" class="block w-full text-left px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">🔍 Search</button>
       <a href="./private-intent/" class="block px-3 py-2 rounded-lg text-accent-cyan hover:text-white hover:bg-dark-800 transition">Private Intent</a>
-      <a href="#verification-barrier" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Barrier</a>
+      <a href="./demos/#verification-barrier" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Barrier</a>
       <a href="./engine/#durable-memory" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Memory</a>
       <a href="./engine/" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Engine</a>
       <a href="./arena/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Arena</a>
@@ -677,7 +661,7 @@
       <a href="./agents/" class="block px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-dark-800 transition">Agents</a>
       <a href="./docs/" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Docs</a>
       <a href="./pricing/" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Pricing</a>
-      <button type="button" onclick="closeMobileMenu(); track('pro_click'); openProCheckoutModal()" class="w-full text-left block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">Request Pro, $9.99/mo</button>
+      <a href="./pricing/#pro" onclick="track('pro_click')" class="block px-3 py-2 rounded-lg text-brand-400 font-semibold hover:bg-dark-800 transition">See Pro plans, $9.99/mo</a>
       <a href="./pricing/#enterprise" onclick="closeMobileMenu()" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">Enterprise</a>
       <a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-800 transition">GitHub</a>
     </nav>
@@ -703,7 +687,7 @@
   <!-- Hero: first thing on the page, so the headline and the one primary action load in the first screen -->
   <div id="hero-wrap" role="region" aria-label="Introduction" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative">
     <!-- Hero -->
-    <section id="start" class="hero-calm relative mb-16 pt-4 sm:pt-14 scroll-mt-28">
+    <section id="start" class="hero-calm relative mb-6 pt-4 sm:pt-10 scroll-mt-28">
       <div class="relative z-10 flex flex-col gap-12 min-w-0">
         <div class="min-w-0 w-full text-center max-w-4xl mx-auto">
           <h1 class="display text-[clamp(2.4rem,6.5vw,4.5rem)] text-white mb-3 sm:mb-6">
@@ -791,96 +775,75 @@
     </section>
   </div>
 
-    <!-- How Joltrin compares -->
-
-  <!-- Main Container -->
-    <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
-
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-
-    <!-- What no one can copy with their own AI -->
-
-    <!-- SECTION 1: THE AGENT VERIFICATION BARRIER (THE STAR DIFFERENTIATOR) -->
-
-    <!-- A block is a replan signal -->
-    <!-- Taint Barrier: try to steal a planted fake key -->
-
-    <!-- Kubernetes admission gate -->
-
-    <!-- Proof and limits -->
-
-    <!-- Open core and plans -->
-    <section id="joltrin-pro" aria-labelledby="jp-h" class="p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/60">
-      <h2 id="jp-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Joltrin Pro</h2>
-      <p class="mt-3"><span class="text-3xl font-extrabold text-white">$9.99</span> <span class="text-slate-400">/month per team</span></p>
-      <p class="mt-2 text-slate-300">Shared policies and team governance. The core stays free and open source.</p>
-      <a href="./pricing/" onclick="track('pro_click')" class="mt-5 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl bg-brand-500 hover:bg-brand-400 text-black font-bold text-sm transition">Compare plans&nbsp;<span aria-hidden="true">&#8250;</span></a>
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-10 space-y-8">
+    <section id="demo-cards" aria-labelledby="dc-h">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="dc-h" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Pick a demo</h2>
+        <a href="./demos/" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">View all demos</a>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <a href="./agents/" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="shield" class="w-5 h-5 shrink-0 text-brand-400"></i>Verification Barrier</span>
+          <span class="text-xs sm:text-sm text-slate-400">No backup, no delete.</span>
+        </a>
+        <a href="./demos/#taint-barrier" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="lock" class="w-5 h-5 shrink-0 text-brand-400"></i>Taint Barrier</span>
+          <span class="text-xs sm:text-sm text-slate-400">Try to steal a secret.</span>
+        </a>
+        <a href="./private-intent/" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="pen-tool" class="w-5 h-5 shrink-0 text-brand-400"></i>Private Intent</span>
+          <span class="text-xs sm:text-sm text-slate-400">Your rules, signed approvals.</span>
+        </a>
+        <a href="./demos/#gd-test" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="file-check" class="w-5 h-5 shrink-0 text-brand-400"></i>TestGuard</span>
+          <span class="text-xs sm:text-sm text-slate-400">Fix the code, not the test.</span>
+        </a>
+        <a href="./arena/" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="users" class="w-5 h-5 shrink-0 text-brand-400"></i>Agent Arena</span>
+          <span class="text-xs sm:text-sm text-slate-400">Crash a simulated cluster.</span>
+        </a>
+        <a href="./engine/" onclick="track('demo_card')" class="flex flex-col gap-1.5 p-4 rounded-xl bg-dark-900 border border-dark-700 hover:border-brand-400 transition">
+          <span class="flex items-center gap-2 font-bold text-white text-sm sm:text-base"><i data-lucide="layers" class="w-5 h-5 shrink-0 text-brand-400"></i>Storage Engine</span>
+          <span class="text-xs sm:text-sm text-slate-400">B-tree and durable memory.</span>
+        </a>
+      </div>
     </section>
 
-    <section id="founders" aria-labelledby="founders-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800 text-center">
-      <h2 id="founders-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Meet the founders.</h2>
-      <p class="mt-2 text-sm sm:text-base text-slate-400">Two people build Joltrin, and the core is open source.</p>
-      <ul class="mt-8 mx-auto max-w-2xl grid grid-cols-2 gap-4 sm:gap-8">
-        <li>
-          <img src="./about/gerard-louis-recinto.jpg" alt="" width="144" height="144" loading="lazy" decoding="async" class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover" />
-          <p class="mt-4 font-bold text-white">Gerard Louis Recinto</p>
-          <p class="mt-1 text-sm text-slate-400">Started Joltrin, modernized the codebase, and built the agent servers, the Kubernetes gate and the release pipeline.</p>
-        </li>
-        <li>
-          <img src="./about/gerardo-recinto.jpg" alt="" width="144" height="144" loading="lazy" decoding="async" class="mx-auto w-28 h-28 sm:w-36 sm:h-36 rounded-2xl object-cover" />
-          <p class="mt-4 font-bold text-white">Gerardo Recinto</p>
-          <p class="mt-1 text-sm text-slate-400">Started the storage engine in 2015 and wrote most of the code.</p>
-        </li>
-      </ul>
-      <a href="./about/" class="mt-8 inline-flex items-center min-h-[44px] px-5 rounded-xl border border-brand-500/40 hover:border-brand-500/70 hover:bg-dark-850 font-bold text-sm text-brand-400 transition">Read their story</a>
+    <section id="joltrin-pro" aria-labelledby="jp-h" class="p-5 sm:p-6 rounded-2xl bg-dark-900 border border-brand-500/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h2 id="jp-h" class="text-xl font-extrabold text-white tracking-tight">Joltrin Pro <span class="text-brand-400">$9.99</span> <span class="text-sm font-normal text-slate-400">/month per team</span></h2>
+        <p class="mt-1 text-sm text-slate-300">Shared policies and team governance. The core stays free and open source.</p>
+      </div>
+      <a href="./pricing/" onclick="track('pro_click')" class="shrink-0 inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl border border-brand-500/60 hover:border-brand-400 text-white font-bold text-sm transition">Compare plans&nbsp;<span aria-hidden="true">&#8250;</span></a>
     </section>
-
-    <!-- SECTION 12: CUSTOMER INTEREST / ENTERPRISE INQUIRY FORM -->
-
-    <!-- Supporting capability: durable agent memory -->
-
   </main>
 
-  <!-- Cohesive Commercial Footer -->
-  <footer class="border-t border-dark-800 bg-dark-950 py-12 text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-      <div class="space-y-3 md:col-span-2">
-        <div class="flex items-center space-x-2">
-          <span class="font-extrabold text-white text-base">Joltrin</span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-brand-500/10 text-brand-400 border border-brand-500/30 font-mono">MIT Open Source Core</span>
-        </div>
-        <p class="text-xs text-slate-400 max-w-md leading-relaxed">
-          Durable memory and a verification barrier for AI agents. Built in Go, compiled to native binaries and WebAssembly.
-        </p>
+  <footer class="border-t border-dark-800 bg-dark-950 py-8 text-xs text-slate-400">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="col-span-2">
+        <p class="font-extrabold text-white text-base">Joltrin</p>
+        <p class="mt-2 max-w-sm leading-relaxed">A verification barrier and durable memory for AI agents. Built in Go.</p>
+        <p class="mt-2">© 2026 Joltrin Authors &amp; SharedCode. Open source core under MIT license.</p>
       </div>
       <div>
-        <h3 class="font-mono text-xs uppercase font-bold text-white mb-3">Product Funnel</h3>
-        <ul class="space-y-2 text-xs font-mono">
-          <li><a href="./" class="hover:text-white transition text-brand-400">Technical demo</a></li>
-          <li><a href="./arena/" class="hover:text-white transition">Arena (simulation)</a></li>
-          <li><a href="./btree/" class="hover:text-white transition">B-tree game</a></li>
-          <li><a href="./agents/" class="hover:text-white transition">Agent verification barrier</a></li>
-          <li><a href="./private-intent/" class="hover:text-white transition">Private Intent (your rules, signed approvals)</a></li>
-          <li><a href="./secure-agents/" class="hover:text-white transition">Keep secrets away from agents (Taint Barrier, PGP)</a></li>
-          <li><a href="./pricing/" class="hover:text-white transition">Pricing</a></li>
-          <li><a href="./pricing/#enterprise" class="hover:text-white transition">Enterprise contact</a></li>
+        <h3 class="font-bold text-white mb-1">Product</h3>
+        <ul>
+          <li><a href="./demos/" class="inline-block py-1 hover:text-white transition">Demos</a></li>
+          <li><a href="./secure-agents/" class="inline-block py-1 hover:text-white transition">Secure agents</a></li>
+          <li><a href="./compare/" class="inline-block py-1 hover:text-white transition">Compare tools</a></li>
+          <li><a href="./pricing/" class="inline-block py-1 hover:text-white transition">Pricing</a></li>
+          <li><a href="./pricing/#enterprise" class="inline-block py-1 hover:text-white transition">Enterprise contact</a></li>
         </ul>
       </div>
       <div>
-        <h3 class="font-mono text-xs uppercase font-bold text-white mb-3">Open Source &amp; Community</h3>
-        <ul class="space-y-2 text-xs font-mono">
-          <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="hover:text-white transition flex items-center space-x-1.5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span>GitHub (SharedCode/joltrin)</span></a></li>
-          <li><a href="./docs/" class="hover:text-white transition">Documentation</a></li>
-          <li><a href="./about/" class="hover:text-white transition">Meet the founders</a></li>
-          <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">MIT License</a></li>
-          <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer" class="hover:text-white transition">Security Policy</a></li>
+        <h3 class="font-bold text-white mb-1">Open source</h3>
+        <ul>
+          <li><a href="./docs/" class="inline-block py-1 hover:text-white transition">Documentation</a></li>
+          <li><a href="./about/" class="inline-block py-1 hover:text-white transition">Meet the founders</a></li>
+          <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer" class="inline-block py-1 hover:text-white transition">GitHub</a></li>
+          <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" class="inline-block py-1 hover:text-white transition">MIT License</a></li>
+          <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer" class="inline-block py-1 hover:text-white transition">Security Policy</a></li>
         </ul>
-      </div>
-    </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 border-t border-dark-850 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500 font-mono">
-      <div>© 2026 Joltrin Authors &amp; SharedCode. Open source core under MIT license.</div>
-      <div class="flex items-center space-x-4">
-        <span>Docs on GitHub</span>
       </div>
     </div>
   </footer>
@@ -955,7 +918,7 @@
         vis = en[0].isIntersecting;
         s.classList.toggle('off', !vis);
         req();
-      }, { rootMargin: '420px 0px' }).observe(s);
+      }, { rootMargin: '-80px 0px 0px' }).observe(s);
       window.addEventListener('scroll', req, { passive: true });
       document.addEventListener('visibilitychange', function () { s.classList.toggle('off', document.hidden || !vis); });
     })();
