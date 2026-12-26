@@ -13,7 +13,7 @@ test.describe('Homepage', () => {
     await expect(h1).toContainText(/stop unsafe ai actions/i);
     await expect(h1).toContainText(/teach agents to do better/i);
     await expect(page.locator('#start').getByRole('button', { name: 'Get Joltrin' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
+    await expect(page.getByRole('link', { name: 'Explore demos' })).toHaveAttribute('href', './demos/');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
       const r = document.querySelector('h1')!.getBoundingClientRect();
@@ -29,13 +29,16 @@ test.describe('Homepage', () => {
       const says = page.locator('#start h1 + p');
       for (const part of ['drop a database', 'checked backup on record', 'blocks the command', 'says what to run first']) await expect(says).toContainText(part);
       const install = (await page.locator('#start').getByRole('button', { name: 'Get Joltrin' }).boundingBox())!;
-      const tryIt = page.locator('#start').getByRole('link', { name: 'try it in your browser' });
+      const tryIt = page.locator('#start').getByRole('link', { name: 'Explore demos' });
       const link = (await tryIt.boundingBox())!;
-      expect(link.y, 'the link comes after the button').toBeGreaterThan(install.y + install.height);
+      expect(link.x, 'the demos come after the install button').toBeGreaterThan(install.x + install.width);
+      expect(Math.abs(link.y - install.y), 'on one row').toBeLessThan(4);
       expect(link.y + link.height).toBeLessThan(height);
-      expect(link.width * link.height, 'the button stays the dominant action').toBeLessThan(install.width * install.height / 2);
+      const fill = (el: import('@playwright/test').Locator) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(await fill(page.locator('#get-joltrin')), 'the install button is filled').toBe('rgb(16, 185, 129)');
+      expect(await fill(tryIt), 'the demos button is an outline, so install stays the main action').toBe('rgba(0, 0, 0, 0)');
       await tryIt.click();
-      await expect(page).toHaveURL(/\/agents\/$/);
+      await expect(page).toHaveURL(/\/demos\/$/);
     });
   }
 
@@ -53,7 +56,7 @@ test.describe('Homepage', () => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
+    await page.getByRole('link', { name: 'Explore demos' }).hover();
     await page.locator('#engine').scrollIntoViewIfNeeded();
     await page.locator('#engine a[href="./engine/"]').hover();
     await page.waitForTimeout(500);
@@ -204,7 +207,7 @@ test.describe('Homepage', () => {
     await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
     await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
     await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('demo')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await strip.evaluate((el) => Boolean(document.getElementById('start')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
   });
 
@@ -690,7 +693,7 @@ for (const [width, height] of [[375, 812], [1440, 900]] as const) {
 }
 
 test('the simulated tools note follows the demo link, not the install button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demos/');
   const demo = (await page.getByRole('link', { name: 'Try a safe browser demo' }).boundingBox())!;
   const note = (await page.locator('#hero-demo-safety').boundingBox())!;
   expect(note.y).toBeGreaterThan(demo.y + demo.height);

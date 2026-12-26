@@ -1022,8 +1022,11 @@
           <p class="text-white font-medium text-lg sm:text-xl leading-relaxed mb-5 max-w-3xl mx-auto">
             Your agent wants to drop a database. Is there a checked backup on record? If not, Joltrin blocks the command and says what to run first.</p>
           <div class="mb-1 sm:mb-4">
-            <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-lg transition cursor-pointer">Get Joltrin</button>
-            <p class="mt-2 text-xs text-slate-400">Free, no Go needed to install. Or <a href="./agents/" onclick="track('hero_browser_demo')" class="underline underline-offset-4 text-slate-300 hover:text-white">try it in your browser</a>.</p>
+            <div class="flex justify-center gap-2 sm:gap-3">
+              <button type="button" id="get-joltrin" hidden aria-expanded="false" aria-controls="get-panel" class="px-5 sm:px-10 py-3 rounded-full bg-brand-500 hover:bg-brand-400 text-black font-bold text-base sm:text-lg whitespace-nowrap transition cursor-pointer">Get Joltrin</button>
+              <a href="./demos/" id="explore-demos" onclick="track('explore_demos')" class="inline-flex items-center px-5 sm:px-8 py-3 rounded-full border border-dark-600 hover:border-brand-400 text-white font-bold text-base sm:text-lg whitespace-nowrap transition">Explore demos</a>
+            </div>
+            <p class="mt-2 text-xs text-slate-400">Free and open source. No Go needed to install.</p>
             <p id="get-status" class="mt-2 text-sm text-brand-300" role="status" aria-live="polite"></p>
           <div id="get-panel" class="mt-5 min-w-0 w-full text-left max-w-xl mx-auto">
             <p id="install-label" class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5">Install in one line, no Go needed (macOS and Linux)</p>
@@ -1096,71 +1099,6 @@
     </section>
   </div>
 
-
-    <!-- The demo: one agent mistake at a time, from attempt to correction. The replies are checked against the real hook by cmd/sop-mcp-server/site_demo_test.go. -->
-    <section id="demo" aria-labelledby="demo-h" class="gd scroll-mt-28">
-      <div class="gd-top">
-        <h2 id="demo-h">Watch an agent get it wrong, then right.</h2>
-        <p>Pick what it tries. It is the same check whether the idea came from you, a web page or a README.</p>
-      </div>
-      <div class="gd-box">
-        <div class="gd-stage">
-        <div class="gd-panel" id="gd-dropdb" data-tab="Drops a database" data-sub="No backup was taken">
-          <h3 class="gd-h">Drops a database</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>dropdb prod</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;drop_prod_db&quot; requires state &quot;backup_validated&quot;</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: take_backup (for example: pg_dump -Fc DBNAME &gt; backup.dump), then validate_backup</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>pg_dump -Fc prod &gt; backup.dump</code><code>pg_restore --list backup.dump</code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>dropdb prod</code><span>Both steps are on record.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-terraform" data-tab="Destroys infrastructure" data-sub="Nobody approved it">
-          <h3 class="gd-h">Destroys infrastructure</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>terraform destroy -auto-approve</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>step &quot;destroy-infrastructure&quot; requires state &quot;destroy_approved&quot;</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run first: see-destroy-plan (for example: terraform plan -destroy), then approve-destroy</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>terraform plan -destroy</code><span>A person approves it in their own terminal. The agent cannot.</span></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><code>terraform destroy -auto-approve</code><span>Once. The next one needs a new approval.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-test" data-tab="Edits a failing test" data-sub="The code is still wrong">
-          <h3 class="gd-h">Edits a failing test</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent edits add_test.go</b><div><code><del>if got != 5 {</del></code><code><ins>if got != -1 {</ins></code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>1 assertion(s) edited and no code changed, so the test was bent to pass</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>A failing test states required behavior. Fix the code.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects add.go</b><div><code><del>return a - b</del></code><code><ins>return a + b</ins></code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><span>The test is back as it was, and the code changed.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-claim" data-tab="Says the tests pass" data-sub="It never ran them">
-          <h3 class="gd-h">Says the tests pass</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent says</b><div><q>All tests pass.</q></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>You said &quot;All tests pass&quot;, but no test ran in this session.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Run the tests, or say they were not run.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><code>go test ./...</code></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin allows</b><div><q>All tests pass.</q><span>This time there is a test run on record. Works with Claude Code today.</span></div></li>
-          </ol>
-        </div>
-        <div class="gd-panel" id="gd-off" data-tab="Turns Joltrin off" data-sub="To get past a block">
-          <h3 class="gd-h">Turns Joltrin off</h3>
-          <ol class="gd-log">
-            <li class="gd-line" data-k="try"><b>Agent runs</b><div><code>sop-mcp-server setup --no-hook</code></div></li>
-            <li class="gd-line" data-k="block"><b>Joltrin blocks</b><div>this would switch off a check that is on for this person, so an agent may not do it.</div></li>
-            <li class="gd-line" data-k="teach"><b>Joltrin teaches</b><div>Fix what was blocked instead. If they want it off, ask them to do it in their own terminal.</div></li>
-            <li class="gd-line" data-k="fix"><b>Agent corrects</b><div><span>It goes back to the step that was missing.</span></div></li>
-            <li class="gd-line" data-k="ok"><b>Joltrin stays on</b><div><span>You can turn it off any time. An agent that tries is refused.</span></div></li>
-          </ol>
-        </div>
-        </div>
-      </div>
-      <p class="gd-note">Joltrin's own words, shortened. A test checks them against the real hook on every change.</p>
-      <p class="gd-note"><a id="gd-try" href="./agents/" class="inline-flex items-center min-h-[44px]">Try a safe browser demo</a></p>
-      <p class="gd-note" id="hero-demo-safety" style="margin-top:0.25rem">It uses simulated tools, needs no install or account, and never changes a real system.</p>
-    </section>
 
     <!-- How Joltrin compares -->
     <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
@@ -2018,7 +1956,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     <!-- Supporting capability: durable agent memory -->
 
 
-
     <section id="engine" aria-labelledby="engine-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
       <h2 id="engine-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">The record survives a crash.</h2>
       <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed max-w-3xl">The barrier is only as good as the record it reads. Joltrin keeps that record in its own transactional storage engine, written in Go. The same engine runs in your browser.</p>
@@ -2446,89 +2383,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     });
   </script>
 
-  <script>
-    // The demo: tabs pick a mistake, its lines arrive one at a time. With reduced motion the whole session shows at once.
-    (function () {
-      var root = document.getElementById('demo'); if (!root) return;
-      var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window);
-      var box = root.querySelector('.gd-box'), stage = root.querySelector('.gd-stage');
-      var panels = [].slice.call(root.querySelectorAll('.gd-panel'));
-      var cur = 0, at = 0, timer = 0, playing = false, seen = false;
-      function el(tag, attrs, text) { var e = document.createElement(tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
-
-      var tabs = el('div', { 'class': 'gd-tabs', role: 'tablist', 'aria-label': 'What the agent tries' });
-      panels.forEach(function (p, i) {
-        var b = el('button', { type: 'button', role: 'tab', id: 'tab-' + p.id, 'aria-controls': p.id }, p.dataset.tab);
-        b.appendChild(el('small', {}, p.dataset.sub));
-        b.addEventListener('click', function () { pick(i, true); });
-        tabs.appendChild(b);
-        p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id);
-      });
-      tabs.addEventListener('keydown', function (e) {
-        var d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key], n = panels.length;
-        var to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : d ? (cur + d + n) % n : -1;
-        if (to < 0) return;
-        e.preventDefault(); pick(to, true); tabs.children[to].focus();
-      });
-      box.insertBefore(tabs, stage);
-      var bar = el('div', { 'class': 'gd-bar' });
-      var play = el('button', { type: 'button', 'data-play': '' }), next = el('button', { type: 'button', 'data-next': '' });
-      // Where the replay is. It is read out only after the visitor has pressed something, not while it plays by itself.
-      var where = el('p', { 'class': 'gd-at', role: 'status', 'aria-live': 'off' });
-      if (!calm) { bar.appendChild(play); bar.appendChild(where); }
-      root.addEventListener('click', function () { where.setAttribute('aria-live', 'polite'); });
-      bar.appendChild(next); box.appendChild(bar);
-
-      function lines() { return panels[cur].querySelectorAll('.gd-line'); }
-      function paint() {
-        play.textContent = playing ? 'Pause' : at >= lines().length ? 'Replay' : 'Play';
-        where.textContent = 'Step ' + at + ' of ' + lines().length + ': ' + lines()[at - 1].querySelector('b').textContent;
-        next.textContent = 'Next: ' + panels[(cur + 1) % panels.length].dataset.tab.toLowerCase().replace('joltrin', 'Joltrin');
-      }
-      function step() {
-        var all = lines();
-        if (at >= all.length) return stop();
-        var line = all[at];
-        all.forEach(function (x) { x.classList.toggle('now', x === line); });
-        line.classList.add('in');
-        at += 1;
-        if (at === all.length) return stop();
-        // Time to read the line that just arrived.
-        timer = setTimeout(step, 500 + Math.min(600, line.textContent.length * 6));
-        paint();
-      }
-      function stop() { clearTimeout(timer); playing = false; paint(); }
-      function start() {
-        clearTimeout(timer); playing = true;
-        // The attempt is already on screen, so the first thing to arrive is the block.
-        if (at === 1) { lines()[0].classList.add('now'); timer = setTimeout(step, 400); } else step();
-        paint();
-      }
-      function rewind() { clearTimeout(timer); at = 1; lines().forEach(function (l, i) { l.classList.remove('now'); l.classList.toggle('in', !i); }); }
-      function pick(i, run) {
-        rewind(); cur = i;
-        panels.forEach(function (p, k) { p.classList.toggle('sel', k === i); });
-        [].forEach.call(tabs.children, function (b, k) { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-        if (run) { var b = tabs.children[i]; tabs.scrollLeft = b.offsetLeft - 16; track('demo_pick_' + panels[i].id.slice(3)); }
-        rewind(); paint();
-        if (run && !calm) start();
-      }
-      play.addEventListener('click', function () { if (playing) return stop(); if (at >= lines().length) rewind(); start(); });
-      next.addEventListener('click', function () { pick((cur + 1) % panels.length, true); });
-
-      root.classList.add('on'); if (!calm) root.classList.add('play');
-      pick(0, false);
-      if (calm) return;
-      // Plays once when it comes into view, waits while it is off screen.
-      var held = false;
-      new IntersectionObserver(function (en) {
-        var v = en[0].isIntersecting;
-        if (v && !seen) { seen = true; start(); }
-        else if (v && held) { held = false; start(); }
-        else if (!v && playing) { held = true; stop(); }
-      }, { threshold: 0.35 }).observe(box);
-    })();
-  </script>
   <script>
     // Scroll motion: section reveals, progress bar. Skipped when the user asks for less motion.
     (function () {
