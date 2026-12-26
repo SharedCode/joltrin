@@ -30,6 +30,7 @@
 - JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.
 - Search results show the whole title and description of every page on the site, every page has structured data, and llms.txt has the install commands.
+- The install steps on the homepage have even line spacing on a phone. A link inside a sentence used to push the lines around it apart.
 - The install panel has big buttons that add Joltrin to Claude Desktop, Cursor, VS Code and LM Studio. Claude Desktop needs no terminal. The others start the Joltrin the install line put on your computer. On a phone it says why Joltrin installs on a computer and opens the browser demo.
 - The install panel and the docs cover desktop apps besides Claude Desktop: ChatGPT, GitHub Copilot, LM Studio, Gemini for Mac, OpenCode, goose and Jan, and say Perplexity for Mac cannot run a local server yet.
 - On phones the sound button sits beside the headline, where it covers no text.
