@@ -25,3 +25,11 @@ for (const width of [320, 375, 768, 1440]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+for (const id of ['verification-barrier', 'agent-team', 'k8s-gate']) {
+  test(`an old homepage link to #${id} opens it on the demos page`, async ({ page }) => {
+    await page.goto(`/#${id}`);
+    await page.waitForURL(`**/demos/#${id}`);
+    await expect(page.locator(`#${id}`)).toBeInViewport();
+  });
+}
