@@ -153,6 +153,7 @@ test.describe('Homepage', () => {
     // The click leaves the homepage. The video is checked on /demos/, after that page has loaded.
     await page.waitForURL(/\/demos\/#demo-video$/, { waitUntil: 'load' });
     await expect(page).toHaveURL(/\/demos\/#demo-video$/);
+    await expect(page.locator('#demo-video-play')).toBeVisible();
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
