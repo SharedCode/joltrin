@@ -130,8 +130,9 @@ public struct ReceiptSigner: Sendable {
         defer { unlink(draft.path) }
         try writeOwnerOnly(Data(key.rawRepresentation.base64EncodedString().utf8), to: draft)
         guard renamex_np(draft.path, url.path, UInt32(RENAME_EXCL)) == 0 else {
-            if errno == EEXIST { return try load(from: url) }
-            throw posixError()
+            let renameError = errno
+            if renameError == EEXIST { return try load(from: url) }
+            throw posixError(renameError)
         }
         return ReceiptSigner(privateKey: key)
     }
@@ -139,16 +140,17 @@ public struct ReceiptSigner: Sendable {
     /// Writes a new file that only the owner can open.
     private static func writeOwnerOnly(_ data: Data, to url: URL) throws {
         let descriptor = open(url.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)
-        guard descriptor >= 0 else { throw posixError() }
+        guard descriptor >= 0 else { throw posixError(errno) }
         defer { close(descriptor) }
         let written = data.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
-        guard written >= 0 else { throw posixError() }
+        let writeError = errno
+        guard written >= 0 else { throw posixError(writeError) }
         guard written == data.count else { throw POSIXError(.ENOSPC) }
-        guard fsync(descriptor) == 0 else { throw posixError() }
+        guard fsync(descriptor) == 0 else { throw posixError(errno) }
     }
 
-    private static func posixError() -> POSIXError {
-        POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+    private static func posixError(_ code: Int32) -> POSIXError {
+        POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
     }
 
     static let encoder: JSONEncoder = {
