@@ -345,7 +345,8 @@ func TestShortTermMemoryStore_CommittersSharingAQueueAllStop(t *testing.T) {
 			firsts[i] = <-queue
 		}
 		var wg sync.WaitGroup
-		for i, first := range firsts {
+		for i := range firsts {
+			first := firsts[i]
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
