@@ -55,12 +55,17 @@ var tamperRE = regexp.MustCompile(strings.Join([]string{
 
 var allHooksOff = regexp.MustCompile(`"disableAllHooks"\s*:\s*true`)
 
+// comment is a comment in a TOML file or a git hook. A line that is commented out
+// does nothing.
+var comment = regexp.MustCompile(`(?m)(^|\s)#.*$`)
+
 // weaker reports whether after has less of Joltrin in it than before: fewer
 // hooks or servers, a hook that only warns, or all hooks off. The words are
 // counted for text that is not a whole JSON file, such as one edit or a TOML
 // file. In a JSON file each hook has to be there still, since the same words
 // somewhere else would make up the count.
 func weaker(before, after string) bool {
+	before, after = comment.ReplaceAllString(before, ""), comment.ReplaceAllString(after, "")
 	hooks, wasOff := joltrinHooks(before)
 	kept, off := joltrinHooks(after)
 	for h := range hooks {

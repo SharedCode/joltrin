@@ -222,3 +222,48 @@ func TestAgentCannotWeakenTheHookByEdit(t *testing.T) {
 		}
 	}
 }
+
+// Codex settings and the git hook are not JSON, and a # switches a line off.
+func TestAgentCannotCommentJoltrinOut(t *testing.T) {
+	home := t.TempDir()
+	for name, line := range map[string]string{
+		".codex/config.toml":    `command = "/bin/sop-mcp-server"`,
+		".git/hooks/pre-commit": "exec /bin/sop-mcp-server testguard --staged",
+	} {
+		file := filepath.Join(home, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		before := "# made by setup\n" + line + "\n"
+		if err := os.WriteFile(file, []byte(before), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		for after, want := range map[string]bool{
+			"# made by setup\n# " + line + "\n":         true,
+			"# made by setup\ntrue # " + line + "\n":    true,
+			"# sop-mcp-server\n":                        true,
+			"# made by setup, checked\n" + line + "\n":  false,
+			before + "other = 1 # not sop-mcp-server\n": false,
+		} {
+			hi := hookInput{ToolName: "Write"}
+			hi.ToolInput.FilePath, hi.ToolInput.Content = file, after
+			if got := switchesOffByEdit(hi); got != want {
+				t.Errorf("%s: %q: refused %v, want %v", name, after, got, want)
+			}
+		}
+	}
+}
+
+// Settings of any shape are read without a panic.
+func TestJoltrinHooksOddSettings(t *testing.T) {
+	for _, s := range []string{
+		"", "null", "[]", "1", `"x"`, "{", `{"hooks": 1}`, `{"hooks": null}`, `{"hooks": {"Stop": 1}}`,
+		`{"hooks": {"Stop": [1, null, "x", []]}}`, `{"hooks": {"Stop": [{"hooks": 1e999}]}}`,
+		`{"hooks": {"Stop": [{"matcher": {"a": [1]}, "hooks": [1, null, {"command": 5}]}]}}`,
+		`{"disableAllHooks": {"a": 1}}`, `{"disableAllHooks": [true]}`, `{"disableAllHooks": "true"}`,
+	} {
+		if hooks, off := joltrinHooks(s); len(hooks) != 0 || off {
+			t.Errorf("%s: %v %v", s, hooks, off)
+		}
+	}
+}
