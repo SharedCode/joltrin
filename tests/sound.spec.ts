@@ -24,10 +24,10 @@ async function scrollThrough(page: Page) {
 const nextSession = (page: Page) => page.locator('#demo').getByRole('button', { name: /^Next: / }).click();
 
 /**
- * The homepage sound layer is on by default and can be turned off. It plays
+ * The demo's sound is on by default and can be turned off. It plays
  * when the demo blocks and allows and stays silent once switched off.
  */
-test.describe('Homepage sound toggle', () => {
+test.describe('Demo sound toggle', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       (window as any).__oscillators = 0;
@@ -95,7 +95,7 @@ test.describe('Homepage sound toggle', () => {
   });
 });
 
-test.describe('Homepage sound under the browser autoplay policy', () => {
+test.describe('Demo sound under the browser autoplay policy', () => {
   test('first click on the banner unlocks audio and plays without a toggle', async ({ page }) => {
     // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
     test.setTimeout(150_000);
@@ -170,7 +170,7 @@ test.describe('Homepage sound under the browser autoplay policy', () => {
   });
 });
 
-test.describe('Homepage sound when the browser refuses audio', () => {
+test.describe('Demo sound when the browser refuses audio', () => {
   test('stays silent and reports no error when resume() rejects', async ({ page }) => {
     // Walks the whole page three times. A CI WebKit runner renders slowly, so allow more than the 60 second default.
     test.setTimeout(150_000);
@@ -224,7 +224,7 @@ test.describe('Sound button on a phone', () => {
       (window as any).AudioContext = Unlockable;
     });
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
   });
 
   test('is a 44 pixel round button that keeps its words for screen readers', async ({ page }) => {
@@ -242,10 +242,11 @@ test.describe('Sound button on a phone', () => {
   });
 
   for (const width of [320, 375, 430]) {
-    test(`covers no text on the first screen of a ${width}px phone, and stays under the open menu`, async ({ page }) => {
+    test(`covers no text on a ${width}px phone, and sits with the other demo buttons`, async ({ page }) => {
       await page.setViewportSize({ width, height: 812 });
-      await page.goto('/', { waitUntil: 'load' });
+      await page.goto('/demos/', { waitUntil: 'load' });
       await expect(page.locator('.sound-toggle')).toBeVisible();
+      await page.locator('.sound-toggle').scrollIntoViewIfNeeded();
       const covered = await page.evaluate(() => {
         const b = document.querySelector('.sound-toggle')!.getBoundingClientRect();
         const hits: string[] = [];
@@ -259,16 +260,16 @@ test.describe('Sound button on a phone', () => {
         return hits;
       });
       expect(covered).toEqual([]);
-      const order = await page.evaluate(() => ['.sound-toggle', 'body > header'].map((q) => Number(getComputedStyle(document.querySelector(q)!).zIndex)));
-      expect(order[0]).toBeLessThan(order[1]);
+      expect(await page.locator('.gd-bar .sound-toggle').count()).toBe(1);
     });
   }
 
-  test('sits on the right on a phone, where it covers less text', async ({ page }) => {
+  test('stays inside the demo bar on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const box = (await page.locator('.sound-toggle').boundingBox())!;
-    expect(390 - (box.x + box.width)).toBe(12);
+    const bar = (await page.locator('.gd-bar').boundingBox())!;
+    expect(box.x >= bar.x && box.x + box.width <= bar.x + bar.width).toBe(true);
   });
 
   test('shows the muted icon when sound is off', async ({ page }) => {
@@ -284,14 +285,14 @@ test.describe('Sound button on a phone', () => {
 
 test.describe('Sound button on a wide screen', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
-  test('is a round icon beside the page, not over it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+  test('is a round icon beside the next button, not over it', async ({ page }) => {
+    await page.goto('/demos/', { waitUntil: 'load' });
     const toggle = page.locator('.sound-toggle');
     await expect(toggle.locator('.si')).toBeVisible();
     await expect(toggle).toHaveAttribute('title', 'Play sounds');
     const box = (await toggle.boundingBox())!;
-    const content = (await page.locator('#engine').boundingBox())!;
-    expect(box.x + box.width).toBeLessThan(content.x);
+    const next = (await page.locator('.gd-bar [data-next]').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(next.x);
   });
 });
 
