@@ -346,12 +346,11 @@ func TestShortTermMemoryStore_CommittersSharingAQueueAllStop(t *testing.T) {
 		}
 		var wg sync.WaitGroup
 		for i := range firsts {
-			first := firsts[i]
 			wg.Add(1)
-			go func() {
+			go func(first map[string]any) {
 				defer wg.Done()
 				NewShortTermMemoryStore(fmt.Sprintf("agent-%d", i), MaxSTMEpisodeAge).commitBatch(ctx, db, queue, first)
-			}()
+			}(firsts[i])
 		}
 		done := make(chan struct{})
 		go func() { wg.Wait(); close(done) }()
