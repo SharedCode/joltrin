@@ -150,6 +150,8 @@ test.describe('Homepage', () => {
     await expect(btn).toBeVisible();
     await expect(btn).toHaveAttribute('href', './demos/#demo-video');
     await btn.click();
+    // The click leaves the homepage. The video is checked on /demos/, after that page has loaded.
+    await page.waitForURL(/\/demos\/#demo-video$/, { waitUntil: 'load' });
     await expect(page).toHaveURL(/\/demos\/#demo-video$/);
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
