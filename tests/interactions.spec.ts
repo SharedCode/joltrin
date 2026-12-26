@@ -29,6 +29,7 @@ test.describe('Critical Interactive Features Suite', () => {
     const arenaLink = isMobile
       ? page.locator('a[href*="arena"]:visible').first()
       : page.locator('nav a[href*="arena"], header a[href*="arena"]').first();
+    if (!isMobile) await page.locator('#nav-more summary').click();
     await expect(arenaLink).toBeVisible();
     await arenaLink.click();
     await expect(page).toHaveURL(/.*\/arena\/?/);
