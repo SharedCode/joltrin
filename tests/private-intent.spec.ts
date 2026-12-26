@@ -132,6 +132,7 @@ test.describe('Private Intent in the top navigation', () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const nav = page.locator(`header nav ${link}`).first();
+      if (path === '/') await page.locator('#nav-more summary').click();
       await expect(nav).toBeVisible();
       await expect(nav).toContainText('Private Intent');
     });
@@ -147,7 +148,7 @@ test.describe('Private Intent in the top navigation', () => {
   }
 
   test('below the desktop width the menu still offers Private Intent', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.setViewportSize({ width: 1000, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('#mobile-menu-btn').click();
     await expect(page.locator('#mobile-menu-panel a[href="./private-intent/"]')).toBeVisible();
@@ -241,9 +242,9 @@ test.describe('Finding Private Intent from the homepage', () => {
   });
 
   test('a section link lands below the sticky header and banner', async ({ page }) => {
-    await page.goto('/#founders', { waitUntil: 'load' });
+    await page.goto('/#joltrin-pro', { waitUntil: 'load' });
     await expect.poll(() => page.evaluate(() =>
-      document.querySelector('#founders-h')!.getBoundingClientRect().top -
+      document.querySelector('#jp-h')!.getBoundingClientRect().top -
       document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 
