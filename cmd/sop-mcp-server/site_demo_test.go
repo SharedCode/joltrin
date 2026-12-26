@@ -11,10 +11,10 @@ import (
 	"testing"
 )
 
-// The homepage demo shows what Joltrin replies. This runs the real hook on the
+// The demo on joltrinhq.com/demos/ shows what Joltrin replies. This runs the real hook on the
 // same mistakes, so the page cannot promise something the product does not say.
 func TestHomepageDemoShowsRealReplies(t *testing.T) {
-	page, err := os.ReadFile("../../demo/index.html")
+	page, err := os.ReadFile("../../demos/index.html")
 	if err != nil {
 		t.Fatal(err)
 	}

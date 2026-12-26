@@ -30,6 +30,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Verdict is the result of evaluating one action.
@@ -215,11 +216,29 @@ type Action struct {
 
 // Hash is the canonical digest receipts and approvals bind to. Field order is
 // fixed by the struct and encoding/json sorts map keys, so equal actions
-// always hash equal.
+// always hash equal. JSON writes every byte that is not UTF-8 the same way, so
+// two actions that hold such bytes can hash equal too. The engine and
+// Receipt.Verify refuse those, see utf8Only.
 func (a Action) Hash() string {
 	b, _ := json.Marshal(a)
 	sum := sha256.Sum256(append([]byte("joltrin-intent/action/v1\n"), b...))
 	return hex.EncodeToString(sum[:])
+}
+
+// utf8Only reports whether all text in the action is valid UTF-8, which is what
+// makes Hash differ for different actions.
+func (a Action) utf8Only() bool {
+	for _, s := range []string{a.Tenant, a.Agent, a.Tool, a.Resource, a.Env} {
+		if !utf8.ValidString(s) {
+			return false
+		}
+	}
+	for k, v := range a.Params {
+		if !utf8.ValidString(k) || !utf8.ValidString(v) {
+			return false
+		}
+	}
+	return true
 }
 
 func (a Action) complete() bool {

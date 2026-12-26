@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/json"
 	"errors"
@@ -231,6 +232,17 @@ func asAnySlice(v any) []any {
 	return items
 }
 
+// decodeSettings reads a settings file that is going to be written back. A plain
+// json.Unmarshal turns a long number, such as an id, into a rounded one.
+func decodeSettings(b []byte, v *map[string]any) error {
+	if !json.Valid(b) {
+		return json.Unmarshal(b, v) // for its error, which names the place
+	}
+	dec := json.NewDecoder(bytes.NewReader(b))
+	dec.UseNumber()
+	return dec.Decode(v)
+}
+
 func readHookConfig(path string) (map[string]any, error) {
 	resolved, err := filepath.EvalSymlinks(path)
 	if errors.Is(err, os.ErrNotExist) {
@@ -248,7 +260,7 @@ func readHookConfig(path string) (map[string]any, error) {
 	}
 	root := map[string]any{}
 	if len(strings.TrimSpace(string(data))) > 0 {
-		if err := json.Unmarshal(data, &root); err != nil {
+		if err := decodeSettings(data, &root); err != nil {
 			return nil, fmt.Errorf("%s is not valid JSON, left alone", path)
 		}
 	}

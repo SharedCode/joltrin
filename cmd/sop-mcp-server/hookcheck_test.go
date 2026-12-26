@@ -21,8 +21,8 @@ func TestStatusNamesABrokenSettingsFile(t *testing.T) {
 	}
 }
 
-// Plain setup gives Codex and Gemini CLI only the check at the end. status
-// called that a check of risky commands, which nothing was doing.
+// An older setup gave Codex and Gemini CLI only the check at the end. status
+// has to say so, and running plain setup again has to add the command check.
 func TestFinishHookIsNotACommandCheck(t *testing.T) {
 	for _, c := range []struct {
 		client, name    string
@@ -55,8 +55,11 @@ func TestFinishHookIsNotACommandCheck(t *testing.T) {
 				t.Errorf("only the finish check is on, but status says:\n%s", l)
 			}
 			rec := &recorder{have: map[string]bool{"codex": true, "gemini": true}}
-			if _, out, _ := setup(t, exe, rec, "--apply"); !strings.Contains(out, notChecked) || !strings.Contains(out, fix) {
-				t.Errorf("setup does not say how to check commands:\n%s", out)
+			if _, out, _ := setup(t, exe, rec, "--apply"); !strings.Contains(out, c.name) || !strings.Contains(out, "risky shell commands refused") {
+				t.Errorf("setup does not say it refuses risky commands:\n%s", out)
+			}
+			if l := line(); !strings.Contains(l, "on, refusing risky commands") {
+				t.Errorf("plain setup left the command check off:\n%s", l)
 			}
 
 			if _, err := c.command(exe, []string{"--enforce"}); err != nil {

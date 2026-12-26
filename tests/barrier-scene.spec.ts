@@ -256,7 +256,7 @@ test.describe('Hero barrier scene', () => {
   });
 
   test('the intro video is still a click-to-load thumbnail with no iframe', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'load' });
+    await page.goto('/demos/', { waitUntil: 'load' });
     await page.waitForLoadState('networkidle');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
@@ -276,7 +276,7 @@ test.describe('Hero barrier scene', () => {
       expect(maxGlyph, 'no glyph is drawn above 18% opacity').toBeLessThanOrEqual(0.18);
       const accent = await page.locator(SCENE).evaluate((scene) => getComputedStyle(scene).getPropertyValue('--bs-acc').trim());
 
-      const targets = await page.locator('#start h1, #start h1 span, #start .text-center > p, #start .text-center p.text-slate-400, #start dt, #start dd, #start a[href="#compare"]').filter({ visible: true }).all();
+      const targets = await page.locator('#start h1, #start h1 span, #start .text-center > p, #start .text-center p.text-slate-400, #start dt, #start dd, #start a[href="./compare/"]').filter({ visible: true }).all();
       expect(targets.length).toBeGreaterThanOrEqual(5);
       const worst: { text: string; ratio: number; need: number }[] = [];
       // Read every line's colour and size first: a colour transition left over from hiding the text would skew a later read.

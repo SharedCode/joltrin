@@ -74,6 +74,23 @@ Swap `"command"/"args"` for a prebuilt binary once you've run `go build -o sop-m
 claude mcp add --transport stdio joltrin -- go run ./cmd/sop-mcp-server
 ```
 
+## Other desktop apps
+
+Claude Desktop can open the [Mac](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-darwin.mcpb), [Windows](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-win32.mcpb) or [Linux](https://github.com/SharedCode/joltrin/releases/latest/download/joltrin-mcpb-linux.mcpb) bundle. The apps below start the server the install script puts in `~/.joltrin/bin`. Use the full path, because a desktop app may not read `~`.
+
+| App | How to add it | Vendor docs |
+|---|---|---|
+| ChatGPT | Shares `~/.codex/config.toml` with the Codex CLI. Or Settings, MCP servers, Add server, STDIO | [OpenAI](https://developers.openai.com/codex/mcp) |
+| GitHub Copilot | `copilot mcp add joltrin -- PATH`, or Customize, MCP in the app | [GitHub](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app) |
+| LM Studio | Program tab, Install, Edit mcp.json, same `mcpServers` format as above | [LM Studio](https://lmstudio.ai/docs/app/mcp) |
+| Gemini for Mac | Customize, Connectors, Add custom app, Local MCP | in the app |
+| OpenCode | A `local` server in `~/.config/opencode/opencode.json`. Versions 1 and 2 use different formats | [OpenCode](https://opencode.ai/docs/mcp-servers) |
+| goose | Add a `stdio` extension | [goose](https://goose-docs.ai/docs/getting-started/using-extensions) |
+| Jan | The + in the MCP settings, path as the command | [Jan](https://www.jan.ai/docs/desktop/mcp) |
+| Perplexity for Mac | Not possible yet, it takes remote servers only | [Perplexity](https://www.perplexity.ai/help-center/en/articles/11502712-local-and-remote-mcps-for-perplexity) |
+
+ChatGPT, GitHub Copilot and OpenCode 1.17 were checked with a real registration. The other rows follow the vendor's docs or menus and were not run here.
+
 ## Wiring `sop-a2a-agent` into Claude (via `sop-a2a-bridge`)
 
 Claude doesn't speak A2A natively, MCP is the protocol its clients actually implement, so reaching an A2A agent means bridging the two, not writing an A2A client into Claude itself. `tools/a2abridge` is that bridge: an MCP server that resolves a running `sop-a2a-agent`'s card and re-exposes its `execute_step` skill as an MCP tool of the same name, translating each call into a real A2A task delegation over the wire and translating the resulting task state (`completed` / `input-required` / `failed`) back into an MCP tool result. It's built on the official `a2aclient` SDK package, not a hand-rolled JSON-RPC client, and it's covered by its own integration tests (`tools/a2abridge/bridge_test.go`) that drive the full MCP -> bridge -> real A2A wire protocol -> executor round trip, including the blocked, allowed, and remote-failure paths.
@@ -120,7 +137,7 @@ What this checker is, precisely, matters more than what it sounds like it might 
 
 ## Command hooks for other agents
 
-The MCP barrier only checks operations an agent sends through `execute_step`. To check matching shell commands before they run, install the optional pre-tool hook for Codex, Gemini CLI, or Antigravity:
+The MCP barrier only checks operations an agent sends through `execute_step`. Plain `sop-mcp-server setup` also adds a hook that checks matching shell commands before they run in Claude Code, Codex and Gemini CLI. Antigravity needs its flag. The flags also add the hook to one agent only:
 
 ```bash
 sop-mcp-server setup --codex-hook
@@ -128,7 +145,7 @@ sop-mcp-server setup --gemini-hook
 sop-mcp-server setup --antigravity-hook
 ```
 
-Each command writes to that client's user hook configuration and keeps unrelated entries. A matching command is refused until its steps ran. In Claude Code a step whose command failed does not count: the hook reads how it ended from the session transcript on your machine. The other agents do not send one, so there a failed backup still counts as a step. With `--warn` it is reported but still runs. With `--observe` it still runs and is counted, see [Try it without blocking anything](#try-it-without-blocking-anything). Built-in rules cover dropping a database (also through `aws rds`, `gcloud sql` and `az`), destroying infrastructure (`terraform`, `terragrunt`, `pulumi`, `cdk`, CloudFormation), deleting a Kubernetes namespace, force pushing over main or deleting it, deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, flushing Redis, and wiping a disk, home or system folder. They do not cover `DROP TABLE`, `TRUNCATE`, deleting part of a bucket, removing Docker volumes or a bare `git push -f` on a branch other than main, which are normal work in many projects; those and other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
+Each command writes to that client's user hook configuration and keeps unrelated entries. A matching command is refused until its steps ran. When the steps are on one line, join them with `&&`: after `;`, `|` or a new line the next command runs even if they failed, so they do not count for it. In Claude Code a step whose command failed does not count: the hook reads how it ended from the session transcript on your machine. The other agents do not send one, so there a failed backup still counts as a step. With `--warn` it is reported but still runs. With `--observe` it still runs and is counted, see [Try it without blocking anything](#try-it-without-blocking-anything). Built-in rules cover dropping a database (also through `aws rds`, `gcloud sql` and `az`), destroying infrastructure (`terraform`, `terragrunt`, `pulumi`, `cdk`, CloudFormation), deleting a Kubernetes namespace, force pushing over main or deleting it, deleting a whole S3 or Google Cloud Storage bucket, Google Cloud project, Azure resource group, DynamoDB table or GitHub repo, flushing Redis, and wiping a disk, home or system folder. They do not cover `DROP TABLE`, `TRUNCATE`, deleting part of a bucket, removing Docker volumes or a bare `git push -f` on a branch other than main, which are normal work in many projects; those and other commands need matching rules and steps in your own files, supplied with `--rules FILE` and `--runbooks FILE`. Codex hook entries need review and trust in [`/hooks`](https://learn.chatgpt.com/docs/hooks). Antigravity hooks may need enabling under Customizations > Hooks. Restart Gemini CLI after changing its settings. See the current [Gemini CLI hook reference](https://github.com/google-gemini/gemini-cli/blob/main/docs/hooks/reference.md) and [Antigravity hook reference](https://antigravity.google/docs/hooks/?app=antigravity-ide-&tab=ide) for their input and block behavior.
 
 The hook only inspects shell command text that the client passes to its shell tool. It does not detect whether the user's natural-language request actually authorized a command. It does not cover direct file edits, actions in other MCP servers, scripts after launch, obfuscated commands, or OS path-resolution surprises. Use platform permissions and sandboxing as well. A user-submitted [Gemini CLI report](https://github.com/google-gemini/gemini-cli/issues/16595) describes an attempted deletion after the prompt "list files"; a [Codex report](https://github.com/openai/codex/issues/42355) describes `git clean` removing an ignored parent directory; a [Claude Code report](https://github.com/anthropics/claude-code/issues/24210) describes an attempted deletion after an ambiguous message, and another reports [an unrequested database drop](https://github.com/anthropics/claude-code/issues/45463); an [Antigravity CLI report](https://github.com/google-antigravity/antigravity-cli/issues/459) describes recursive deletion after a Windows reserved-name path. These are user reports, not independently reproduced results. They illustrate why command-level rules should be narrow and paired with the client's own controls.
 
@@ -144,11 +161,13 @@ sop-mcp-server setup             # start refusing
 
 The counts are in `~/.joltrin/decisions.log` on your machine. Each line has the time, the session id, the runbook step and the rule. The command itself is not saved. The agent is still told what it skipped. Two things still stop an agent during a pilot: testguard when it finishes, and trying to switch Joltrin off.
 
-This covers Claude Code. For the others, add `--codex-hook`, `--gemini-hook` or `--antigravity-hook` to the first and last command.
+This covers Claude Code, Codex and Gemini CLI. For Antigravity, add `--antigravity-hook` to the first and last command.
 
 ### An agent cannot switch it off
 
-The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn`, `--observe`, `--no-hook` or `--enforce=false`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
+The hook refuses an agent that tries to turn Joltrin off instead of fixing what was blocked: `setup --warn`, `--observe`, `--no-hook` or `--enforce=false`, `uninstall`, removing the `joltrin` MCP server, deleting `~/.joltrin`, overwriting the settings that hold the hook, or an edit in Claude Code that takes it out. You can do all of these yourself in a terminal.
+
+It also refuses removing the installed program, copying over the settings, or setting `disableAllHooks`. An edit in Claude Code is judged by what the settings would say after it: fewer hooks, a hook that only warns or all hooks off is refused.
 
 It reads commands and edits, so a script that does the same is not seen. If you need that, keep the settings in a file the agent's user cannot write, such as [Claude Code managed settings](https://code.claude.com/docs/en/settings).
 
@@ -291,6 +310,7 @@ The binary builds for Linux, macOS and Windows. The CLI route is the one that wo
 | `sop-mcp-server try [--json] FILE WORKFLOW STEP...` | Replay steps in order against a runbook, in one fresh run, and show which are allowed or blocked. A blocked step changes nothing and the replay goes on. Exit 0 if all are allowed, 1 if any is blocked, 2 for an unknown workflow or step. |
 | `sop-mcp-server confirm [--runbooks FILE] WORKFLOW RUN STEP` | A person confirms a step marked `"by": "person"`, for one run and 15 minutes. It needs a terminal and asks you to type the step name. Exit 0 when confirmed, 1 when not, 2 for a usage error. |
 | `sop-mcp-server gate [--json] [--state-dir DIR] [--reset] FILE WORKFLOW SESSION [STEP]` | Ask the barrier about one step and remember the answer between calls, for a hook or script that runs once per command. Allowed steps are kept in a small file per session (default: your user cache folder, `joltrin/gate`). Exit 0 when allowed, 1 when blocked (nothing is recorded, and the reason and the steps to run first go to stderr), 2 for a usage error. `--reset` clears the session. It checks ordering only. It does not run anything. |
+| `sop-mcp-server uninstall [--print]` | Take Joltrin's server and hooks out of every agent `setup` adds it to, and the git check out of this repo. Other settings are kept, a file it cannot read as JSON is left alone and named, and the program and `~/.joltrin` stay for you to delete. `--print` changes nothing. The Claude Desktop bundle is removed in the app. |
 | `sop-mcp-server status` | Show which agents have Joltrin registered and which guards (agent hooks, git pre-commit) are on here. On macOS and Linux it also hands each installed hook a sample command, to see that it really refuses. The sample is never run. It starts no agent, and exits 1 when no agent has Joltrin or a hook does not work. Your VS Code user profile is not checked. |
 | `sop-mcp-server demo [--json]` | Watch the barrier block a database drop until a backup is validated. It needs no agent. `--json` prints each decision. |
 | `sop-mcp-server version` | Print the version. A published binary reports its release tag, and a build from a working copy reports `dev`. |

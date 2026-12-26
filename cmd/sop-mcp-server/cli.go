@@ -21,6 +21,7 @@ Usage:
   sop-mcp-server setup --codex-hook    install a Codex pre-tool command hook
   sop-mcp-server setup --gemini-hook   install a Gemini CLI pre-tool command hook
   sop-mcp-server setup --antigravity-hook install an Antigravity pre-tool command hook
+  sop-mcp-server uninstall [--print]   take Joltrin out of every agent and this repo's git check, keep your other settings
   sop-mcp-server check [--json] [--diagnose] FILE
                                        show rules; --diagnose finds runnable order and blocked steps
   sop-mcp-server try [--json] FILE WORKFLOW STEP...
@@ -103,6 +104,8 @@ func dispatch(args []string, out, errw io.Writer) (code int, serve bool) {
 		return 0, false
 	case "setup":
 		return setupMain(args[1:], out, errw), false
+	case "uninstall":
+		return uninstallMain(args[1:], out, errw), false
 	case "check":
 		return runCheck(args[1:], out, errw), false
 	case "try":

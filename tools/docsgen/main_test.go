@@ -34,6 +34,10 @@ func TestRewrite(t *testing.T) {
 	if got := rewrite("img/a.png", by, true); got != "https://raw.githubusercontent.com/SharedCode/joltrin/master/docs/img/a.png" {
 		t.Errorf("image: %q", got)
 	}
+	// The site ships docs/assets itself, so those images do not depend on GitHub's raw host.
+	if got := rewrite("assets/a.gif", by, true); got != "/assets/a.gif" {
+		t.Errorf("site image: %q", got)
+	}
 }
 
 func TestStructuredDataRendersAsSafeJSON(t *testing.T) {

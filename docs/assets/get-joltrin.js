@@ -11,12 +11,25 @@
   if (!btn || !panel || !cmd || !status) return;
 
   var ua = navigator.userAgent;
-  var phone = /Android|iPhone|iPad|iPod/.test(ua);
+  // An iPad says it is a Mac. It has a touch screen and Macs do not.
+  var phone = /Android|iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   var windows = /Windows/.test(ua);
   if (windows) {
     cmd.textContent = 'irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex';
     var label = document.getElementById('install-label');
     if (label) label.textContent = 'Install in one line, no Go needed (Windows PowerShell)';
+  }
+  // The add-to-app buttons. Without JavaScript they stay as they are, for a Mac.
+  var oneClick = document.getElementById('one-click');
+  var note = document.getElementById('phone-note');
+  if (oneClick && note) {
+    if (phone) { oneClick.remove(); note.hidden = false; }
+    else {
+      var bundle = document.getElementById('add-claude');
+      var system = windows ? 'win32' : /Linux|X11/.test(ua) ? 'linux' : 'darwin';
+      bundle.href = bundle.href.replace('darwin', system);
+      if (windows) oneClick.querySelectorAll('[data-unix]').forEach(function (el) { el.remove(); });
+    }
   }
   var next = phone ? 'Joltrin runs on a computer. Paste this into a terminal there.'
     : windows ? 'Open PowerShell, paste, press Enter.'

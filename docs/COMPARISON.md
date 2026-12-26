@@ -74,7 +74,7 @@ What this means: these products check one call against a rule about that call, s
 ### Run Joltrin next to them
 
 - **NeMo Guardrails:** `joltrin-nemo` in `bindings/nemo` runs a Joltrin gate check before a tool or a NeMo flow does anything. It is tested with `nemoguardrails` 0.25.0 on Python 3.12, and its README lists what did not install on other Python versions.
-- **Claude Code, Codex and the Gemini CLI:** the optional pre-tool hook checks the Joltrin barrier before a matching shell command runs. It refuses the command until its steps ran, and `--warn` only warns. What it cannot see is listed in [Agent protocols](AGENT_PROTOCOLS.md).
+- **Claude Code, Codex and the Gemini CLI:** the pre-tool hook that `setup` adds checks the Joltrin barrier before a matching shell command runs. It refuses the command until its steps ran, and `--warn` only warns. What it cannot see is listed in [Agent protocols](AGENT_PROTOCOLS.md).
 - **OpenAI Agents SDK:** the SDK supports MCP servers, so the Joltrin MCP server is the integration point. I have not tested it with the Agents SDK here.
 - **Apple platforms:** the `JoltrinSwift` package in `bindings/swift-gate` checks a Joltrin decision before a Swift app action runs. I found no Apple product for guarding agent actions to compare it against.
 

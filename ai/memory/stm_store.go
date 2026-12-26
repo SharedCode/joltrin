@@ -15,6 +15,8 @@ import (
 const (
 	stmBatchMaxItems = 500
 	stmBatchWindow   = 5 * time.Second
+	// stmShutdownLimit is how long a batch may still take once its context is done.
+	stmShutdownLimit = 30 * time.Second
 )
 
 type ShortTermMemoryStore struct {
@@ -237,6 +239,8 @@ func (s *ShortTermMemoryStore) RemoveEpisode(ctx context.Context, itemID string,
 	return nil
 }
 
+// StartPeriodicCommitter writes queued episodes to the store in batches, in the
+// background, until ctx is done. What is queued by then is still written.
 func (s *ShortTermMemoryStore) StartPeriodicCommitter(ctx context.Context, systemDB Database, queue <-chan map[string]any) error {
 	if s == nil {
 		return nil
@@ -254,65 +258,103 @@ func (s *ShortTermMemoryStore) StartPeriodicCommitter(ctx context.Context, syste
 		for {
 			select {
 			case <-ctx.Done():
+				select {
+				case firstPayload := <-queue:
+					s.commitBatch(ctx, systemDB, queue, firstPayload)
+				default:
+				}
 				log.Info("ShortTermMemoryStore: Periodic committer interrupted", "agent_id", s.agentID)
 				return
 			case firstPayload := <-queue:
-				if firstPayload == nil {
-					continue
-				}
-
-				tx, err := systemDB.BeginTransaction(ctx, sop.ForWriting)
-				if err != nil {
-					log.Warn("ShortTermMemoryStore: tx begin failed", "agent_id", s.agentID, "error", err)
-					continue
-				}
-				if err := s.Open(ctx, systemDB, tx); err != nil {
-					log.Warn("ShortTermMemoryStore: open failed", "agent_id", s.agentID, "error", err)
-					tx.Rollback(ctx)
-					continue
-				}
-
-				if removed, err := s.PruneExpired(ctx, time.Now()); err != nil {
-					log.Warn("ShortTermMemoryStore: prune failed", "agent_id", s.agentID, "error", err)
-				} else if removed > 0 {
-					log.Debug("ShortTermMemoryStore: pruned stale STM episodes", "agent_id", s.agentID, "count", removed)
-				}
-
-				batchCount := 0
-				if err := s.UpsertEpisode(ctx, firstPayload); err != nil {
-					log.Warn("ShortTermMemoryStore: failed to add item", "agent_id", s.agentID, "error", err)
-				}
-				batchCount++
-
-				timeout := time.After(stmBatchWindow)
-				batching := true
-				for batching && batchCount < stmBatchMaxItems {
-					select {
-					case nextPayload := <-queue:
-						if nextPayload == nil {
-							continue
-						}
-						if err := s.UpsertEpisode(ctx, nextPayload); err != nil {
-							log.Warn("ShortTermMemoryStore: failed to add item", "agent_id", s.agentID, "error", err)
-							continue
-						}
-						batchCount++
-					case <-timeout:
-						batching = false
-					case <-ctx.Done():
-						batching = false
-					}
-				}
-
-				if err := tx.Commit(ctx); err != nil {
-					log.Warn("ShortTermMemoryStore: commit failed", "agent_id", s.agentID, "count", batchCount, "error", err)
-				} else {
-					log.Debug("ShortTermMemoryStore: batch committed to STM successfully", "agent_id", s.agentID, "count", batchCount)
-				}
-				s.Close()
+				s.commitBatch(ctx, systemDB, queue, firstPayload)
 			}
 		}
 	}()
 
 	return nil
+}
+
+// commitBatch writes firstPayload, and what else is queued within the batch
+// window, in one transaction. When ctx is done it stops waiting for more, but
+// still takes what is queued and commits: these episodes are nowhere else.
+func (s *ShortTermMemoryStore) commitBatch(ctx context.Context, systemDB Database, queue <-chan map[string]any, firstPayload map[string]any) {
+	if firstPayload == nil {
+		return
+	}
+	stopped := ctx.Done()
+	ctx, cancel := withGrace(ctx, stmShutdownLimit)
+	defer cancel()
+
+	tx, err := systemDB.BeginTransaction(ctx, sop.ForWriting)
+	if err != nil {
+		log.Warn("ShortTermMemoryStore: tx begin failed", "agent_id", s.agentID, "error", err)
+		return
+	}
+	if err := s.Open(ctx, systemDB, tx); err != nil {
+		log.Warn("ShortTermMemoryStore: open failed", "agent_id", s.agentID, "error", err)
+		tx.Rollback(ctx)
+		return
+	}
+	defer s.Close()
+
+	if removed, err := s.PruneExpired(ctx, time.Now()); err != nil {
+		log.Warn("ShortTermMemoryStore: prune failed", "agent_id", s.agentID, "error", err)
+	} else if removed > 0 {
+		log.Debug("ShortTermMemoryStore: pruned stale STM episodes", "agent_id", s.agentID, "count", removed)
+	}
+
+	batchCount := 0
+	add := func(payload map[string]any) {
+		if payload == nil {
+			return
+		}
+		if err := s.UpsertEpisode(ctx, payload); err != nil {
+			log.Warn("ShortTermMemoryStore: failed to add item", "agent_id", s.agentID, "error", err)
+			return
+		}
+		batchCount++
+	}
+	add(firstPayload)
+
+	timeout := time.After(stmBatchWindow)
+	for waiting := true; waiting && batchCount < stmBatchMaxItems; {
+		select {
+		case payload := <-queue:
+			add(payload)
+		case <-timeout:
+			waiting = false
+		case <-stopped:
+			waiting = false
+			// Never wait here: another committer can be reading the same queue.
+			for more := true; more && batchCount < stmBatchMaxItems; {
+				select {
+				case payload, open := <-queue:
+					add(payload)
+					more = open
+				default:
+					more = false
+				}
+			}
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		log.Warn("ShortTermMemoryStore: commit failed", "agent_id", s.agentID, "count", batchCount, "error", err)
+	} else {
+		log.Debug("ShortTermMemoryStore: batch committed to STM successfully", "agent_id", s.agentID, "count", batchCount)
+	}
+}
+
+// withGrace returns a context that is done d after ctx is, not at once, so work
+// that is under way can still be saved.
+func withGrace(ctx context.Context, d time.Duration) (context.Context, context.CancelFunc) {
+	graced, cancel := context.WithCancel(context.WithoutCancel(ctx))
+	timer := time.AfterFunc(d, cancel)
+	timer.Stop() // the time starts when ctx is done
+	stop := context.AfterFunc(ctx, func() { timer.Reset(d) })
+	return graced, func() {
+		stop()
+		timer.Stop()
+		cancel()
+	}
 }

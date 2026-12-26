@@ -12,6 +12,15 @@ import (
 
 const preCommitMarker = "# joltrin testguard"
 
+// The hook is these two around one line that names the program. uninstall
+// deletes a hook only when all of it is this text.
+const (
+	preCommitHead = "#!/bin/sh\n" + preCommitMarker + "\n"
+	preCommitTail = " testguard --staged || {\n" +
+		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
+		"  exit 1\n}\n"
+)
+
 // installPreCommitHook writes a git pre-commit hook that runs testguard on the
 // staged changes. Every coding agent commits through git, so one hook holds
 // Claude Code, Codex, the Gemini CLI, Copilot and Cursor to the same check. It
@@ -21,14 +30,11 @@ func installPreCommitHook(hooksDir, exe string) (string, error) {
 	path := filepath.Join(hooksDir, "pre-commit")
 	// Git runs the hook with sh on Windows too, and sh keeps a Windows path as it
 	// is inside single quotes.
-	run := quoteFor("sh", exe) + " testguard --staged"
+	program := quoteFor("sh", exe)
 	if b, err := pathsafety.ReadFile(path); err == nil && !strings.Contains(string(b), preCommitMarker) {
-		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s", path, run)
+		return path, fmt.Errorf("%s already exists and is not Joltrin's. Add this line to it by hand: %s testguard --staged", path, program)
 	}
-	script := "#!/bin/sh\n" + preCommitMarker + "\n" +
-		run + " || {\n" +
-		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
-		"  exit 1\n}\n"
+	script := preCommitHead + program + preCommitTail
 	if err := os.MkdirAll(hooksDir, 0o700); err != nil {
 		return path, err
 	}

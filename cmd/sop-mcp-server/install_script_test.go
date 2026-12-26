@@ -7,11 +7,15 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -98,6 +102,55 @@ func TestInstallerInstallsAGoodRelease(t *testing.T) {
 	for _, want := range []string{" setup --apply\n", " setup --observe\n"} {
 		if !strings.Contains(out, filepath.Join(dest, "sop-mcp-server")+want) {
 			t.Errorf("the installer does not say how to run%s:\n%s", want, out)
+		}
+	}
+}
+
+// One 503 from the release host must not end the install.
+func TestInstallerTriesAgainAfterAServerError(t *testing.T) {
+	good, err := url.Parse(newRelease(t, "#!/bin/sh\necho good\n").serve(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxy := httputil.NewSingleHostReverseProxy(good)
+	var seen sync.Map
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if _, again := seen.LoadOrStore(req.URL.Path, true); !again {
+			http.Error(w, "busy", http.StatusServiceUnavailable)
+			return
+		}
+		proxy.ServeHTTP(w, req)
+	}))
+	defer srv.Close()
+	dest := filepath.Join(t.TempDir(), "bin")
+	if out, err := runInstaller(t, srv.URL, dest); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if got, err := os.ReadFile(filepath.Join(dest, "sop-mcp-server")); err != nil || !strings.Contains(string(got), "echo good") {
+		t.Errorf("binary not installed: %v %q", err, got)
+	}
+}
+
+// A host that stays down ends the install with a plain message, after a few
+// tries. A missing file is an answer and is asked for once.
+func TestInstallerGivesUp(t *testing.T) {
+	for status, tries := range map[int]int32{http.StatusServiceUnavailable: 3, http.StatusNotFound: 1} {
+		var asked atomic.Int32
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			asked.Add(1)
+			w.WriteHeader(status)
+		}))
+		dest := filepath.Join(t.TempDir(), "bin")
+		out, err := runInstaller(t, srv.URL, dest)
+		srv.Close()
+		if err == nil || !strings.Contains(out, "install: download failed from "+srv.URL) {
+			t.Errorf("%d: err %v, output:\n%s", status, err, out)
+		}
+		if got := asked.Load(); got != tries {
+			t.Errorf("%d: asked %d times, want %d", status, got, tries)
+		}
+		if _, err := os.Stat(dest); !os.IsNotExist(err) {
+			t.Errorf("%d: something was installed", status)
 		}
 	}
 }

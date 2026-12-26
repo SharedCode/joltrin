@@ -68,7 +68,11 @@ func runAgentCLI(name string, args ...string) error {
 	// forever, so each call gets a limit.
 	ctx, cancel := context.WithTimeout(context.Background(), setupCommandTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, name, args...)
+	path, err := findAgentCLI(name)
+	if err != nil {
+		return err
+	}
+	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.WaitDelay = 2 * time.Second // a child that keeps the output pipe open must not hold setup
 	b, err := cmd.CombinedOutput()
 	if ctx.Err() == context.DeadlineExceeded {
@@ -80,6 +84,24 @@ func runAgentCLI(name string, args ...string) error {
 		}
 	}
 	return err
+}
+
+// chatGPTApp is where the ChatGPT desktop app for Mac is installed. It carries
+// its own codex and reads the same ~/.codex/config.toml, so someone with only
+// the app can still be registered.
+// https://developers.openai.com/codex/mcp
+var chatGPTApp = "/Applications/ChatGPT.app"
+
+// findAgentCLI finds an agent CLI on the PATH, and falls back to the codex
+// inside the ChatGPT app.
+func findAgentCLI(name string) (string, error) {
+	path, err := exec.LookPath(name)
+	if err != nil && name == "codex" {
+		if inApp, aerr := exec.LookPath(filepath.Join(chatGPTApp, "Contents", "Resources", "codex-cli", "bin", "codex")); aerr == nil {
+			return inApp, nil
+		}
+	}
+	return path, err
 }
 
 // setupCommandTimeout is how long setup waits for each agent CLI.
@@ -119,6 +141,32 @@ func quoteFor(goos, s string) string {
 		return `"` + s + end + `"`
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// ownCommand is how to type this program in the next step a command prints. The
+// installer does not touch PATH, so the bare name is right only when it leads
+// here. A go run binary is gone afterwards and keeps the name.
+func ownCommand() string {
+	const name = "sop-mcp-server"
+	exe, err := os.Executable()
+	if err != nil {
+		return name
+	}
+	return ownCommandFor(exe, name)
+}
+
+func ownCommandFor(exe, name string) string {
+	if strings.Contains(filepath.ToSlash(exe), "/go-build") {
+		return name
+	}
+	if onPath, err := exec.LookPath(name); err == nil {
+		a, aerr := os.Stat(onPath)
+		b, berr := os.Stat(exe)
+		if aerr == nil && berr == nil && os.SameFile(a, b) {
+			return name
+		}
+	}
+	return shellQuote(exe)
 }
 
 func commandLine(cli string, args []string) string {
@@ -226,11 +274,11 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		env = append(env, "SOP_RUNBOOKS="+path)
 		hookArgs = append(hookArgs, "--runbooks", path)
 	}
+	if *enforce {
+		hookArgs = append([]string{"--enforce"}, hookArgs...)
+	}
 	hasCommandHook := *codexHook || *geminiHook || *antigravityHook
 	if hasCommandHook {
-		if *enforce {
-			hookArgs = append([]string{"--enforce"}, hookArgs...)
-		}
 		fmt.Fprintf(out, "Joltrin command hook: %s\n", exe)
 		installers := []struct {
 			selected bool
@@ -390,6 +438,35 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s registered in %s\n", "Cursor", path)
 		registered++
 	}
+	// Claude Desktop starts the servers in claude_desktop_config.json. Someone who
+	// opened the Joltrin bundle has it as an extension, and one copy is enough.
+	desktop := claudeDesktopDir(runtime.GOOS, home)
+	if _, err := os.Stat(desktop); herr != nil || err != nil {
+		fmt.Fprintf(out, "  %-12s Claude Desktop is not installed here, skipped\n", "Claude app")
+	} else if found, _ := filepath.Glob(filepath.Join(desktop, "Claude Extensions", "*joltrin*")); len(found) > 0 {
+		fmt.Fprintf(out, "  %-12s has the Joltrin bundle already\n", "Claude app")
+		registered++
+	} else if path, err := installMCPConfig(filepath.Join(desktop, "claude_desktop_config.json"), "mcpServers", false, exe, env); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "Claude app", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in %s\n", "Claude app", path)
+		registered++
+	}
+	// The Copilot CLI and the GitHub Copilot desktop app read the same file.
+	// copilot mcp add refuses a name it already has, so the file is written here.
+	copilot := filepath.Join(home, ".copilot")
+	_, perr := lookPath("copilot")
+	_, serr := os.Stat(copilot)
+	if herr != nil || (perr != nil && serr != nil) {
+		fmt.Fprintf(out, "  %-12s copilot is not installed here, skipped\n", "Copilot")
+	} else if path, err := installCopilotConfig(copilot, exe, env); err != nil {
+		fmt.Fprintf(out, "  %-12s failed: %v\n", "Copilot", err)
+		failed = true
+	} else {
+		fmt.Fprintf(out, "  %-12s registered in %s\n", "Copilot", path)
+		registered++
+	}
 	// Antigravity reads MCP servers from mcp_config.json inside its own folder
 	// under ~/.gemini. Only folders that already exist are used, so nothing is
 	// created for a tool that is not installed.
@@ -413,7 +490,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		}
 	}
 	if registered == 0 && !failed {
-		fmt.Fprintf(out, "\nNo agent CLI found (looked for claude, codex, gemini, code, cursor, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
+		fmt.Fprintf(out, "\nNo agent CLI found (looked for Claude Desktop, claude, codex, gemini, code, cursor, copilot, antigravity).\nSee the barrier now: %[1]s demo\nConnect an agent later: install one, then run %[1]s %[2]s\nVS Code or Cursor: run %[1]s setup --vscode or --cursor inside a project folder.\n", shellQuote(exe), again)
 		return 1
 	}
 	// One agent that failed to register must not leave the others unguarded.
@@ -421,44 +498,41 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// cannot avoid: Claude Code's "I am done" hook and the git commit every
 	// agent makes.
 	fmt.Fprintln(out, "\nGuards:")
+	risky := "refused"
+	if *observe {
+		risky = "run and are counted"
+	} else if !*enforce {
+		risky = "warned"
+	}
 	if outcomes[0].skipped || *noHook {
 		fmt.Fprintf(out, "  %-12s Claude Code hooks not installed\n", "Claude Code")
+	} else if err := installClaudeHook(exe, hookArgs); err != nil {
+		fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
 	} else {
-		if *enforce {
-			hookArgs = append([]string{"--enforce"}, hookArgs...)
-		}
-		if err := installClaudeHook(exe, hookArgs); err != nil {
-			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
-		} else if *enforce {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands refused\n", "Claude Code")
-		} else if *observe {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands run and are counted\n", "Claude Code")
-		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands warned\n", "Claude Code")
-		}
+		fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands %s\n", "Claude Code", risky)
 	}
-	// Codex and Gemini CLI have a finish event too, so testguard runs there
-	// without any flag. Antigravity has none, so it is covered by git and CI.
+	// Codex and Gemini CLI get the same two checks. Antigravity has no finish
+	// event, so it is covered by git and CI, and its command hook is a flag.
 	for _, g := range []struct {
 		idx     int
 		name    string
 		client  string
 		install func(string, []string) (string, error)
+		command func(string, []string) (string, error)
 		trust   string
 	}{
-		{1, "Codex", "codex", installCodexFinishGuard, "Trust it with /hooks in Codex."},
-		{2, "Gemini CLI", "gemini", installGeminiFinishGuard, "Accept its hook trust prompt."},
+		{1, "Codex", "codex", installCodexFinishGuard, installCodexHook, "Trust it with /hooks in Codex."},
+		{2, "Gemini CLI", "gemini", installGeminiFinishGuard, installGeminiHook, "Accept its hook trust prompt."},
 	} {
 		if outcomes[g.idx].skipped || outcomes[g.idx].err != nil || *noHook {
 			continue
 		}
-		if path, err := g.install(exe, nil); err != nil {
-			fmt.Fprintf(out, "  %-12s finish guard not installed: %v\n", g.name, err)
+		if _, err := g.install(exe, nil); err != nil {
+			fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", g.name, err)
+		} else if _, err := g.command(exe, hookArgs); err != nil {
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, but the command check was not installed: %v\n", g.name, hookEvents[g.client].finish, err)
 		} else {
-			fmt.Fprintf(out, "  %-12s on: testguard on the %s event. %s\n", g.name, hookEvents[g.client].finish, g.trust)
-			if eventHook(readJSON(path), g.client, hookEvents[g.client].command) == "" {
-				fmt.Fprintf(out, "  %-12s %s\n", "", commandsNotChecked(g.client, shellQuote(exe)))
-			}
+			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, risky shell commands %s. %s\n", g.name, hookEvents[g.client].finish, risky, g.trust)
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {
@@ -497,6 +571,30 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	return 0
 }
 
+// claudeDesktopDir is the folder Claude Desktop keeps its settings in.
+func claudeDesktopDir(goos, home string) string {
+	switch goos {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "Claude")
+	case "windows":
+		return filepath.Join(home, "AppData", "Roaming", "Claude")
+	default:
+		return filepath.Join(home, ".config", "Claude")
+	}
+}
+
+// vscodeUserDir is the folder of the default VS Code user profile.
+func vscodeUserDir(goos, home string) string {
+	switch goos {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "Code", "User")
+	case "windows":
+		return filepath.Join(home, "AppData", "Roaming", "Code", "User")
+	default:
+		return filepath.Join(home, ".config", "Code", "User")
+	}
+}
+
 // applyByDefault makes setup do the work unless it was asked to only print or to
 // add one named tool. "setup --warn" used to print commands and change nothing.
 func applyByDefault(args []string) []string {
@@ -528,7 +626,7 @@ func setupMain(args []string, out, errw io.Writer) int {
 	}
 	// The CLIs run at the same time, so their output is held back and shown
 	// only when one fails. On success each of them just repeats "added".
-	return runSetup(args, out, errw, exe, exec.LookPath, runAgentCLI)
+	return runSetup(args, out, errw, exe, findAgentCLI, runAgentCLI)
 }
 
 // addToVSCodeUser registers the server in the VS Code user profile with

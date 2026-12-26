@@ -13,7 +13,7 @@ test.describe('Homepage', () => {
     await expect(h1).toContainText(/stop unsafe ai actions/i);
     await expect(h1).toContainText(/teach agents to do better/i);
     await expect(page.locator('#start').getByRole('button', { name: 'Get Joltrin' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /try a safe browser demo/i })).toHaveAttribute('href', /agents/);
+    await expect(page.getByRole('link', { name: 'Explore demos' })).toHaveAttribute('href', './demos/');
     // The hero text must sit inside the viewport, not be clipped by an overflowing child.
     const fits = await page.evaluate(() => {
       const r = document.querySelector('h1')!.getBoundingClientRect();
@@ -29,13 +29,16 @@ test.describe('Homepage', () => {
       const says = page.locator('#start h1 + p');
       for (const part of ['drop a database', 'checked backup on record', 'blocks the command', 'says what to run first']) await expect(says).toContainText(part);
       const install = (await page.locator('#start').getByRole('button', { name: 'Get Joltrin' }).boundingBox())!;
-      const tryIt = page.locator('#start').getByRole('link', { name: 'try it in your browser' });
+      const tryIt = page.locator('#start').getByRole('link', { name: 'Explore demos' });
       const link = (await tryIt.boundingBox())!;
-      expect(link.y, 'the link comes after the button').toBeGreaterThan(install.y + install.height);
+      expect(link.x, 'the demos come after the install button').toBeGreaterThan(install.x + install.width);
+      expect(Math.abs(link.y - install.y), 'on one row').toBeLessThan(4);
       expect(link.y + link.height).toBeLessThan(height);
-      expect(link.width * link.height, 'the button stays the dominant action').toBeLessThan(install.width * install.height / 2);
+      const fill = (el: import('@playwright/test').Locator) => el.evaluate((e) => getComputedStyle(e).backgroundColor);
+      expect(await fill(page.locator('#get-joltrin')), 'the install button is filled').toBe('rgb(16, 185, 129)');
+      expect(await fill(tryIt), 'the demos button is an outline, so install stays the main action').toBe('rgba(0, 0, 0, 0)');
       await tryIt.click();
-      await expect(page).toHaveURL(/\/agents\/$/);
+      await expect(page).toHaveURL(/\/demos\/$/);
     });
   }
 
@@ -49,13 +52,14 @@ test.describe('Homepage', () => {
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
 
-  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page }) => {
+  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page, isMobile }) => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
-    await page.getByRole('link', { name: /try a safe browser demo/i }).hover();
-    await page.locator('#engine').scrollIntoViewIfNeeded();
-    await page.locator('#engine a[href="./engine/"]').hover();
+    await page.getByRole('link', { name: 'Explore demos' }).hover();
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.locator(isMobile ? '#mobile-menu-btn' : '#nav-more summary').click();
+    await page.locator(`${isMobile ? '#mobile-menu-panel' : '#nav-more'} a[href="./engine/"]`).hover();
     await page.waitForTimeout(500);
     expect(fetched, 'the homepage does not pay for the engine').toBe(0);
     await page.goto('/engine/', { waitUntil: 'load' });
@@ -112,7 +116,7 @@ test.describe('Homepage', () => {
   });
 
   test('the what-is-real section lists what is implemented, deployed and demonstrated', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/compare/', { waitUntil: 'domcontentloaded' });
     const section = page.locator('#limits');
     for (const row of ['Real', 'Implemented and tested', 'Deployed and checked', 'Demonstrated']) {
       await expect(section).toContainText(row);
@@ -129,7 +133,7 @@ test.describe('Homepage', () => {
   });
 
   test('intro video is a click-to-play thumbnail that loads YouTube only on click', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const play = page.locator('#demo-video-play');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await play.scrollIntoViewIfNeeded();
@@ -148,13 +152,22 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const btn = page.locator('#watch-demo-btn');
     await expect(btn).toBeVisible();
-    await expect(btn).toHaveAttribute('href', '#demo-video');
+    await expect(btn).toHaveAttribute('href', './demos/#demo-video');
+    await btn.click();
+    // The click leaves the homepage. The video is checked on /demos/, after that page has loaded.
+    await page.waitForURL(/\/demos\/#demo-video$/, { waitUntil: 'load' });
+    await expect(page).toHaveURL(/\/demos\/#demo-video$/);
+    await expect(page.locator('#demo-video-play')).toBeVisible();
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
-  test('explains how to test the barrier with your own AI agent', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
+  test('the way to test the barrier with your own AI agent leads to the install guide', async ({ page }) => {
+    await page.goto('/#test-your-agent', { waitUntil: 'domcontentloaded' });
+    const card = page.locator('#test-your-agent');
+    await expect(card).toContainText('No Go needed');
+    await card.click();
+    await expect(page).toHaveURL(/\/docs\/#mcp$/);
+    const section = page.locator('#mcp-install-guide');
     await expect(section).toContainText('No Go needed');
     await expect(section).toContainText('curl -fsSL https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.sh | sh');
     await expect(section).toContainText('irm https://raw.githubusercontent.com/SharedCode/joltrin/master/scripts/install.ps1 | iex');
@@ -162,27 +175,59 @@ test.describe('Homepage', () => {
   });
 
   test('shows how to drive the barrier from LangGraph and says the offline policy is not a model', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const section = page.locator('#test-your-agent');
-    await section.getByText('Or drive it from LangGraph').click();
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
+    const section = page.locator('#langgraph');
+    await section.getByText('Drive it from LangGraph').click();
     await expect(section).toContainText('The policy is not a language model');
     await expect(section).toContainText("BLOCKED missing backup_validated, run first: ['validate_backup']");
     await expect(section.getByRole('link', { name: 'Source and setup' })).toHaveAttribute('href', /examples\/langgraph_agent$/);
   });
 
-  test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
+  for (const width of [390, 768, 1024, 1440]) {
+    test(`how it works shows a block going back to the agent, and what the barrier depends on, at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/#verification-barrier', { waitUntil: 'load' });
+      await expect(page).toHaveURL(/\/demos\/#verification-barrier$/);
+      const flow = page.locator('#barrier-flow');
+      const words = ['Your agent', 'Verification barrier', 'Your system'];
+      const back = 'Blocked. The agent is told which step to run first.';
+      for (const text of words) await expect(flow.getByText(text, { exact: true })).toBeVisible();
+      await expect(flow.getByText(back)).toBeVisible();
+      // Read every box in one go, so a page that is still settling cannot move between two reads.
+      // The way back has an arrow in front of its text, so match how each text ends.
+      const [agent, barrier, system, blocked] = await flow.evaluate((el, all) => all.map((text) => {
+        const found = [...el.querySelectorAll('*')].filter((e) => e.textContent!.trim().endsWith(text)).pop()!;
+        const { x, y, width, height } = found.getBoundingClientRect();
+        return { x, y, width, height };
+      }), [...words, back]);
+      if (width > 1000) {
+        expect(agent.x + agent.width).toBeLessThan(barrier.x);
+        expect(barrier.x + barrier.width).toBeLessThan(system.x);
+        expect(blocked.y).toBeGreaterThan(barrier.y + barrier.height);
+        expect(blocked.x, 'the return path starts under the agent').toBeLessThan(agent.x + agent.width);
+        expect(blocked.x + blocked.width, 'and ends under the barrier').toBeGreaterThan(barrier.x);
+      } else {
+        expect(agent.y).toBeLessThan(barrier.y);
+        expect(blocked.y).toBeGreaterThan(barrier.y);
+        expect(blocked.y).toBeLessThan(system.y);
+      }
+      await expect(page.locator('#barrier-scope')).toContainText('A call that goes around it is not checked');
+    });
+  }
+
+  test('the engine, its two games and the first steps are one press away', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#engine');
-    await expect(strip.locator('a')).toHaveCount(3);
-    await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('demo')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-    await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
+    for (const href of ['./engine/', './arena/', './btree/']) expect(await page.locator(`a[href="${href}"]`).count(), href).toBeGreaterThan(0);
+    await page.goto('/#start-here');
+    await expect(page).toHaveURL(/\/demos\/#start-here$/);
+    await expect(page.locator('main a[href="../engine/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="../arena/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="../btree/"]').first()).toBeVisible();
+    await expect(page.locator('#start-here a[href="../agents/"]')).toBeVisible();
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const log = page.locator('#team-log');
     // This section is far down a long page that is still loading images and reflowing, so the first
     // click can miss. The replay writes its first line at once, so retry the click until that line shows.
@@ -205,7 +250,7 @@ test.describe('Homepage', () => {
   });
 
   test('agent feedback callout explains the structured block and links the test results', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const callout = page.locator('#agent-feedback');
     await expect(callout).toContainText('A block is feedback, not a dead end');
     await expect(callout).toContainText('which rule tripped');
@@ -252,7 +297,7 @@ test.describe('Homepage', () => {
   });
 
   test('pricing explains when to move to Pro and Enterprise', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('Move to Pro when');
     await expect(pricing).toContainText('Move to Enterprise when');
@@ -260,22 +305,22 @@ test.describe('Homepage', () => {
   });
 
   test('pricing says what Private Intent is today and what is only planned for teams', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     const free = pricing.locator('li', { hasText: 'your rules, signed approvals and receipts for one owner' });
-    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', './private-intent/');
-    const team = pricing.locator('li', { hasText: 'Private Intent for teams' });
+    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', '../private-intent/');
+    const team = pricing.getByRole('row').filter({ hasText: 'Private Intent for teams' });
     await expect(team).toContainText('Planned');
-    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', './private-intent/#pro');
+    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', '../private-intent/#pro');
   });
 
   test('pricing shows open source, Pro, and Enterprise contact without live-checkout claims', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('$0');
     await expect(pricing).toContainText('$9.99');
     await expect(pricing.getByRole('button', { name: /talk to us/i })).toBeVisible();
-    await expect(pricing.getByRole('button', { name: /request pro/i })).toBeVisible();
+    await expect(page.locator('#pro').getByRole('button', { name: /request pro/i })).toBeVisible();
     const text = (await pricing.innerText()).toLowerCase();
     for (const claim of ['instant workspace', 'apple pay', 'google pay', 'automated stripe', 'most popular']) {
       expect(text, `pricing must not say "${claim}"`).not.toContain(claim);
@@ -283,13 +328,12 @@ test.describe('Homepage', () => {
   });
 
   async function openProModal(page) {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await waitForWasmReady(page);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const modal = page.locator('#pro-checkout-modal');
-    // Starting the engine reflows the long page, and under load the first click can land on the wrong
-    // element. Retry the click until the modal opens instead of failing on that one miss.
+    // Under load the first click can come before the page's script has run. Retry the click until the
+    // modal opens instead of failing on that one miss.
     await expect(async () => {
-      await page.locator('#pricing').getByRole('button', { name: /request pro/i }).click();
+      await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
       await expect(modal).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
     await expect(modal).not.toContainText(/annual|\$99\.90/i);
@@ -384,7 +428,7 @@ test.describe('Homepage', () => {
         return outcome === 'lost response' ? route.abort('failed')
           : route.fulfill({ status: outcome === 'accepted' ? 200 : 503, body: '{}' });
       });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
       await waitForFormReady(page, 'interest-ts');
       await page.fill('#inq-name', 'Test Person');
       await page.fill('#inq-email', 'test@example.test');
@@ -407,7 +451,7 @@ test.describe('Homepage', () => {
       localStorage.setItem('joltrin_pro_orders', '[{"email":"old@example.test"}]');
     });
     await page.route('**/api/billing/enterprise-contact', route => route.fulfill({ status: 503, body: '{}' }));
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => page.evaluate(() => [
       localStorage.getItem('joltrin_inquiries'),
       localStorage.getItem('joltrin_pro_orders'),
@@ -425,7 +469,7 @@ test.describe('Homepage', () => {
   });
 
   test('enterprise inquiry status is announced to screen readers', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#form-status-alert')).toHaveAttribute('role', 'status');
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
   });
@@ -459,8 +503,9 @@ test.describe('Homepage', () => {
   test('hero says what Joltrin does and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/stop unsafe ai actions/i);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#faq details')).toHaveCount(5);
-    const buy = page.locator('#faq details').last();
+    const buy = page.locator('#faq details').filter({ hasText: 'How do I buy' });
     await expect(buy).toContainText('opens a ticket');
     await expect(buy).toContainText('never charged');
   });
@@ -468,21 +513,30 @@ test.describe('Homepage', () => {
   test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"]');
-    expect(await ways.count()).toBeGreaterThanOrEqual(4);
-    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
+    // Outside the pricing page every Pro link leads to the plans. The form opens only from the Pro card.
+    await expect(page.locator('[onclick*="openProCheckoutModal"]')).toHaveCount(0);
+    const ways = page.locator('a[href^="./pricing/"]');
+    const onHome = await ways.count();
+    expect(onHome).toBeGreaterThanOrEqual(3);
+    for (const id of ['#pro-price-btn', '#mobile-menu-panel a[href="./pricing/#pro"]']) await expect(page.locator(id)).toContainText('See Pro plans');
     const all = await page.locator('body').innerText();
     for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
-    const pricing = page.locator('#pricing');
+    await expect(page.locator('#joltrin-pro')).toContainText('$9.99');
+    await page.locator('#pro-price-btn').click();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await expect(page.locator('#pro-checkout-modal')).toBeHidden();
+    const pricing = page.locator('main');
+    // The plan card's button moved here from the homepage.
+    expect(onHome + await pricing.getByRole('button', { name: 'Request Pro' }).count()).toBeGreaterThanOrEqual(4);
     for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
-    await page.locator('#top-pro-btn').click();
+    await page.locator('#pro').getByRole('button', { name: 'Request Pro' }).click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
     await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
   });
 
-  test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('Request Pro opens above the page and nothing on the page paints over it', async ({ page }) => {
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
     const modal = page.locator('#pro-checkout-modal');
     await expect(modal).toBeVisible();
@@ -518,6 +572,7 @@ test.describe('About the founder in the top navigation', () => {
   test('desktop nav links straight to the founder page', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const link = page.locator('header nav[aria-label="Main"] a[href="./about/"]');
     await expect(link).toBeVisible();
     await expect(link).toHaveText('Meet the founders');
@@ -526,12 +581,10 @@ test.describe('About the founder in the top navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'The people behind Joltrin' })).toBeVisible();
   });
 
-  test('the homepage introduces the founders and leads to their page', async ({ page }) => {
+  test('an old link to the founders on the homepage opens their page', async ({ page }) => {
     await page.goto('/#founders', { waitUntil: 'load' });
-    const section = page.locator('#founders');
-    await expect(section.getByRole('heading', { name: 'Meet the founders.' })).toBeInViewport();
-    await section.getByRole('link', { name: 'Read their story' }).click();
-    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(page).toHaveURL(/\/about\/#founders$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'The people behind Joltrin' })).toBeVisible();
   });
 
   test('phone menu lists the founder page', async ({ page }) => {
@@ -546,6 +599,7 @@ test.describe('Founder page is one step away', () => {
   test('header shows an About button from laptop width up', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const link = page.locator('#header-about-link');
     await expect(link).toBeVisible();
     await link.click();
@@ -557,10 +611,47 @@ test('About is one tab stop in the header at every desktop width', async ({ page
   for (const width of [1024, 1100, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const visible = await page.locator('header a[href="./about/"]').evaluateAll((els) =>
       els.filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; }).length);
     expect(visible, `${width}px shows About ${visible} times in the header`).toBe(1);
   }
+});
+
+test('the desktop header is one row, and everything it used to link to is still there', async ({ page }) => {
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/', { waitUntil: 'load' });
+    const middles = await page.locator('.site-header-row').evaluate((row) => [...row.querySelectorAll('a, button, summary')]
+      .filter((e) => e.getClientRects().length && !e.closest('#nav-more > div'))
+      .map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }));
+    expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
+  }
+  const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect([...links].sort()).toEqual(['./about/', './agents/', './arena/', './btree/', './compare/', './demos/', './demos/#verification-barrier',
+    './docs/', './engine/', './engine/#durable-memory', './pricing/', './pricing/#enterprise', './private-intent/', './secure-agents/']);
+});
+
+test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/', { waitUntil: 'load' });
+  await page.locator('#nav-more summary').focus();
+  await page.keyboard.press('Enter');
+  const menu = page.locator('#nav-more');
+  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(8);
+  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(3);
+  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();
+});
+
+test('Get Joltrin in the header goes to the install command from anywhere on the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/#joltrin-pro', { waitUntil: 'load' });
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeInViewport();
+  // A second press must not close what the first one opened.
+  await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
+  await expect(page.locator('#install-cmd')).toBeVisible();
 });
 
 test('the header has one keyboard link home, not two', async ({ page }) => {
@@ -602,6 +693,19 @@ test('the install panel names every agent setup connects and offers the desktop 
   await expect(panel.locator('#desktop-bundle a')).toHaveCount(3);
 });
 
+test('the install panel sends other desktop apps to steps that name each one', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Get Joltrin' }).click();
+  await page.locator('#desktop-apps-more a').click();
+  await expect(page).toHaveURL(/\/docs\/#desktop-apps$/);
+  const guide = page.locator('#desktop-apps-guide');
+  await expect(guide.getByRole('heading', { name: 'Desktop apps' })).toBeInViewport();
+  for (const app of ['ChatGPT', 'GitHub Copilot', 'Cursor and VS Code', 'LM Studio', 'Gemini for Mac', 'OpenCode, goose and Jan', 'Perplexity for Mac']) {
+    await expect(guide.locator('li strong', { hasText: app })).toHaveCount(1);
+  }
+  await expect(guide.locator('a[href$=".mcpb"]')).toHaveCount(3);
+});
+
 for (const [width, height] of [[375, 812], [1440, 900]] as const) {
   test(`the hero says how Joltrin differs on the first screen at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -614,14 +718,14 @@ for (const [width, height] of [[375, 812], [1440, 900]] as const) {
 }
 
 test('the simulated tools note follows the demo link, not the install button', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demos/');
   const demo = (await page.getByRole('link', { name: 'Try a safe browser demo' }).boundingBox())!;
   const note = (await page.locator('#hero-demo-safety').boundingBox())!;
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
-  // Tap as soon as the button is parsed, before the script that opens the form.
+test('an early tap on the offer at the top leads to the Pro plan', async ({ page }) => {
+  // Tap as soon as the button is parsed, before the rest of the page.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const button = document.getElementById('pro-price-btn');
@@ -635,7 +739,8 @@ test('an early tap on the offer at the top opens the form once the page has load
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  await expect(page).toHaveURL(/\/pricing\/#pro$/);
+  await expect(page.locator('#pro')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -650,4 +755,25 @@ test('nothing scrolls sideways on a phone in the arena log or the barrier test d
   }
   await page.goto('/docs/agent-barrier-tests/');
   expect(await wide()).toBeLessThanOrEqual(1);
+});
+
+for (const [width, height, screens] of [[375, 812, 3], [768, 1024, 2], [1440, 900, 2]] as const) {
+  test(`the homepage ends within ${screens} screens at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'load' });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height * screens);
+  });
+}
+
+test('the homepage has six demo cards, and each one opens its demo', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  const hrefs = await page.locator('#demo-cards .grid a').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  expect(hrefs).toHaveLength(6);
+  for (const href of hrefs) {
+    const url = new URL(href, page.url());
+    const reply = await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    expect(reply?.status() ?? 200, href).toBeLessThan(400);
+    if (url.hash) await expect(page.locator(url.hash), href).toHaveCount(1);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  }
 });

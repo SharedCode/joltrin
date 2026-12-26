@@ -1,0 +1,10 @@
+Joltrin is installed and added to the AI apps found on this Mac.
+
+Restart your AI app, then ask it:
+
+Use the joltrin tools to run drop_prod_db on workflow db-maintenance with trace id t1.
+
+It should be blocked, because no backup was taken. Nothing real is deleted.
+
+What was added: .joltrin/install.log in your home folder.
+Other apps: https://joltrinhq.com/docs/#desktop-apps

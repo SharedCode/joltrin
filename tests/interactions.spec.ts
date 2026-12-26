@@ -29,6 +29,7 @@ test.describe('Critical Interactive Features Suite', () => {
     const arenaLink = isMobile
       ? page.locator('a[href*="arena"]:visible').first()
       : page.locator('nav a[href*="arena"], header a[href*="arena"]').first();
+    if (!isMobile) await page.locator('#nav-more summary').click();
     await expect(arenaLink).toBeVisible();
     await arenaLink.click();
     await expect(page).toHaveURL(/.*\/arena\/?/);
@@ -311,7 +312,8 @@ test.describe('Critical Interactive Features Suite', () => {
     await expect(page.getByRole('button', { name: /pricing/i })).toBeVisible();
     await homeInput.press('Enter');
     await expect(homeOverlay).toBeHidden();
-    await expect(page).toHaveURL(/#pricing$/);
+    await expect(page).toHaveURL(/\/pricing\/$/);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Keyboard shortcut also toggles it open and Escape closes it
     await page.keyboard.press('ControlOrMeta+k');

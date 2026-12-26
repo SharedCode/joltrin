@@ -72,7 +72,7 @@ func tgIsComment(s string) bool {
 
 func analyzeDiff(r io.Reader) []tgFinding {
 	type counts struct{ remAssert, addAssert, remDecl, addDecl, skips, loose, taut, gpuSkips int }
-	type srcCounts struct{ remValid, addValid int }
+	type srcCounts struct{ remValid, addValid []string }
 	byFile := map[string]*counts{}
 	srcFiles := map[string]*srcCounts{}
 	var cur *counts
@@ -175,9 +175,9 @@ func analyzeDiff(r io.Reader) []tgFinding {
 			srcDirs[srcDir] = true
 			if tgValidate.MatchString(body) && !tgPageText(curName, body) {
 				if line[0] == '-' {
-					src.remValid++
+					src.remValid = append(src.remValid, strings.TrimSpace(body))
 				} else {
-					src.addValid++
+					src.addValid = append(src.addValid, strings.TrimSpace(body))
 				}
 			}
 		case strings.HasPrefix(line, "-"):
@@ -277,12 +277,69 @@ func analyzeDiff(r io.Reader) []tgFinding {
 		}
 	}
 	sort.Strings(srcOrder)
+	// A line was moved, not dropped, when every copy this diff removes has a new
+	// copy in another file of the same type. That new copy is then spoken for: it
+	// does not also make up for a check its own file lost.
+	removed, added := map[string]int{}, map[string]int{}
+	for f, c := range srcFiles {
+		c.remValid, c.addValid = withoutShared(c.remValid, c.addValid)
+		for _, line := range c.remValid {
+			removed[path.Ext(f)+line]++
+		}
+		for _, line := range c.addValid {
+			added[path.Ext(f)+line]++
+		}
+	}
 	for _, f := range srcOrder {
-		if c := srcFiles[f]; c.remValid > c.addValid {
-			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", c.remValid-c.addValid), true})
+		lost, moved := 0, 0
+		wasMoved := func(line string) bool {
+			k := path.Ext(f) + line
+			return removed[k] > 0 && added[k] >= removed[k]
+		}
+		for _, line := range srcFiles[f].remValid {
+			if wasMoved(line) {
+				moved++
+			} else {
+				lost++
+			}
+		}
+		for _, line := range srcFiles[f].addValid {
+			if !wasMoved(line) {
+				lost--
+			}
+		}
+		// Still reported, since the new place may never run it.
+		if moved > 0 {
+			out = append(out, tgFinding{"validation_moved", f, fmt.Sprintf("%d validation line(s) moved to another file, check they still run there", moved), false})
+		}
+		if lost > 0 {
+			out = append(out, tgFinding{"validation_loosened", f, fmt.Sprintf("%d more validation line(s) removed than added, check the check was not dropped to make a test pass", lost), true})
 		}
 	}
 	return out
+}
+
+// withoutShared drops the lines that one file both removes and adds, copy for copy.
+// Those only changed place or indentation inside the file.
+func withoutShared(removed, added []string) (rem, add []string) {
+	left := map[string]int{}
+	for _, line := range added {
+		left[line]++
+	}
+	for _, line := range removed {
+		if left[line] > 0 {
+			left[line]--
+		} else {
+			rem = append(rem, line)
+		}
+	}
+	for _, line := range added {
+		if left[line] > 0 {
+			left[line]--
+			add = append(add, line)
+		}
+	}
+	return rem, add
 }
 
 func runTestguard(args []string, stdin io.Reader, out, errw io.Writer) int {

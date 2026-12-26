@@ -616,3 +616,135 @@ func TestClaudeHookCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestSetupApplyRegistersCopilotAndKeepsItsOtherServers(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	rec := &recorder{have: map[string]bool{"claude": true}}
+	if _, out, _ := setup(t, "/bin/sop-mcp-server", rec, "--apply", "--no-hook"); !strings.Contains(out, "copilot is not installed here, skipped") {
+		t.Errorf("want Copilot skipped:\n%s", out)
+	}
+	dir := filepath.Join(home, ".copilot")
+	if _, err := os.Stat(dir); err == nil {
+		t.Fatal("created a Copilot folder when Copilot is not installed")
+	}
+
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "mcp-config.json")
+	if err := os.WriteFile(file, []byte(`{"mcpServers":{"other":{"type":"http","url":"https://example.com"}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Twice, because copilot mcp add refuses a name it already has.
+	for range 2 {
+		if code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); code != 0 || !strings.Contains(out, "registered in "+file) {
+			t.Fatalf("exit %d\n%s", code, out)
+		}
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got struct {
+		MCPServers map[string]struct {
+			Type    string
+			Command string
+			Tools   []string
+			URL     string
+		}
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	j := got.MCPServers["joltrin"]
+	if j.Type != "local" || j.Command != "/bin/sop-mcp-server" || len(j.Tools) != 1 || j.Tools[0] != "*" {
+		t.Errorf("not the entry copilot mcp add writes: %s", b)
+	}
+	if got.MCPServers["other"].URL != "https://example.com" {
+		t.Errorf("the other server was changed: %s", b)
+	}
+}
+
+func TestSetupApplyRegistersClaudeDesktopUnlessItHasTheBundle(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	if _, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); !strings.Contains(out, "Claude Desktop is not installed here, skipped") {
+		t.Errorf("want Claude Desktop skipped:\n%s", out)
+	}
+	dir := claudeDesktopDir(runtime.GOOS, home)
+	if _, err := os.Stat(dir); err == nil {
+		t.Fatal("created a Claude folder when Claude Desktop is not installed")
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(dir, "claude_desktop_config.json")
+	const before = `{"mcpServers":{"other":{"command":"/bin/other"}},"scale":2}`
+	if err := os.WriteFile(file, []byte(before), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	bundle := filepath.Join(dir, "Claude Extensions", "local.mcpb.joltrin.joltrin")
+	if err := os.MkdirAll(bundle, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook")
+	if b, _ := os.ReadFile(file); code != 0 || string(b) != before || !strings.Contains(out, "has the Joltrin bundle already") {
+		t.Errorf("exit %d, config %s\n%s", code, b, out)
+	}
+
+	if err := os.RemoveAll(bundle); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{}, "--apply", "--no-hook"); code != 0 {
+		t.Fatalf("exit %d\n%s", code, out)
+	}
+	var got struct {
+		MCPServers map[string]struct{ Command string }
+		Scale      int
+	}
+	b, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.MCPServers["joltrin"].Command != "/bin/sop-mcp-server" || got.MCPServers["other"].Command != "/bin/other" || got.Scale != 2 {
+		t.Errorf("want joltrin added and the rest kept: %s", b)
+	}
+}
+
+// The next step a command prints has to run when it is pasted. The installer
+// does not change PATH, so the bare name is only right when it leads here.
+func TestOwnCommandCanBePasted(t *testing.T) {
+	name := "sop-mcp-server"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	dir := filepath.Join(t.TempDir(), "with space")
+	other := t.TempDir()
+	exe := filepath.Join(dir, name)
+	for _, f := range []string{exe, filepath.Join(other, name)} {
+		if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f, []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, c := range []struct{ what, path, exe, want string }{
+		{"not on PATH", t.TempDir(), exe, shellQuote(exe)},
+		{"another one is on PATH", other, exe, shellQuote(exe)},
+		{"on PATH", dir, exe, "sop-mcp-server"},
+		{"go run", t.TempDir(), "/tmp/go-build1/b001/exe/sop-mcp-server", "sop-mcp-server"},
+	} {
+		t.Setenv("PATH", c.path)
+		if got := ownCommandFor(c.exe, "sop-mcp-server"); got != c.want {
+			t.Errorf("%s: got %s, want %s", c.what, got, c.want)
+		}
+	}
+}

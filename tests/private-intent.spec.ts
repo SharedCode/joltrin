@@ -132,6 +132,7 @@ test.describe('Private Intent in the top navigation', () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.goto(path, { waitUntil: 'domcontentloaded' });
       const nav = page.locator(`header nav ${link}`).first();
+      if (path === '/') await page.locator('#nav-more summary').click();
       await expect(nav).toBeVisible();
       await expect(nav).toContainText('Private Intent');
     });
@@ -147,7 +148,7 @@ test.describe('Private Intent in the top navigation', () => {
   }
 
   test('below the desktop width the menu still offers Private Intent', async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 800 });
+    await page.setViewportSize({ width: 1000, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.locator('#mobile-menu-btn').click();
     await expect(page.locator('#mobile-menu-panel a[href="./private-intent/"]')).toBeVisible();
@@ -159,8 +160,16 @@ test.describe('Private Intent in the top navigation', () => {
     await page.locator('#nav-more summary').click();
     await expect(page.locator('#nav-more a[href="./btree/"]')).toBeVisible();
     await expect(page.locator('#nav-more a[href="./engine/"]')).toBeVisible();
-    await page.locator('#nav-more a[href="#verification-barrier"]').click();
+    await page.locator('#nav-more a[href="./pricing/#enterprise"]').click();
+    await expect(page).toHaveURL(/\/pricing\/#enterprise$/);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    // Stay on the page for one click, so this sees the menu close and not a fresh page with a closed menu.
+    await page.locator('#nav-more summary').click();
+    await expect(page.locator('#nav-more')).toHaveAttribute('open', '');
+    await page.evaluate(() => document.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await page.locator('#nav-more a[href="./pricing/#enterprise"]').click();
     await expect(page.locator('#nav-more')).not.toHaveAttribute('open', '');
+    await expect(page).toHaveURL(/\/$/);
     // The engine has its own page now, so its link leaves the homepage.
     await page.locator('#nav-more summary').click();
     await page.locator('#nav-more a[href="./engine/"]').click();
@@ -221,12 +230,13 @@ test.describe('Private Intent walkthrough', () => {
 });
 
 test.describe('Finding Private Intent from the homepage', () => {
-  test('the top banner offers Pro at $9.99 and opens the Pro form', async ({ page }) => {
+  test('the top banner offers Pro at $9.99 and leads to the plan', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const strip = page.locator('#pro-price-btn');
     await expect(strip).toContainText('Pro is now $9.99');
     await strip.click();
-    await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await expect(page.locator('#pro')).toBeInViewport();
   });
 
   test('the banner follows the page down', async ({ page }) => {
@@ -238,9 +248,9 @@ test.describe('Finding Private Intent from the homepage', () => {
   });
 
   test('a section link lands below the sticky header and banner', async ({ page }) => {
-    await page.goto('/#compare', { waitUntil: 'load' });
+    await page.goto('/#joltrin-pro', { waitUntil: 'load' });
     await expect.poll(() => page.evaluate(() =>
-      document.querySelector('#compare-h')!.getBoundingClientRect().top -
+      document.querySelector('#jp-h')!.getBoundingClientRect().top -
       document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 

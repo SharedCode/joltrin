@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs as the person who opened the installer, after the files are in place.
+# It always exits 0: Joltrin is installed even when no app could be added, and
+# the log says what happened.
+bin="$HOME/.joltrin/bin/sop-mcp-server"
+log="$HOME/.joltrin/install.log"
+
+# The installer starts with a short PATH, and claude, codex and code are often in
+# a folder that only the login shell knows. The marks keep out what a profile prints.
+shell=$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk '{print $2}')
+found=$("${shell:-/bin/zsh}" -lic 'printf "<path>%s</path>" "$PATH"' 2>/dev/null </dev/null | sed -n 's/.*<path>\(.*\)<\/path>.*/\1/p')
+PATH="${found:-$PATH}:/usr/local/bin:/opt/homebrew/bin:$HOME/.local/bin"
+export PATH
+
+cd "$HOME" || exit 0
+"$bin" setup >"$log" 2>&1 || echo "setup ended with exit code $?" >>"$log"
+exit 0

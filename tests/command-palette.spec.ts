@@ -22,7 +22,10 @@ async function pick(page: Page, isMobile: boolean, query: string) {
 
 async function expectInView(page: Page, id: string) {
   await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeGreaterThanOrEqual(56);
-  await expect.poll(() => sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(160);
+  // The homepage is short: a section near its end stops where the page stops, fully on screen.
+  const atEnd = () => page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+  await expect.poll(async () => (await atEnd()) ? 0 : sectionTop(page, id), { timeout: 15000 }).toBeLessThanOrEqual(160);
+  await expect(page.locator(`#${id} h2`).first()).toBeInViewport();
   // Wait until it has stopped moving, so the page's own correction cannot run after the test scrolls away.
   let last = NaN, stable = 0;
   await expect.poll(async () => {
@@ -40,24 +43,24 @@ test.describe('Search on the homepage', () => {
 
   test('picking a section scrolls to it and closes the search', async ({ page, isMobile }) => {
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'verification barrier');
+    await pick(page, isMobile, 'joltrin pro');
     await expect(page.locator('#cmdk-overlay')).toBeHidden();
-    await expectInView(page, 'verification-barrier');
-    expect(new URL(page.url()).hash).toBe('#verification-barrier');
+    await expectInView(page, 'joltrin-pro');
+    expect(new URL(page.url()).hash).toBe('#joltrin-pro');
   });
 
   test('picking the section the URL already points at still scrolls to it', async ({ page, isMobile }) => {
-    await page.goto('/#verification-barrier', { waitUntil: 'domcontentloaded' });
-    await expectInView(page, 'verification-barrier');
+    await page.goto('/#joltrin-pro', { waitUntil: 'domcontentloaded' });
+    await expectInView(page, 'joltrin-pro');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
     await openSearch(page, isMobile);
-    await pick(page, isMobile, 'verification barrier');
-    await expectInView(page, 'verification-barrier');
+    await pick(page, isMobile, 'joltrin pro');
+    await expectInView(page, 'joltrin-pro');
   });
 
   test('every section in the list can be reached', async ({ page, isMobile }) => {
-    for (const [query, id] of [['taint barrier', 'taint-barrier'], ['pricing', 'pricing'], ['enterprise', 'enterprise']]) {
+    for (const [query, id] of [['joltrin pro', 'joltrin-pro']]) {
       await page.evaluate(() => window.scrollTo(0, 0));
       await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(0);
       await openSearch(page, isMobile);
@@ -66,8 +69,8 @@ test.describe('Search on the homepage', () => {
     }
   });
 
-  test('the storage engine and durable memory open on the engine page', async ({ page, isMobile }) => {
-    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/]] as const) {
+  test('the entries that live on another page open it', async ({ page, isMobile }) => {
+    for (const [query, url] of [['durable memory', /\/engine\/#durable-memory$/], ['under the hood', /\/engine\/$/], ['taint barrier', /\/demos\/#taint-barrier$/], ['enterprise', /\/pricing\/#enterprise$/], ['pricing', /\/pricing\/$/]] as const) {
       await page.goto('/', { waitUntil: 'load' });
       await openSearch(page, isMobile);
       await pick(page, isMobile, query);
@@ -76,8 +79,8 @@ test.describe('Search on the homepage', () => {
   });
 
   test('opening the page on a section hash does not hide its top under the header', async ({ page }) => {
-    await page.goto('/#verification-barrier', { waitUntil: 'load' });
-    await expectInView(page, 'verification-barrier');
+    await page.goto('/#joltrin-pro', { waitUntil: 'load' });
+    await expectInView(page, 'joltrin-pro');
   });
 
   test('moving over the results does not rebuild them under a finger', async ({ page }) => {

@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: '17 9 * * *'
 
+# A new push to a PR stops the run of the push before it. On master every run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -48,7 +53,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # Longer than the 20 minute `go test` timeout, so a stuck test prints its stack before the job is killed.
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

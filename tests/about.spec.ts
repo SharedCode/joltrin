@@ -29,7 +29,7 @@ test.describe('About the founders', () => {
   test('structured data lists two people and the copy has no em dashes', async ({ page }) => {
     await page.goto('/about/', { waitUntil: 'domcontentloaded' });
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
-    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerardo Recinto', 'Gerard Louis Recinto']);
+    expect(ld.about.map((p: { name: string }) => p.name)).toEqual(['Gerard Louis Recinto', 'Gerardo Recinto']);
     expect(await page.locator('main').innerText()).not.toContain('—');
   });
 
@@ -75,7 +75,7 @@ test.describe('About the founders', () => {
   for (const [scheme, background, heading] of [['light', 'rgb(244, 245, 248)', 'rgb(24, 28, 36)'], ['dark', 'rgb(7, 9, 14)', 'rgb(255, 255, 255)']] as const) {
     test(`follows the ${scheme} setting like the homepage`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
-      for (const path of ['/', '/about/', '/pilot/', '/engine/']) {
+      for (const path of ['/', '/compare/', '/demos/', '/pricing/', '/about/', '/pilot/', '/engine/']) {
         await page.goto(path, { waitUntil: 'domcontentloaded' });
         await expect(page.locator('body'), path).toHaveCSS('background-color', background);
         if (path !== '/') await expect(page.locator('h1'), path).toHaveCSS('color', heading);
@@ -112,7 +112,7 @@ test.describe('About the founders', () => {
     for (const gone of ['#page-title', '#story', '#next', 'body > header', '#save-pdf']) await expect(page.locator(gone), gone).toBeHidden();
   });
 
-  for (const [path, list] of [['/about/', '.ab-people'], ['/', '#founders ul']]) {
+  for (const [path, list] of [['/about/', '.ab-people']]) {
     for (const width of [320, 390, 768, 1440]) {
       test(`${path} shows Gerard on the left and Gerardo on the right, same size and level, at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 900 });

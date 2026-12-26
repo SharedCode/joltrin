@@ -249,6 +249,49 @@ final class ReceiptTests: XCTestCase {
         XCTAssertEqual(mode, 0o600)
     }
 
+    /// A new key in place of a damaged one would leave every older receipt with a key the app no longer has.
+    func testDamagedKeyFileIsAnErrorAndIsKept() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("key-\(UUID().uuidString)/receipt.key")
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        for damaged in [Data(), Data("not a key".utf8), Data([0xff, 0xfe])] {
+            try damaged.write(to: url)
+            XCTAssertThrowsError(try ReceiptSigner.loadOrCreate(at: url)) {
+                XCTAssertEqual($0 as? ReceiptError, .badKeyFile(url.path))
+                XCTAssertTrue($0.localizedDescription.contains(url.path))
+            }
+            XCTAssertEqual(try Data(contentsOf: url), damaged)
+        }
+    }
+
+    func testUnreadableKeyFileIsAnErrorAndIsKept() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("key-\(UUID().uuidString)/receipt.key")
+        let first = try ReceiptSigner.loadOrCreate(at: url)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: url.path)
+        XCTAssertThrowsError(try ReceiptSigner.loadOrCreate(at: url))
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        XCTAssertEqual(try ReceiptSigner.loadOrCreate(at: url).publicKey, first.publicKey)
+    }
+
+    /// Everyone who starts at the same time has to end up with the key that is in the file.
+    func testConcurrentFirstUseGivesOneKey() throws {
+        for _ in 0..<20 {
+            let url = FileManager.default.temporaryDirectory
+                .appendingPathComponent("key-\(UUID().uuidString)/receipt.key")
+            let lock = NSLock()
+            nonisolated(unsafe) var keys: [Data?] = []
+            DispatchQueue.concurrentPerform(iterations: 8) { _ in
+                let key = try? ReceiptSigner.loadOrCreate(at: url).publicKey
+                lock.withLock { keys.append(key) }
+            }
+            XCTAssertEqual(Set(keys), [try ReceiptSigner.loadOrCreate(at: url).publicKey])
+            let files = try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path)
+            XCTAssertEqual(files, ["receipt.key"])
+        }
+    }
+
     func sample() -> ReceiptPayload {
         ReceiptPayload(
             issuer: "test-app", action: "a", session: "s", step: "x", nonce: "n", decision: "allowed",

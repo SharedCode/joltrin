@@ -168,7 +168,7 @@ func runReport(args []string, out, errw io.Writer) int {
 	}
 	f, err := os.Open(args[0])
 	if pilot && errors.Is(err, os.ErrNotExist) {
-		fmt.Fprintln(errw, "sop-mcp-server report: nothing counted yet. Run sop-mcp-server setup --observe, restart your agent and use it as usual. A command is counted when it matches a guard, like a backup or a database drop.")
+		fmt.Fprintf(errw, "sop-mcp-server report: nothing counted yet. Run %s setup --observe, restart your agent and use it as usual. A command is counted when it matches a guard, like a backup or a database drop.\n", ownCommand())
 		return 1
 	}
 	if err != nil {

@@ -1,0 +1,52 @@
+name: Mac installer
+
+# Builds the one-download installer and installs it for real on a clean Mac, not signed.
+# Nothing is published from here.
+on:
+  pull_request:
+    paths: ['installer/macos/**', 'cmd/sop-mcp-server/setup.go', 'cmd/sop-mcp-server/vscode.go', '.github/workflows/mac-installer.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install on a clean Mac
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Build it
+        run: |
+          for arch in amd64 arm64; do
+            GOOS=darwin GOARCH=$arch CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/joltrin-$arch" ./cmd/sop-mcp-server
+          done
+          installer/macos/build.sh v0.0.1 "$RUNNER_TEMP/joltrin-amd64" "$RUNNER_TEMP/joltrin-arm64" "$RUNNER_TEMP/joltrin.pkg"
+      - name: With sudo it does not install, and leaves nothing behind
+        run: |
+          if sudo installer -pkg "$RUNNER_TEMP/joltrin.pkg" -target CurrentUserHomeDirectory; then echo "it installed as root"; exit 1; fi
+          sudo tail -40 /var/log/install.log
+          for home in "$HOME" /var/root; do
+            if sudo test -e "$home/.joltrin/bin/sop-mcp-server"; then echo "left a file in $home"; exit 1; fi
+          done
+      - name: Install it without a password, next to two apps
+        run: |
+          mkdir -p "$HOME/Library/Application Support/Claude" "$HOME/.copilot"
+          installer -pkg "$RUNNER_TEMP/joltrin.pkg" -target CurrentUserHomeDirectory
+          cat "$HOME/.joltrin/install.log"
+      - name: Both apps start the installed server, and it answers
+        run: |
+          bin="$HOME/.joltrin/bin/sop-mcp-server"
+          lipo "$bin" -verify_arch x86_64 arm64
+          for file in "$HOME/Library/Application Support/Claude/claude_desktop_config.json" "$HOME/.copilot/mcp-config.json"; do
+            command=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["mcpServers"]["joltrin"]["command"])' "$file")
+            [ "$command" = "$bin" ] || { echo "$file starts $command, want $bin"; exit 1; }
+          done
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' | "$bin" | grep joltrin

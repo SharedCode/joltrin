@@ -615,3 +615,65 @@ func TestReceiptVerifySignatureNeedsNoAction(t *testing.T) {
 		t.Fatal("nil receipt accepted")
 	}
 }
+
+// Bytes that are not UTF-8 all look the same in JSON, so these two actions have
+// one hash. Neither an approval nor a receipt for one may cover the other.
+func TestActionWithInvalidUTF8IsRefused(t *testing.T) {
+	f := newFixture(t)
+	one, two := f.action, f.action
+	one.Resource, two.Resource = "prod/\xff", "prod/\xfe"
+	if one.Hash() != two.Hash() {
+		t.Fatal("the hashes differ now, so this check may no longer be needed")
+	}
+	f.action = one
+	f.attest("prod/*", time.Hour)
+	f.approve(time.Minute)
+	for _, a := range []Action{one, two} {
+		if d, r := f.eng.Authorize(a); d.Verdict != Block || r != nil || d.Reasons[0].Code != "invalid_action" {
+			t.Errorf("%q: %s %v", a.Resource, d.Verdict, d.Reasons)
+		}
+	}
+
+	// An engine without this check could still have signed one. The Guard says no.
+	d := Decision{ActionHash: one.Hash()}
+	r, err := f.eng.newReceipt(one, d, f.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = NewGuard(f.eng.ReceiptKey(), f.clock).Run(two, r, func() error { t.Error("ran"); return nil })
+	if !errors.Is(err, ErrNotAuthorized) {
+		t.Errorf("guard: %v", err)
+	}
+
+	base := newFixture(t).action
+	for name, change := range map[string]func(*Action){
+		"tenant":      func(a *Action) { a.Tenant += "\xff" },
+		"agent":       func(a *Action) { a.Agent += "\xff" },
+		"tool":        func(a *Action) { a.Tool += "\xff" },
+		"env":         func(a *Action) { a.Env += "\xff" },
+		"param key":   func(a *Action) { a.Params = map[string]string{"\xff": "x"} },
+		"param value": func(a *Action) { a.Params = map[string]string{"x": "\xff"} },
+	} {
+		a := base
+		change(&a)
+		if a.utf8Only() {
+			t.Errorf("%s: not noticed", name)
+		}
+	}
+	base.Resource, base.Params = "prod/órdenes-注文", map[string]string{"ключ": "\ufffd"}
+	if !base.utf8Only() {
+		t.Error("text in other languages was refused")
+	}
+}
+
+func TestReceiptWithWrongSizeKey(t *testing.T) {
+	f := newFixture(t)
+	f.attest("prod/orders", time.Hour)
+	f.approve(time.Minute)
+	_, r := f.eng.Authorize(f.action)
+	for _, key := range [][]byte{nil, {}, make([]byte, 31), make([]byte, 64)} {
+		if err := r.VerifySignature(key); err == nil {
+			t.Errorf("a key of %d bytes was accepted", len(key))
+		}
+	}
+}
