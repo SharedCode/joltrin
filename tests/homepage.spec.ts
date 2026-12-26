@@ -52,14 +52,14 @@ test.describe('Homepage', () => {
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
 
-  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page }) => {
+  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page, isMobile }) => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
     await page.getByRole('link', { name: 'Explore demos' }).hover();
     await page.locator('footer').scrollIntoViewIfNeeded();
-    await page.locator('#nav-more summary').click();
-    await page.locator('#nav-more a[href="./engine/"]').hover();
+    await page.locator(isMobile ? '#mobile-menu-btn' : '#nav-more summary').click();
+    await page.locator(`${isMobile ? '#mobile-menu-panel' : '#nav-more'} a[href="./engine/"]`).hover();
     await page.waitForTimeout(500);
     expect(fetched, 'the homepage does not pay for the engine').toBe(0);
     await page.goto('/engine/', { waitUntil: 'load' });
