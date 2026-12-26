@@ -238,9 +238,9 @@ test.describe('Finding Private Intent from the homepage', () => {
   });
 
   test('a section link lands below the sticky header and banner', async ({ page }) => {
-    await page.goto('/#compare', { waitUntil: 'load' });
+    await page.goto('/#founders', { waitUntil: 'load' });
     await expect.poll(() => page.evaluate(() =>
-      document.querySelector('#compare-h')!.getBoundingClientRect().top -
+      document.querySelector('#founders-h')!.getBoundingClientRect().top -
       document.querySelector('body > header')!.getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
   });
 

@@ -47,7 +47,8 @@
       const moved = [
         [/^#(under-the-hood|durable-memory|live-experiences)$/, './engine/'],
         [/^#(pricing|pro|why-pay|pro-onboarding|pii-demo|faq|enterprise)$/, './pricing/'],
-        [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/']
+        [/^#(demo|demo-video|gd-\w+|start-here|test-your-agent|verification-barrier|barrier-flow|barrier-scope|langgraph|taint-barrier|agent-team|agent-feedback|k8s-gate)$/, './demos/'],
+        [/^#(compare|only-joltrin|limits|plain-words)$/, './compare/']
       ];
       function forward() {
         if (document.getElementById(location.hash.slice(1))) return;
@@ -767,7 +768,6 @@
     main > section[class*="rounded-2xl"] { border-width: 0 !important; border-radius: 28px !important; background-image: none !important; box-shadow: none !important; background-color: rgb(var(--c-dark-900)) !important; }
     main > section[id], main > section[aria-label] { margin-bottom: 5rem; }
     main > section#pricing { border-top-width: 0; padding-top: 0; margin-top: 7rem; }
-    main > section#only-joltrin { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35) inset !important; }
     main h2 { letter-spacing: -0.025em; }
     header.sticky { border-bottom-color: rgba(255, 255, 255, .06); }
     @media (min-width: 640px) { main > section[class*="rounded-2xl"] { padding: 3rem !important; } }
@@ -915,7 +915,7 @@
                 <p id="nav-g-product" class="px-3 pt-2 pb-1 text-slate-400">Product</p>
                 <a href="#verification-barrier" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">How it works</a>
                 <a href="./secure-agents/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Secure agents</a>
-                <a href="#compare" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
+                <a href="./compare/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Compare</a>
                 <a href="./engine/#durable-memory" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Memory</a>
                 <a href="./engine/" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Engine</a>
                 <a href="#enterprise" class="block px-3 py-2 rounded-lg hover:bg-dark-800 text-slate-300 hover:text-brand-400 transition">Enterprise</a>
@@ -1090,7 +1090,7 @@
               <dd class="font-semibold text-white">checks the steps before it <svg class="vs-tick inline-block w-4 h-4 text-brand-300" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path pathLength="1" d="M3 8.5 6.5 12 13 4.5"/></svg></dd>
             </div>
           </dl>
-          <a href="#compare" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
+          <a href="./compare/" class="inline-flex items-center min-h-[44px] text-sm text-slate-300 underline underline-offset-4 hover:text-white">Compare tools</a>
         </div>
       </div>
     </section>
@@ -1163,35 +1163,6 @@
     </section>
 
     <!-- How Joltrin compares -->
-    <section id="compare" aria-labelledby="compare-h" class="scroll-mt-28 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mb-12">
-      <div class="max-w-3xl mb-6">
-        <h2 id="compare-h" class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-snug">Which tool checks that the backup happened?</h2>
-        <p class="mt-3 opacity-80">Use a policy engine to evaluate rules, a guardrail to inspect prompts and tool calls, and a workflow engine to run jobs. Add Joltrin when your agent already runs the workflow and a risky action needs <strong>proof that the required steps happened first</strong>. The local check needs no model call or server.</p>
-      </div>
-      <div class="cmp-stats" aria-label="Measured numbers">
-        <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
-        <div><b>~250 ns</b><span>to block a step, in process (same machine)</span></div>
-        <div><b>~50 ms</b><span>per call as a command, process start included (median of 300, Apple M4)</span></div>
-        <div><b>~5 MB</b><span>one download. No server, GPU or model needed</span></div>
-      </div>
-      <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
-        <table class="cmp">
-          <caption>What each kind of tool does. Competitor cells describe their documented design, with sources in the comparison docs.</caption>
-          <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>CNCF OPA and Gatekeeper, AWS Cedar</small></th><th scope="col">Guardrail platforms<br><small>NVIDIA NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, CNCF Argo</small></th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Does this input satisfy the policy?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
-            <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
-            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td>Policy authors can return reasons</td><td>Depends on the rail and app</td><td>Plans and runs the next workflow step</td></tr>
-            <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
-            <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
-            <tr><th scope="row">Download, macOS Apple silicon</th><td class="us yes">4.3 MiB compressed (v5.19.0)</td><td>OPA 1.23.3: 60 MiB, uncompressed</td><td>Not measured</td><td>Temporal CLI 1.11.0: 35 MiB. Argo CLI 4.1.8: 77 MiB</td></tr>
-            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td>Varies by product</td><td>Depends on your workflow</td></tr>
-            <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="text-sm mt-4 max-w-3xl opacity-80">In Private Intent, the executor can verify a signed, single-use approval for the exact action. <a class="underline" href="./private-intent/">Try issuing and checking a receipt.</a> Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
-    </section>
 
   <!-- Main Container -->
     <!-- Intro video: a click-to-play thumbnail. The YouTube player (about 5 MB of scripts) loads only when the visitor presses play. -->
@@ -1214,30 +1185,6 @@
   <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <!-- What no one can copy with their own AI -->
-    <section id="only-joltrin" aria-labelledby="only-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-brand-500/30">
-      <p class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-3">Why not just ask your AI to write this?</p>
-      <h2 id="only-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug max-w-3xl">An AI can write your rules. It cannot sign for your backup system.</h2>
-      <p class="text-slate-400 text-sm sm:text-base mt-3 max-w-3xl leading-relaxed">A prompt or a policy file can be argued with. Joltrin Private Intent moves the proof outside the agent, so the agent has nothing to talk its way around.</p>
-      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="lock" class="w-4 h-4 text-brand-400"></i><span>Your rules stay private</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">Your wording is sealed in a vault on your machine. The checker sees rule ids and what is required, never what you wrote.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="pen-tool" class="w-4 h-4 text-brand-400"></i><span>Other systems sign, not the agent</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">The backup system signs that the backup exists. A named person signs the approval. One approval covers one action, and you can revoke it.</p>
-        </div>
-        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
-          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="receipt" class="w-4 h-4 text-brand-400"></i><span>The tool that holds the keys checks</span></div>
-          <p class="text-xs text-slate-400 leading-relaxed">The action only runs with a signed receipt for that exact action. No receipt, no run, and the block says what is missing.</p>
-        </div>
-      </div>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a href="./private-intent/" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-sm text-black shadow-lg shadow-brand-500/20 transition">Watch an agent get blocked, then approved</a>
-        <a href="./secure-agents/" class="px-5 py-3 rounded-xl border border-brand-500/40 hover:border-brand-500/70 hover:bg-dark-850 font-bold text-sm text-brand-400 transition">Keep secrets away from agents</a>
-        <span class="text-[11px] text-slate-500">Simulated in your browser. Open source, free to run.</span>
-      </div>
-    </section>
 
 
     <section id="start-here" aria-labelledby="start-heading" class="mb-12 p-6 rounded-2xl bg-dark-900 border border-dark-800">
@@ -2016,7 +1963,6 @@ Error from server: admission webhook "gate.joltrin.dev" denied the request: step
     </section>
 
     <!-- Supporting capability: durable agent memory -->
-
 
 
     <section id="engine" aria-labelledby="engine-h" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">

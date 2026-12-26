@@ -22,7 +22,7 @@ test.describe('A link to a page that does not exist', () => {
     ['/joltrin/arena/old', '/arena/'],
     ['/pro', '/#pricing'],
     ['/protocol', '/'],
-    ['/vs/opa', '/#compare'],
+    ['/vs/opa', '/compare/'],
     ['/quickstart', '/#get-joltrin'],
   ]) {
     test(`${bad} offers ${good}`, async ({ page }) => {
@@ -35,11 +35,11 @@ test.describe('A link to a page that does not exist', () => {
     await page.goto('/no-such-thing');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll(as => as.map(a => a.getAttribute('href')!));
     expect(hrefs.length).toBeGreaterThan(6);
-    for (const href of [...hrefs, '/btree/', '/arena/', '/pilot/', '/engine/', '/about/']) {
+    for (const href of [...hrefs, '/btree/', '/arena/', '/pilot/', '/engine/', '/about/', '/compare/']) {
       expect((await request.get(href)).status(), href).toBe(200);
     }
     await page.goto('/');
-    for (const id of ['compare', 'pricing', 'get-joltrin']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+    for (const id of ['pricing', 'get-joltrin']) await expect(page.locator(`#${id}`), id).toHaveCount(1);
   });
 
   test('shows the address as text, whatever is in it', async ({ page }) => {

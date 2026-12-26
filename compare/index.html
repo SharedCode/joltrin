@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compare agent safety tools | Joltrin</title>
+  <meta name="description" content="Policy engines check one request. Guardrails mostly check one call. Joltrin checks the steps before it. A comparison, what is real today, and plain words." />
+  <link rel="canonical" href="https://joltrinhq.com/compare/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Which tool checks that the backup happened?", "url": "https://joltrinhq.com/compare/", "description": "Policy engines check one request. Guardrails mostly check one call. Joltrin checks the steps before it. A comparison, what is real today, and plain words.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07090E" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/compare/" />
+  <meta property="og:title" content="Which tool checks that the backup happened?" />
+  <meta property="og:description" content="Policy engines check one request. Guardrails mostly check one call. Joltrin checks the steps before it. A comparison, what is real today, and plain words." />
+  <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Which tool checks that the backup happened?" />
+  <meta name="twitter:description" content="Policy engines check one request. Guardrails mostly check one call. Joltrin checks the steps before it. A comparison, what is real today, and plain words." />
+  <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <style>
+.cmp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.75rem;margin:0 0 1.25rem}
+.cmp-stats div{padding:.9rem 1rem;border:1px solid rgba(128,128,128,.3);border-radius:.9rem;background:rgba(128,128,128,.07)}
+.cmp-stats b{display:block;font-size:1.5rem;letter-spacing:-.02em}.cmp-stats span{font-size:.78rem;opacity:.75}
+  </style>
+  <script>
+    window.lucide = { createIcons: function () {} };
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    function track(name) { try { window.plausible(name); } catch (e) {} }
+  </script>
+  <script src="/assets/icons.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
+  <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="brand" href="../"><img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" /><span>Joltrin</span></a>
+      <div class="links">
+        <a href="../demos/">Demos</a>
+        <a href="../docs/">Docs</a>
+        <a href="../pricing/">Pricing</a>
+        <a class="wide" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="get" href="../#get-joltrin">Get Joltrin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 flex-1">
+    <section id="compare" aria-labelledby="compare-h" class="mb-16">
+      <div class="max-w-3xl mb-6">
+        <h1 id="compare-h" class="text-balance text-3xl sm:text-5xl font-extrabold text-white leading-tight">Which tool checks that the backup happened?</h1>
+        <p class="mt-3 opacity-80">Use a policy engine to evaluate rules, a guardrail to inspect prompts and tool calls, and a workflow engine to run jobs. Add Joltrin when your agent already runs the workflow and a risky action needs <strong>proof that the required steps happened first</strong>. The local check needs no model call or server.</p>
+      </div>
+      <div class="cmp-stats" aria-label="Measured numbers">
+        <div><b>~30 ns</b><span>to allow a step, in process (Apple M4, native arm64)</span></div>
+        <div><b>~250 ns</b><span>to block a step, in process (same machine)</span></div>
+        <div><b>~50 ms</b><span>per call as a command, process start included (median of 300, Apple M4)</span></div>
+        <div><b>~5 MB</b><span>one download. No server, GPU or model needed</span></div>
+      </div>
+      <div class="cmp-wrap" role="region" aria-label="Comparison table, scrolls sideways on small screens" tabindex="0">
+        <table class="cmp">
+          <caption>What each kind of tool does. Competitor cells describe their documented design, with sources in the comparison docs.</caption>
+          <thead><tr><th scope="col">Compared on</th><th scope="col" class="us">Joltrin</th><th scope="col">Policy engines<br><small>CNCF OPA and Gatekeeper, AWS Cedar</small></th><th scope="col">Guardrail platforms<br><small>NVIDIA NeMo Guardrails, Check Point, Akto</small></th><th scope="col">Workflow engines<br><small>Temporal, CNCF Argo</small></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Question it answers</th><td class="us">Did the steps before this one happen?</td><td>Does this input satisfy the policy?</td><td>Is this prompt or tool call safe?</td><td>Run these steps in order</td></tr>
+            <tr><th scope="row">Remembers the run so far</th><td class="us yes">Yes, built in</td><td class="no">You supply the history</td><td class="no">Mostly one call at a time</td><td class="yes">Yes, but it runs the steps itself</td></tr>
+            <tr><th scope="row">Tells the agent what to do next</th><td class="us yes">Yes: names the step to run first</td><td>Policy authors can return reasons</td><td>Depends on the rail and app</td><td>Plans and runs the next workflow step</td></tr>
+            <tr><th scope="row">Needs a model to decide</th><td class="us yes">No. Same inputs, same answer</td><td class="yes">No</td><td class="no">Some checks do</td><td class="yes">No</td></tr>
+            <tr><th scope="row">Needs a server or cluster</th><td class="us yes">No. One binary, or your browser</td><td class="yes">Library or sidecar</td><td class="no">Usually a gateway service</td><td class="no">Yes</td></tr>
+            <tr><th scope="row">Download, macOS Apple silicon</th><td class="us yes">4.3 MiB compressed (v5.19.0)</td><td>OPA 1.23.3: 60 MiB, uncompressed</td><td>Not measured</td><td>Temporal CLI 1.11.0: 35 MiB. Argo CLI 4.1.8: 77 MiB</td></tr>
+            <tr><th scope="row">Signed proof of an approval</th><td class="us yes">Yes, single use, tied to the exact action (Private Intent)</td><td class="no">If you build it</td><td>Varies by product</td><td>Depends on your workflow</td></tr>
+            <tr><th scope="row">Where it is ahead</th><td class="us">Order of steps, proof, zero infrastructure</td><td>Maturity, large community, rich rules</td><td>Reading and filtering text</td><td>Running long jobs reliably</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm mt-4 max-w-3xl opacity-80">In Private Intent, the executor can verify a signed, single-use approval for the exact action. <a class="underline" href="../private-intent/">Try issuing and checking a receipt.</a> Full comparison, with sources and limits, in the <a class="underline" href="/docs/comparison/">docs</a>. The ~50 ms figure is dominated by starting a process: <code>sop-mcp-server gate</code> on the gpu-policy runbook, fresh state, 300 runs.</p>
+    </section>
+
+    <section id="only-joltrin" aria-labelledby="only-h" class="card mb-12 p-6 sm:p-10">
+      <p class="text-xs font-mono font-semibold uppercase tracking-wider text-brand-400 mb-3">Why not just ask your AI to write this?</p>
+      <h2 id="only-h" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug max-w-3xl">An AI can write your rules. It cannot sign for your backup system.</h2>
+      <p class="text-slate-400 text-sm sm:text-base mt-3 max-w-3xl leading-relaxed">A prompt or a policy file can be argued with. Joltrin Private Intent moves the proof outside the agent, so the agent has nothing to talk its way around.</p>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
+          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="lock" class="w-4 h-4 text-brand-400"></i><span>Your rules stay private</span></div>
+          <p class="text-xs text-slate-400 leading-relaxed">Your wording is sealed in a vault on your machine. The checker sees rule ids and what is required, never what you wrote.</p>
+        </div>
+        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
+          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="pen-tool" class="w-4 h-4 text-brand-400"></i><span>Other systems sign, not the agent</span></div>
+          <p class="text-xs text-slate-400 leading-relaxed">The backup system signs that the backup exists. A named person signs the approval. One approval covers one action, and you can revoke it.</p>
+        </div>
+        <div class="p-5 rounded-xl bg-dark-950 border border-dark-800">
+          <div class="flex items-center space-x-2 text-white font-bold text-sm mb-2"><i data-lucide="receipt" class="w-4 h-4 text-brand-400"></i><span>The tool that holds the keys checks</span></div>
+          <p class="text-xs text-slate-400 leading-relaxed">The action only runs with a signed receipt for that exact action. No receipt, no run, and the block says what is missing.</p>
+        </div>
+      </div>
+      <div class="mt-6 flex flex-wrap items-center gap-3">
+        <a href="../private-intent/" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 font-bold text-sm text-black shadow-lg shadow-brand-500/20 transition">Watch an agent get blocked, then approved</a>
+        <a href="../secure-agents/" class="px-5 py-3 rounded-xl border border-brand-500/40 hover:border-brand-500/70 hover:bg-dark-850 font-bold text-sm text-brand-400 transition">Keep secrets away from agents</a>
+        <span class="text-[11px] text-slate-500">Simulated in your browser. Open source, free to run.</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <ul>
+      <li><a href="../">Home</a></li>
+      <li><a href="../demos/">Demos</a></li>
+      <li><a href="../docs/">Docs</a></li>
+      <li><a href="../compare/">Compare tools</a></li>
+      <li><a href="../pricing/">Pricing</a></li>
+      <li><a href="../about/">Meet the founders</a></li>
+      <li><a href="../secure-agents/">Keep secrets away from agents</a></li>
+      <li><a href="../pilot/">Run a pilot</a></li>
+      <li><a href="../#plain-words">Plain words</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a></li>
+    </ul>
+    <p class="mt-2">Open source core under the MIT license.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+  </script>
+</body>
+</html>
