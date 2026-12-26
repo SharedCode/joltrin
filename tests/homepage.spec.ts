@@ -178,10 +178,16 @@ test.describe('Homepage', () => {
     test(`how it works shows a block going back to the agent, and what the barrier depends on, at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/#verification-barrier', { waitUntil: 'load' });
+      await expect(page).toHaveURL(/\/demos\/#verification-barrier$/);
       const flow = page.locator('#barrier-flow');
-      const box = async (text: string) => (await flow.getByText(text, { exact: true }).boundingBox())!;
-      const agent = await box('Your agent'), barrier = await box('Verification barrier'), system = await box('Your system');
-      const blocked = (await flow.getByText('Blocked. The agent is told which step to run first.').boundingBox())!;
+      const words = ['Your agent', 'Verification barrier', 'Your system', 'Blocked. The agent is told which step to run first.'];
+      for (const text of words) await expect(flow.getByText(text, { exact: true })).toBeVisible();
+      // Read every box in one go, so a page that is still settling cannot move between two reads.
+      const [agent, barrier, system, blocked] = await flow.evaluate((el, all) => all.map((text) => {
+        const found = [...el.querySelectorAll('*')].filter((e) => e.textContent!.trim() === text).pop()!;
+        const { x, y, width, height } = found.getBoundingClientRect();
+        return { x, y, width, height };
+      }), words);
       if (width > 1000) {
         expect(agent.x + agent.width).toBeLessThan(barrier.x);
         expect(barrier.x + barrier.width).toBeLessThan(system.x);
