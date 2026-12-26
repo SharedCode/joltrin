@@ -322,13 +322,12 @@ test.describe('Homepage', () => {
   });
 
   async function openProModal(page) {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await waitForWasmReady(page);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const modal = page.locator('#pro-checkout-modal');
-    // Starting the engine reflows the long page, and under load the first click can land on the wrong
-    // element. Retry the click until the modal opens instead of failing on that one miss.
+    // Under load the first click can come before the page's script has run. Retry the click until the
+    // modal opens instead of failing on that one miss.
     await expect(async () => {
-      await page.locator('#pricing').getByRole('button', { name: /request pro/i }).click();
+      await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
       await expect(modal).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
     await expect(modal).not.toContainText(/annual|\$99\.90/i);
@@ -379,7 +378,7 @@ test.describe('Homepage', () => {
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
-    await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
+    await expect(page.locator('#pro-checkout-status a[href="../#enterprise"]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
@@ -507,7 +506,7 @@ test.describe('Homepage', () => {
   test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"]');
+    const ways = page.locator('[onclick*="openProCheckoutModal"], #pro-price-btn');
     expect(await ways.count()).toBeGreaterThanOrEqual(4);
     for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
     const all = await page.locator('body').innerText();
@@ -515,13 +514,15 @@ test.describe('Homepage', () => {
     const pricing = page.locator('#pricing');
     for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
     await page.locator('#top-pro-btn').click();
+    await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await page.locator('#pro').getByRole('button', { name: 'Request Pro' }).click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
     await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
   });
 
-  test('Request Pro opens above the hero and nothing on the page paints over it', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('Request Pro opens above the page and nothing on the page paints over it', async ({ page }) => {
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => (window as any).openProCheckoutModal());
     const modal = page.locator('#pro-checkout-modal');
     await expect(modal).toBeVisible();
@@ -708,8 +709,8 @@ test('the simulated tools note follows the demo link, not the install button', a
   expect(note.y).toBeGreaterThan(demo.y + demo.height);
 });
 
-test('an early tap on the offer at the top opens the form once the page has loaded', async ({ page }) => {
-  // Tap as soon as the button is parsed, before the script that opens the form.
+test('an early tap on the offer at the top leads to the Pro plan', async ({ page }) => {
+  // Tap as soon as the button is parsed, before the rest of the page.
   await page.addInitScript(() => {
     const watch = new MutationObserver(() => {
       const button = document.getElementById('pro-price-btn');
@@ -723,7 +724,8 @@ test('an early tap on the offer at the top opens the form once the page has load
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await expect(page.locator('#pro-checkout-modal')).toBeVisible();
+  await expect(page).toHaveURL(/\/pricing\/#pro$/);
+  await expect(page.locator('#pro')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
