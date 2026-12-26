@@ -383,7 +383,7 @@ test.describe('Homepage', () => {
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
-    await expect(page.locator('#pro-checkout-status a[href="../#enterprise"]')).toBeVisible();
+    await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
@@ -427,7 +427,7 @@ test.describe('Homepage', () => {
         return outcome === 'lost response' ? route.abort('failed')
           : route.fulfill({ status: outcome === 'accepted' ? 200 : 503, body: '{}' });
       });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
       await waitForFormReady(page, 'interest-ts');
       await page.fill('#inq-name', 'Test Person');
       await page.fill('#inq-email', 'test@example.test');
@@ -450,7 +450,7 @@ test.describe('Homepage', () => {
       localStorage.setItem('joltrin_pro_orders', '[{"email":"old@example.test"}]');
     });
     await page.route('**/api/billing/enterprise-contact', route => route.fulfill({ status: 503, body: '{}' }));
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => page.evaluate(() => [
       localStorage.getItem('joltrin_inquiries'),
       localStorage.getItem('joltrin_pro_orders'),
@@ -468,7 +468,7 @@ test.describe('Homepage', () => {
   });
 
   test('enterprise inquiry status is announced to screen readers', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#form-status-alert')).toHaveAttribute('role', 'status');
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
   });
