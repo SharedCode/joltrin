@@ -151,12 +151,15 @@
             btn.href = p.authorize_url || ('/api/auth/oidc/authorize?provider=' + p.id);
             var iconHtml = icons[p.type] || '';
             var badgeHtml = p.required_tier === 'enterprise' ? '<span class="badge-enterprise">Enterprise</span>' : '';
-            btn.innerHTML = iconHtml + '<span>Sign in with ' + p.display_name + '</span>' + badgeHtml;
+            btn.innerHTML = iconHtml + '<span></span>' + badgeHtml;
+            // The name is text from the server config, so it never goes through innerHTML.
+            btn.querySelector('span').textContent = 'Sign in with ' + p.display_name;
 
             if (!p.is_entitled) {
               btn.addEventListener('click', function (e) {
                 e.preventDefault();
-                errorBox.innerHTML = p.display_name + ' SSO requires an Enterprise license. <a href="https://joltrinhq.com/#enterprise" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:underline;">Open a ticket</a> or upgrade in workspace settings.';
+                errorBox.innerHTML = '<span></span> SSO requires an Enterprise license. <a href="https://joltrinhq.com/pricing/#enterprise" target="_blank" rel="noopener" style="color:var(--accent); text-decoration:underline;">Open a ticket</a> or upgrade in workspace settings.';
+                errorBox.querySelector('span').textContent = p.display_name;
               });
             }
             ssoButtons.appendChild(btn);

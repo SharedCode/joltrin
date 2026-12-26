@@ -36,8 +36,8 @@ test.describe('First-run onboarding', () => {
     await expect(page.getByRole('heading', { name: 'Stop an agent before it drops your database.' })).toBeVisible();
   });
 
-  test('home page takes Go users directly to a runnable demo', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  test('the demos page takes Go users directly to a runnable demo', async ({ page }) => {
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     await page.locator('#start-here').getByRole('link', { name: /run the go example/i }).click();
     await expect(page).toHaveURL(/\/docs\/#local-demo$/);
     await expect(page.locator('#demo-command')).toHaveText(demoCommand);
