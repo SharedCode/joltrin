@@ -1,5 +1,5 @@
 module.exports = {
-  content: ['./index.html', '../engine/index.html', '../demos/index.html', '../pricing/index.html'],
+  content: ['./index.html', '../engine/index.html', '../compare/index.html', '../demos/index.html', '../pricing/index.html'],
   darkMode: 'class',
   theme: {
     extend: {

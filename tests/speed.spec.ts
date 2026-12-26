@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // A third-party stylesheet or script on the first paint costs a DNS lookup, a TLS
 // handshake and a request before the page can render, and it is one more thing
 // that can be slow or blocked. These tests hold the line.
-const pages = ['/', '/demos/', '/pricing/', '/agents/', '/btree/', '/about/', '/private-intent/', '/secure-agents/', '/pilot/', '/engine/', '/arena/'];
+const pages = ['/', '/compare/', '/demos/', '/pricing/', '/agents/', '/btree/', '/about/', '/private-intent/', '/secure-agents/', '/pilot/', '/engine/', '/arena/'];
 const BANNED_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'];
 
 for (const path of pages) {

@@ -600,8 +600,8 @@ test('the desktop header is one row, and everything it used to link to is still 
     expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
   }
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  expect([...links].sort()).toEqual(['#compare', '#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
-    './arena/', './btree/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+  expect([...links].sort()).toEqual(['#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
+    './arena/', './btree/', './compare/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
 });
 
 test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {

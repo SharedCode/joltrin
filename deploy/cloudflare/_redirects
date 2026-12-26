@@ -6,6 +6,7 @@
 /arena /arena/ 301
 /about /about/ 301
 /private-intent /private-intent/ 301
+/compare /compare/ 301
 /demos /demos/ 301
 /pricing /pricing/ 301
 # Pricing is a section of the homepage. People type /pricing, so send them there.
