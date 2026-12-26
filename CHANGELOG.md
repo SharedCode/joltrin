@@ -5,6 +5,7 @@
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 - The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
 - `testguard` no longer blocks a commit that moves a validation line from one file to another file of the same type. It lists the move and asks you to check it still runs. A line that is only removed still blocks.
+- The next step that `demo`, `status` and `report` print runs when you paste it. The installer does not change your PATH, so the bare name gave "command not found". The installer also tries a download again after a server error or a timeout.
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
 - `sop-mcp-server uninstall` takes Joltrin out of every agent and out of this repo's git check, and keeps your other settings. `--print` lists what it would remove. An agent may not run it.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
