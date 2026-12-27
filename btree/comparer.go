@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"fmt"
 	"reflect"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -29,173 +30,57 @@ type Ordered interface {
 
 // Compare compares two values, handling common built-in types, UUIDs, time.Time,
 // Comparer implementations, and finally falling back to string comparison.
+// The type of anyX decides how: when anyY has another type, it counts as the zero value.
 func Compare(anyX, anyY any) int {
 	switch anyX.(type) {
 	case int:
-		x1, _ := anyX.(int)
-		y1, _ := anyY.(int)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[int](anyX, anyY)
 	case int8:
-		x1, _ := anyX.(int8)
-		y1, _ := anyY.(int8)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[int8](anyX, anyY)
 	case int16:
-		x1, _ := anyX.(int16)
-		y1, _ := anyY.(int16)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[int16](anyX, anyY)
 	case int32:
-		x1, _ := anyX.(int32)
-		y1, _ := anyY.(int32)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[int32](anyX, anyY)
 	case int64:
-		x1, _ := anyX.(int64)
-		y1, _ := anyY.(int64)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[int64](anyX, anyY)
 	case uint:
-		x1, _ := anyX.(uint)
-		y1, _ := anyY.(uint)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uint](anyX, anyY)
 	case uint8:
-		x1, _ := anyX.(uint8)
-		y1, _ := anyY.(uint8)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uint8](anyX, anyY)
 	case uint16:
-		x1, _ := anyX.(uint16)
-		y1, _ := anyY.(uint16)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uint16](anyX, anyY)
 	case uint32:
-		x1, _ := anyX.(uint32)
-		y1, _ := anyY.(uint32)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uint32](anyX, anyY)
 	case uint64:
-		x1, _ := anyX.(uint64)
-		y1, _ := anyY.(uint64)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uint64](anyX, anyY)
 	case uintptr:
-		x1, _ := anyX.(uintptr)
-		y1, _ := anyY.(uintptr)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[uintptr](anyX, anyY)
 	case float32:
-		x1, _ := anyX.(float32)
-		y1, _ := anyY.(float32)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[float32](anyX, anyY)
 	case float64:
-		x1, _ := anyX.(float64)
-		y1, _ := anyY.(float64)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[float64](anyX, anyY)
 	case string:
-		x1, _ := anyX.(string)
-		y1, _ := anyY.(string)
-		return cmp.Compare(x1, y1)
+		return compareOrdered[string](anyX, anyY)
 	case uuid.UUID:
-		x1, _ := anyX.(uuid.UUID)
-		y1, _ := anyY.(uuid.UUID)
-		return bytes.Compare(x1[:], y1[:])
+		return compareGoogleUUIDs(anyX, anyY)
 	case sop.UUID:
-		x1, _ := anyX.(sop.UUID)
-		y1, _ := anyY.(sop.UUID)
-		return x1.Compare(y1)
+		return compareUUIDs(anyX, anyY)
 	case time.Time:
-		x1, _ := anyX.(time.Time)
-		y1, _ := anyY.(time.Time)
-		return x1.Compare(y1)
+		return compareTimes(anyX, anyY)
 	case []any:
-		x1, _ := anyX.([]any)
-		y1, _ := anyY.([]any)
-		lenX := len(x1)
-		lenY := len(y1)
-		minLen := lenX
-		if lenY < minLen {
-			minLen = lenY
-		}
-		for i := 0; i < minLen; i++ {
-			if c := Compare(x1[i], y1[i]); c != 0 {
-				return c
-			}
-		}
-		return cmp.Compare(lenX, lenY)
+		return compareAnySlices(anyX, anyY)
 	case []byte:
-		x1, _ := anyX.([]byte)
-		y1, _ := anyY.([]byte)
-		return bytes.Compare(x1, y1)
+		return compareBytes(anyX, anyY)
 	case []string:
-		x1, _ := anyX.([]string)
-		y1, _ := anyY.([]string)
-		lenX := len(x1)
-		lenY := len(y1)
-		minLen := lenX
-		if lenY < minLen {
-			minLen = lenY
-		}
-		for i := 0; i < minLen; i++ {
-			if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-				return c
-			}
-		}
-		return cmp.Compare(lenX, lenY)
+		return compareSlices[string](anyX, anyY)
 	case []int:
-		x1, _ := anyX.([]int)
-		y1, _ := anyY.([]int)
-		lenX := len(x1)
-		lenY := len(y1)
-		minLen := lenX
-		if lenY < minLen {
-			minLen = lenY
-		}
-		for i := 0; i < minLen; i++ {
-			if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-				return c
-			}
-		}
-		return cmp.Compare(lenX, lenY)
+		return compareSlices[int](anyX, anyY)
 	case []float64:
-		x1, _ := anyX.([]float64)
-		y1, _ := anyY.([]float64)
-		lenX := len(x1)
-		lenY := len(y1)
-		minLen := lenX
-		if lenY < minLen {
-			minLen = lenY
-		}
-		for i := 0; i < minLen; i++ {
-			if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-				return c
-			}
-		}
-		return cmp.Compare(lenX, lenY)
+		return compareSlices[float64](anyX, anyY)
 	case []float32:
-		x1, _ := anyX.([]float32)
-		y1, _ := anyY.([]float32)
-		lenX := len(x1)
-		lenY := len(y1)
-		minLen := lenX
-		if lenY < minLen {
-			minLen = lenY
-		}
-		for i := 0; i < minLen; i++ {
-			if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-				return c
-			}
-		}
-		return cmp.Compare(lenX, lenY)
+		return compareSlices[float32](anyX, anyY)
 	default:
-		if anyX == nil && anyY == nil {
-			return 0
-		}
-		if anyX == nil {
-			return -1
-		}
-		if anyY == nil {
-			return 1
-		}
-		cX, ok := anyX.(Comparer)
-		if ok {
-			return cX.Compare(anyY)
-		}
-		// Last resort, compare their string values.
-		s1 := fmt.Sprintf("%v", anyX)
-		s2 := fmt.Sprintf("%v", anyY)
-		return cmp.Compare(s1, s2)
+		return compareOthers(anyX, anyY)
 	}
 }
 
@@ -204,219 +89,114 @@ func Compare(anyX, anyY any) int {
 func CoerceComparer(anyX any) func(x, y any) int {
 	switch anyX.(type) {
 	case int:
-		return func(x, y any) int {
-			x1, _ := x.(int)
-			y1, _ := y.(int)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[int]
 	case int8:
-		return func(x, y any) int {
-			x1, _ := x.(int8)
-			y1, _ := y.(int8)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[int8]
 	case int16:
-		return func(x, y any) int {
-			x1, _ := x.(int16)
-			y1, _ := y.(int16)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[int16]
 	case int32:
-		return func(x, y any) int {
-			x1, _ := x.(int32)
-			y1, _ := y.(int32)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[int32]
 	case int64:
-		return func(x, y any) int {
-			x1, _ := x.(int64)
-			y1, _ := y.(int64)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[int64]
 	case uint:
-		return func(x, y any) int {
-			x1, _ := x.(uint)
-			y1, _ := y.(uint)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uint]
 	case uint8:
-		return func(x, y any) int {
-			x1, _ := x.(uint8)
-			y1, _ := y.(uint8)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uint8]
 	case uint16:
-		return func(x, y any) int {
-			x1, _ := x.(uint16)
-			y1, _ := y.(uint16)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uint16]
 	case uint32:
-		return func(x, y any) int {
-			x1, _ := x.(uint32)
-			y1, _ := y.(uint32)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uint32]
 	case uint64:
-		return func(x, y any) int {
-			x1, _ := x.(uint64)
-			y1, _ := y.(uint64)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uint64]
 	case uintptr:
-		return func(x, y any) int {
-			x1, _ := x.(uintptr)
-			y1, _ := y.(uintptr)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[uintptr]
 	case float32:
-		return func(x, y any) int {
-			x1, _ := x.(float32)
-			y1, _ := y.(float32)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[float32]
 	case float64:
-		return func(x, y any) int {
-			x1, _ := x.(float64)
-			y1, _ := y.(float64)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[float64]
 	case string:
-		return func(x, y any) int {
-			x1, _ := x.(string)
-			y1, _ := y.(string)
-			return cmp.Compare(x1, y1)
-		}
+		return compareOrdered[string]
 	case uuid.UUID:
-		return func(x, y any) int {
-			x1, _ := x.(uuid.UUID)
-			y1, _ := y.(uuid.UUID)
-			return bytes.Compare(x1[:], y1[:])
-		}
+		return compareGoogleUUIDs
 	case sop.UUID:
-		return func(x, y any) int {
-			x1, _ := x.(sop.UUID)
-			y1, _ := y.(sop.UUID)
-			return x1.Compare(y1)
-		}
+		return compareUUIDs
 	case time.Time:
-		return func(x, y any) int {
-			x1, _ := x.(time.Time)
-			y1, _ := y.(time.Time)
-			return x1.Compare(y1)
-		}
+		return compareTimes
 	case []any:
-		return func(x, y any) int {
-			x1, _ := x.([]any)
-			y1, _ := y.([]any)
-			lenX := len(x1)
-			lenY := len(y1)
-			minLen := lenX
-			if lenY < minLen {
-				minLen = lenY
-			}
-			for i := 0; i < minLen; i++ {
-				if c := Compare(x1[i], y1[i]); c != 0 {
-					return c
-				}
-			}
-			return cmp.Compare(lenX, lenY)
-		}
+		return compareAnySlices
 	case []byte:
-		return func(x, y any) int {
-			x1, _ := x.([]byte)
-			y1, _ := y.([]byte)
-			return bytes.Compare(x1, y1)
-		}
+		return compareBytes
 	case []string:
-		return func(x, y any) int {
-			x1, _ := x.([]string)
-			y1, _ := y.([]string)
-			lenX := len(x1)
-			lenY := len(y1)
-			minLen := lenX
-			if lenY < minLen {
-				minLen = lenY
-			}
-			for i := 0; i < minLen; i++ {
-				if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-					return c
-				}
-			}
-			return cmp.Compare(lenX, lenY)
-		}
+		return compareSlices[string]
 	case []int:
-		return func(x, y any) int {
-			x1, _ := x.([]int)
-			y1, _ := y.([]int)
-			lenX := len(x1)
-			lenY := len(y1)
-			minLen := lenX
-			if lenY < minLen {
-				minLen = lenY
-			}
-			for i := 0; i < minLen; i++ {
-				if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-					return c
-				}
-			}
-			return cmp.Compare(lenX, lenY)
-		}
+		return compareSlices[int]
 	case []float64:
-		return func(x, y any) int {
-			x1, _ := x.([]float64)
-			y1, _ := y.([]float64)
-			lenX := len(x1)
-			lenY := len(y1)
-			minLen := lenX
-			if lenY < minLen {
-				minLen = lenY
-			}
-			for i := 0; i < minLen; i++ {
-				if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-					return c
-				}
-			}
-			return cmp.Compare(lenX, lenY)
-		}
+		return compareSlices[float64]
 	case []float32:
-		return func(x, y any) int {
-			x1, _ := x.([]float32)
-			y1, _ := y.([]float32)
-			lenX := len(x1)
-			lenY := len(y1)
-			minLen := lenX
-			if lenY < minLen {
-				minLen = lenY
-			}
-			for i := 0; i < minLen; i++ {
-				if c := cmp.Compare(x1[i], y1[i]); c != 0 {
-					return c
-				}
-			}
-			return cmp.Compare(lenX, lenY)
-		}
+		return compareSlices[float32]
 	default:
-		return func(x, y any) int {
-			if x == nil && y == nil {
-				return 0
-			}
-			if x == nil {
-				return -1
-			}
-			if y == nil {
-				return 1
-			}
-			cX, ok := x.(Comparer)
-			if ok {
-				return cX.Compare(y)
-			}
-			// Last resort, compare their string values.
-			s1 := fmt.Sprintf("%v", x)
-			s2 := fmt.Sprintf("%v", y)
-			return cmp.Compare(s1, s2)
-		}
+		return compareOthers
 	}
+}
+
+// The functions below compare two values of one type. A value of another type counts as the zero value.
+
+func compareOrdered[T cmp.Ordered](x, y any) int {
+	x1, _ := x.(T)
+	y1, _ := y.(T)
+	return cmp.Compare(x1, y1)
+}
+
+func compareSlices[T cmp.Ordered](x, y any) int {
+	x1, _ := x.([]T)
+	y1, _ := y.([]T)
+	return slices.Compare(x1, y1)
+}
+
+func compareAnySlices(x, y any) int {
+	x1, _ := x.([]any)
+	y1, _ := y.([]any)
+	return slices.CompareFunc(x1, y1, Compare)
+}
+
+func compareBytes(x, y any) int {
+	x1, _ := x.([]byte)
+	y1, _ := y.([]byte)
+	return bytes.Compare(x1, y1)
+}
+
+func compareUUIDs(x, y any) int {
+	x1, _ := x.(sop.UUID)
+	y1, _ := y.(sop.UUID)
+	return x1.Compare(y1)
+}
+
+func compareGoogleUUIDs(x, y any) int {
+	x1, _ := x.(uuid.UUID)
+	y1, _ := y.(uuid.UUID)
+	return bytes.Compare(x1[:], y1[:])
+}
+
+func compareTimes(x, y any) int {
+	x1, _ := x.(time.Time)
+	y1, _ := y.(time.Time)
+	return x1.Compare(y1)
+}
+
+// compareOthers puts nil first, then uses the value's own Comparer, then compares as text.
+func compareOthers(x, y any) int {
+	switch {
+	case x == nil && y == nil:
+		return 0
+	case x == nil:
+		return -1
+	case y == nil:
+		return 1
+	}
+	if c, ok := x.(Comparer); ok {
+		return c.Compare(y)
+	}
+	return cmp.Compare(fmt.Sprintf("%v", x), fmt.Sprintf("%v", y))
 }
 
 // IsPrimitive returns true if data type is primitive type.
@@ -435,7 +215,7 @@ func IsPrimitive[TK any]() bool {
 }
 
 // typedComparerFor returns the comparer the B-tree uses when no explicit one was given. When the
-// key type is itself one of the built-in ordered types, it compares the values directly, which
+// key type is itself one of the built-in ordered types, sop.UUID or time.Time, it compares the values directly, which
 // avoids boxing each key into an interface on every comparison. In that case every key has
 // exactly that type, so the assertions below cannot fail.
 //
@@ -451,7 +231,7 @@ func typedComparerFor[TK Ordered](sample TK) ComparerFunc[TK] {
 	return func(a, b TK) int { return boxed(a, b) }
 }
 
-// scalarComparer returns a direct comparer when TK is exactly a built-in ordered type, else nil.
+// scalarComparer returns a direct comparer when TK is exactly a built-in ordered type, sop.UUID or time.Time, else nil.
 func scalarComparer[TK Ordered](sample TK) ComparerFunc[TK] {
 	switch any(sample).(type) {
 	case int:
@@ -482,6 +262,10 @@ func scalarComparer[TK Ordered](sample TK) ComparerFunc[TK] {
 		return func(a, b TK) int { return cmp.Compare(any(a).(float64), any(b).(float64)) }
 	case string:
 		return func(a, b TK) int { return cmp.Compare(any(a).(string), any(b).(string)) }
+	case sop.UUID:
+		return func(a, b TK) int { return any(a).(sop.UUID).Compare(any(b).(sop.UUID)) }
+	case time.Time:
+		return func(a, b TK) int { return any(a).(time.Time).Compare(any(b).(time.Time)) }
 	}
 	return nil
 }
