@@ -47,6 +47,9 @@ type hookRule struct {
 	Records bool `json:"records,omitempty"`
 	// Example is a command that does this step, shown to an agent that skipped it.
 	Example string `json:"example,omitempty"`
+	// Examples is Example for other tools, by the program in the blocked command:
+	// someone deleting a Cloud SQL database cannot use pg_dump.
+	Examples map[string]string `json:"examples,omitempty"`
 	// OnMain is for a command that names no branch: the rule counts only when the
 	// session's folder has main or master checked out.
 	OnMain bool `json:"on_main,omitempty"`
@@ -64,13 +67,13 @@ type hookRules struct {
 // main, deleting a whole bucket, cloud project, table or repo, and wiping a disk
 // or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
- {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
+ {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump", "examples": {"mongosh": "mongodump --db=DBNAME --archive=backup.archive", "mongo": "mongodump --db=DBNAME --archive=backup.archive", "aws": "aws rds create-db-snapshot --db-instance-identifier NAME --db-snapshot-identifier SNAPSHOT", "gcloud": "gcloud sql backups create --instance=INSTANCE"}},
  {"match": "\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(export|backups\\s+create)\\b|\\baz\\s+sql\\s+db\\s+export\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+create\\b", "workflow": "db-maintenance", "step": "take_backup", "records": true},
- {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
+ {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump", "examples": {"mongosh": "mongorestore --dryRun --archive=backup.archive", "mongo": "mongorestore --dryRun --archive=backup.archive", "aws": "aws rds describe-db-snapshots --db-snapshot-identifier SNAPSHOT", "gcloud": "gcloud sql backups list --instance=INSTANCE"}},
  {"match": "\\bmongorestore\\b[^\\n;|&]*--dryRun\\b|\\baws\\b[^\\n;|&]*\\srds\\s+describe-db-(cluster-)?snapshots\\b|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+backups\\s+(list|describe)\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+(list|show)\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true},
  {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|\\baws\\b[^\\n;|&]*\\srds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
  {"match": "\\bmysqladmin\\b[^\\n;|&]*\\sdrop\\b|\\bdropDatabase\\(|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(instances|databases)\\s+delete\\b|\\baz\\s+(sql\\s+(db|server|mi)|(postgres|mysql)\\s+(flexible-)?server(\\s+db)?)\\s+delete\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
- {"match": "\\b(terraform|tofu|terragrunt)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
+ {"match": "\\b(terraform|tofu|terragrunt)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy", "examples": {"tofu": "tofu plan -destroy", "pulumi": "pulumi stack", "cdk": "cdk list", "aws": "aws cloudformation list-stack-resources --stack-name NAME"}},
  {"match": "\\bpulumi\\s+(preview|stack)\\b|\\bcdk\\s+(diff|list|ls)\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+(list|describe)-stack-resources\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true},
  {"match": "\\b(terraform|tofu|terragrunt)\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
  {"match": "\\bterragrunt\\s+run(-all)?\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)|\\b(pulumi|cdk)\\s+(-\\S+\\s+)*destroy\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+delete-stack\\b", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
@@ -415,7 +418,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	earlier := 0
 	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
-	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, saved.Steps, v, earlier)
+	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, action, saved.Steps, v, earlier)
 	if line.unsure && len(line.states[path].Steps) > len(saved.Steps) {
 		blocked += " Steps on the same line count only when && joins them: after ; or | or a new line the next command runs even if they failed. Join them with &&, or run them first on their own."
 	}
@@ -431,7 +434,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
 // each step still to run in order with a command that does it, and whether
 // earlier sessions made the same mistake.
-func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, run, step string, done []string, v *verify.Violation, earlier int) string {
+func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, run, step, action string, done []string, v *verify.Violation, earlier int) string {
 	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
 	order := mcpserver.FixOrder(wf, v.MissingState)
 	clear := len(order) > 0
@@ -448,7 +451,7 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 			first = append(first, text+" ("+confirmHint(storeFile)(workflow, run, text)+")")
 			continue
 		}
-		if ex := exampleFor(rules, workflow, text); ex != "" {
+		if ex := exampleFor(rules, workflow, text, action); ex != "" {
 			text += " (for example: " + ex + ")"
 		}
 		first = append(first, text)
@@ -470,16 +473,28 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 	return msg
 }
 
-// exampleFor is the command shown for a step, "" when no rule gives one.
-func exampleFor(rules []hookRule, workflow, step string) string {
-	i := slices.IndexFunc(rules, func(r hookRule) bool {
-		return r.Workflow == workflow && r.Step == step && r.Example != ""
-	})
-	if i < 0 {
-		return ""
+// exampleFor is the command shown for a step, "" when no rule gives one. It uses
+// the tool the blocked action used when a rule has an example for it.
+func exampleFor(rules []hookRule, workflow, step, action string) string {
+	general := ""
+	words := programWord.FindAllString(action, -1)
+	for _, r := range rules {
+		if r.Workflow != workflow || r.Step != step {
+			continue
+		}
+		for _, w := range words {
+			if ex := r.Examples[w]; ex != "" {
+				return ex
+			}
+		}
+		if general == "" {
+			general = r.Example
+		}
 	}
-	return rules[i].Example
+	return general
 }
+
+var programWord = regexp.MustCompile(`[\w.-]+`)
 
 // runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2
 // refuses it and gives the reason to the agent.
