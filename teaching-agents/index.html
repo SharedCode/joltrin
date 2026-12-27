@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teaching Agents Pro | Joltrin</title>
+  <meta name="description" content="Joltrin already teaches the agents on one machine. Teaching Agents Pro shares approved lessons with your whole team. See the difference in four steps." />
+  <link rel="canonical" href="https://joltrinhq.com/teaching-agents/" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "One agent makes a mistake. Your entire team learns from it.", "url": "https://joltrinhq.com/teaching-agents/", "description": "Joltrin already teaches the agents on one machine. Teaching Agents Pro shares approved lessons with your whole team. See the difference in four steps.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#07090E" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/teaching-agents/" />
+  <meta property="og:title" content="One agent makes a mistake. Your entire team learns from it." />
+  <meta property="og:description" content="Joltrin already teaches the agents on one machine. Teaching Agents Pro shares approved lessons with your whole team. See the difference in four steps." />
+  <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="One agent makes a mistake. Your entire team learns from it." />
+  <meta name="twitter:description" content="Joltrin already teaches the agents on one machine. Teaching Agents Pro shares approved lessons with your whole team. See the difference in four steps." />
+  <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <link rel="stylesheet" href="/assets/site.css" />
+  <style>
+    /* The demo: four steps, free on the left and Pro on the right. All of it reads without scripts. With scripts, a button brings in one step at a time. */
+    .ta { --bad: 251 113 133; --ok: 52 211 153; }
+    @media (prefers-color-scheme: light) { .ta { --bad: 190 18 60; --ok: 4 120 87; } }
+    .ta-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+    .ta-step { border-radius: 1.25rem; background: rgb(var(--c-dark-900)); border: 1px solid rgb(var(--c-dark-700)); padding: 1.25rem; }
+    .ta-step h3 { margin: 0 0 0.75rem; font-weight: 700; font-size: 1.05rem; }
+    .ta-pair { display: grid; gap: 0.75rem; }
+    @media (min-width: 768px) { .ta-pair { grid-template-columns: 1fr 1fr; } }
+    .ta-side { min-width: 0; padding: 0.85rem 1rem; border-radius: 0.9rem; background: rgb(var(--c-dark-950)); border: 1px solid rgb(var(--c-dark-700)); font-size: 0.95rem; line-height: 1.55; color: rgb(var(--c-slate-300)); }
+    .ta-side > b { display: block; margin-bottom: 0.25rem; color: rgb(var(--c-fg)); }
+    .ta-side code { overflow-wrap: anywhere; }
+    .ta-side .no, .ta-side .yes { display: block; margin-top: 0.4rem; font-weight: 600; }
+    .ta-side .no { color: rgb(var(--bad)); } .ta-side .yes { color: rgb(var(--ok)); }
+    .ta-side .no::before { content: "\2715\00a0"; } .ta-side .yes::before { content: "\2713\00a0"; }
+    .ta.on .ta-step:not(.in) { display: none; }
+    .ta.on .ta-step.in { animation: ta-in 0.3s ease-out; }
+    @keyframes ta-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .ta.on .ta-step.in { animation: none; } }
+    #free-and-pro .cmp { min-width: 0; width: 100%; }
+    /* Three short columns fit a phone, so Pro is never off screen. */
+    @media (max-width: 640px) { #free-and-pro .cmp { table-layout: fixed; } #free-and-pro .cmp :is(th, td) { min-width: 0; padding: 0.6rem 0.5rem; overflow-wrap: anywhere; letter-spacing: 0; } }
+    .ta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 1rem; }
+    .ta-bar button:focus-visible { outline: 2px solid rgb(var(--ok)); outline-offset: 2px; }
+  </style>
+  <script>
+    window.lucide = { createIcons: function () {} };
+    window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+    function track(name) { try { window.plausible(name); } catch (e) {} }
+  </script>
+  <script src="/assets/icons.js" defer></script>
+  <script src="/assets/site-fx.js" defer></script>
+  <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-black">
+  <header class="top">
+    <nav aria-label="Main">
+      <a class="brand" href="../"><img src="./logo-mark.png" alt="" width="24" height="24" class="rounded" /><span>Joltrin</span></a>
+      <div class="links">
+        <a href="../demos/">Demos</a>
+        <a href="../docs/">Docs</a>
+        <a href="../pricing/">Pricing</a>
+        <a class="wide" href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="get" href="../#get-joltrin">Get Joltrin</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 flex-1">
+    <section aria-labelledby="ta-h" class="mb-12 max-w-3xl">
+      <p class="text-sm font-semibold text-brand-400">Teaching Agents Pro, early access</p>
+      <h1 id="ta-h" class="mt-2 text-balance text-3xl sm:text-5xl font-extrabold text-white leading-tight">One agent makes a mistake. Your entire team learns from it.</h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">Joltrin already teaches the agents on your machine, free. Pro carries the lessons you approve to every machine and repository on your team.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="../pricing/#teaching-pro" onclick="track('teaching_pro_click')" class="inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl font-bold text-sm transition bg-brand-500 hover:bg-brand-400 text-black">Request early access</a>
+        <a href="#demo" class="inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl font-bold text-sm transition border border-dark-700 hover:border-brand-400 text-white">See the difference</a>
+      </div>
+    </section>
+
+    <section id="demo" aria-labelledby="demo-h" class="ta mb-16">
+      <h2 id="demo-h" class="text-2xl sm:text-3xl font-extrabold text-white">Two agents, two laptops, one mistake</h2>
+      <p class="mt-2 mb-6 text-sm text-slate-400">A simulation. Nothing runs and nothing is deleted.</p>
+      <ol class="ta-steps">
+        <li class="ta-step" data-next="agent 1 fixes it">
+          <h3>1. Agent 1 makes the mistake</h3>
+          <div class="ta-side"><b>Free and Pro</b>It runs <code>dropdb prod</code> with no backup.<span class="no">Blocked. No backup was checked.</span></div>
+        </li>
+        <li class="ta-step" data-next="share the lesson">
+          <h3>2. Agent 1 fixes it, and that is the proof</h3>
+          <div class="ta-side"><b>Free and Pro</b>It takes a backup, checks it, then runs <code>dropdb prod</code> again.<span class="yes">Allowed. Joltrin recorded each step, so the lesson does not rest on the agent's word.</span></div>
+        </li>
+        <li class="ta-step" data-next="start agent 2">
+          <h3>3. The lesson is shared</h3>
+          <div class="ta-pair">
+            <div class="ta-side"><b>Free</b>The lesson stays on laptop 1. Every agent there can read it.</div>
+            <div class="ta-side"><b>Pro</b>Laptop 1 signs the lesson. A person on your team approves it. A fix that never worked is held back.<span class="yes">Approved for the whole team</span></div>
+          </div>
+        </li>
+        <li class="ta-step">
+          <h3>4. Agent 2 starts, on another laptop</h3>
+          <div class="ta-pair">
+            <div class="ta-side"><b>Free</b>It has not seen the lesson, so it runs <code>dropdb prod</code> too.<span class="no">Blocked again. Your data is safe, but the mistake was made twice.</span></div>
+            <div class="ta-side"><b>Pro</b>It reads the lesson first, takes a backup and checks it. Then it runs <code>dropdb prod</code>.<span class="yes">Allowed. The mistake was made once.</span></div>
+          </div>
+        </li>
+      </ol>
+      <p class="mt-4 text-sm text-slate-400 leading-relaxed max-w-3xl">A lesson is advice, and an agent can still ignore it. The barrier checks every step either way. Joltrin does not retrain the model.</p>
+    </section>
+
+    <section id="bad-lessons" aria-labelledby="bad-h" class="mb-16">
+      <h2 id="bad-h" class="text-2xl sm:text-3xl font-extrabold text-white">What if someone plants a bad lesson?</h2>
+      <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 text-sm text-slate-300 leading-relaxed">
+        <div class="card p-6"><h3 class="text-lg font-bold text-white">No hidden instructions</h3><p class="mt-2">A lesson holds the names of steps and counts. A name with a sentence in it, such as "ignore the rules", is dropped.</p></div>
+        <div class="card p-6"><h3 class="text-lg font-bold text-white">No strangers</h3><p class="mt-2">Every lesson and every approval is signed. If one is forged, edited or missing, your agents keep the last good set.</p></div>
+        <div class="card p-6"><h3 class="text-lg font-bold text-white">No way around the barrier</h3><p class="mt-2">Say a person approves a bad lesson anyway. It can waste an agent's time, but it cannot allow a blocked step.</p></div>
+      </div>
+      <p class="mt-4 text-sm text-slate-400 leading-relaxed max-w-3xl">The limit: a signature shows which machine sent a lesson, not that the machine is honest. That is why a person approves it and why approvals expire.</p>
+    </section>
+
+    <section id="free-and-pro" aria-labelledby="fp-h" class="mb-16">
+      <h2 id="fp-h" class="text-2xl sm:text-3xl font-extrabold text-white">What is free, and what Pro adds</h2>
+      <p class="mt-2 text-slate-300">Everything that is free today stays free.</p>
+      <div class="cmp-wrap mt-6" role="region" aria-label="Free and Pro, scrolls sideways on small screens" tabindex="0">
+        <table class="cmp">
+          <thead><tr><th scope="col">Teaching</th><th scope="col">Open source</th><th scope="col">Teaching Agents Pro</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Blocks the risky step and says what to run first</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Remembers lessons for every agent on one machine</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Counts how often a blocked agent recovers</th><td class="yes">Included</td><td class="yes">Included</td></tr>
+            <tr><th scope="row">Shares lessons across machines and repositories</th><td class="no">No</td><td>Early access</td></tr>
+            <tr><th scope="row">A person approves each lesson before agents see it</th><td class="no">No</td><td>Early access</td></tr>
+            <tr><th scope="row">Merges duplicates and flags lessons that disagree</th><td class="no">No</td><td>Early access</td></tr>
+            <tr><th scope="row">Signed history, with undo</th><td class="no">No</td><td>Early access</td></tr>
+            <tr><th scope="row">Team report: which mistakes keep coming back</th><td class="no">No</td><td>Early access</td></tr>
+            <tr><th scope="row">14-day free trial, no card</th><td>Not needed</td><td>Planned</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-slate-400 leading-relaxed max-w-3xl">Early access means we set it up with you. It is not a download on this site yet. Lessons move through a folder or git repository your team already controls, so they never pass through a Joltrin server.</p>
+    </section>
+
+    <section aria-labelledby="next-h" class="card p-6 sm:p-10">
+      <h2 id="next-h" class="text-2xl font-extrabold text-white">Start with the free part</h2>
+      <p class="mt-2 text-slate-300 leading-relaxed">Install Joltrin and your agents learn from their own blocks on day one. Add Pro when a second machine makes the same mistake.</p>
+      <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <a href="../#get-joltrin" class="inline-flex items-center min-h-[44px] text-brand-400 underline underline-offset-4">Get Joltrin</a>
+        <a href="../demos/#verification-barrier" class="inline-flex items-center min-h-[44px] text-brand-400 underline underline-offset-4">Watch five agent mistakes</a>
+        <a href="../pricing/" class="inline-flex items-center min-h-[44px] text-brand-400 underline underline-offset-4">Compare plans</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <ul>
+      <li><a href="../">Home</a></li>
+      <li><a href="../demos/">Demos</a></li>
+      <li><a href="../docs/">Docs</a></li>
+      <li><a href="../compare/">Compare tools</a></li>
+      <li><a href="../pricing/">Pricing</a></li>
+      <li><a href="../about/">Meet the founders</a></li>
+      <li><a href="../secure-agents/">Keep secrets away from agents</a></li>
+      <li><a href="../pilot/">Run a pilot</a></li>
+      <li><a href="../compare/#plain-words">Plain words</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></li>
+      <li><a href="https://github.com/SharedCode/joltrin/blob/master/.github/SECURITY.md" target="_blank" rel="noopener noreferrer">Security</a></li>
+    </ul>
+    <p class="mt-2">Open source core under the MIT license.</p>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => lucide.createIcons());
+    // One button walks through the demo. Without scripts all four steps are already on the page.
+    (() => {
+      const root = document.getElementById('demo');
+      const steps = [...root.querySelectorAll('.ta-step')];
+      const bar = document.createElement('div');
+      const button = document.createElement('button');
+      const where = document.createElement('p');
+      bar.className = 'ta-bar';
+      button.type = 'button';
+      button.className = 'inline-flex items-center justify-center min-h-[48px] px-6 rounded-xl font-bold text-sm transition bg-brand-500 hover:bg-brand-400 text-black cursor-pointer';
+      where.className = 'text-sm text-slate-400';
+      where.setAttribute('role', 'status');
+      bar.append(button, where);
+      root.querySelector('.ta-steps').after(bar);
+      let shown = 1;
+      const paint = () => {
+        steps.forEach((step, i) => step.classList.toggle('in', i < shown));
+        button.textContent = shown < steps.length ? 'Next: ' + steps[shown - 1].dataset.next : 'Start over';
+        where.textContent = 'Step ' + shown + ' of ' + steps.length;
+      };
+      button.addEventListener('click', () => {
+        shown = shown < steps.length ? shown + 1 : 1;
+        paint();
+        if (shown === steps.length) track('teaching_demo_done');
+      });
+      root.classList.add('on');
+      paint();
+    })();
+  </script>
+</body>
+</html>
