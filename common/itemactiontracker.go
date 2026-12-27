@@ -180,7 +180,8 @@ func (t *itemActionTracker[TK, TV]) Add(ctx context.Context, item *btree.Item[TK
 }
 
 func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item[TK, TV]) error {
-	v, ok := t.items[item.ID]
+	id := t.idInDB(item)
+	v, ok := t.items[id]
 
 	activelyPersist := func(v cacheItem[TK, TV]) error {
 		if t.storeInfo.IsValueDataActivelyPersisted {
@@ -189,7 +190,7 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 				BlobTable: t.storeInfo.BlobTable,
 				Blobs:     make([]sop.KeyValuePair[sop.UUID, []byte], 0, 1),
 			}
-			iv, id := v.item.Value, item.ID
+			iv := v.item.Value
 			itemForAdd, err := t.manage(id, v)
 			if err != nil {
 				return err
@@ -223,11 +224,14 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 
 	if ok {
 		if v.Action == addAction {
+			// Keep the latest value: a retry adds this item again.
+			v.item = item
+			t.items[id] = v
 			return activelyPersist(v)
 		}
 		v.lockRecord.Action = updateAction
 		v.item = item
-		t.items[item.ID] = v
+		t.items[id] = v
 		if item.Version == v.versionInDB {
 			item.Version++
 		}
@@ -242,21 +246,25 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 		item:        item,
 		versionInDB: item.Version,
 	}
-	t.items[item.ID] = v
+	t.items[id] = v
 	// Up the version # since item got updated.
 	item.Version++
 	return activelyPersist(v)
 }
 
+func (t *itemActionTracker[TK, TV]) idInDB(item *btree.Item[TK, TV]) sop.UUID {
+	if id, ok := t.idsBeforeUpdate[item.ID]; ok {
+		return id
+	}
+	return item.ID
+}
+
 func (t *itemActionTracker[TK, TV]) Remove(ctx context.Context, item *btree.Item[TK, TV]) error {
-	id := item.ID
+	id := t.idInDB(item)
 	if t.storeInfo.IsValueDataActivelyPersisted {
 		// The value is already in its own file, so the file has to go too.
 		t.forDeletionItems = append(t.forDeletionItems, item.ID)
 		item.ValueNeedsFetch = false
-		if old, ok := t.idsBeforeUpdate[id]; ok {
-			id = old
-		}
 	}
 
 	v, ok := t.items[id]
