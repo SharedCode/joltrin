@@ -343,6 +343,7 @@ func (node *Node[TK, TV]) addOnLeaf(ctx context.Context, btree *Btree[TK, TV], i
 			rightNode.Count = slotsHalf
 			clear(node.Slots)
 			node.Slots[0] = btree.tempSlots[slotsHalf]
+			node.Count = 1
 
 			// Save this Node, Left & Right Nodes.
 			btree.saveNode(leftNode)
@@ -770,7 +771,8 @@ func (node *Node[TK, TV]) isThereVacantSlotInLeft(ctx context.Context, btree *Bt
 	// Start from this node.
 	temp := node
 	for temp != nil {
-		if temp.nodeHasNilChild() {
+		// An item that moves left is higher than all items there: only the last child spot fits.
+		if temp.hasChildren() && temp.ChildrenIDs[temp.Count].IsNil() {
 			return true, nil
 		}
 		if temp.ChildrenIDs != nil {
@@ -799,7 +801,8 @@ func (node *Node[TK, TV]) isThereVacantSlotInRight(ctx context.Context, btree *B
 	// Start from this node.
 	temp := node
 	for temp != nil {
-		if temp.nodeHasNilChild() {
+		// An item that moves right is lower than all items there: only the first child spot fits.
+		if temp.hasChildren() && temp.ChildrenIDs[0].IsNil() {
 			return true, nil
 		}
 		if temp.ChildrenIDs != nil {
@@ -821,8 +824,11 @@ func (node *Node[TK, TV]) isThereVacantSlotInRight(ctx context.Context, btree *B
 // distributeToLeft performs a counter-clockwise rotation when needed to move
 // an item into a left sibling with a free slot, updating parent separators.
 func (node *Node[TK, TV]) distributeToLeft(ctx context.Context, btree *Btree[TK, TV], item *Item[TK, TV]) error {
-	if ok := node.distributeItemOnNodeWithNilChild(btree, item); ok {
-		return nil
+	if node.hasChildren() {
+		// The item is higher than all items here, so it goes after the last one.
+		if ok, err := node.addItemOnNodeWithNilChild(btree, item, node.Count); ok || err != nil {
+			return err
+		}
 	}
 	if node.isFull() {
 		// Counter-clockwise rotation.
