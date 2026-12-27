@@ -826,9 +826,12 @@ func (node *Node[TK, TV]) isThereVacantSlotInRight(ctx context.Context, btree *B
 func (node *Node[TK, TV]) distributeToLeft(ctx context.Context, btree *Btree[TK, TV], item *Item[TK, TV]) error {
 	if node.hasChildren() {
 		// The item is higher than all items here, so it goes after the last one.
-		if ok, err := node.addItemOnNodeWithNilChild(btree, item, node.Count); ok || err != nil {
-			return err
+		ok, err := node.addItemOnNodeWithNilChild(btree, item, node.Count)
+		if err == nil && !ok {
+			// Moving items between nodes with children would lose track of the children.
+			err = fmt.Errorf("node %v has no room for an item from the right", node.ID)
 		}
+		return err
 	}
 	if node.isFull() {
 		// Counter-clockwise rotation.
