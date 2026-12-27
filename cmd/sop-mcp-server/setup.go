@@ -504,7 +504,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// agent makes.
 	fmt.Fprintln(out, "\nGuards:")
 	risky := "refused"
-	refuses := false // some agent has the hook that refuses a command
+	hooked := false // at least one agent has the command hook
 	if *observe {
 		risky = "run and are counted"
 	} else if !*enforce {
@@ -516,7 +516,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
 	} else {
 		fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands %s\n", "Claude Code", risky)
-		refuses = *enforce && !*observe
+		hooked = true
 	}
 	// Codex and Gemini CLI get the same two checks. Antigravity has no finish
 	// event, so it is covered by git and CI, and its command hook is a flag.
@@ -540,7 +540,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, but the command check was not installed: %v\n", g.name, hookEvents[g.client].finish, err)
 		} else {
 			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, risky shell commands %s. %s\n", g.name, hookEvents[g.client].finish, risky, g.trust)
-			refuses = *enforce && !*observe
+			hooked = true
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {
@@ -567,7 +567,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// The installer does not change PATH, so a bare command name would not be found.
 	fmt.Fprintf(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: %s status\n", shellQuote(exe))
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
-	if refuses {
+	if hooked && *enforce && !*observe {
 		fmt.Fprintf(out, "\nLast step: add this to your CLAUDE.md or AGENTS.md. An agent may stop at a block when nobody told it that the steps are fine to run.\n\n  %s\n", agentRule)
 	}
 	if *observe {

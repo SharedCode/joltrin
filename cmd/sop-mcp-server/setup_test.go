@@ -586,10 +586,15 @@ func TestSetupPrintsTheLineForTheAgentsFileWhenItRefuses(t *testing.T) {
 		{"claude", []string{"--observe"}, false},
 		{"claude", []string{"--warn"}, false},
 		{"claude", []string{"--no-hook"}, false},
+		{"claude codex", nil, true},
 		{"cursor", nil, false},
 	} {
 		t.Setenv("HOME", t.TempDir())
-		_, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{have: map[string]bool{c.agent: true}}, append([]string{"--apply"}, c.args...)...)
+		have := map[string]bool{}
+		for _, a := range strings.Fields(c.agent) {
+			have[a] = true
+		}
+		_, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{have: have}, append([]string{"--apply"}, c.args...)...)
 		if got := strings.Contains(out, agentRule); got != c.want {
 			t.Errorf("%s %v: line printed = %v, want %v:\n%s", c.agent, c.args, got, c.want, out)
 		}
