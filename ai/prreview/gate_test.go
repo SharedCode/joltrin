@@ -288,6 +288,8 @@ func TestGatePromptKnowsGoRegexpDoesNotBacktrack(t *testing.T) {
 		// Only Go is safe here. Everything else about a pattern still gets reviewed.
 		"JavaScript, Java and Python patterns can backtrack",
 		"matches too much or too little",
+		"comes from an untrusted source",
+		"without a size limit",
 	} {
 		if !strings.Contains(p, want) {
 			t.Errorf("gate prompt does not say %q", want)
