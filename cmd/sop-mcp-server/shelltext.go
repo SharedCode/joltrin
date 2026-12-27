@@ -25,8 +25,6 @@ var textSubcommands = map[string]*regexp.Regexp{
 }
 
 // textShapes are whole commands that only print, from programs that can do more.
-// The sed script is line numbers and a p, so it cannot hold the e that runs a
-// command, and what follows are file names, never options.
 // No word in them may be quoted: a quoted one is cut to _ and could be an option.
 var textShapes = regexp.MustCompile(`^(` + strings.Join([]string{
 	`(dropdb|createdb|pg_dump|pg_dumpall|pg_restore|psql|mysqladmin|mysqldump) (--help|--version)`,
@@ -35,12 +33,9 @@ var textShapes = regexp.MustCompile(`^(` + strings.Join([]string{
 	`command -[vV] [A-Za-z0-9][\w.-]*`,
 	`man( [0-9])? [A-Za-z0-9][\w.-]*`,
 	`brew (info|list|search) [A-Za-z0-9][\w.@/-]*`,
-	`sed -n [0-9]+(,([0-9]+|\$))?p( [A-Za-z0-9./][\w./-]*)*`,
 }, "|") + `)( 2>1)?$`) // shellCommands leaves the & out of 2>&1
 
 var (
-	// sedLines is a sed script that prints lines by number. Its quotes do nothing.
-	sedLines        = regexp.MustCompile(`\bsed -n '([0-9]+(?:,(?:[0-9]+|\$))?p)'`)
 	shellAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	// optionPrograms take an option that runs another program, and runsAnother is
 	// that option. Git accepts any clear start of a long one.
@@ -55,7 +50,7 @@ var (
 )
 
 func onlyText(command string) bool {
-	parts, ok := shellCommands(sedLines.ReplaceAllString(command, "sed -n $1"))
+	parts, ok := shellCommands(command)
 	if !ok || len(parts) == 0 {
 		return false
 	}

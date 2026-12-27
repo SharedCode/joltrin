@@ -37,9 +37,6 @@ var textOnly = []string{
 	"# look for dropdb prod\nls",
 	`find . -name 'dropdb*' -type f`,
 	`jq '.dropdb' f.json`,
-	`sed -n '1,5p' dropdb.md`,
-	`sed -n 20p dropdb.md`,
-	`sed -n '20,$p' dropdb.md | head`,
 }
 
 var realCommands = []string{
