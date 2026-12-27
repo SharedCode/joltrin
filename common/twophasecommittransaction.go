@@ -543,7 +543,7 @@ func (t *Transaction) phase1Commit(ctx context.Context) error {
 
 	// Commit stores update(CountDelta apply).
 	var err error
-	if err := t.logger.log(ctx, commitStoreInfo, toByteArray(t.getRollbackStoresInfo())); err != nil {
+	if err := t.logger.log(ctx, commitStoreInfo, toByteArray(toStoreInfoLogs(t.getRollbackStoresInfo()))); err != nil {
 		return err
 	}
 	if t.updatedStoresInfo, err = t.commitStores(ctx); err != nil {
@@ -606,13 +606,7 @@ func (t *Transaction) phase2Commit(ctx context.Context) error {
 
 	f := t.getToBeObsoleteEntries()
 	s := t.getObsoleteTrackedItemsValues()
-	var pl sop.Tuple[sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]], []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]]
-	if len(f.First) > 0 || len(f.Second) > 0 || len(s) > 0 {
-		pl = sop.Tuple[sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]], []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]]{
-			First:  f,
-			Second: s,
-		}
-	}
+	pl := finalizeLog{First: f, Second: s, Updated: t.updatedNodeHandles}
 	// Log the "finalizeCommit" step & parameters, useful for rollback.
 	if err := t.logger.log(ctx, finalizeCommit, toByteArray(pl)); err != nil {
 		t.unlockNodesKeys(ctx)

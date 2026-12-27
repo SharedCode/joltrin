@@ -2,9 +2,12 @@ package fs
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	log "log/slog"
 	"os"
 	"slices"
@@ -229,25 +232,35 @@ func (tl *TransactionLog) getLogsDetails(tid sop.UUID) ([]sop.KeyValuePair[int, 
 	defer file.Close()
 
 	r := make([]sop.KeyValuePair[int, []byte], 0)
-	scanner := bufio.NewScanner(file)
-	for scanner.Scan() {
-		line := scanner.Text()
-
-		var data sop.KeyValuePair[int, []byte]
-
-		err := encoding.DefaultMarshaler.Unmarshal([]byte(line), &data)
-		if err != nil {
-			log.Warn("error unmarshaling JSON", "error", err)
-			continue
+	// No bufio.Scanner: it stops at lines over 64 KB, and a large commit logs longer ones.
+	reader := bufio.NewReader(file)
+	for {
+		line, err := reader.ReadBytes('\n')
+		if err != nil && err != io.EOF {
+			return r, fmt.Errorf("error reading file: %w", err)
 		}
-		r = append(r, data)
+		atEnd := err == io.EOF
+		if len(bytes.TrimSpace(line)) > 0 {
+			var data sop.KeyValuePair[int, []byte]
+			if err := encoding.DefaultMarshaler.Unmarshal(line, &data); err == nil {
+				r = append(r, data)
+			} else if len(line) > bufio.MaxScanTokenSize && !cutOff(line, err) {
+				return r, fmt.Errorf("error reading file: %w", err)
+			} else {
+				log.Warn("error unmarshaling JSON", "error", err)
+			}
+		}
+		if atEnd {
+			return r, nil
+		}
 	}
+}
 
-	if err := scanner.Err(); err != nil {
-		return r, fmt.Errorf("error reading file: %w", err)
-	}
-
-	return r, nil
+// cutOff tells if the JSON just ended too early, which is what a crash in the middle of a write leaves.
+// The step that the entry announces had not started yet, so the entry can be skipped.
+func cutOff(line []byte, err error) bool {
+	var syntax *json.SyntaxError
+	return errors.As(err, &syntax) && syntax.Offset >= int64(len(line))
 }
 
 func (tl *TransactionLog) format(tid sop.UUID) string {
