@@ -8,7 +8,7 @@
 - Request Pro no longer gives up before Stripe opens. The billing server sleeps when idle and took 31 seconds to start, but the form stopped waiting after 15. Now opening the form wakes the server, the form waits up to 45 seconds and says so, and it is ready to use again when you come back from Stripe. An email typed right after the form opens no longer lands in the team name.
 - `testguard` no longer blocks a commit that moves a validation line from one file to another file of the same type. It lists the move and asks you to check it still runs. A line that is only removed still blocks.
 - The next step that `demo`, `status` and `report` print runs when you paste it. The installer does not change your PATH, so the bare name gave "command not found". The installer also tries a download again after a server error or a timeout.
-- A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
+- The storage engine finds a registry record again after its neighbor was deleted. Before, a delete could fail and leave the record behind, and an update could write a second copy, so the old version came back after a delete. The file format is the same.
 - The git check says why it stopped a commit. When the program it runs was moved or deleted, it said a test was removed. Now it says the program is gone and how to put it back. Run `sop-mcp-server testguard --install-hook` again to get the new hook.
 - The `rm` guard looks at every path. Before, it read only the first one, so `rm -rf build ~` ran. It also knows `/opt`, `/root`, `/usr/local` and `~name`, and no longer stops `rm -rf "$HOME"/project/dist`. The force push guard knows `refs/heads/main` and `main` in quotes.
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
@@ -20,6 +20,7 @@
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
+- A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
 - Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
