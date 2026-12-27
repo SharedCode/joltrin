@@ -150,3 +150,10 @@ test.describe('Link preview cards', () => {
     }
   });
 });
+
+test('robots.txt keeps crawlers out of the form endpoints and lets them into every page', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots).toMatch(/^Disallow: \/api\/$/m);
+  expect(robots.match(/^Disallow:/gm)).toHaveLength(1);
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/api/');
+});

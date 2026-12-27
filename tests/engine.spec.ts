@@ -47,6 +47,16 @@ for (const width of [375, 1440]) {
   });
 }
 
+test('says what the engine is and how to use it in Go, before the engine loads', async ({ page }) => {
+  await page.route('**/sop.wasm', (route) => route.abort());
+  await page.goto('/engine/');
+  const section = page.locator('#use-in-go');
+  await expect(section).toContainText('go get github.com/sharedcode/joltrin/v5/inmemory');
+  for (const link of await section.getByRole('link').all()) {
+    expect((await page.request.get((await link.getAttribute('href'))!)).status()).toBe(200);
+  }
+});
+
 for (const id of ['under-the-hood', 'durable-memory', 'live-experiences']) {
   test(`an old homepage link to #${id} lands on the engine page`, async ({ page }) => {
     await page.goto(`/#${id}`);
