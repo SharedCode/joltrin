@@ -162,14 +162,13 @@ func shellCommands(s string) (parts []string, ok bool) {
 		case c == '$' && (next(i) == '\'' || next(i) == '"'):
 			return nil, false // $'\'' has its own rules for quotes
 		case c == '#' && (i == 0 || strings.IndexByte(" \t\n;|&()", s[i-1]) >= 0):
-			end := strings.IndexByte(s[i:], '\n')
-			if end < 0 {
-				end = len(s) - i
-			}
-			if strings.ContainsAny(s[i:i+end], "'\"\\`$;|&<>(){}") {
+			comment, _, _ := strings.Cut(s[i:], "\n")
+			if strings.ContainsAny(comment, "'\"\\`$;|&<>(){}") {
 				return nil, false // a comment can hold an odd quote, and some shells read on
 			}
-			i += end - 1 // the loop goes on at the end of the line
+			for i+1 < len(s) && s[i+1] != '\n' {
+				i++ // up to the newline, which ends the command as usual
+			}
 		case c == '\'' || c == '"':
 			first = false
 			stack = append(stack, c)
