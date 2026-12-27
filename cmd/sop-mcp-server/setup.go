@@ -92,6 +92,11 @@ func runAgentCLI(name string, args ...string) error {
 // https://developers.openai.com/codex/mcp
 var chatGPTApp = "/Applications/ChatGPT.app"
 
+// agentRule goes in the user's own CLAUDE.md or AGENTS.md. It has to come from
+// them: an agent is right not to take orders from the output of a command, and
+// that is how the text of a block can look to it.
+const agentRule = "Joltrin checks risky commands here. When it blocks one, run the steps it names, then run the command again. If a step needs a person, stop and ask."
+
 // findAgentCLI finds an agent CLI on the PATH, and falls back to the codex
 // inside the ChatGPT app.
 func findAgentCLI(name string) (string, error) {
@@ -499,6 +504,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// agent makes.
 	fmt.Fprintln(out, "\nGuards:")
 	risky := "refused"
+	hooked := false // at least one agent has the command hook
 	if *observe {
 		risky = "run and are counted"
 	} else if !*enforce {
@@ -510,6 +516,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 		fmt.Fprintf(out, "  %-12s hooks not installed: %v\n", "Claude Code", err)
 	} else {
 		fmt.Fprintf(out, "  %-12s on: testguard when it finishes, risky Bash commands %s\n", "Claude Code", risky)
+		hooked = true
 	}
 	// Codex and Gemini CLI get the same two checks. Antigravity has no finish
 	// event, so it is covered by git and CI, and its command hook is a flag.
@@ -533,6 +540,7 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, but the command check was not installed: %v\n", g.name, hookEvents[g.client].finish, err)
 		} else {
 			fmt.Fprintf(out, "  %-12s on: testguard on the %s event, risky shell commands %s. %s\n", g.name, hookEvents[g.client].finish, risky, g.trust)
+			hooked = true
 		}
 	}
 	if !outcomes[0].skipped || !outcomes[1].skipped || !outcomes[2].skipped {
@@ -559,6 +567,9 @@ func runSetupWith(repoHook func(exe string) (string, error), args []string, out,
 	// The installer does not change PATH, so a bare command name would not be found.
 	fmt.Fprintf(out, "\nRestart your agent, or reconnect the server from its MCP menu. To check what is on, run: %s status\n", shellQuote(exe))
 	fmt.Fprintln(out, "An agent can skip the git check with --no-verify, so also run testguard in CI: https://joltrinhq.com/docs/testguard/")
+	if hooked && *enforce && !*observe {
+		fmt.Fprintf(out, "\nLast step: add this to your CLAUDE.md or AGENTS.md. An agent may stop at a block when nobody told it that the steps are fine to run.\n\n  %s\n", agentRule)
+	}
 	if *observe {
 		fmt.Fprintf(out, "\nTo see what would have been refused: %[1]s report\nTo start refusing: %[1]s setup\n", shellQuote(exe))
 	} else if !*enforce {
