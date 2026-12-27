@@ -64,7 +64,7 @@ func TestSessionIDHandling(t *testing.T) {
 
 	// Extract session ID from simple NDJSON parsing
 	var sessionID string
-	for line := range strings.SplitSeq(body, "\n") {
+	for _, line := range strings.Split(body, "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
@@ -126,8 +126,10 @@ func TestSessionIDConcurrency(t *testing.T) {
 	var wg sync.WaitGroup
 	numRequests := 50
 
-	for range numRequests {
-		wg.Go(func() {
+	for i := 0; i < numRequests; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			reqBody := `{"message": "Hello", "database": "", "store": "", "agent": "default"}`
 			req := httptest.NewRequest("POST", "/ai/chat", bytes.NewBufferString(reqBody))
 			req.Header.Set("Content-Type", "application/json")
@@ -137,7 +139,7 @@ func TestSessionIDConcurrency(t *testing.T) {
 			if w.Result().StatusCode != http.StatusOK {
 				t.Errorf("Unexpected status code!")
 			}
-		})
+		}()
 	}
 
 	wg.Wait()
@@ -194,7 +196,7 @@ func TestSessionPayloadPropagation(t *testing.T) {
 	// Parse response to find session ID so we can get the cloned agent
 	body := w.Body.String()
 	var sessionID string
-	for line := range strings.SplitSeq(body, "\n") {
+	for _, line := range strings.Split(body, "\n") {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}

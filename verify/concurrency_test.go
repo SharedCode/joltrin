@@ -18,8 +18,10 @@ func Test_ConcurrentSameTrace(t *testing.T) {
 
 	const goroutines = 8
 	var wg sync.WaitGroup
-	for range goroutines {
-		wg.Go(func() {
+	for i := 0; i < goroutines; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for _, step := range []StepID{"take_backup", "validate_backup", "drop_prod_db"} {
 				// Mix of the read-only and the atomic paths, which is what
 				// validate_step and execute_step do respectively.
@@ -27,7 +29,7 @@ func Test_ConcurrentSameTrace(t *testing.T) {
 				_ = wf.CheckAndCommit(trace, step)
 				_ = trace.ExecutedSteps()
 			}
-		})
+		}()
 	}
 	wg.Wait()
 
@@ -84,10 +86,12 @@ func Test_ConcurrentIdempotentRetries_CommitExactlyOnce(t *testing.T) {
 
 	const goroutines = 16
 	var wg sync.WaitGroup
-	for range goroutines {
-		wg.Go(func() {
+	for i := 0; i < goroutines; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			_, _ = wf.CheckAndCommitIdempotent(trace, "take_backup", "concurrent-retry-1")
-		})
+		}()
 	}
 	wg.Wait()
 

@@ -381,12 +381,14 @@ func TestOneApprovalSpentOnceUnderConcurrency(t *testing.T) {
 	f.approve(time.Minute)
 	var allowed atomic.Int32
 	var wg sync.WaitGroup
-	for range 64 {
-		wg.Go(func() {
+	for i := 0; i < 64; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			if d, _ := f.eng.Authorize(f.action); d.Verdict == Allow {
 				allowed.Add(1)
 			}
-		})
+		}()
 	}
 	wg.Wait()
 	if allowed.Load() != 1 {
@@ -473,7 +475,7 @@ func TestSuggestionsStayInert(t *testing.T) {
 	f := newFixture(t)
 	s := NewSuggestions(3)
 	a := Action{Tenant: "acme", Agent: "ops-agent", Tool: "deploy", Resource: "staging/api", Env: "staging"}
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		s.Observe(a)
 	}
 	if len(s.Pending()) != 1 {
