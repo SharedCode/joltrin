@@ -316,6 +316,7 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 // allowed. A rule that only records a step is checked against every step so far.
 // A command that can be refused is checked against the steps that are sure.
 func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule hookRule, action string) (blocked string, err error) {
+	tool := rule.tool(action)
 	line.why = nil
 	workflow, step := rule.Workflow, rule.Step
 	store, names, err := newStore(storeFile)
@@ -418,7 +419,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	earlier := 0
 	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
-	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, rule.tool(action), saved.Steps, v, earlier)
+	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, tool, saved.Steps, v, earlier)
 	if line.unsure && len(line.states[path].Steps) > len(saved.Steps) {
 		blocked += " Steps on the same line count only when && joins them: after ; or | or a new line the next command runs even if they failed. Join them with &&, or run them first on their own."
 	}
