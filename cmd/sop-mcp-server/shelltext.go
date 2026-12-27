@@ -25,6 +25,8 @@ var textSubcommands = map[string]*regexp.Regexp{
 }
 
 // textShapes are whole commands that only print, from programs that can do more.
+// The sed script is line numbers and a p, so it cannot hold the e that runs a
+// command, and what follows are file names, never options.
 // No word in them may be quoted: a quoted one is cut to _ and could be an option.
 var textShapes = regexp.MustCompile(`^(` + strings.Join([]string{
 	`(dropdb|createdb|pg_dump|pg_dumpall|pg_restore|psql|mysqladmin|mysqldump) (--help|--version)`,
@@ -65,6 +67,9 @@ func onlyText(command string) bool {
 			}
 		}
 		words := strings.Fields(p)
+		if len(words) > 0 && words[0] == "find" && (strings.Contains(command, "$") || strings.ContainsAny(p, "*?[~")) {
+			return false // the shell can turn these into -delete
+		}
 		for len(words) > 0 && shellAssignment.MatchString(words[0]) {
 			// A variable can change what a program runs: GIT_EDITOR, PATH.
 			return false
