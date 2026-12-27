@@ -1,12 +1,21 @@
 package encoding
 
 import (
-	"bytes"
 	"encoding/binary"
-
-	"github.com/google/uuid"
+	"fmt"
 
 	"github.com/sharedcode/joltrin/v5"
+)
+
+// Where each field sits in an encoded Handle. This is the on-disk format of the registry: do not change it.
+const (
+	logicalIDAt   = 0
+	physicalIDAAt = 16
+	physicalIDBAt = 32
+	activeIDBAt   = 48
+	versionAt     = 49
+	timestampAt   = 53
+	deletedAt     = 61
 )
 
 // HandleEncoder encodes and decodes sop.Handle values to and from compact byte representations.
@@ -17,92 +26,45 @@ func NewHandleMarshaler() *HandleEncoder {
 	return &HandleEncoder{}
 }
 
-// Marshal encodes a Handle into the provided buffer and returns the resulting bytes.
+// Marshal appends the encoded Handle to buffer and returns the extended slice.
 func (he HandleEncoder) Marshal(v sop.Handle, buffer []byte) ([]byte, error) {
-	w := bytes.NewBuffer(buffer)
-	pv := v
-	encode(w, &pv)
-	return w.Bytes(), nil
+	buffer = append(buffer, v.LogicalID[:]...)
+	buffer = append(buffer, v.PhysicalIDA[:]...)
+	buffer = append(buffer, v.PhysicalIDB[:]...)
+	buffer = append(buffer, boolByte(v.IsActiveIDB))
+	buffer = binary.LittleEndian.AppendUint32(buffer, uint32(v.Version))
+	buffer = binary.LittleEndian.AppendUint64(buffer, uint64(v.WorkInProgressTimestamp))
+	return append(buffer, boolByte(v.IsDeleted)), nil
 }
 
-// Unmarshal decodes data into the target Handle.
+// Unmarshal decodes data into the target Handle, overwriting every field.
 func (he HandleEncoder) Unmarshal(data []byte, target *sop.Handle) error {
-	r := bytes.NewBuffer(data)
-	err := decode(r, target)
-	return err
+	if len(data) < sop.HandleSizeInBytes {
+		return fmt.Errorf("handle needs %d bytes, got %d", sop.HandleSizeInBytes, len(data))
+	}
+	*target = sop.Handle{
+		LogicalID:               sop.UUID(data[logicalIDAt:physicalIDAAt]),
+		PhysicalIDA:             sop.UUID(data[physicalIDAAt:physicalIDBAt]),
+		PhysicalIDB:             sop.UUID(data[physicalIDBAt:activeIDBAt]),
+		IsActiveIDB:             data[activeIDBAt] == 1,
+		Version:                 int32(binary.LittleEndian.Uint32(data[versionAt:])),
+		WorkInProgressTimestamp: int64(binary.LittleEndian.Uint64(data[timestampAt:])),
+		IsDeleted:               data[deletedAt] == 1,
+	}
+	return nil
 }
 
 // UnmarshalLogicalID decodes only the logical UUID from an encoded Handle buffer.
 func (he HandleEncoder) UnmarshalLogicalID(data []byte) (sop.UUID, error) {
-	r := bytes.NewBuffer(data)
-	h, err := uuid.FromBytes(r.Next(16))
-	if err != nil {
-		return sop.NilUUID, err
+	if len(data) < physicalIDAAt {
+		return sop.NilUUID, fmt.Errorf("logical ID needs %d bytes, got %d", physicalIDAAt, len(data))
 	}
-	return sop.UUID(h), nil
+	return sop.UUID(data[:physicalIDAAt]), nil
 }
 
-func encode(w *bytes.Buffer, h *sop.Handle) (int, error) {
-	w.Write(h.LogicalID[:])
-	w.Write(h.PhysicalIDA[:])
-	w.Write(h.PhysicalIDB[:])
-	var b byte
-	if h.IsActiveIDB {
-		b = 1
+func boolByte(b bool) byte {
+	if b {
+		return 1
 	}
-	w.Write([]byte{b})
-
-	if err := binary.Write(w, binary.LittleEndian, h.Version); err != nil {
-		return 0, err
-	}
-	if err := binary.Write(w, binary.LittleEndian, h.WorkInProgressTimestamp); err != nil {
-		return 0, err
-	}
-
-	b = 0
-	if h.IsDeleted {
-		b = 1
-	}
-	w.Write([]byte{b})
-
-	return w.Len(), nil
-}
-
-func decode(r *bytes.Buffer, target *sop.Handle) error {
-	h, err := uuid.FromBytes(r.Next(16))
-	if err != nil {
-		return err
-	}
-	target.LogicalID = sop.UUID(h)
-
-	h, err = uuid.FromBytes(r.Next(16))
-	if err != nil {
-		return err
-	}
-	target.PhysicalIDA = sop.UUID(h)
-
-	h, err = uuid.FromBytes(r.Next(16))
-	if err != nil {
-		return err
-	}
-	target.PhysicalIDB = sop.UUID(h)
-
-	var b byte = r.Next(1)[0]
-	if b == 1 {
-		target.IsActiveIDB = true
-	}
-
-	if err := binary.Read(r, binary.LittleEndian, &target.Version); err != nil {
-		return err
-	}
-	if err := binary.Read(r, binary.LittleEndian, &target.WorkInProgressTimestamp); err != nil {
-		return err
-	}
-
-	b = r.Next(1)[0]
-	if b == 1 {
-		target.IsDeleted = true
-	}
-
-	return nil
+	return 0
 }
