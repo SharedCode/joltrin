@@ -333,7 +333,7 @@ func Test_CheckAndCommitIdempotent_EvictsOldestKeyPastCap(t *testing.T) {
 	wf := dbMaintenanceWorkflow(t)
 	trace := NewTrace()
 
-	for i := 0; i < maxIdempotencyKeysPerTrace+10; i++ {
+	for i := range maxIdempotencyKeysPerTrace + 10 {
 		if _, err := wf.CheckAndCommitIdempotent(trace, "take_backup", fmt.Sprintf("key-%d", i)); err != nil {
 			t.Fatalf("key-%d: %v", i, err)
 		}

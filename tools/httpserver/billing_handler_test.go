@@ -676,7 +676,7 @@ func TestRateLimitCannotBeEvadedByRotatingTheFirstForwardedAddress(t *testing.T)
 		return w.Code
 	}
 	limited := false
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		if send(fmt.Sprintf("10.9.%d.%d", i/250, i%250)) == http.StatusTooManyRequests {
 			limited = true
 			break

@@ -17,7 +17,7 @@ import (
 // as they are. Normalize is idempotent: dropping a character can join stray
 // bytes into a new valid character, so it repeats until nothing changes.
 func Normalize(s string) string {
-	for i := 0; i < 16; i++ {
+	for range 16 {
 		n := normalizeOnce(s)
 		if n == s {
 			return n
@@ -127,12 +127,12 @@ func needles(raw string) []needle {
 		name string
 		e    *base64.Encoding
 	}{{"base64", base64.StdEncoding.WithPadding(base64.NoPadding)}, {"base64url", base64.URLEncoding.WithPadding(base64.NoPadding)}} {
-		for k := 0; k < 3; k++ {
+		for k := range 3 {
 			add(enc.name, stable(b, k, 3, 6, enc.e.EncodeToString))
 		}
 	}
 	b32 := base32.StdEncoding.WithPadding(base32.NoPadding)
-	for k := 0; k < 5; k++ {
+	for k := range 5 {
 		add("base32", stable(b, k, 5, 5, b32.EncodeToString))
 	}
 	return out
@@ -145,7 +145,7 @@ func needles(raw string) []needle {
 // stream that contains b at that alignment.
 func stable(b []byte, k, group, bits int, encode func([]byte) string) string {
 	buf := make([]byte, 0, k+len(b))
-	for i := 0; i < k; i++ {
+	for range k {
 		buf = append(buf, 'A')
 	}
 	buf = append(buf, b...)

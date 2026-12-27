@@ -29,7 +29,7 @@ package verify
 import (
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"sync"
 )
 
@@ -462,13 +462,10 @@ func (w *Workflow) NextAction(v *Violation) string {
 func (w *Workflow) StepsThatEstablish(state State) []StepID {
 	var ids []StepID
 	for id, step := range w.Steps {
-		for _, est := range step.Establishes {
-			if est == state {
-				ids = append(ids, id)
-				break
-			}
+		if slices.Contains(step.Establishes, state) {
+			ids = append(ids, id)
 		}
 	}
-	sort.Slice(ids, func(i, j int) bool { return ids[i] < ids[j] })
+	slices.Sort(ids)
 	return ids
 }

@@ -110,7 +110,7 @@ func loadConfigInto(path string, cfg any) error {
 	}
 
 	value := reflect.ValueOf(cfg)
-	if value.Kind() != reflect.Ptr || value.IsNil() {
+	if value.Kind() != reflect.Pointer || value.IsNil() {
 		return fmt.Errorf("config target must be a non-nil pointer")
 	}
 	resolveConfigRelativePaths(value.Elem(), filepath.Dir(path))
@@ -122,7 +122,7 @@ func resolveConfigRelativePaths(value reflect.Value, configDir string) {
 		return
 	}
 
-	for value.Kind() == reflect.Ptr {
+	for value.Kind() == reflect.Pointer {
 		if value.IsNil() {
 			return
 		}
@@ -145,7 +145,7 @@ func resolveConfigRelativePaths(value reflect.Value, configDir string) {
 }
 
 func resolveDatabaseConfig(value reflect.Value, configDir string) {
-	for value.Kind() == reflect.Ptr {
+	for value.Kind() == reflect.Pointer {
 		if value.IsNil() {
 			return
 		}

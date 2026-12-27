@@ -112,11 +112,11 @@ type Rule struct {
 	Provenance Provenance `json:"provenance"`
 	CreatedAt  time.Time  `json:"created_at"`
 	// ExpiresAt is zero for a rule that does not expire.
-	ExpiresAt time.Time `json:"expires_at,omitempty"`
+	ExpiresAt time.Time `json:"expires_at"`
 	// Version is the vault version at which this rule last changed.
 	Version   int       `json:"version"`
 	Revoked   bool      `json:"revoked"`
-	RevokedAt time.Time `json:"revoked_at,omitempty"`
+	RevokedAt time.Time `json:"revoked_at"`
 }
 
 func (r *Rule) active(now time.Time) bool {

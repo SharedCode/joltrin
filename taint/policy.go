@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
 )
 
@@ -192,10 +193,8 @@ func (p *Policy) allows(label string, s sink) bool {
 			}
 		}
 	case "tool":
-		for _, t := range lp.AllowTools {
-			if t == s.tool {
-				return true
-			}
+		if slices.Contains(lp.AllowTools, s.tool) {
+			return true
 		}
 	}
 	return false

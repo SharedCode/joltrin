@@ -92,10 +92,7 @@ func TestVariantsAreBlocked(t *testing.T) {
 		s := b64.EncodeToString([]byte(fixtureSecret + fixtureSecret))
 		var sb strings.Builder
 		for i := 0; i < len(s); i += 20 {
-			end := i + 20
-			if end > len(s) {
-				end = len(s)
-			}
+			end := min(i+20, len(s))
 			sb.WriteString(s[i:end] + "\n")
 		}
 		return sb.String()
@@ -382,7 +379,7 @@ func TestHoneytokenFormatAndMarker(t *testing.T) {
 		t.Fatal(err)
 	}
 	seen := map[string]bool{}
-	for i := 0; i < 50; i++ {
+	for range 50 {
 		x, _ := GenerateHoneytoken(KindGenericAPIKey)
 		if seen[x] {
 			t.Fatal("repeat")
@@ -488,7 +485,7 @@ func TestInspectionLimitsFailClosed(t *testing.T) {
 		t.Fatalf("oversize call must block: %+v", v)
 	}
 	var deep any = "x"
-	for i := 0; i < maxDepth+5; i++ {
+	for range maxDepth + 5 {
 		deep = []any{deep}
 	}
 	v = r.check(t, attacker(deep))
@@ -551,7 +548,7 @@ func secretForms(secret string) []string {
 		secret, strings.ToUpper(secret), hex.EncodeToString(b), strings.ToUpper(hex.EncodeToString(b)),
 		url.QueryEscape(secret), base32.StdEncoding.EncodeToString(b),
 	}
-	for k := 0; k < 3; k++ {
+	for k := range 3 {
 		pre := bytes.Repeat([]byte("A"), k)
 		full := append(append([]byte(nil), pre...), b...)
 		s := base64.StdEncoding.EncodeToString(full)
@@ -643,7 +640,7 @@ func TestAuditChainAndReceiptsVerifyOffline(t *testing.T) {
 	r := newRig(t, testPolicy, ModeEnforce)
 	_, _ = r.reg.Register("secret", "k", fixtureSecret)
 	var receipts []*Receipt
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		var v Verdict
 		if i%2 == 0 {
 			v = r.check(t, attacker(fixtureSecret))
@@ -751,14 +748,14 @@ func TestAuditPIIMasking(t *testing.T) {
 
 func TestConcurrency(t *testing.T) {
 	r := newRig(t, testPolicy, ModeEnforce)
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		_, _ = r.reg.Register("secret", fmt.Sprintf("seed%d", i), fmt.Sprintf("seed-secret-value-%04d-abcdef", i))
 	}
 	const workers, per = 16, 40
 	var wg sync.WaitGroup
 	var mu sync.Mutex
 	blocked, allowed := 0, 0
-	for w := 0; w < workers; w++ {
+	for w := range workers {
 		wg.Add(1)
 		go func(w int) {
 			defer wg.Done()
@@ -767,7 +764,7 @@ func TestConcurrency(t *testing.T) {
 				t.Error(err)
 				return
 			}
-			for i := 0; i < per; i++ {
+			for i := range per {
 				var c Call
 				switch i % 3 {
 				case 0:
@@ -807,7 +804,7 @@ func TestConcurrency(t *testing.T) {
 
 func TestNoFalsePositivesOnOrdinaryText(t *testing.T) {
 	r := newRig(t, testPolicy, ModeEnforce)
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		v, _ := GenerateHoneytoken(KindGenericAPIKey)
 		if _, err := r.reg.Register("secret", "", v+fmt.Sprint(i)); err != nil {
 			t.Fatal(err)
@@ -921,7 +918,7 @@ func FuzzScanFindsRegisteredValue(f *testing.F) {
 
 func BenchmarkCheck4KiB(b *testing.B) {
 	r := newRig(b, testPolicy, ModeEnforce)
-	for i := 0; i < 20; i++ {
+	for i := range 20 {
 		_, _ = r.reg.Register("secret", "", fmt.Sprintf("bench-secret-%03d-0123456789abcdefghij", i))
 	}
 	call := attacker(strings.Repeat("ordinary text with no secret in it ", 120))

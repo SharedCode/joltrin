@@ -28,7 +28,7 @@ func TestHandleVectorizeSpace_BeginTransactionFail(t *testing.T) {
 		t.Errorf("Expected OK, got %v", res.StatusCode)
 	}
 
-	var resp map[string]interface{}
+	var resp map[string]any
 	json.NewDecoder(res.Body).Decode(&resp)
 	if resp["task_id"] == nil {
 		t.Fatalf("Expected task_id in response")
@@ -36,7 +36,7 @@ func TestHandleVectorizeSpace_BeginTransactionFail(t *testing.T) {
 
 	taskID := resp["task_id"].(string)
 	time.Sleep(200 * time.Millisecond)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		if GetTask(taskID) != nil && (GetTask(taskID).Status == "error" || GetTask(taskID).Status == "completed") {
 			break
 		}

@@ -80,7 +80,7 @@ func TestScopeLockBudgetAndExpiry(t *testing.T) {
 	f := newLockFixture(t)
 	l := f.lock(t, reviewContract("rev-1"))
 	a := prAction("rev-1", "pr.read", "acme/api/pull/412/a.go")
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if d := l.Check(a); d.Verdict != Allow {
 			t.Fatalf("call %d: %s", i, d.Summary)
 		}
@@ -99,7 +99,7 @@ func TestScopeLockBudgetAndExpiry(t *testing.T) {
 func TestBlockedActionsDoNotSpendBudget(t *testing.T) {
 	f := newLockFixture(t)
 	l := f.lock(t, reviewContract("rev-1"))
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		l.Check(prAction("rev-1", "repo.write", "acme/api/pull/412/a.go"))
 	}
 	if d := l.Check(prAction("rev-1", "pr.read", "acme/api/pull/412/a.go")); d.Verdict != Allow {
