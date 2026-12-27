@@ -49,7 +49,7 @@ func TestPathRelaxation(t *testing.T) {
 			t.Fatalf("Expected 200, got %d", resp.StatusCode)
 		}
 
-		var result map[string]interface{}
+		var result map[string]any
 		json.NewDecoder(resp.Body).Decode(&result)
 
 		if hasDB, ok := result["hasDBOptions"].(bool); !ok || !hasDB {
@@ -59,7 +59,7 @@ func TestPathRelaxation(t *testing.T) {
 
 	// Test 2: SaveConfig(root) should detect Shared Brain
 	t.Run("SaveConfig", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"registry_path":    tmpDir,
 			"root_password":    "secret123",
 			"use_shared_brain": true,

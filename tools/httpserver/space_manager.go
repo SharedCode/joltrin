@@ -556,7 +556,7 @@ func extractSummaries(chunk SpaceIngestChunk) []string {
 		}
 	}
 
-	if sArr, ok := summaries.([]interface{}); ok && len(sArr) > 0 {
+	if sArr, ok := summaries.([]any); ok && len(sArr) > 0 {
 		var res []string
 		for _, s := range sArr {
 			if str, ok := s.(string); ok && str != "" {
@@ -666,7 +666,7 @@ func handleCreateSpace(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"success": true,
 		"message": fmt.Sprintf("Space '%s' created successfully", req.SpaceName),
 	})
@@ -705,7 +705,7 @@ func handleIngestSpace(w http.ResponseWriter, r *http.Request) {
 	task := RegisterTask("SpaceIngest", 100)
 
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(map[string]interface{}{
+	if err := json.NewEncoder(w).Encode(map[string]any{
 		"success": true,
 		"task_id": task.TaskID,
 		"message": fmt.Sprintf("Preloading and Ingesting %s started in background", req.SpaceName),
@@ -768,7 +768,7 @@ func handleIngestImportSpace(w http.ResponseWriter, r *http.Request) {
 	task := RegisterTask("SpaceIngestImport", 100)
 
 	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(map[string]interface{}{
+	if err := json.NewEncoder(w).Encode(map[string]any{
 		"success": true,
 		"task_id": task.TaskID,
 		"message": fmt.Sprintf("Ingest/Importing %s started in background", req.SpaceName),

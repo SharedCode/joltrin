@@ -29,7 +29,7 @@ func entry(trace string, step verify.StepID) Entry {
 
 func TestRecordCountsOncePerRun(t *testing.T) {
 	l := New()
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		added, err := l.Record(entry("run-1", "drop_prod_db"))
 		if err != nil {
 			t.Fatal(err)
@@ -168,7 +168,7 @@ func TestOpenDropsExpiredEntries(t *testing.T) {
 func TestRecordIsSafeForConcurrentUse(t *testing.T) {
 	l := New()
 	var wg sync.WaitGroup
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
@@ -287,7 +287,7 @@ func TestSummaryIndexAgreesWithAFullScan(t *testing.T) {
 	rng := rand.New(rand.NewSource(1))
 	steps := []verify.StepID{"a", "b", "c"}
 	states := []verify.State{"x", "y"}
-	for i := 0; i < 600; i++ {
+	for i := range 600 {
 		now = now.Add(time.Duration(rng.Intn(40)) * time.Minute)
 		switch rng.Intn(4) {
 		case 0:

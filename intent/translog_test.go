@@ -19,7 +19,7 @@ func TestReceiptsInTransparencyLog(t *testing.T) {
 	const origin = "joltrin/receipts/acme"
 
 	var leaves [][]byte
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		f.attest("prod/orders", time.Hour)
 		f.approve(10 * time.Minute)
 		d, r := f.eng.Authorize(f.action)

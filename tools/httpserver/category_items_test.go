@@ -27,7 +27,7 @@ func TestUpdateSpaceItemPersists(t *testing.T) {
 		}},
 	}
 
-	sendJSON := func(method, url string, handler http.HandlerFunc, body interface{}) *httptest.ResponseRecorder {
+	sendJSON := func(method, url string, handler http.HandlerFunc, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		req := httptest.NewRequest(method, url, bytes.NewBuffer(b))
 		req.Header.Set("Content-Type", "application/json")
@@ -116,7 +116,7 @@ func TestUpdateSpaceItemRequiresCategoryID(t *testing.T) {
 		}},
 	}
 
-	sendJSON := func(method, url string, handler http.HandlerFunc, body interface{}) *httptest.ResponseRecorder {
+	sendJSON := func(method, url string, handler http.HandlerFunc, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		req := httptest.NewRequest(method, url, bytes.NewBuffer(b))
 		req.Header.Set("Content-Type", "application/json")
@@ -178,7 +178,7 @@ func TestHandleAddSpaceCategory_NormalizesChildPath(t *testing.T) {
 		}},
 	}
 
-	sendJSON := func(method, url string, handler http.HandlerFunc, body interface{}) *httptest.ResponseRecorder {
+	sendJSON := func(method, url string, handler http.HandlerFunc, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		req := httptest.NewRequest(method, url, bytes.NewBuffer(b))
 		req.Header.Set("Content-Type", "application/json")
@@ -278,7 +278,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	}
 
 	// Helper to send HTTP requests to handlers
-	sendJSON := func(method, url string, handler http.HandlerFunc, body interface{}) *httptest.ResponseRecorder {
+	sendJSON := func(method, url string, handler http.HandlerFunc, body any) *httptest.ResponseRecorder {
 		b, _ := json.Marshal(body)
 		req := httptest.NewRequest(method, url, bytes.NewBuffer(b))
 		req.Header.Set("Content-Type", "application/json")
@@ -303,7 +303,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("Failed to add Root A")
 	}
-	var res map[string]interface{}
+	var res map[string]any
 	json.NewDecoder(rr.Body).Decode(&res)
 	rootAID := res["id"].(string)
 
@@ -315,7 +315,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 		t.Fatalf("Failed to add Root B")
 	}
 	rrBody := rr.Body.String()
-	res = make(map[string]interface{})
+	res = make(map[string]any)
 	json.Unmarshal([]byte(rrBody), &res)
 	rootBID := res["id"].(string)
 
@@ -327,7 +327,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("Failed to add Child A1: %v", rr.Body.String())
 	}
-	res = make(map[string]interface{})
+	res = make(map[string]any)
 	json.NewDecoder(rr.Body).Decode(&res)
 	childA1ID := res["id"].(string)
 
@@ -335,7 +335,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	rr = sendJSON("POST", "/api/spaces/item/add?database="+dbName+"&name="+spaceName, handleAddSpaceItem, AddSpaceItemRequest{
 		CategoryID: childA1ID,
 		Summaries:  []string{"Summary 1"},
-		Data:       map[string]interface{}{"text": "Item 1 Text"},
+		Data:       map[string]any{"text": "Item 1 Text"},
 	})
 	if rr.Code != http.StatusOK {
 		t.Fatalf("Failed to add Item 1: %v", rr.Body.String())
@@ -345,7 +345,7 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	rr = sendJSON("POST", "/api/spaces/item/add?database="+dbName+"&name="+spaceName, handleAddSpaceItem, AddSpaceItemRequest{
 		CategoryID: rootBID,
 		Summaries:  []string{"Summary 2"},
-		Data:       map[string]interface{}{"text": "Item 2 Text"},
+		Data:       map[string]any{"text": "Item 2 Text"},
 	})
 	if rr.Code != http.StatusOK {
 		t.Fatalf("Failed to add Item 2: %v", rr.Body.String())
@@ -362,13 +362,13 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 		t.Logf("List categories returned wrong status code: got %v want %v", status, http.StatusOK)
 	}
 
-	var rootResp map[string]interface{}
+	var rootResp map[string]any
 	err := json.NewDecoder(rrGet.Body).Decode(&rootResp)
 	if err != nil {
 		t.Fatalf("Failed to decode response: %v", err)
 	}
 
-	rootResponse := rootResp["data"].([]interface{})
+	rootResponse := rootResp["data"].([]any)
 
 	// Since we inserted Root A and Root B, we should get exactly 2
 	if len(rootResponse) < 2 {
@@ -376,8 +376,8 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	}
 
 	for _, c := range rootResponse {
-		cat := c.(map[string]interface{})
-		children, ok := cat["children"].([]interface{})
+		cat := c.(map[string]any)
+		children, ok := cat["children"].([]any)
 
 		// The fix in category_items.go ensures "children" is strictly an array instead of null
 		if !ok {
@@ -397,15 +397,15 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	rrGet = httptest.NewRecorder()
 	handleListSpaceCategories(rrGet, req)
 
-	var childResp map[string]interface{}
+	var childResp map[string]any
 	json.NewDecoder(rrGet.Body).Decode(&childResp)
-	childResponse := childResp["data"].([]interface{})
+	childResponse := childResp["data"].([]any)
 
 	if len(childResponse) < 1 {
 		t.Fatalf("Expected at least 1 child category, got %d", len(childResponse))
 	}
-	if childResponse[0].(map[string]interface{})["id"].(string) != childA1ID {
-		t.Logf("Expected Child A1 ID %s, got %v", childA1ID, childResponse[0].(map[string]interface{})["id"])
+	if childResponse[0].(map[string]any)["id"].(string) != childA1ID {
+		t.Logf("Expected Child A1 ID %s, got %v", childA1ID, childResponse[0].(map[string]any)["id"])
 	}
 
 	// Test 3: HTTP List Items by explicit CategoryID (fixes the UI filtering bug)
@@ -415,14 +415,14 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	rrGet = httptest.NewRecorder()
 	handleListSpaceItems(rrGet, req)
 
-	var itemsResponseB map[string]interface{}
+	var itemsResponseB map[string]any
 	json.NewDecoder(rrGet.Body).Decode(&itemsResponseB)
 
-	itemsB := itemsResponseB["data"].([]interface{})
+	itemsB := itemsResponseB["data"].([]any)
 	if len(itemsB) != 1 {
 		t.Logf("Expected 1 item in Root B, got %d", len(itemsB))
 	}
-	if item, ok := itemsB[0].(map[string]interface{}); !ok || item["category_id"] == nil || item["category_id"].(string) != rootBID {
+	if item, ok := itemsB[0].(map[string]any); !ok || item["category_id"] == nil || item["category_id"].(string) != rootBID {
 		t.Fatalf("Expected items response to include category_id=%s for UI update flow, got %#v", rootBID, itemsB[0])
 	}
 
@@ -431,10 +431,10 @@ func TestListSpaceCategoryAndItems(t *testing.T) {
 	rrGet = httptest.NewRecorder()
 	handleListSpaceItems(rrGet, req)
 
-	var itemsResponseA1 map[string]interface{}
+	var itemsResponseA1 map[string]any
 	json.NewDecoder(rrGet.Body).Decode(&itemsResponseA1)
 
-	itemsA1 := itemsResponseA1["data"].([]interface{})
+	itemsA1 := itemsResponseA1["data"].([]any)
 	if len(itemsA1) != 1 {
 		t.Logf("Expected 1 item in Child A1, got %d", len(itemsA1))
 	}

@@ -65,7 +65,7 @@ func Test_WorkflowNames_SortedAndEmptyWhenNoneRegistered(t *testing.T) {
 func Test_TraceFor_EvictsOldestPastCap(t *testing.T) {
 	store := NewWithMaxTraces(4)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		store.TraceFor(fmt.Sprintf("incident-%d", i))
 	}
 
@@ -112,11 +112,11 @@ func Test_TraceFor_ConcurrentAccessIsSafe(t *testing.T) {
 	store := NewWithMaxTraces(16)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 16; i++ {
+	for i := range 16 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			for j := 0; j < 50; j++ {
+			for j := range 50 {
 				store.TraceFor(fmt.Sprintf("incident-%d", j))
 				_ = store.TraceCount()
 			}

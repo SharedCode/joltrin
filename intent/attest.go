@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 )
 
@@ -146,12 +147,7 @@ type TrustedKey struct {
 }
 
 func (t TrustedKey) allows(s string) bool {
-	for _, x := range t.Scope {
-		if x == s {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(t.Scope, s)
 }
 
 var errUntrusted = errors.New("intent: signer is not trusted for this")

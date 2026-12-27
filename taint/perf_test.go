@@ -37,7 +37,7 @@ func normalizeOnceReference(s string) string {
 func TestNormalizeOnceMatchesReference(t *testing.T) {
 	rng := rand.New(rand.NewSource(7))
 	pieces := []string{"a", "Z", "0", " ", "\t", "\n", "\v", "\f", "\r", "-", "_", "=", "\u00a0", "\u0085", "\u200b", "\u00ad", "\ufeff", "\u00c9", "\u00df", "\xff", "\xc3", "\x00", "\x7f"}
-	for n := 0; n < 20000; n++ {
+	for range 20000 {
 		var b strings.Builder
 		for k := rng.Intn(24); k > 0; k-- {
 			b.WriteString(pieces[rng.Intn(len(pieces))])
@@ -47,7 +47,7 @@ func TestNormalizeOnceMatchesReference(t *testing.T) {
 			t.Fatalf("normalizeOnce(%q) = %q, reference gives %q", in, got, want)
 		}
 	}
-	for c := 0; c < 256; c++ {
+	for c := range 256 {
 		in := string([]byte{byte(c)})
 		if got, want := normalizeOnce(in), normalizeOnceReference(in); got != want {
 			t.Fatalf("byte %#x: got %q, want %q", c, got, want)
@@ -79,7 +79,7 @@ func TestScanFindsEverySecretWithTheBitFilter(t *testing.T) {
 		ids[i] = id
 	}
 	filler := strings.Repeat("ordinary text with nothing in it ", 20)
-	for i := 0; i < total; i++ {
+	for i := range total {
 		secret := fmt.Sprintf("tok-%04d-%s", i, strings.Repeat("x", 8+i%9))
 		for _, pos := range []int{0, len(filler) / 2, len(filler)} {
 			text := filler[:pos] + secret + filler[pos:]

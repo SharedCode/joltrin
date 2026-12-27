@@ -245,7 +245,7 @@ func (r *Registry) rollHash(b []byte) uint64 {
 
 func (r *Registry) powOf(n int) uint64 {
 	res := uint64(1)
-	for i := 0; i < n; i++ {
+	for range n {
 		res = mulmod(res, r.base)
 	}
 	return res
@@ -328,7 +328,7 @@ func (r *Registry) scanDeep(text string) ([]Match, bool) {
 	}
 	complete := true
 	cur := text
-	for pass := 0; pass < 3; pass++ {
+	for range 3 {
 		look(cur)
 		layers, ok := decodedLayers(cur)
 		complete = complete && ok

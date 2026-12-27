@@ -206,7 +206,7 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 	lastNames := []string{"Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez"}
 	countries := []string{"USA", "Canada", "UK", "Germany", "France", "Australia", "Japan"}
 
-	for i := 0; i < 50; i++ {
+	for range 50 {
 		fn := firstNames[sop.RandomIntn(len(firstNames))]
 		ln := lastNames[sop.RandomIntn(len(lastNames))]
 		userID := uuid.New()
@@ -270,13 +270,13 @@ func PopulateDemoData(ctx context.Context, opts sop.DatabaseOptions) error {
 	}
 
 	// 4. Generate Orders
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		user := users[sop.RandomIntn(len(users))]
 		numItems := 1 + sop.RandomIntn(5)
 		items := make([]OrderItem, 0, numItems)
 		total := 0.0
 
-		for j := 0; j < numItems; j++ {
+		for range numItems {
 			prod := products[sop.RandomIntn(len(products))]
 			qty := 1 + sop.RandomIntn(3)
 			item := OrderItem{

@@ -11,7 +11,7 @@ import (
 
 func fill(b *testing.B, l *Log, runs int) {
 	b.Helper()
-	for i := 0; i < runs; i++ {
+	for i := range runs {
 		if _, err := l.Record(Entry{
 			Workflow: "db-maintenance", Version: "v1", TraceID: fmt.Sprintf("run-%d", i),
 			Step: verify.StepID(fmt.Sprintf("step_%d", i%20)), BlockedBy: "precondition",
@@ -48,7 +48,7 @@ func BenchmarkSummary(b *testing.B) {
 func BenchmarkStats(b *testing.B) {
 	l := New()
 	fill(b, l, DefaultMaxEntries/2)
-	for i := 0; i < DefaultMaxEntries/2; i++ {
+	for i := range DefaultMaxEntries / 2 {
 		_, _ = l.RecordRun("db-maintenance", "v1", fmt.Sprintf("run-%d", i))
 	}
 	b.ReportAllocs()

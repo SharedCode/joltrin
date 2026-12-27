@@ -19,7 +19,7 @@ func TestSessionManager_GetOrCreate_Race(t *testing.T) {
 	// Fire 100 requests concurrently for the exact same session_id
 	numRequests := 100
 	wg.Add(numRequests)
-	for i := 0; i < numRequests; i++ {
+	for range numRequests {
 		go func() {
 			defer wg.Done()
 			agent, mu := sm.GetOrCreate("race-session", func() ai.Agent[map[string]any] {
@@ -62,7 +62,7 @@ func TestSessionManager_Stress_MixedConcurrency(t *testing.T) {
 	numDistinctSessions := 200
 
 	wg.Add(numWorkers)
-	for i := 0; i < numWorkers; i++ {
+	for i := range numWorkers {
 		go func(workerID int) {
 			defer wg.Done()
 

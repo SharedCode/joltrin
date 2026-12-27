@@ -57,7 +57,7 @@ func (e *Evaluator) Evaluate(mapX map[string]any, mapY map[string]any) (int, err
 	if err != nil {
 		return 0, fmt.Errorf("error evaluating cel expression: %w", err)
 	}
-	nv, err := out.ConvertToNative(reflect.TypeOf(int(0)))
+	nv, err := out.ConvertToNative(reflect.TypeFor[int]())
 	if err != nil {
 		return 0, fmt.Errorf("error converting to native int: %w", err)
 	}

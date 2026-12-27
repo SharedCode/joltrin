@@ -19,7 +19,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 	"time"
 
@@ -376,7 +376,7 @@ func unknownStepResult(wf *verify.Workflow, workflowName, step string) *mcp.Call
 	for id := range wf.Steps {
 		steps = append(steps, id)
 	}
-	sort.Slice(steps, func(i, j int) bool { return steps[i] < steps[j] })
+	slices.Sort(steps)
 	r := UnknownStepResult{
 		Error:    fmt.Sprintf("unknown step %q in workflow %q", step, workflowName),
 		Workflow: workflowName,
