@@ -35,8 +35,13 @@ func (he HandleEncoder) Marshal(v sop.Handle, buffer []byte) ([]byte, error) {
 	buffer = append(buffer, v.PhysicalIDA[:]...)
 	buffer = append(buffer, v.PhysicalIDB[:]...)
 	buffer = append(buffer, boolByte(v.IsActiveIDB))
-	buffer = binary.LittleEndian.AppendUint32(buffer, uint32(v.Version))
-	buffer = binary.LittleEndian.AppendUint64(buffer, uint64(v.WorkInProgressTimestamp))
+	buffer, err := binary.Append(buffer, binary.LittleEndian, v.Version)
+	if err != nil {
+		return nil, err
+	}
+	if buffer, err = binary.Append(buffer, binary.LittleEndian, v.WorkInProgressTimestamp); err != nil {
+		return nil, err
+	}
 	return append(buffer, boolByte(v.IsDeleted)), nil
 }
 
@@ -46,15 +51,17 @@ func (he HandleEncoder) Unmarshal(data []byte, target *sop.Handle) error {
 		return fmt.Errorf("handle needs %d bytes, got %d", sop.HandleSizeInBytes, len(data))
 	}
 	*target = sop.Handle{
-		LogicalID:               sop.UUID(data[logicalIDAt:physicalIDAAt]),
-		PhysicalIDA:             sop.UUID(data[physicalIDAAt:physicalIDBAt]),
-		PhysicalIDB:             sop.UUID(data[physicalIDBAt:activeIDBAt]),
-		IsActiveIDB:             data[activeIDBAt] == 1,
-		Version:                 int32(binary.LittleEndian.Uint32(data[versionAt:])),
-		WorkInProgressTimestamp: int64(binary.LittleEndian.Uint64(data[timestampAt:])),
-		IsDeleted:               data[deletedAt] == 1,
+		LogicalID:   sop.UUID(data[logicalIDAt:physicalIDAAt]),
+		PhysicalIDA: sop.UUID(data[physicalIDAAt:physicalIDBAt]),
+		PhysicalIDB: sop.UUID(data[physicalIDBAt:activeIDBAt]),
+		IsActiveIDB: data[activeIDBAt] == 1,
+		IsDeleted:   data[deletedAt] == 1,
 	}
-	return nil
+	if _, err := binary.Decode(data[versionAt:], binary.LittleEndian, &target.Version); err != nil {
+		return err
+	}
+	_, err := binary.Decode(data[timestampAt:], binary.LittleEndian, &target.WorkInProgressTimestamp)
+	return err
 }
 
 // UnmarshalLogicalID decodes only the logical UUID from an encoded Handle buffer.
