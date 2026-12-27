@@ -6,10 +6,10 @@ name: Go
 on:
   push:
     # Site pages, browser tests and the changelog. Nothing here reads them. Not a required check, so skipping is safe.
-    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'pricing/**', 'compare/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
+    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'pricing/**', 'compare/**', 'teaching-agents/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
     branches: [ "master"]
   pull_request:
-    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'pricing/**', 'compare/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
+    paths-ignore: ['about/**', 'engine/**', 'pilot/**', 'secure-agents/**', 'pricing/**', 'compare/**', 'teaching-agents/**', 'demo/*.html', 'demo/*.css', 'demo-agents/*.html', 'tests/**', 'CHANGELOG.md']
     branches: [ "master"]
   workflow_dispatch:
   schedule:
