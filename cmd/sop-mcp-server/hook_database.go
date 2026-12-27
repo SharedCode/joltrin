@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path"
 	"regexp"
 	"strings"
 )
@@ -54,7 +55,7 @@ var databaseTools = map[string]databaseTool{
 // databaseOf takes the text from where a rule matched.
 func databaseOf(command string) string {
 	for _, re := range []*regexp.Regexp{dropSQL, dropAdmin} {
-		if m := re.FindStringSubmatch(command); m != nil {
+		if m := re.FindStringSubmatch(command); m != nil && databaseName.MatchString(m[1]) {
 			return m[1]
 		}
 	}
@@ -190,4 +191,54 @@ func plainWords(s string) (words []string) {
 	changed = changed || open != 0
 	end()
 	return words
+}
+
+// backupFiles find the file a backup is written to, and the file a check reads.
+// The first that matches decides. The name must be plain text.
+var backupFiles = func() (res []*regexp.Regexp) {
+	const name = `["']?([\w./~][\w./~@%+:-]*)["']?(?:[\s)"']|$)`
+	for _, re := range []string{
+		`^pg_dump\s(?:.*\s)?(?:-f\s*|--file[=\s]\s*)`,
+		`^mysqldump\s(?:.*\s)?(?:-r\s*|--result-file[=\s]\s*)`,
+		`^(?:mongodump|mongorestore)\s(?:.*\s)?--archive=`,
+		`^(?:pg_dump|pg_dumpall|mysqldump|mongodump)\s(?:.*[^0-9&>])?>\s*`,
+		`^pg_restore(?:\s+(?:-l|--list|-v|-F\s*\w+))*\s+`,
+	} {
+		res = append(res, regexp.MustCompile(re+name))
+	}
+	return res
+}()
+
+// halfRedirect is what is left of 2>&1 when the line is cut at the &.
+var halfRedirect = regexp.MustCompile(`\s\d?>$`)
+
+// backupFile takes the text from where a rule matched and returns the name of
+// the file without its folder, since the two commands can run in different ones.
+// It returns "" when it is not sure.
+func backupFile(command string) string {
+	if end := strings.IndexAny(command, "\n;|&"); end >= 0 {
+		command = halfRedirect.ReplaceAllString(command[:end], "")
+	}
+	for _, re := range backupFiles {
+		if m := re.FindStringSubmatch(command); m != nil {
+			return path.Base(m[1])
+		}
+	}
+	return ""
+}
+
+// backupIn finds the backup that a check of this file is about. ok is false when
+// the session's backups all went to other files.
+func (st gateState) backupIn(step, file string) (database string, ok bool) {
+	known := file != ""
+	for i := len(st.Steps) - 1; i >= 0; i-- {
+		if st.Steps[i] == step {
+			continue
+		}
+		if known && st.file(i) == file {
+			return st.of(i), true
+		}
+		known = known && st.file(i) != ""
+	}
+	return "", !known || len(st.Steps) == 0
 }

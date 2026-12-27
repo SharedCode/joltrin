@@ -38,6 +38,8 @@ type gateState struct {
 	Calls []string `json:"calls,omitempty"`
 	// Of has the database each step was about, "" when the command did not say.
 	Of []string `json:"of,omitempty"`
+	// Files has the file a backup went to, "" when the command did not say.
+	Files []string `json:"files,omitempty"`
 }
 
 // call is the id saved for step i, or "".
@@ -56,13 +58,23 @@ func (st gateState) of(i int) string {
 	return st.Of[i]
 }
 
+// file is the backup file saved for step i, or "".
+func (st gateState) file(i int) string {
+	if len(st.Files) != len(st.Steps) {
+		return ""
+	}
+	return st.Files[i]
+}
+
 // with returns the state after one more step.
-func (st gateState) with(step, call, of string) gateState {
+func (st gateState) with(step, call, of, file string) gateState {
 	next := gateState{Workflow: st.Workflow}
 	for i, s := range st.Steps {
 		next.Steps, next.Calls, next.Of = append(next.Steps, s), append(next.Calls, st.call(i)), append(next.Of, st.of(i))
+		next.Files = append(next.Files, st.file(i))
 	}
 	next.Steps, next.Calls, next.Of = append(next.Steps, step), append(next.Calls, call), append(next.Of, of)
+	next.Files = append(next.Files, file)
 	return next
 }
 
@@ -83,7 +95,7 @@ func (st gateState) about(wf *verify.Workflow, database string) (kept gateState,
 		}
 		trace.ConfirmByPerson(verify.StepID(step))
 		if wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
-			kept = kept.with(step, st.call(i), st.of(i))
+			kept = kept.with(step, st.call(i), st.of(i), st.file(i))
 		}
 	}
 	return kept, others
