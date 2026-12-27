@@ -38,9 +38,11 @@ type itemActionTracker[TK btree.Ordered, TV any] struct {
 	storeInfo        *sop.StoreInfo
 	items            map[sop.UUID]cacheItem[TK, TV]
 	forDeletionItems []sop.UUID
-	cache            sop.L2Cache
-	blobStore        sop.BlobStore
-	tlogger          *transactionLog
+	// An update of an actively persisted value gives the item a new ID. This maps it to the ID in the DB.
+	idsBeforeUpdate map[sop.UUID]sop.UUID
+	cache           sop.L2Cache
+	blobStore       sop.BlobStore
+	tlogger         *transactionLog
 }
 
 // Creates a new Item Action Tracker instance with frontend and backend interface/methods.
@@ -187,10 +189,16 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 				BlobTable: t.storeInfo.BlobTable,
 				Blobs:     make([]sop.KeyValuePair[sop.UUID, []byte], 0, 1),
 			}
-			iv := v.item.Value
-			itemForAdd, err := t.manage(item.ID, v)
+			iv, id := v.item.Value, item.ID
+			itemForAdd, err := t.manage(id, v)
 			if err != nil {
 				return err
+			}
+			if v.item.ID != id {
+				if t.idsBeforeUpdate == nil {
+					t.idsBeforeUpdate = make(map[sop.UUID]sop.UUID)
+				}
+				t.idsBeforeUpdate[v.item.ID] = id
 			}
 			if itemForAdd != nil {
 				itemsForAdd.Blobs = append(itemsForAdd.Blobs, *itemForAdd)
@@ -241,23 +249,33 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 }
 
 func (t *itemActionTracker[TK, TV]) Remove(ctx context.Context, item *btree.Item[TK, TV]) error {
+	id := item.ID
 	if t.storeInfo.IsValueDataActivelyPersisted {
+		// The value is already in its own file, so the file has to go too.
 		t.forDeletionItems = append(t.forDeletionItems, item.ID)
 		item.ValueNeedsFetch = false
-		return nil
+		if old, ok := t.idsBeforeUpdate[id]; ok {
+			id = old
+		}
 	}
 
-	if v, ok := t.items[item.ID]; ok && v.Action == addAction {
-		delete(t.items, item.ID)
+	v, ok := t.items[id]
+	if ok && v.Action == addAction {
+		delete(t.items, id)
 		return nil
 	}
-	t.items[item.ID] = cacheItem[TK, TV]{
+	versionInDB := item.Version
+	if ok {
+		// An update in this transaction already raised the item's version.
+		versionInDB = v.versionInDB
+	}
+	t.items[id] = cacheItem[TK, TV]{
 		lockRecord: lockRecord{
 			LockID: sop.NewUUID(),
 			Action: removeAction,
 		},
 		item:        item,
-		versionInDB: item.Version,
+		versionInDB: versionInDB,
 	}
 	return nil
 }

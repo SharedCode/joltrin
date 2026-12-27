@@ -718,10 +718,6 @@ func (node *Node[TK, TV]) moveToPrevious(ctx context.Context, btree *Btree[TK, T
 // unlinks empty nodes when necessary.
 func (node *Node[TK, TV]) fixVacatedSlot(ctx context.Context, btree *Btree[TK, TV]) error {
 	position := btree.currentItemRef.getNodeItemIndex()
-	deletedItem := node.Slots[position]
-	if err := btree.storeInterface.ItemActionTracker.Remove(ctx, &deletedItem); err != nil {
-		return err
-	}
 	// If there are more than 1 items in slot then we move the items 1 slot to omit deleted item slot.
 	if node.Count > 1 {
 		if position < node.Count-1 {
