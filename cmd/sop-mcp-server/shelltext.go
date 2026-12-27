@@ -16,6 +16,7 @@ import (
 var textPrograms = map[string]bool{
 	"grep": true, "egrep": true, "fgrep": true, "rg": true, "echo": true, "printf": true, "cat": true, "head": true, "tail": true,
 	"wc": true, "cut": true, "tr": true, "uniq": true, "cd": true, "ls": true, "pwd": true, "true": true,
+	"which": true, "type": true, "whereis": true, "whatis": true, "jq": true, "find": true,
 }
 
 var textSubcommands = map[string]*regexp.Regexp{
@@ -23,12 +24,26 @@ var textSubcommands = map[string]*regexp.Regexp{
 	"gh":  regexp.MustCompile(`^(pr|issue|release|search)$`),
 }
 
+// textShapes are whole commands that only print, from programs that can do more.
+// No word in them may be quoted: a quoted one is cut to _ and could be an option.
+var textShapes = regexp.MustCompile(`^(` + strings.Join([]string{
+	`(dropdb|createdb|pg_dump|pg_dumpall|pg_restore|psql|mysqladmin|mysqldump) (--help|--version)`,
+	`(terraform|tofu|pulumi) [a-z]+ --help`,
+	`kubectl delete (ns|namespaces?) --help`,
+	`command -[vV] [A-Za-z0-9][\w.-]*`,
+	`man( [0-9])? [A-Za-z0-9][\w.-]*`,
+	`brew (info|list|search) [A-Za-z0-9][\w.@/-]*`,
+	`sed -n [0-9]+(,([0-9]+|\$))?p( [A-Za-z0-9./][\w./-]*)*`,
+}, "|") + `)( 2>1)?$`) // 2>&1 without its &
+
 var (
+	// sedLines is a sed script that prints lines by number. Its quotes do nothing.
+	sedLines        = regexp.MustCompile(`\bsed -n '([0-9]+(?:,(?:[0-9]+|\$))?p)'`)
 	shellAssignment = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=`)
 	// optionPrograms take an option that runs another program, and runsAnother is
 	// that option. Git accepts any clear start of a long one.
-	optionPrograms = regexp.MustCompile(`^(rg|git\s+(grep|log|show|diff))\b`)
-	runsAnother    = regexp.MustCompile(`--pre\b|--hostname-bin|--op|--ext|--textc|-[A-Za-z0-9]*O`)
+	optionPrograms = regexp.MustCompile(`^(rg|find|git\s+(grep|log|show|diff))\b`)
+	runsAnother    = regexp.MustCompile(`--pre\b|--hostname-bin|--op|--ext|--textc|-[A-Za-z0-9]*O|-exec|-ok|-delete|-fprint|-fls`)
 	// unquote takes out what the shell takes out of a word: quotes, backslashes
 	// and variables, which may be empty. What is left of a $ is not followed.
 	unquote = regexp.MustCompile(`\\\n|['"\\]|\$([A-Za-z0-9][A-Za-z0-9_]*|[@*#?!]|\{[A-Za-z0-9][A-Za-z0-9_]*\})`)
@@ -38,7 +53,7 @@ var (
 )
 
 func onlyText(command string) bool {
-	parts, ok := shellCommands(command)
+	parts, ok := shellCommands(sedLines.ReplaceAllString(command, "sed -n $1"))
 	if !ok || len(parts) == 0 {
 		return false
 	}
@@ -57,7 +72,7 @@ func onlyText(command string) bool {
 		if len(words) == 0 {
 			continue
 		}
-		if textPrograms[words[0]] {
+		if textPrograms[words[0]] || textShapes.MatchString(p) {
 			continue
 		}
 		sub := textSubcommands[path.Base(words[0])]
@@ -142,7 +157,14 @@ func shellCommands(s string) (parts []string, ok bool) {
 		case c == '$' && (next(i) == '\'' || next(i) == '"'):
 			return nil, false // $'\'' has its own rules for quotes
 		case c == '#' && (i == 0 || strings.IndexByte(" \t\n;|&()", s[i-1]) >= 0):
-			return nil, false // a comment can hold an odd quote
+			end := strings.IndexByte(s[i:], '\n')
+			if end < 0 {
+				end = len(s) - i
+			}
+			if strings.ContainsAny(s[i:i+end], "'\"\\`$;|&<>(){}") {
+				return nil, false // a comment can hold an odd quote, and some shells read on
+			}
+			i += end - 1
 		case c == '\'' || c == '"':
 			first = false
 			stack = append(stack, c)

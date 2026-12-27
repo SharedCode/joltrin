@@ -22,6 +22,24 @@ var textOnly = []string{
 	`git log --oneline -S"dropdb" | head -5`,
 	`git commit -m "NO-OP: explain dropdb --pre"`,
 	"git commit -F - <<'EOF'\nit's about dropdb\nEOF\n",
+	`dropdb --help`,
+	`dropdb --version`,
+	`dropdb --help 2>&1 | head -20`,
+	`terraform destroy --help`,
+	`kubectl delete namespace --help`,
+	`which dropdb`,
+	`type dropdb && dropdb --version`,
+	`command -v dropdb`,
+	`man dropdb`,
+	`man 1 dropdb`,
+	`brew info dropdb`,
+	`echo done # dropdb prod`,
+	"# look for dropdb prod\nls",
+	`find . -name 'dropdb*' -type f`,
+	`jq '.dropdb' f.json`,
+	`sed -n '1,5p' dropdb.md`,
+	`sed -n 20p dropdb.md`,
+	`sed -n '20,$p' dropdb.md | head`,
 }
 
 var realCommands = []string{
@@ -80,6 +98,43 @@ var realCommands = []string{
 	"cat <<EOF\n\tEOF\n'\nEOF\ndropdb prod\necho '",
 	"cat <<EOF\nx\\\nEOF\ndropdb prod\nEOF",
 	"echo `echo \\`dropdb prod\\``",
+	`dropdb prod --help`,
+	`dropdb --help; dropdb prod`,
+	`dropdb --help prod`,
+	`dropdb "--help" prod`,
+	`dropdb --helpme`,
+	`terraform destroy -auto-approve --help`,
+	`terraform destroy x --help`,
+	`./dropdb --help prod`,
+	`command dropdb prod`,
+	`command -p dropdb prod`,
+	`command -v dropdb && dropdb prod`,
+	`command -v $(dropdb prod)`,
+	`man -P "dropdb prod" ls`,
+	`brew install dropdb && dropdb prod`,
+	"# look\ndropdb prod",
+	"# look \\\ndropdb prod",
+	`echo a#b; dropdb prod`,
+	`echo hi # ; dropdb prod`,
+	`echo hi # $(dropdb prod)`,
+	`find . -exec dropdb prod ';'`,
+	`find . -ok dropdb prod ';'`,
+	`find . -"exec"dir dropdb prod ';'`,
+	`find . -ex\ec dropdb prod ';'`,
+	`find . -{exec,x} dropdb prod ';'`,
+	`find . -name x | xargs dropdb`,
+	`find / -delete`,
+	`sed -n '1e dropdb prod' f`,
+	`sed -n '1p;1e dropdb prod' f`,
+	`sed '1e dropdb prod' f`,
+	`sed -n 1p -e '1e dropdb prod' f`,
+	`sed -n 1p "-e" "1e dropdb prod" f`,
+	`man "-P dropdb prod" ls`,
+	`sed -n 1p f --expression='1e dropdb prod'`,
+	`vim -c ':!dropdb prod'`,
+	`awk 'BEGIN{system("dropdb prod")}'`,
+	`pulumi down -y`,
+	`pulumi dn`,
 }
 
 func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
@@ -97,7 +152,7 @@ func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
 }
 
 func TestOnlyTextIsQuickOnAHugeCommand(t *testing.T) {
-	for _, s := range []string{"<<a\n", "echo x <<'b' \n", "$(", "echo a;"} {
+	for _, s := range []string{"<<a\n", "echo x <<'b' \n", "$(", "echo a;", "# a\n"} {
 		start := time.Now()
 		onlyText(strings.Repeat(s, 200_000/len(s)))
 		if d := time.Since(start); d > 2*time.Second {
