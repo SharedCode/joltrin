@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
@@ -35,6 +36,8 @@ type gateState struct {
 	// Calls has the agent's id of the tool call that did each step, for the
 	// command hook. It is empty for steps saved without one.
 	Calls []string `json:"calls,omitempty"`
+	// Of has the database each step was about, "" when the command did not say.
+	Of []string `json:"of,omitempty"`
 }
 
 // call is the id saved for step i, or "".
@@ -45,14 +48,45 @@ func (st gateState) call(i int) string {
 	return st.Calls[i]
 }
 
+// of is the database saved for step i, or "".
+func (st gateState) of(i int) string {
+	if len(st.Of) != len(st.Steps) {
+		return ""
+	}
+	return st.Of[i]
+}
+
 // with returns the state after one more step.
-func (st gateState) with(step, call string) gateState {
+func (st gateState) with(step, call, of string) gateState {
 	next := gateState{Workflow: st.Workflow}
 	for i, s := range st.Steps {
-		next.Steps, next.Calls = append(next.Steps, s), append(next.Calls, st.call(i))
+		next.Steps, next.Calls, next.Of = append(next.Steps, s), append(next.Calls, st.call(i)), append(next.Of, st.of(i))
 	}
-	next.Steps, next.Calls = append(next.Steps, step), append(next.Calls, call)
+	next.Steps, next.Calls, next.Of = append(next.Steps, step), append(next.Calls, call), append(next.Of, of)
 	return next
+}
+
+// about leaves out the steps done on another database than this one, and the
+// steps that needed them. others names those databases.
+func (st gateState) about(wf *verify.Workflow, database string) (kept gateState, others []string) {
+	if database == "" {
+		return st, nil
+	}
+	kept.Workflow = st.Workflow
+	trace := verify.NewTrace()
+	for i, step := range st.Steps {
+		if of := st.of(i); of != "" && !strings.EqualFold(of, database) {
+			if !slices.Contains(others, of) {
+				others = append(others, of)
+			}
+			continue
+		}
+		trace.ConfirmByPerson(verify.StepID(step))
+		if wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
+			kept = kept.with(step, st.call(i), st.of(i))
+		}
+	}
+	return kept, others
 }
 
 // gateResult is the machine-readable form of "gate --json".

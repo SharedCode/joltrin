@@ -265,11 +265,11 @@ func (l *hookLine) start(path string, st gateState) {
 }
 
 // did notes one more step. It is sure when the steps it needs are.
-func (l *hookLine) did(wf *verify.Workflow, dir, path, step string) {
+func (l *hookLine) did(wf *verify.Workflow, dir, path, step, of string) {
 	if trace, err := replaySteps(wf, l.sure[path].Steps); err == nil && wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
-		l.sure[path] = l.sure[path].with(step, l.call)
+		l.sure[path] = l.sure[path].with(step, l.call, of)
 	}
-	l.set(dir, path, l.states[path].with(step, l.call))
+	l.set(dir, path, l.states[path].with(step, l.call, of))
 }
 
 // set notes that the session file at path will hold this state.
@@ -305,7 +305,7 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 		}
 		trace.ConfirmByPerson(verify.StepID(step))
 		if wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
-			kept = kept.with(step, st.call(i))
+			kept = kept.with(step, st.call(i), st.of(i))
 		}
 	}
 	return kept, failed
@@ -315,7 +315,7 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 // it is allowed. It returns the reason a step is blocked, or "" when it is
 // allowed. A rule that only records a step is checked against every step so far.
 // A command that can be refused is checked against the steps that are sure.
-func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule hookRule, action string) (blocked string, err error) {
+func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule lineRule, action string) (blocked string, err error) {
 	tool := rule.tool(action)
 	line.why = nil
 	workflow, step := rule.Workflow, rule.Step
@@ -346,8 +346,11 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 		line.start(path, st)
 	}
 	saved := line.sure[path]
+	var others []string
 	if rule.Records {
 		saved = line.states[path]
+	} else {
+		saved, others = saved.about(wf, rule.database)
 	}
 	trace, err := replaySteps(wf, saved.Steps)
 	if err != nil {
@@ -390,7 +393,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 			return nil
 		})
 		if len(people) == 0 {
-			line.did(wf, stateDir, path, step)
+			line.did(wf, stateDir, path, step, rule.database)
 			return "", nil
 		}
 		// The confirmation is used up, and the next one starts from the top. One
@@ -422,6 +425,9 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, tool, saved.Steps, v, earlier)
 	if line.unsure && len(line.states[path].Steps) > len(saved.Steps) {
 		blocked += " Steps on the same line count only when && joins them: after ; or | or a new line the next command runs even if they failed. Join them with &&, or run them first on their own."
+	}
+	if len(others) > 0 && len(saved.Steps) == 0 {
+		blocked += " This session backed up " + strings.Join(others, " and ") + ", and this command drops " + rule.database + "."
 	}
 	slices.Sort(failed)
 	for _, id := range slices.Compact(failed) {
@@ -626,7 +632,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
 			books = "" // a default rule goes with a built-in runbook
 		}
-		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.hookRule, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
 		d := reportLine{Event: "execute_step", Workflow: r.Workflow, Trace: session, Step: r.Step, Outcome: "allowed"}
 		if line.why != nil {
 			d.Outcome, d.BlockedBy, d.Missing = "observed", line.why.Rule, string(line.why.MissingState)
@@ -711,27 +717,42 @@ const maxRepeats = 10
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
 func inLineOrder(rules []hookRule, command string) []lineRule {
 	type match struct {
-		at   int
-		rule hookRule
+		at       int
+		rule     hookRule
+		database string
 	}
 	var found []match
 	for _, r := range rules {
 		times := 1 // the first dangerous command decides
+		databases := r.builtIn && r.Workflow == "db-maintenance"
 		if r.Records {
 			times = maxRepeats
+		} else if databases {
+			times = -1 // but each database that is dropped needs its own backup
 		}
+		var dropped []string
 		for _, m := range r.re.FindAllStringIndex(command, times) {
 			if r.Records && r.builtIn && onlyMentioned(command, m[0], m[1]) {
 				continue
 			}
-			found = append(found, match{m[0], r})
+			database := ""
+			if databases {
+				database = databaseOf(command[m[0]:])
+			}
+			if !r.Records {
+				if slices.Contains(dropped, database) {
+					continue
+				}
+				dropped = append(dropped, database)
+			}
+			found = append(found, match{m[0], r, database})
 		}
 	}
 	slices.SortStableFunc(found, func(a, b match) int { return a.at - b.at })
 	ordered := make([]lineRule, len(found))
 	breaks := findLineBreaks(command)
 	for i, f := range found {
-		ordered[i].hookRule = f.rule
+		ordered[i].hookRule, ordered[i].database = f.rule, f.database
 		if i > 0 {
 			ordered[i].notJoined = breaks.between(command, found[i-1].at, f.at)
 		}
@@ -744,6 +765,7 @@ func inLineOrder(rules []hookRule, command string) []lineRule {
 type lineRule struct {
 	hookRule
 	notJoined bool
+	database  string // what a built-in database rule is about, "" when not sure
 }
 
 // hasWorkflow is true for a file that does not load, so the caller reports why.

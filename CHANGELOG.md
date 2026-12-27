@@ -4,6 +4,7 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 - The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
+- A backup counts only for the database it was made from. Before, `pg_dump other` and a check let `dropdb prod` through, and one backup covered every later drop in the session. A schema-only or one-table dump does not count for the whole database either. When a name is not plain text, for example `$DB`, nothing changes.
 - Request Pro no longer gives up before Stripe opens. The billing server sleeps when idle and took 31 seconds to start, but the form stopped waiting after 15. Now opening the form wakes the server, the form waits up to 45 seconds and says so, and it is ready to use again when you come back from Stripe. An email typed right after the form opens no longer lands in the team name.
 - `testguard` no longer blocks a commit that moves a validation line from one file to another file of the same type. It lists the move and asks you to check it still runs. A line that is only removed still blocks.
 - The next step that `demo`, `status` and `report` print runs when you paste it. The installer does not change your PATH, so the bare name gave "command not found". The installer also tries a download again after a server error or a timeout.
