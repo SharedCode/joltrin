@@ -184,10 +184,13 @@ func TestUninstallDeletesOnlyItsOwnGitHook(t *testing.T) {
 		own := string(b)
 		for name, text := range map[string]string{
 			"message changed":  strings.Replace(own, "Fix the code.", "Ask Jane.", 1),
-			"one line swapped": strings.Replace(own, "  exit 1", "  npm test", 1),
+			"one line swapped": strings.Replace(own, "exit 1", "npm test", 1),
 			"command in front": strings.Replace(own, preCommitMarker+"\n", preCommitMarker+"\nnpm test; ", 1) + "\n",
 			"other program":    strings.Replace(own, "sop-mcp-server", "lint", 1),
 		} {
+			if text == own {
+				t.Fatalf("%s: this case does not change the hook", name)
+			}
 			writeConfig(t, path, text)
 			if found, err := removePreCommitHook(path, false); found || err == nil {
 				t.Errorf("%s: found=%v err=%v", name, found, err)
@@ -203,5 +206,13 @@ func TestUninstallDeletesOnlyItsOwnGitHook(t *testing.T) {
 		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 			t.Errorf("own hook for %s is still there", exe)
 		}
+	}
+}
+
+func TestUninstallKnowsTheHookOlderVersionsWrote(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "pre-commit")
+	writeConfig(t, path, preCommitHead+"'/x/sop-mcp-server'"+preCommitTailV5)
+	if found, err := removePreCommitHook(path, false); !found || err != nil {
+		t.Fatalf("found=%v err=%v", found, err)
 	}
 }

@@ -12,6 +12,7 @@
 ## Pages
 
 - [Home](https://joltrinhq.com/): what Joltrin does, in one screen
+- [Teaching Agents Pro](https://joltrinhq.com/teaching-agents/): what local teaching does for free, and sharing approved lessons across a team (early access)
 - [Demos](https://joltrinhq.com/demos/): every demo in one place, from a blocked database drop to the Kubernetes gate
 - [Compare tools](https://joltrinhq.com/compare/): policy engines, guardrails and Joltrin side by side, what is real today, and plain words
 - [Agent verification barrier](https://joltrinhq.com/agents/): try the barrier on an agent runbook
