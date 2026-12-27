@@ -412,7 +412,7 @@ test.describe('Homepage', () => {
     expect(focused).toBe('pro-team-name');
   });
 
-  test('closing the Pro form while Stripe opens keeps the visitor on the page', async ({ page }) => {
+  test('closing the Pro form while Stripe opens cancels it, also when the form is opened again', async ({ page }) => {
     let answer = () => {};
     const slow = new Promise<void>((resolve) => { answer = resolve; });
     await page.route('**/api/billing/public-checkout', async (route) => {
@@ -422,8 +422,13 @@ test.describe('Homepage', () => {
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await modal.getByRole('button', { name: 'Close' }).click();
-    answer();
+    await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
     await expect(page.locator('#pro-submit-btn')).toBeEnabled();
+    const answered = page.waitForResponse('**/api/billing/public-checkout');
+    answer();
+    await answered;
+    await page.waitForTimeout(500);
+    await expect(modal).toBeVisible();
     await expect(page).toHaveURL(/\/pricing\/$/);
   });
 
