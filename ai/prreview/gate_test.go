@@ -279,3 +279,18 @@ func TestGatePromptDoesNotJudgeReleaseExistence(t *testing.T) {
 		t.Fatal("gate prompt must tell the reviewer not to judge lockfile syntax")
 	}
 }
+
+func TestGatePromptKnowsGoRegexpDoesNotBacktrack(t *testing.T) {
+	p := BuildGatePrompt("diff", nil)
+	for _, want := range []string{
+		"Go's regexp package never backtracks",
+		"Never report catastrophic backtracking or a slow pattern for a Go regular expression",
+		// Only Go is safe here. Everything else about a pattern still gets reviewed.
+		"JavaScript, Java and Python patterns can backtrack",
+		"matches too much or too little",
+	} {
+		if !strings.Contains(p, want) {
+			t.Errorf("gate prompt does not say %q", want)
+		}
+	}
+}
