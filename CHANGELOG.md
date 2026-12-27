@@ -12,6 +12,7 @@
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
 - A blocked command names the next steps for the tool you used: `gcloud`, `mongosh`, `aws`, `tofu`, `pulumi` or `cdk`. Before, it showed `pg_dump` or `terraform` whatever you ran, and agents on Cloud SQL and MongoDB often gave up.
 - `sop-mcp-server uninstall` takes Joltrin out of every agent and out of this repo's git check, and keeps your other settings. `--print` lists what it would remove. An agent may not run it.
+- More deletes with no way back wait for a person: a whole EKS, GKE or AKS cluster, a repo through `gh api -X DELETE`, `kubectl delete pvc --all`, an OpenShift project, `heroku pg:reset`, `fly apps destroy`, `wrangler d1 delete` and an AWS secret deleted without recovery.
 - `setup` ends with a line for your `CLAUDE.md` or `AGENTS.md` that tells the agent to run the steps a block names. Without it, some agents stopped at the block because nobody had asked for a backup.
 - The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
