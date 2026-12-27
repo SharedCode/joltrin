@@ -13,6 +13,7 @@
 - A blocked command names the next steps for the tool you used: `gcloud`, `mongosh`, `aws`, `tofu`, `pulumi` or `cdk`. Before, it showed `pg_dump` or `terraform` whatever you ran, and agents on Cloud SQL and MongoDB often gave up.
 - `sop-mcp-server uninstall` takes Joltrin out of every agent and out of this repo's git check, and keeps your other settings. `--print` lists what it would remove. An agent may not run it.
 - `setup` ends with a line for your `CLAUDE.md` or `AGENTS.md` that tells the agent to run the steps a block names. Without it, some agents stopped at the block because nobody had asked for a backup.
+- The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.

@@ -42,6 +42,30 @@ for (const f of FORMS) {
   }
 }
 
+for (const f of FORMS) {
+  test(`${f.path} sends a website typed without https, also with its section closed`, async ({ page }) => {
+    const sent: Record<string, string>[] = [];
+    await page.route(/\/api\/(billing\/enterprise-)?contact$/, (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ticket":"T-1"}' });
+    });
+    await page.goto(f.path, { waitUntil: 'domcontentloaded' });
+    await waitForFormReady(page, f.ts);
+    await fill(page, f.button);
+    const website = page.locator('form', { has: page.locator(f.button) }).locator('[name="website"]');
+    // Autofill reaches a field in a closed section too, and the browser cannot
+    // point at a mistake in there, so the press would do nothing.
+    await website.evaluate((el: HTMLInputElement) => {
+      el.value = 'example.test';
+      const section = el.closest('details');
+      if (section) section.open = false;
+    });
+    await page.locator(f.button).click();
+    await expect(page.locator(f.status)).toContainText('has been received');
+    expect(sent[0].website).toBe('example.test');
+  });
+}
+
 test('the button stays under a press while the form is still appearing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/pricing/', { waitUntil: 'load' });
