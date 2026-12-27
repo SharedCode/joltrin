@@ -32,6 +32,49 @@ func toStoreInfoLogs(stores []sop.StoreInfo) []storeInfoLog {
 	return logs
 }
 
+// newValuesLog is what the addActivelyPersistedItem step logs: value files that no commit uses yet.
+type newValuesLog struct {
+	sop.BlobsPayload[sop.UUID]
+	OnlyNew bool
+}
+
+// trackedValuesLog is the same for the commitTrackedItemsValues step.
+type trackedValuesLog struct {
+	sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]
+	OnlyNew bool
+}
+
+func toNewValuesLog(values *sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]) []byte {
+	return toByteArray(newValuesLog{toStruct[sop.BlobsPayload[sop.UUID]](extractRequestPayloadIDs(values)), true})
+}
+
+func toTrackedValuesLogs(values []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]) []trackedValuesLog {
+	logs := make([]trackedValuesLog, len(values))
+	for i := range values {
+		logs[i] = trackedValuesLog{values[i], true}
+	}
+	return logs
+}
+
+// withoutOldValueLogs empties the value steps in a log of an older version. Those also list the files
+// of committed values, so deleting them loses data. A file that stays behind only takes space.
+func withoutOldValueLogs(logs []sop.KeyValuePair[int, []byte]) []sop.KeyValuePair[int, []byte] {
+	logs = slices.Clone(logs)
+	for i := range logs {
+		switch logs[i].Key {
+		case addActivelyPersistedItem:
+			if !toStruct[newValuesLog](logs[i].Value).OnlyNew {
+				logs[i].Value = nil
+			}
+		case commitTrackedItemsValues:
+			if slices.ContainsFunc(toStruct[[]trackedValuesLog](logs[i].Value), func(v trackedValuesLog) bool { return !v.OnlyNew }) {
+				logs[i].Value = nil
+			}
+		}
+	}
+	return logs
+}
+
 type finalStep int
 
 const (

@@ -638,7 +638,7 @@ func (t *Transaction) processPriorityRollbackOnRestart(ctx context.Context) {
 		defer startUpLocker.Unlock()
 		if t.onStartUp() {
 			// On restart of standalone app, sweep all priority logs (ignore age) once.
-			log.Info("onIdle: cache restarted or on startup, doing priority rollback check(sweep mode)...")
+			log.Debug("onIdle: cache restarted or on startup, doing priority rollback check(sweep mode)...")
 			ctxAll := context.WithValue(ctx, sop.ContextPriorityLogIgnoreAge, true)
 			if _, err := t.logger.doPriorityRollbacks(ctxAll, t); err != nil {
 				if t.HandleReplicationRelatedError != nil {
@@ -670,7 +670,7 @@ func (t *Transaction) processScheduledPriorityRollback(ctx context.Context) {
 	nextRunTime := sop.Now().Add(time.Duration(-interval) * time.Second).UnixMilli()
 	if t.logger.PriorityLog().IsEnabled() && lastPriorityOnIdleTime < nextRunTime {
 		lastPriorityOnIdleTime = sop.Now().UnixMilli()
-		log.Info("onIdle: doing scheduled priority rollback check...")
+		log.Debug("onIdle: doing scheduled priority rollback check...")
 		// Do the priority rollbacks of aged 5mins & older priority logs.
 		if found, err := t.logger.doPriorityRollbacks(ctx, t); err != nil {
 			// Trigger a failover if a handler is registered; otherwise, just log path state.

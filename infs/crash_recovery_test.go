@@ -121,8 +121,11 @@ type recovery struct {
 	Size sop.ValueDataSize
 	// UseFirst adds items before the cleanup, like another user of the database.
 	UseFirst bool
+	// UpdateFirst does the same with the items that are there.
+	UpdateFirst bool
 
 	Used     []int
+	Updated  bool
 	Items    map[int]string
 	Count    int64
 	Logs     int
@@ -196,6 +199,17 @@ func (r *recovery) run(ctx context.Context) error {
 		}); err != nil {
 			return err
 		}
+	}
+	if r.UpdateFirst {
+		// The nodes that the dead transaction was changing refuse this until the cleanup.
+		r.Updated = nil == inTx(func(b3 btree.BtreeInterface[int, string]) error {
+			for k := range 40 {
+				if ok, err := b3.Upsert(ctx, k, "later"); err != nil || !ok {
+					return fmt.Errorf("upsert %d: %v %w", k, ok, err)
+				}
+			}
+			return nil
+		})
 	}
 	// Old logs wait for more than an hour before they count as dead, so move the clock.
 	now := time.Now
@@ -296,6 +310,45 @@ func TestCrashLeavesAllOfACommitOrNothing(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestCleanupKeepsWhatOthersUpdated(t *testing.T) {
+	for name, size := range crashSizes {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			dir := t.TempDir()
+			write(t, dir, size, func(string) {}, func(ctx context.Context, b3 btree.BtreeInterface[int, string]) {
+				for k := range 40 {
+					b3.Add(ctx, k, "old")
+				}
+			})
+			updated := 0
+			for _, c := range writeAndCopy(t, dir, size, func(ctx context.Context, b3 btree.BtreeInterface[int, string]) {
+				for k := range 10 {
+					b3.Update(ctx, k, "new")
+				}
+			}) {
+				t.Run("step "+c.step, func(t *testing.T) {
+					got := recoverCopy(t, recovery{Dir: c.dir, Size: size, UpdateFirst: true})
+					if len(got.Items) != 40 {
+						t.Errorf("%d of 40 items are left", len(got.Items))
+					}
+					if !got.Updated {
+						return
+					}
+					updated++
+					for k, v := range got.Items {
+						if v != "later" {
+							t.Errorf("item %d is %q, another transaction saved %q", k, v, "later")
+						}
+					}
+				})
+			}
+			if updated == 0 {
+				t.Error("no step let another transaction write before the cleanup")
+			}
+		})
 	}
 }
 

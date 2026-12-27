@@ -427,7 +427,7 @@ func (t *Transaction) phase1Commit(ctx context.Context) error {
 		}
 		//* End: Try to lock all updated & removed nodes before moving forward.
 
-		if err := t.logger.log(ctx, commitTrackedItemsValues, toByteArray(t.getForRollbackTrackedItemsValues())); err != nil {
+		if err := t.logger.log(ctx, commitTrackedItemsValues, toByteArray(toTrackedValuesLogs(t.getForRollbackTrackedItemsValues()))); err != nil {
 			return err
 		}
 		if err := t.commitTrackedItemsValues(ctx); err != nil {

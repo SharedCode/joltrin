@@ -123,3 +123,34 @@ func TestCleanupWaitsWhileARootNodeIsLocked(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Logs of older versions also list the value files that committed items use.
+func TestCleanupKeepsTheValuesInALogOfAnOlderVersion(t *testing.T) {
+	ctx, value := t.Context(), sop.NewUUID()
+	listed := sop.BlobsPayload[sop.UUID]{BlobTable: "b", Blobs: []sop.UUID{value}}
+	tracked := []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]{{Second: listed}}
+	for _, c := range []struct {
+		name string
+		log  sop.KeyValuePair[int, []byte]
+		left bool
+	}{
+		{"old, big value", sop.KeyValuePair[int, []byte]{Key: addActivelyPersistedItem, Value: toByteArray(listed)}, true},
+		{"old, medium value", sop.KeyValuePair[int, []byte]{Key: commitTrackedItemsValues, Value: toByteArray(tracked)}, true},
+		{"new, big value", sop.KeyValuePair[int, []byte]{Key: addActivelyPersistedItem, Value: toByteArray(newValuesLog{listed, true})}, false},
+		{"new, medium value", sop.KeyValuePair[int, []byte]{Key: commitTrackedItemsValues, Value: toByteArray(toTrackedValuesLogs(tracked))}, false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			d := newDeadCommit(t, true)
+			if err := d.tx.blobStore.Add(ctx, []sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{{BlobTable: "b", Blobs: []sop.KeyValuePair[sop.UUID, []byte]{{Key: value, Value: []byte("v")}}}}); err != nil {
+				t.Fatal(err)
+			}
+			logs := withoutOldValueLogs([]sop.KeyValuePair[int, []byte]{c.log})
+			if err := d.tx.logger.rollback(ctx, d.tx, sop.NewUUID(), logs); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := d.tx.blobStore.GetOne(ctx, "b", value); (len(got) > 0) != c.left {
+				t.Errorf("value file left: %v, want %v", len(got) > 0, c.left)
+			}
+		})
+	}
+}

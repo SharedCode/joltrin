@@ -113,7 +113,7 @@ func (tl *transactionLog) processExpiredTransactionLogs(ctx context.Context, t *
 	if tid == tl.transactionID {
 		return nil
 	}
-	return tl.rollback(ctx, t, tid, committedFunctionLogs)
+	return tl.rollback(ctx, t, tid, withoutOldValueLogs(committedFunctionLogs))
 }
 
 // resurrectPriorityLogLocks iterates all priority logs and re-acquires locks for their handles.
