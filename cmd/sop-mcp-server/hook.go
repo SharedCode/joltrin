@@ -790,7 +790,7 @@ func (r hookRule) find(command string, times int) (found [][]int) {
 		at, end := from+m[0], from+m[1]
 		if at > 0 && command[at-1] == '-' && skipped < maxSkips {
 			skipped++
-			from = at + len(firstWord.FindString(command[at:]))
+			from = at + max(1, len(firstWord.FindString(command[at:]))) // always forward
 			continue
 		}
 		found = append(found, []int{at, end})

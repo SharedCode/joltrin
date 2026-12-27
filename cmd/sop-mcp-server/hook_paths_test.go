@@ -1,6 +1,7 @@
 package main
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -50,6 +51,19 @@ func TestForcePushKnowsEverySpellingOfMain(t *testing.T) {
 			if code, _, msg := hookRun(t, t.TempDir(), "s", cmd, "--enforce"); code != want {
 				t.Errorf("%q: exit %d, want %d %s", cmd, code, want, msg)
 			}
+		}
+	}
+}
+
+func TestFindAlwaysMovesForward(t *testing.T) {
+	for _, match := range []string{`rm`, `-`, `\W`, `x*`, `\brm\b|$`} {
+		r := hookRule{re: regexp.MustCompile(match), builtIn: true}
+		done := make(chan int)
+		go func() { done <- len(r.find("--rm ---- é-\x00-\xff rm", -1)) }()
+		select {
+		case <-done:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s never ends", match)
 		}
 	}
 }
