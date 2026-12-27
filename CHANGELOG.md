@@ -8,6 +8,7 @@
 - The next step that `demo`, `status` and `report` print runs when you paste it. The installer does not change your PATH, so the bare name gave "command not found". The installer also tries a download again after a server error or a timeout.
 - The git check says why it stopped a commit. When the program it runs was moved or deleted, it said a test was removed. Now it says the program is gone and how to put it back. Run `sop-mcp-server testguard --install-hook` again to get the new hook.
 - `setup --observe` with no agent installed says to run `setup --observe` again. Before, it said `setup --apply`, which starts refusing. Other flags are kept too, and the installer names both commands when it skips setup.
+- A blocked command names the next steps for the tool you used: `gcloud`, `mongosh`, `aws`, `tofu`, `pulumi` or `cdk`. Before, it showed `pg_dump` or `terraform` whatever you ran, and agents on Cloud SQL and MongoDB often gave up.
 - `sop-mcp-server uninstall` takes Joltrin out of every agent and out of this repo's git check, and keeps your other settings. `--print` lists what it would remove. An agent may not run it.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.

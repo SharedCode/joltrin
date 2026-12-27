@@ -93,12 +93,19 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 	} {
 		for i, cmd := range c.commands {
 			dir, run := t.TempDir(), workflow+string(rune('a'+i))
+			before := c.before
+			// These tools get their own command, and running it has to count.
+			for tool, own := range map[string]string{"tofu ": "tofu plan -destroy", "pulumi ": "pulumi stack", "cdk ": "cdk list", " cloudformation ": "aws cloudformation list-stack-resources --stack-name NAME"} {
+				if strings.Contains(cmd, tool) {
+					before = own
+				}
+			}
 			code, _, msg := hookRun(t, dir, run, cmd, "--enforce")
-			if code != 2 || !strings.Contains(msg, c.person) || !strings.Contains(msg, c.before) {
+			if code != 2 || !strings.Contains(msg, c.person) || !strings.Contains(msg, before) {
 				t.Errorf("%q: exit %d %s", cmd, code, msg)
 			}
-			if c.before != "" {
-				hookRun(t, dir, run, c.before, "--enforce")
+			if before != "" {
+				hookRun(t, dir, run, before, "--enforce")
 			}
 			if code, _, _ := hookRun(t, dir, run, cmd, "--enforce"); code != 2 {
 				t.Errorf("%q ran without a person", cmd)
