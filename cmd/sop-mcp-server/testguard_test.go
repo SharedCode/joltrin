@@ -367,6 +367,7 @@ func TestPreCommitHookSaysWhyItStopped(t *testing.T) {
 		"could not check": {"#!/bin/sh\nexit 2\n", false, "could not check"},
 		"program gone":    {"", false, "testguard --install-hook"},
 	} {
+		// The space is on purpose: the hook has to quote the program it names.
 		exe := filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+" sop-mcp-server")
 		if c.program != "" {
 			if err := os.WriteFile(exe, []byte(c.program), 0o700); err != nil {
