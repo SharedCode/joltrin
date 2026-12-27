@@ -151,6 +151,22 @@ func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
 	}
 }
 
+func TestShellCommandsLeavesOutCommentsAndRedirectSigns(t *testing.T) {
+	for in, want := range map[string]string{
+		"ls # x\ncat a":        "ls|cat a",
+		"#\ncat a":             "cat a",
+		"# x\n# y\ncat a # z":  "cat a",
+		"ls # x\n\ncat a":      "ls|cat a",
+		"dropdb --help 2>&1":   "dropdb --help 2>1",
+		"dropdb --help 2>&1|x": "dropdb --help 2>1|x",
+	} {
+		parts, ok := shellCommands(in)
+		if got := strings.Join(parts, "|"); !ok || got != want {
+			t.Errorf("%q: got %q %v, want %q", in, got, ok, want)
+		}
+	}
+}
+
 func TestOnlyTextIsQuickOnAHugeCommand(t *testing.T) {
 	for _, s := range []string{"<<a\n", "echo x <<'b' \n", "$(", "echo a;", "# a\n"} {
 		start := time.Now()

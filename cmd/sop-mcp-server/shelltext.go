@@ -34,7 +34,7 @@ var textShapes = regexp.MustCompile(`^(` + strings.Join([]string{
 	`man( [0-9])? [A-Za-z0-9][\w.-]*`,
 	`brew (info|list|search) [A-Za-z0-9][\w.@/-]*`,
 	`sed -n [0-9]+(,([0-9]+|\$))?p( [A-Za-z0-9./][\w./-]*)*`,
-}, "|") + `)( 2>1)?$`) // 2>&1 without its &
+}, "|") + `)( 2>1)?$`) // shellCommands leaves the & out of 2>&1
 
 var (
 	// sedLines is a sed script that prints lines by number. Its quotes do nothing.
@@ -164,7 +164,7 @@ func shellCommands(s string) (parts []string, ok bool) {
 			if strings.ContainsAny(s[i:i+end], "'\"\\`$;|&<>(){}") {
 				return nil, false // a comment can hold an odd quote, and some shells read on
 			}
-			i += end - 1
+			i += end - 1 // the loop goes on at the end of the line
 		case c == '\'' || c == '"':
 			first = false
 			stack = append(stack, c)
