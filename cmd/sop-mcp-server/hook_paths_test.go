@@ -76,3 +76,17 @@ func TestManyOptionsNamedRmStayFast(t *testing.T) {
 		t.Errorf("took %s", d)
 	}
 }
+
+func TestLongRmLinesStayFast(t *testing.T) {
+	tempHome(t)
+	for _, cmd := range []string{
+		"rm -rf " + strings.Repeat("a/b ", 25_000),
+		"rm " + strings.Repeat("-r a ", 20_000) + "~x/y",
+	} {
+		start := time.Now()
+		hookRun(t, t.TempDir(), "s", cmd, "--enforce")
+		if d := time.Since(start); d > 5*time.Second {
+			t.Errorf("%.20s took %s", cmd, d)
+		}
+	}
+}
