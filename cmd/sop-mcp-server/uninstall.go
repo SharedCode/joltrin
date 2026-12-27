@@ -254,6 +254,9 @@ func removePreCommitHook(path string, dry bool) (bool, error) {
 	}
 	program, head := strings.CutPrefix(string(b), preCommitHead)
 	program, tail := strings.CutSuffix(program, preCommitTail)
+	if !tail {
+		program, tail = strings.CutSuffix(program, preCommitTailV5)
+	}
 	if !head || !tail || strings.Contains(program, "\n") || !strings.Contains(program, "sop-mcp-server") {
 		return false, fmt.Errorf("%s is not as Joltrin wrote it, left alone. Take the testguard lines out by hand", path)
 	}

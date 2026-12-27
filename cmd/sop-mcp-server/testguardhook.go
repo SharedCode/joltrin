@@ -16,7 +16,16 @@ const preCommitMarker = "# joltrin testguard"
 // deletes a hook only when all of it is this text.
 const (
 	preCommitHead = "#!/bin/sh\n" + preCommitMarker + "\n"
-	preCommitTail = " testguard --staged || {\n" +
+	preCommitTail = " testguard --staged\n" +
+		"case $? in\n" +
+		"0) exit 0 ;;\n" +
+		"1) echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2 ;;\n" +
+		"126 | 127) echo \"testguard did not run: the program this hook names is gone. Install Joltrin again, then run: sop-mcp-server testguard --install-hook\" >&2 ;;\n" +
+		"*) echo \"testguard could not check this commit. The reason is above.\" >&2 ;;\n" +
+		"esac\n" +
+		"exit 1\n"
+	// preCommitTailV5 is what v5.20.0 and older wrote. uninstall still knows it.
+	preCommitTailV5 = " testguard --staged || {\n" +
 		"  echo \"A test was removed, skipped or loosened. Fix the code. If the requirement changed, say why in the commit and use git commit --no-verify.\" >&2\n" +
 		"  exit 1\n}\n"
 )
