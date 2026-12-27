@@ -10,6 +10,8 @@ import (
 func TestBlockShowsCommandsForTheToolInUse(t *testing.T) {
 	for cmd, want := range map[string][]string{
 		"dropdb shop": {"pg_dump -Fc DBNAME", "pg_restore --list"},
+		"dropdb aws":  {"pg_dump -Fc DBNAME", "pg_restore --list"},
+		`psql -h gcloud -c "DROP DATABASE pulumi"`:                 {"pg_dump -Fc DBNAME", "pg_restore --list"},
 		`mongosh shop --eval "db.dropDatabase()"`:                  {"mongodump --db=DBNAME", "mongorestore --dryRun"},
 		"/usr/bin/gcloud sql databases delete shop --instance=ops": {"gcloud sql backups create", "gcloud sql backups list"},
 		"aws rds delete-db-instance --db-instance-identifier shop": {"aws rds create-db-snapshot", "aws rds describe-db-snapshots"},
