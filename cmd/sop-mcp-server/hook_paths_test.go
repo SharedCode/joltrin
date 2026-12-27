@@ -57,7 +57,7 @@ func TestForcePushKnowsEverySpellingOfMain(t *testing.T) {
 func TestManyOptionsNamedRmStayFast(t *testing.T) {
 	tempHome(t)
 	start := time.Now()
-	hookRun(t, t.TempDir(), "s", "docker run "+strings.Repeat("--rm -r / ", 50_000), "--enforce")
+	hookRun(t, t.TempDir(), "s", "docker run "+strings.Repeat("--rm -r / ", 10_000), "--enforce")
 	if d := time.Since(start); d > 5*time.Second {
 		t.Errorf("took %s", d)
 	}

@@ -771,6 +771,10 @@ func inLineOrder(rules []hookRule, command string) []lineRule {
 	return ordered
 }
 
+// maxSkips keeps a long line of such options from slowing the hook down. After
+// that the rule counts, which can only lead to a refusal.
+const maxSkips = 3
+
 // find returns where the rule matches. For a built-in rule a name with a dash in
 // front is an option, not a program: docker run --rm. The search then goes on
 // right behind it, since the rest of the line can still hold the real one.
@@ -784,7 +788,7 @@ func (r hookRule) find(command string, times int) (found [][]int) {
 			break
 		}
 		at, end := from+m[0], from+m[1]
-		if at > 0 && command[at-1] == '-' && skipped < maxRepeats {
+		if at > 0 && command[at-1] == '-' && skipped < maxSkips {
 			skipped++
 			from = at + len(firstWord.FindString(command[at:]))
 			continue
