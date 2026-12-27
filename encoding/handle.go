@@ -18,6 +18,9 @@ const (
 	deletedAt     = 61
 )
 
+// Does not compile if the last field and sop.HandleSizeInBytes stop matching.
+var _ [sop.HandleSizeInBytes]byte = [deletedAt + 1]byte{}
+
 // HandleEncoder encodes and decodes sop.Handle values to and from compact byte representations.
 type HandleEncoder struct{}
 
