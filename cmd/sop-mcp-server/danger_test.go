@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sharedcode/joltrin/v5/tools/confirm"
 )
@@ -80,6 +81,8 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`gh api 'repos/me/app?x=1&y=2' -X DELETE`,
 			`gh api https://api.github.com/repos/me/app -X DELETE`,
 			`gh api -X DELETE repos/{owner}/{repo}/`,
+			`gh api -X DELETE "repos/$OWNER/${REPO}"`,
+			`gh api -X DELETE repos/my-org/my_app.js`,
 			`gh api "/repos/me/app" -H "Accept: x" -X 'DELETE'`,
 			`aws --region us-east-1 eks delete-cluster --name prod`,
 			`aws secretsmanager delete-secret --secret-id x --force-delete-without-recovery`,
@@ -336,5 +339,14 @@ func TestEachToolCanShowWhatItWouldDestroy(t *testing.T) {
 		if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
 			t.Errorf("%q refused after %q and a yes: %s", cmd, show, msg)
 		}
+	}
+}
+
+func TestLongGitHubPathsStayFast(t *testing.T) {
+	tempHome(t)
+	start := time.Now()
+	hookRun(t, t.TempDir(), "s", "gh api -X DELETE "+strings.Repeat("repos/a/b/c?x=1 ", 6_000), "--enforce")
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("took %s", d)
 	}
 }
