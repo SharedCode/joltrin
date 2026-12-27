@@ -102,6 +102,10 @@ func (t *itemActionTracker[TK, TV]) getForRollbackTrackedItemsValues() *sop.Blob
 	}
 	for itemID, cachedItem := range t.items {
 		if cachedItem.Action == addAction || cachedItem.Action == updateAction {
+			if cachedItem.Action == updateAction && cachedItem.item.ID == itemID {
+				// Not written under a new ID, so this is the committed value. Never delete it.
+				continue
+			}
 			itemsForDelete.Blobs = append(itemsForDelete.Blobs, cachedItem.item.ID)
 			// Restore the Item ID now that the temp got added for deletion.
 			cachedItem.item.ID = itemID
