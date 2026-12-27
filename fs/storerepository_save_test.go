@@ -78,3 +78,21 @@ func TestFailedUpdatePutsTheFirstStoreBack(t *testing.T) {
 		t.Errorf("count %d, timestamp %d, want 10 and 1", got.Count, got.Timestamp)
 	}
 }
+
+// After a full write the caller's store says so too, and the next update only patches the two numbers.
+func TestUpdateClearsNeedsMetaDataSaveForTheCaller(t *testing.T) {
+	si := *sop.NewStoreInfo(sop.StoreOptions{Name: "orders", SlotLength: 500})
+	sr, base := repositoryWith(t, si)
+	si.CountDelta, si.Description, si.NeedsMetaDataSave = 1, "new text", true
+	stores := []sop.StoreInfo{si}
+	updated, err := sr.Update(t.Context(), stores)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stores[0].NeedsMetaDataSave || updated[0].NeedsMetaDataSave {
+		t.Error("the store still asks for a full write")
+	}
+	if got := savedStore(t, base, "orders"); got.Description != "new text" || got.Count != 1 {
+		t.Errorf("description %q, count %d", got.Description, got.Count)
+	}
+}
