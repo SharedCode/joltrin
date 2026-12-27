@@ -572,6 +572,37 @@ func TestSetupNextStepsRunWithoutTheBinaryOnPath(t *testing.T) {
 	}
 }
 
+// The line has to come from the user, so setup prints it and changes no file of
+// theirs. It is only true when a command is refused.
+func TestSetupPrintsTheLineForTheAgentsFileWhenItRefuses(t *testing.T) {
+	for _, c := range []struct {
+		agent string
+		args  []string
+		want  bool
+	}{
+		{"claude", nil, true},
+		{"codex", nil, true},
+		{"gemini", nil, true},
+		{"claude", []string{"--observe"}, false},
+		{"claude", []string{"--warn"}, false},
+		{"claude", []string{"--no-hook"}, false},
+		{"cursor", nil, false},
+	} {
+		t.Setenv("HOME", t.TempDir())
+		_, out, _ := setup(t, "/bin/sop-mcp-server", &recorder{have: map[string]bool{c.agent: true}}, append([]string{"--apply"}, c.args...)...)
+		if got := strings.Contains(out, agentRule); got != c.want {
+			t.Errorf("%s %v: line printed = %v, want %v:\n%s", c.agent, c.args, got, c.want, out)
+		}
+	}
+	readme, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(readme), agentRule) {
+		t.Error("the README shows another line than setup")
+	}
+}
+
 // lessonsArg is how setup prints /home/me/.joltrin: Windows adds a drive.
 func lessonsArg(t *testing.T) string {
 	t.Helper()
