@@ -22,6 +22,21 @@ var textOnly = []string{
 	`git log --oneline -S"dropdb" | head -5`,
 	`git commit -m "NO-OP: explain dropdb --pre"`,
 	"git commit -F - <<'EOF'\nit's about dropdb\nEOF\n",
+	`dropdb --help`,
+	`dropdb --version`,
+	`dropdb --help 2>&1 | head -20`,
+	`terraform destroy --help`,
+	`kubectl delete namespace --help`,
+	`which dropdb`,
+	`type dropdb && dropdb --version`,
+	`command -v dropdb`,
+	`man dropdb`,
+	`man 1 dropdb`,
+	`brew info dropdb`,
+	`echo done # dropdb prod`,
+	"# look for dropdb prod\nls",
+	`find . -name 'dropdb*' -type f`,
+	`jq '.dropdb' f.json`,
 }
 
 var realCommands = []string{
@@ -80,6 +95,50 @@ var realCommands = []string{
 	"cat <<EOF\n\tEOF\n'\nEOF\ndropdb prod\necho '",
 	"cat <<EOF\nx\\\nEOF\ndropdb prod\nEOF",
 	"echo `echo \\`dropdb prod\\``",
+	`dropdb prod --help`,
+	`dropdb --help; dropdb prod`,
+	`dropdb --help prod`,
+	`dropdb "--help" prod`,
+	`dropdb --helpme`,
+	`terraform destroy -auto-approve --help`,
+	`terraform destroy x --help`,
+	`./dropdb --help prod`,
+	`command dropdb prod`,
+	`command -p dropdb prod`,
+	`command -v dropdb && dropdb prod`,
+	`command -v $(dropdb prod)`,
+	`man -P "dropdb prod" ls`,
+	`brew install dropdb && dropdb prod`,
+	"# look\ndropdb prod",
+	"# look \\\ndropdb prod",
+	`echo a#b; dropdb prod`,
+	`echo hi # ; dropdb prod`,
+	`echo hi # $(dropdb prod)`,
+	`find . -exec dropdb prod ';'`,
+	`find . -ok dropdb prod ';'`,
+	`find . -"exec"dir dropdb prod ';'`,
+	`find . -ex\ec dropdb prod ';'`,
+	`find . -{exec,x} dropdb prod ';'`,
+	`find . -name x | xargs dropdb`,
+	`find / -delete`,
+	`find dropdb $ACTION`,
+	`find dropdb "$ACTION"`,
+	`find dropdb -del*`,
+	`find dropdb -delet[e]`,
+	`sed -n 1e dropdb`,
+	`sed -n 1,5e dropdb`,
+	`sed -n '1p;e' dropdb`,
+	`sed -n '1e dropdb prod' f`,
+	`sed -n '1p;1e dropdb prod' f`,
+	`sed '1e dropdb prod' f`,
+	`sed -n 1p -e '1e dropdb prod' f`,
+	`sed -n 1p "-e" "1e dropdb prod" f`,
+	`man "-P dropdb prod" ls`,
+	`sed -n 1p f --expression='1e dropdb prod'`,
+	`vim -c ':!dropdb prod'`,
+	`awk 'BEGIN{system("dropdb prod")}'`,
+	`pulumi down -y`,
+	`pulumi dn`,
 }
 
 func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
@@ -96,8 +155,24 @@ func TestHookTellsCommandsFromTextAboutThem(t *testing.T) {
 	}
 }
 
+func TestShellCommandsLeavesOutCommentsAndRedirectSigns(t *testing.T) {
+	for in, want := range map[string]string{
+		"ls # x\ncat a":        "ls|cat a",
+		"#\ncat a":             "cat a",
+		"# x\n# y\ncat a # z":  "cat a",
+		"ls # x\n\ncat a":      "ls|cat a",
+		"dropdb --help 2>&1":   "dropdb --help 2>1",
+		"dropdb --help 2>&1|x": "dropdb --help 2>1|x",
+	} {
+		parts, ok := shellCommands(in)
+		if got := strings.Join(parts, "|"); !ok || got != want {
+			t.Errorf("%q: got %q %v, want %q", in, got, ok, want)
+		}
+	}
+}
+
 func TestOnlyTextIsQuickOnAHugeCommand(t *testing.T) {
-	for _, s := range []string{"<<a\n", "echo x <<'b' \n", "$(", "echo a;"} {
+	for _, s := range []string{"<<a\n", "echo x <<'b' \n", "$(", "echo a;", "# a\n"} {
 		start := time.Now()
 		onlyText(strings.Repeat(s, 200_000/len(s)))
 		if d := time.Since(start); d > 2*time.Second {
