@@ -266,8 +266,12 @@ func (hm *hashmap) fetch(ctx context.Context, filename string, ids []sop.UUID) (
 func (hm *hashmap) findFileRegion(ctx context.Context, filename string, ids []sop.UUID) ([]fileRegionDetails, error) {
 	foundItems := make([]fileRegionDetails, 0, len(ids))
 	for _, id := range ids {
-		// Pre-resolve each UUID to its target file region (block + slot) for batch callers.
-		frd, err := hm.findOneFileRegion(ctx, true, filename, id)
+		// Look for the record itself first. A search for a place to write stops at the first free slot,
+		// and the record can sit after it when a neighbor was deleted.
+		frd, err := hm.findOneFileRegion(ctx, false, filename, id)
+		if err != nil && strings.Contains(err.Error(), idNotFoundErr) {
+			frd, err = hm.findOneFileRegion(ctx, true, filename, id)
+		}
 		if err != nil {
 			return nil, err
 		}
