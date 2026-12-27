@@ -15,6 +15,9 @@ func TestBlockShowsCommandsForTheToolInUse(t *testing.T) {
 		`mongosh shop --eval "db.dropDatabase()"`:                  {"mongodump --db=DBNAME", "mongorestore --dryRun"},
 		"/usr/bin/gcloud sql databases delete shop --instance=ops": {"gcloud sql backups create", "gcloud sql backups list"},
 		"aws rds delete-db-instance --db-instance-identifier shop": {"aws rds create-db-snapshot", "aws rds describe-db-snapshots"},
+		// Flags before the subcommand do not hide the tool.
+		"sudo aws --region us-east-1 rds delete-db-cluster --db-cluster-identifier x": {"aws rds create-db-snapshot", "aws rds describe-db-snapshots"},
+		"cd infra && gcloud --quiet --project p sql instances delete ops":             {"gcloud sql backups create", "gcloud sql backups list"},
 		"terraform destroy": {"terraform plan -destroy"},
 		"tofu destroy":      {"tofu plan -destroy"},
 		"pulumi destroy":    {"pulumi stack"},

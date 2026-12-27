@@ -475,6 +475,8 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 
 // tool is the first word of the part of the action this rule matched: gcloud, aws
 // or dropDatabase. A database that is named aws does not count.
+// Every built-in rule that blocks starts its match at the tool. For a rule of
+// your own that does not, the general example is shown.
 func (r hookRule) tool(action string) string {
 	return firstWord.FindString(r.re.FindString(action))
 }
