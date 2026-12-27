@@ -85,3 +85,20 @@ func FuzzHandleRoundTrip(f *testing.F) {
 		}
 	})
 }
+
+func TestDecodedHandleDoesNotShareTheBuffer(t *testing.T) {
+	m := NewHandleMarshaler()
+	data, _ := hex.DecodeString(handleOnDisk)
+	var h sop.Handle
+	if err := m.Unmarshal(data, &h); err != nil {
+		t.Fatal(err)
+	}
+	id, err := m.UnmarshalLogicalID(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clear(data)
+	if h != handleFromDisk() || id != h.LogicalID {
+		t.Errorf("changed with the buffer: %+v, %s", h, id)
+	}
+}
