@@ -254,9 +254,9 @@ These runbooks are built in. The command hook sends the first five there by itse
 | Runbook | What waits | For what |
 | --- | --- | --- |
 | `infrastructure-destroy` | `terraform destroy`, `tofu destroy`, `apply -destroy` | `plan -destroy` was run, a person approves |
-| `namespace-delete` | `kubectl delete namespace` | `kubectl get` with a namespace was run, a person approves |
+| `namespace-delete` | `kubectl delete namespace`, `oc delete project` | `kubectl get` with a namespace was run, a person approves |
 | `overwrite-main` | a force push that names `main` or `master` | `git fetch` was run, a person approves |
-| `delete-for-good` | `aws s3 rb --force`, `aws s3 rm --recursive` on a whole bucket, `gcloud projects delete`, `az group delete`, `aws dynamodb delete-table`, `redis-cli FLUSHALL`, `gh repo delete` | a person approves |
+| `delete-for-good` | `aws s3 rb --force`, `aws s3 rm --recursive` on a whole bucket, `gcloud projects delete`, `az group delete`, `aws dynamodb delete-table`, `redis-cli FLUSHALL`, `gh repo delete`, a whole EKS, GKE or AKS cluster, `kubectl delete pvc --all`, `heroku pg:reset`, `fly apps destroy`, `wrangler d1 delete` | a person approves |
 | `wipe-disk` | `rm -r` on `/`, `~` or `$HOME` | a person approves |
 | `critical-system-maintenance` | `shut-down-critical-system` | the backup is serving, people on duty are told, a person approves |
 | `alarm-silence` | `silence-alarm` | no live emergency, a person says someone is watching |

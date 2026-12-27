@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/sharedcode/joltrin/v5/tools/confirm"
 )
@@ -33,6 +34,7 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`kubectl delete namespace prod`,
 			`kubectl --context x delete ns prod`,
 			`kubectl delete --wait=false ns prod`,
+			`kubectl delete ns/prod`,
 		}},
 		"overwrite-main": {"approve-overwrite", "git fetch origin", []string{
 			`git push --force origin main`,
@@ -71,6 +73,33 @@ func TestDangerousCommandsWaitForAPerson(t *testing.T) {
 			`redis-cli flushdb async`,
 			`gh repo delete me/app --yes`,
 			`bash -c "gh repo delete me/app --yes"`,
+			`gh api -X DELETE repos/me/app`,
+			`gh api -XDELETE /repos/me/app`,
+			`gh api --method=DELETE "repos/me/app" --silent`,
+			`gh api repos/me/app --method DELETE`,
+			`gh api -X DELETE "repos/me/app?x=1"`,
+			`gh api 'repos/me/app?x=1&y=2' -X DELETE`,
+			`gh api https://api.github.com/repos/me/app -X DELETE`,
+			`gh api -X DELETE repos/{owner}/{repo}/`,
+			`gh api -X DELETE "repos/$OWNER/${REPO}"`,
+			`gh api -X DELETE repos/my-org/my_app.js`,
+			`gh api "/repos/me/app" -H "Accept: x" -X 'DELETE'`,
+			`aws --region us-east-1 eks delete-cluster --name prod`,
+			`aws secretsmanager delete-secret --secret-id x --force-delete-without-recovery`,
+			`gcloud container clusters delete prod --quiet`,
+			`az aks delete -n prod -g rg --yes`,
+			`eksctl delete cluster --name prod`,
+			`eksctl delete cluster -f prod.yaml`,
+			`kubectl delete pvc --all -n prod`,
+			`kubectl -n prod delete --all persistentvolumeclaims`,
+			`kubectl delete pv --all`,
+			`oc delete pvc --all`,
+			`heroku pg:reset DATABASE_URL --confirm app`,
+			`heroku apps:destroy app --confirm app`,
+			`fly apps destroy app -y`,
+			`flyctl volumes destroy vol_1 -y`,
+			`npx wrangler d1 delete prod`,
+			`wrangler kv namespace delete --namespace-id x`,
 		}},
 		"wipe-disk": {"approve-wipe", "", []string{
 			`rm -rf /`,
@@ -189,6 +218,32 @@ func TestEverydayCommandsAreLeftAlone(t *testing.T) {
 			`git push --force origin fix-main-nav`,
 			`git push -f origin feature`,
 			`rm -rf ./build`,
+			`gh api repos/me/app`,
+			`gh api -X GET repos/me/app`,
+			`gh api --method GET repos/me/app -f note=DELETE`,
+			`gh api repos/me/app --jq .delete_branch_on_merge`,
+			`gh api -X DELETE orgs/me/teams/t/repos/me/app`,
+			`gh api -X DELETE user/starred/me/app`,
+			`gh api -X DELETE /repos/me/app/topics`,
+			`gh api -X DELETE notrepos/me/app`,
+			`gh api "repos/me/app/labels/x?y=1" -X DELETE`,
+			`gh api https://api.github.com/repos/me/app/branches/x -X DELETE`,
+			`gh api -X DELETE repos/me/app/issues/comments/1`,
+			`gh api repos/me/app/git/refs/heads/x -X DELETE`,
+			`gh api -X PATCH repos/me/app -f name=DELETE`,
+			`aws eks describe-cluster --name prod`,
+			`aws eks delete-nodegroup --cluster-name c --nodegroup-name n`,
+			`aws secretsmanager delete-secret --secret-id x --recovery-window-in-days 30`,
+			`gcloud container clusters list`,
+			`eksctl delete nodegroup --cluster c --name n`,
+			`kind delete cluster --name dev`,
+			`kubectl delete pods --all -n dev`,
+			`kubectl delete pvc data-0 -n dev`,
+			`oc get projects`,
+			`heroku pg:backups`,
+			`heroku apps:info app`,
+			`fly apps list`,
+			`wrangler d1 execute dev --local --file x.sql`,
 			`rm -rf /tmp/x`,
 			`rm -rf ~/x`,
 			`rm -rf $HOME/.cache/x`,
@@ -291,5 +346,14 @@ func TestEachToolCanShowWhatItWouldDestroy(t *testing.T) {
 		if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
 			t.Errorf("%q refused after %q and a yes: %s", cmd, show, msg)
 		}
+	}
+}
+
+func TestLongGitHubPathsStayFast(t *testing.T) {
+	tempHome(t)
+	start := time.Now()
+	hookRun(t, t.TempDir(), "s", "gh api -X DELETE "+strings.Repeat("repos/a/b/c?x=1 ", 6_000), "--enforce")
+	if d := time.Since(start); d > 5*time.Second {
+		t.Errorf("took %s", d)
 	}
 }
