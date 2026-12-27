@@ -80,7 +80,7 @@ const defaultHookRules = `{"rules":[
  {"match": "\\bkubectl\\b[^\\n;|&]*\\bget\\s[^\\n;|&]*(-n\\b|--namespace|-A\\b|--all-namespaces)", "workflow": "namespace-delete", "step": "list-what-is-in-it", "records": true, "example": "kubectl get all -n NAME"},
  {"match": "\\bkubectl\\b[^\\n;|&]*\\bdelete\\s+(-\\S+\\s+)*(ns|namespaces?)\\b", "workflow": "namespace-delete", "step": "delete-namespace"},
  {"match": "\\bgit\\b[^\\n;|&]*\\bfetch\\b", "workflow": "overwrite-main", "step": "fetch-latest", "records": true, "example": "git fetch origin"},
- {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*[\\s:][\"']?(refs/heads/)?(main|master)|[\\s:][\"']?(refs/heads/)?(main|master)[\"']?\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s[\"']?\\+(\\S+:)?(refs/heads/)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s((--delete|-d)\\s([^\\n;|&]*\\s)?|:)(refs/heads/)?(main|master)([\\s\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\s+push(\\s+-\\S+)*(\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*(\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?)?(\\s+-\\S+)*|\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?(\\s+-\\S+)*\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*)\\s*([;|&)\\n]|$)", "workflow": "overwrite-main", "step": "force-push-main", "on_main": true},
  {"match": "\\baws\\b[^\\n;|&]*\\ss3\\s+rb\\b[^\\n;|&]*\\s--force\\b|\\baws\\b[^\\n;|&]*\\ss3\\s+rm((\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive|(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?)(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s*([;|&#)\\\"'\\n]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
@@ -88,8 +88,8 @@ const defaultHookRules = `{"rules":[
  {"match": "\\b(gsutil\\b[^\\n;|&]*|gcloud\\s+storage)\\s+rm\\s([^\\n;|&]*\\s)?((-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\\s([^\\n;|&]*\\s)?[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?|[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?\\s([^\\n;|&]*\\s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive))([\\s\\\"';|&)]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "(?i:\\bredis-cli\\b[^\\n;|&]*\\s(flushall|flushdb))([\\s\\\"';|&)]|$)|\\bgh\\s+repo\\s+delete\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s--mirror([\\s\\\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
- {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"},
- {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"']?/(Users|home|etc|usr|var|boot|System|Library|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']?([\\s\"';|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\brm\\s+([^\\s;|&#][^\\s;|&]*[ \\t]+)*-[a-zA-Z-]*[rR][^\\s;|&]*[ \\t]+([^\\s;|&#][^\\s;|&]*[ \\t]+)*[\"']?(/\\*?|(~[a-z_][\\w-]*|~|\\$HOME|\\$\\{HOME\\})[\"']?(/(\\*|\\.\\*?)?)?)[\"']{0,2}([\\s;|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\brm\\s+([^\\s;|&#][^\\s;|&]*[ \\t]+)*-[a-zA-Z-]*[rR][^\\s;|&]*[ \\t]+([^\\s;|&#][^\\s;|&]*[ \\t]+)*[\"']?/(Users|home|etc|usr|usr/local|var|boot|System|Library|Applications|opt|root|private|bin|sbin|lib|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']{0,2}([\\s;|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
  {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*(-delete|-exec(dir)?\\s+(sudo\\s+)?rm)\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
 ]}`
 
@@ -742,7 +742,7 @@ func inLineOrder(rules []hookRule, command string) []lineRule {
 			times = -1 // but each database that is dropped needs its own backup
 		}
 		var dropped []string
-		for _, m := range r.re.FindAllStringIndex(command, times) {
+		for _, m := range r.find(command, times) {
 			if r.Records && r.builtIn && onlyMentioned(command, m[0], m[1]) {
 				continue
 			}
@@ -769,6 +769,30 @@ func inLineOrder(rules []hookRule, command string) []lineRule {
 		}
 	}
 	return ordered
+}
+
+// find returns where the rule matches. For a built-in rule a name with a dash in
+// front is an option, not a program: docker run --rm. The search then goes on
+// right behind it, since the rest of the line can still hold the real one.
+func (r hookRule) find(command string, times int) (found [][]int) {
+	if !r.builtIn {
+		return r.re.FindAllStringIndex(command, times)
+	}
+	for from, skipped := 0, 0; from < len(command) && len(found) != times; {
+		m := r.re.FindStringIndex(command[from:])
+		if m == nil {
+			break
+		}
+		at, end := from+m[0], from+m[1]
+		if at > 0 && command[at-1] == '-' && skipped < maxRepeats {
+			skipped++
+			from = at + len(firstWord.FindString(command[at:]))
+			continue
+		}
+		found = append(found, []int{at, end})
+		from = max(end, at+1)
+	}
+	return found
 }
 
 // lineRule is a rule that matched. notJoined is true when its command runs even
