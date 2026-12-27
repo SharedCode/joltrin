@@ -70,12 +70,18 @@ func (st gateState) file(i int) string {
 func (st gateState) with(step, call, of, file string) gateState {
 	next := gateState{Workflow: st.Workflow}
 	for i, s := range st.Steps {
-		next.Steps, next.Calls, next.Of = append(next.Steps, s), append(next.Calls, st.call(i)), append(next.Of, st.of(i))
-		next.Files = append(next.Files, st.file(i))
+		next.add(s, st.call(i), st.of(i), st.file(i))
 	}
-	next.Steps, next.Calls, next.Of = append(next.Steps, step), append(next.Calls, call), append(next.Of, of)
-	next.Files = append(next.Files, file)
+	next.add(step, call, of, file)
 	return next
+}
+
+// add puts one step at the end of every list, so they stay the same length.
+func (st *gateState) add(step, call, of, file string) {
+	st.Steps = append(st.Steps, step)
+	st.Calls = append(st.Calls, call)
+	st.Of = append(st.Of, of)
+	st.Files = append(st.Files, file)
 }
 
 // about leaves out the steps done on another database than this one, and the

@@ -80,6 +80,34 @@ func TestTheRefusalNamesTheFileToCheck(t *testing.T) {
 	}
 }
 
+// A session can start on an older version, whose file has fewer lists or none.
+func TestStateFromAnOlderVersionStillWorks(t *testing.T) {
+	for name, old := range map[string]gateState{
+		"steps only": {Steps: []string{"take_backup"}},
+		"with calls": {Steps: []string{"take_backup"}, Calls: []string{"c1"}},
+		"with of":    {Steps: []string{"take_backup"}, Calls: []string{"c1"}, Of: []string{"prod"}},
+		"cut short":  {Steps: []string{"take_backup"}, Calls: []string{}, Of: []string{"a", "b"}, Files: []string{"x", "y"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			tempHome(t)
+			dir := t.TempDir()
+			old.Workflow = "db-maintenance"
+			if err := saveGateState(dir, hookStateFile(dir, "s", old.Workflow), old); err != nil {
+				t.Fatal(err)
+			}
+			for _, cmd := range []string{"pg_restore --list b.dump", "dropdb prod"} {
+				if code, _, msg := hookRun(t, dir, "s", cmd, "--enforce"); code != 0 {
+					t.Errorf("%s refused: %s", cmd, msg)
+				}
+			}
+			next := old.with("validate_backup", "c2", "", "")
+			if n := len(next.Steps); n != 2 || len(next.Calls) != n || len(next.Of) != n || len(next.Files) != n {
+				t.Errorf("lists differ in length: %+v", next)
+			}
+		})
+	}
+}
+
 func TestBackupFile(t *testing.T) {
 	for in, want := range map[string]string{
 		"pg_dump prod > b.dump":                     "b.dump",
