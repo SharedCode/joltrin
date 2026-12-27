@@ -367,6 +367,71 @@ test.describe('Homepage', () => {
     expect(ticketRequests).toBe(0);
   });
 
+  // The billing server sleeps when nobody uses it, and a cold start took 31 seconds on 2026-12-27.
+  test('opening the Pro form wakes the billing server, and a slow start still reaches Stripe', async ({ page }) => {
+    const stripeURL = 'https://checkout.stripe.com/c/pay/cs_test_joltrin_slow';
+    let wakes = 0;
+    let tickets = 0;
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => { answer = resolve; });
+    await page.clock.install();
+    await page.route(stripeURL, (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Mock Stripe Checkout</h1>' }));
+    await page.route('**/api/health', (route) => { wakes += 1; return route.fulfill({ json: { status: 'ok' } }); });
+    await page.route('**/*contact', (route) => { tickets += 1; return route.abort(); });
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      await slow;
+      await route.fulfill({ json: { checkout_url: stripeURL } });
+    });
+    const modal = await openProModal(page);
+    await expect.poll(() => wakes).toBeGreaterThanOrEqual(1);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeDisabled();
+    await page.clock.runFor(35_000);
+    await expect(page.locator('#pro-checkout-status')).toContainText('Opening Stripe');
+    expect(tickets).toBe(0);
+    answer();
+    await expect(page).toHaveURL(stripeURL);
+    expect(tickets).toBe(0);
+  });
+
+  test('coming back from Stripe leaves the Pro form ready to send again', async ({ page }) => {
+    await page.route('**/api/billing/public-checkout', () => { /* never answers */ });
+    const modal = await openProModal(page);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeDisabled();
+    // What the browser sends when Back restores the page as it was left.
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(page.locator('#pro-submit-btn')).toBeEnabled();
+    await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
+    await expect(page.locator('#pro-checkout-status')).toBeHidden();
+  });
+
+  test('the Pro form takes the cursor as it opens, not after someone starts typing', async ({ page }) => {
+    await page.goto('/pricing/', { waitUntil: 'load' });
+    const focused = await page.evaluate(() => { (window as any).openProCheckoutModal(); return document.activeElement?.id; });
+    expect(focused).toBe('pro-team-name');
+  });
+
+  test('closing the Pro form while Stripe opens cancels it, also when the form is opened again', async ({ page }) => {
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      await slow;
+      await route.fulfill({ json: { checkout_url: 'https://checkout.stripe.com/c/pay/cs_test_joltrin_closed' } });
+    });
+    const modal = await openProModal(page);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await modal.getByRole('button', { name: 'Close' }).click();
+    await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeEnabled();
+    const answered = page.waitForResponse('**/api/billing/public-checkout');
+    answer();
+    await answered;
+    await page.waitForTimeout(500);
+    await expect(modal).toBeVisible();
+    await expect(page).toHaveURL(/\/pricing\/$/);
+  });
+
   test('requesting Pro with no checkout opens a ticket from what the visitor typed', async ({ page }) => {
     let sent: any = null;
     await page.route('**/*contact', async (route) => {

@@ -1,6 +1,6 @@
 # Pricing and trial experiment plan
 
-Status: proposal. Nothing here is shipped. Self-serve checkout is switched off on the public site, and Pro Governance is offered to design partners by request (see [MONETIZATION_AND_TIERS.md](MONETIZATION_AND_TIERS.md)).
+Status: proposal. Nothing here is shipped. Request Pro on the site opens Stripe, or a ticket when checkout does not answer. Setup is not self-serve: Pro Governance is offered to design partners by request (see [MONETIZATION_AND_TIERS.md](MONETIZATION_AND_TIERS.md)).
 
 Update 2026-12-22: Pro is now $9.99 per team per month. The analysis below was written when it was $49.
 

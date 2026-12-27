@@ -690,8 +690,11 @@
       if (modal) {
         proOpener = document.activeElement;
         modal.classList.remove('hidden');
+        // The billing server sleeps when idle and takes about 30 seconds to start. Wake it while the visitor types.
+        fetch(BILLING_API + '/api/health', { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
         const input = document.getElementById('pro-team-name');
-        if (input) setTimeout(() => input.focus(), 200);
+        // At once, not after a delay: a late focus moves the cursor out from under someone already typing.
+        if (input) input.focus();
         lucide.createIcons();
       }
     }
@@ -700,6 +703,7 @@
       const modal = document.getElementById('pro-checkout-modal');
       if (modal && !modal.classList.contains('hidden')) {
         modal.classList.add('hidden');
+        resetProForm();
         // Back to the button that opened the form, not to the top of the page.
         if (proOpener && proOpener !== document.body) proOpener.focus({ preventScroll: true });
       }
@@ -716,6 +720,19 @@
       }
     });
 
+    let slowNote = 0;
+    let proAttempt = 0;
+    // Closing the form cancels the request in flight: its answer no longer matches proAttempt and is dropped.
+    function resetProForm() {
+      proAttempt += 1;
+      clearTimeout(slowNote);
+      document.getElementById('pro-submit-btn').disabled = false;
+      document.getElementById('pro-btn-text').innerText = 'Request Pro';
+      document.getElementById('pro-checkout-status').classList.add('hidden');
+    }
+    // Back from Stripe can restore this page exactly as it was left, with the button still off.
+    window.addEventListener('pageshow', (e) => { if (e.persisted) resetProForm(); });
+
     async function initiateProCheckout(e) {
       e.preventDefault();
       const form = e.target;
@@ -730,8 +747,16 @@
       if (!workspace || !email) return;
       track('pro_request');
 
+      const attempt = ++proAttempt;
       btn.disabled = true;
       btnText.innerText = 'Sending...';
+      // A sleeping billing server needs about 30 seconds. Say so instead of leaving the button spinning.
+      if (statusBox) statusBox.classList.add('hidden');
+      slowNote = setTimeout(() => {
+        if (!statusBox) return;
+        statusBox.className = 'p-4 rounded-xl text-xs bg-dark-950 border border-dark-700 text-slate-200 block';
+        statusBox.innerText = 'Opening Stripe. This can take up to 45 seconds, please keep this page open.';
+      }, 3000);
 
       let redirectUrl = null;
       const result = await postJson('/api/billing/public-checkout', {
@@ -739,7 +764,9 @@
         workspace_name: workspace,
         email: email,
         billing_cycle: cycle
-      }, 15000);
+      }, 45000);
+      if (attempt !== proAttempt) return;
+      clearTimeout(slowNote);
       if (result.ok && result.data && result.data.checkout_url) redirectUrl = result.data.checkout_url;
 
       if (redirectUrl) {
@@ -752,6 +779,7 @@
         name: workspace, company: workspace, email: email, tier: 'pro', source: 'pro-request',
         message: 'Pro request from the pricing page. Billing cycle: ' + cycle + '. Checkout was not available (' + (result.status || 'no response') + ').'
       }, 15000);
+      if (attempt !== proAttempt) return;
       if (ticket.ok) {
         const id = ticket.data && (ticket.data.ticket);
         btn.disabled = false;
