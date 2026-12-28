@@ -17,6 +17,7 @@
 - More deletes with no way back wait for a person: a whole EKS, GKE or AKS cluster, a repo through `gh api -X DELETE`, `kubectl delete pvc --all`, an OpenShift project, `heroku pg:reset`, `fly apps destroy`, `wrangler d1 delete` and an AWS secret deleted without recovery.
 - `setup` ends with a line for your `CLAUDE.md` or `AGENTS.md` that tells the agent to run the steps a block names. Without it, some agents stopped at the block because nobody had asked for a backup.
 - The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
+- Streaming data stores read back every value. Before, a value longer than about 500 bytes came back again and again, and the values after it were never reached.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
