@@ -168,14 +168,14 @@ The library runs inside your program and reads and writes the store folder itsel
 1.  **Install** (Java 21 or newer):
     Download `sop4j-<version>.jar` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest) and add it to your local Maven repository:
     ```bash
-    mvn install:install-file -Dfile=sop4j-v5.20.0.jar
+    mvn install:install-file -Dfile=sop4j-v5.21.0.jar
     ```
     Then in `pom.xml`. The version is the one in the file name, with the `v`:
     ```xml
     <dependency>
       <groupId>io.github.sharedcode</groupId>
       <artifactId>sop4j</artifactId>
-      <version>v5.20.0</version>
+      <version>v5.21.0</version>
     </dependency>
     ```
 2.  **Code** (`src/main/java/App.java`, it prints `Alice`):

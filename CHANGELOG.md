@@ -3,12 +3,34 @@
 ## Unreleased
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
-- The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
+- New versions of the Go modules: `adapters/redis`, `adapters/cassandra`, `adapters/nats`, `infs`, `incfs`, `jsondb`, `search` and `ai` are at v0.2.0 and use v5.21.0. Before, `go get` gave the code from v0.1.0, without the fixes made since.
+- The Python, C# and Rust packages have the number of the release. They stayed at 5.17.0 from v5.18.0 to v5.21.0, so `pip install` of a newer file kept the old engine. A test now fails when the numbers differ.
+
+## v5.21.0
+
+### Storage engine
+
+- The storage engine finds a registry record again after its neighbor was deleted. Before, a delete could fail and leave the record behind, and an update could write a second copy, so the old version came back after a delete. The file format is the same.
+- Getting Started and the README say to run `go mod tidy`. With only `go get` the first build stopped with "missing go.sum entry". The storage engine page shows how to use the engine in a Go program.
+- Streaming data stores read back every value. Before, a value longer than about 500 bytes came back again and again, and the values after it were never reached.
+- JSON stores with map keys and no index specification tell keys with different fields apart. Before, when the first key had fewer fields, saving `{city, zip}` could overwrite `{city}`.
+- A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
+- Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
+- Removing an item no longer deletes the value of the item next to it, in stores that keep values in their own files. Removes in a store set up for big values are saved when nothing else changed, and when the commit has to retry.
+- A commit that has to retry because of another transaction keeps the latest value. Before, an item added and then updated in one transaction got its first value back, and in a store for big values so did any updated item. The commit returned no error.
+- Python, Java and C# programs no longer print your keys in the log. Every `find` with a plain key wrote that key, for example an email, at the default level. Creating a store or a Java `Context` is quiet too.
+- `Begin` no longer crashes the program when another transaction ends at the same moment. It lists the log folder to look for crashed commits, and a log that was removed in between caused a panic.
+- With `LeafLoadBalancing` on, adding items after removes no longer puts keys out of order, where `Find` could miss them.
+- `Begin` no longer panics, or asks for a failover, when it repairs a commit that a crash cut off and one of its nodes was deleted since. The log of a commit with a step over 64 KB, about 1,500 items, can be read back.
+- Rolling back a transaction that added big values also removes the stores it created, deletes the value files it wrote, and no longer deletes the value file of an item it updated in another store.
+- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it. A key that JSON cannot hold, like `NaN` or a channel, is refused before anything is added.
+- A crash in the middle of a commit is cleaned up again. Since December 13, 2025 that cleanup never ran, so a store could refuse new keys or show a wrong count after a crash. It never deletes a store or a node that others use.
+
+### Guards and setup
+
 - A backup counts only for the database it was made from. Before, `pg_dump other` and a check let `dropdb prod` through, and one backup covered every later drop in the session. A schema-only or one-table dump does not count for the whole database either. The check has to read that backup too: `pg_restore --list old.dump` no longer counts for a backup in `b.dump`. When a name is not plain text, for example `$DB`, nothing changes.
-- Request Pro no longer gives up before Stripe opens. The billing server sleeps when idle and took 31 seconds to start, but the form stopped waiting after 15. Now opening the form wakes the server, the form waits up to 45 seconds and says so, and it is ready to use again when you come back from Stripe. An email typed right after the form opens no longer lands in the team name.
 - `testguard` no longer blocks a commit that moves a validation line from one file to another file of the same type. It lists the move and asks you to check it still runs. A line that is only removed still blocks.
 - The next step that `demo`, `status` and `report` print runs when you paste it. The installer does not change your PATH, so the bare name gave "command not found". The installer also tries a download again after a server error or a timeout.
-- The storage engine finds a registry record again after its neighbor was deleted. Before, a delete could fail and leave the record behind, and an update could write a second copy, so the old version came back after a delete. The file format is the same.
 - The Gemini review gate knows that Go regular expressions do not backtrack. Before, it blocked pull requests for slow patterns that Go cannot have, and a dispute did not help.
 - The git check says why it stopped a commit. When the program it runs was moved or deleted, it said a test was removed. Now it says the program is gone and how to put it back. Run `sop-mcp-server testguard --install-hook` again to get the new hook.
 - The `rm` guard looks at every path. Before, it read only the first one, so `rm -rf build ~` ran. It also knows `/opt`, `/root`, `/usr/local` and `~name`, and no longer stops `rm -rf "$HOME"/project/dist`. The force push guard knows `refs/heads/main` and `main` in quotes.
@@ -18,40 +40,35 @@
 - `sop-mcp-server uninstall` takes Joltrin out of every agent and out of this repo's git check, and keeps your other settings. `--print` lists what it would remove. An agent may not run it.
 - More deletes with no way back wait for a person: a whole EKS, GKE or AKS cluster, a repo through `gh api -X DELETE`, `kubectl delete pvc --all`, an OpenShift project, `heroku pg:reset`, `fly apps destroy`, `wrangler d1 delete` and an AWS secret deleted without recovery.
 - `setup` ends with a line for your `CLAUDE.md` or `AGENTS.md` that tells the agent to run the steps a block names. Without it, some agents stopped at the block because nobody had asked for a backup.
-- Getting Started and the README say to run `go mod tidy`. With only `go get` the first build stopped with "missing go.sum entry". The storage engine page shows how to use the engine in a Go program.
-- The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
-- Streaming data stores read back every value. Before, a value longer than about 500 bytes came back again and again, and the values after it were never reached.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
-- JSON stores with map keys and no index specification tell keys with different fields apart. Before, when the first key had fewer fields, saving `{city, zip}` could overwrite `{city}`.
-- The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
-- The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
-- A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
-- Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
-- Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
 - `setup` now refuses risky shell commands in Codex and Gemini CLI too, as it already did in Claude Code. Before, those two needed `--codex-hook` or `--gemini-hook`. Run `setup` again to turn it on, and trust the changed hook when the agent asks. `--warn`, `--observe` and `--no-hook` work for all three.
-- Removing an item no longer deletes the value of the item next to it, in stores that keep values in their own files. Removes in a store set up for big values are saved when nothing else changed, and when the commit has to retry.
-- A commit that has to retry because of another transaction keeps the latest value. Before, an item added and then updated in one transaction got its first value back, and in a store for big values so did any updated item. The commit returned no error.
-- Python, Java and C# programs no longer print your keys in the log. Every `find` with a plain key wrote that key, for example an email, at the default level. Creating a store or a Java `Context` is quiet too.
-- The Arena loads its fonts from joltrinhq.com, like every other page, and no longer from Google. Its logo is 7 KB instead of 66 KB.
-- On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - Asking about a risky command is no longer refused: `dropdb --help`, `which dropdb`, `man dropdb`, `terraform destroy --help`, `find . -name 'dropdb*'`, or its name in a comment. `pulumi down`, the short name of `pulumi destroy`, is now refused until the plan is seen and a person approves.
 - `status` lists every agent `setup` registers. Before, it left out the Claude app, Copilot, Antigravity and the VS Code user profile, so someone who uses only one of those was told that Joltrin is not set up. It also reads `CODEX_HOME`, and says so when it cannot read a settings file.
-- `Begin` no longer crashes the program when another transaction ends at the same moment. It lists the log folder to look for crashed commits, and a log that was removed in between caused a panic.
-- With `LeafLoadBalancing` on, adding items after removes no longer puts keys out of order, where `Find` could miss them.
 - A backup on the same line as `dropdb` counts only when `&&` joins them. Before, `pg_dump ...; pg_restore --list ...; dropdb prod` was allowed, and the shell drops the database there even if the backup failed. The refusal says how to fix the line.
 - An agent is refused more ways of switching Joltrin off: `disableAllHooks` in any Claude Code settings file, an edit that only drops `--enforce`, copying over the settings, and removing the installed program or the whole settings folder.
+- Private Intent refuses an action that holds text that is not valid UTF-8. Before, two such actions could share one hash, and a receipt for one was good for the other.
+- JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
+- `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
+- `setup` adds Joltrin to Claude Desktop too, unless the bundle is there already. `installer/macos/build.sh` builds one Mac installer that puts Joltrin in place and runs `setup`. It is not in releases yet, because it has to be signed first.
+
+### Website
+
+- The inquiry form always answers. When a bot check stopped a real person, for example because autofill filled a hidden field, the button did nothing. Now the form says it was not sent, and the next press goes through.
+- Request Pro no longer gives up before Stripe opens. The billing server sleeps when idle and took 31 seconds to start, but the form stopped waiting after 15. Now opening the form wakes the server, the form waits up to 45 seconds and says so, and it is ready to use again when you come back from Stripe. An email typed right after the form opens no longer lands in the team name.
+- The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
+- The homepage shows up faster and is easier on your battery. A first visit needs one request before it paints, not four, the right font is there from the start, and the hero animation rests after a minute with no input. Pages on the site fade into each other in browsers that support it.
+- The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
+- The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
+- Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
+- The Arena loads its fonts from joltrinhq.com, like every other page, and no longer from Google. Its logo is 7 KB instead of 66 KB.
+- On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
-- `Begin` no longer panics, or asks for a failover, when it repairs a commit that a crash cut off and one of its nodes was deleted since. The log of a commit with a step over 64 KB, about 1,500 items, can be read back.
-- Rolling back a transaction that added big values also removes the stores it created, deletes the value files it wrote, and no longer deletes the value file of an item it updated in another store.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
-- Private Intent refuses an action that holds text that is not valid UTF-8. Before, two such actions could share one hash, and a receipt for one was good for the other.
 - The founders are easy to find: "Meet the founders" is in the top menu, first screen of the phone menu and in its own section on the homepage. Their photos are the same size on the same line at every width.
-- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it. A key that JSON cannot hold, like `NaN` or a channel, is refused before anything is added.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
-- JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.
 - Search results show the whole title and description of every page on the site, every page has structured data, and llms.txt has the install commands.
 - The install steps on the homepage have even line spacing on a phone. A link inside a sentence used to push the lines around it apart.
@@ -60,9 +77,6 @@
 - On phones the sound button sits beside the headline, where it covers no text.
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
-- A crash in the middle of a commit is cleaned up again. Since December 13, 2025 that cleanup never ran, so a store could refuse new keys or show a wrong count after a crash. It never deletes a store or a node that others use.
-- `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
-- `setup` adds Joltrin to Claude Desktop too, unless the bundle is there already. `installer/macos/build.sh` builds one Mac installer that puts Joltrin in place and runs `setup`. It is not in releases yet, because it has to be signed first.
 
 ## v5.20.0
 

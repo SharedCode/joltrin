@@ -3,8 +3,9 @@ module github.com/sharedcode/joltrin/infs
 go 1.26.12
 
 require (
-	github.com/sharedcode/joltrin/adapters/redis v0.1.0
-	github.com/sharedcode/joltrin/v5 v5.8.0
+	github.com/redis/go-redis/v9 v9.24.1
+	github.com/sharedcode/joltrin/adapters/redis v0.2.0
+	github.com/sharedcode/joltrin/v5 v5.21.0
 	golang.org/x/sync v0.25.0
 )
 
@@ -15,7 +16,6 @@ require (
 	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
 	github.com/klauspost/reedsolomon v1.14.2 // indirect
 	github.com/ncw/directio v1.0.5 // indirect
-	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/sethvargo/go-retry v0.7.0 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect

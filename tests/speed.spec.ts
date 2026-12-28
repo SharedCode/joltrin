@@ -53,3 +53,37 @@ test('speculation rules are valid JSON, added only over https', async ({ page, r
   const onHttp = new URL(page.url()).protocol === 'http:';
   expect(await page.locator('script[type="speculationrules"]').count()).toBe(onHttp ? 0 : 1);
 });
+
+test('the homepage paints from one request: no stylesheet to wait for, and the font is asked for first', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).not.toMatch(/<link[^>]+rel="stylesheet"/);
+  expect(html).toMatch(/<link rel="preload" href="\/assets\/fonts\/inter-latin\.woff2" as="font"/);
+  const css: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'stylesheet') css.push(r.url()); });
+  await page.goto('/', { waitUntil: 'load' });
+  expect(css).toEqual([]);
+  await expect(page.locator('#get-joltrin')).toBeVisible();
+  await expect(page.locator('#get-panel')).toBeHidden();
+});
+
+test('every page has the page fade, since a page without it makes the one before log an error', async ({ request }) => {
+  const get = async (path: string) => {
+    const res = await request.get(path);
+    expect(res.ok(), `${path} answers ${res.status()}`).toBe(true);
+    return res.text();
+  };
+  const sitemap = await get('/sitemap.xml');
+  const paths = [...sitemap.matchAll(/<loc>https:\/\/joltrinhq\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
+  expect(paths.length).toBeGreaterThan(20);
+  for (const path of paths) expect(path, 'a plain page address').toMatch(/^\/([a-z0-9-]+\/)*$/);
+  const missing: string[] = [];
+  for (const path of [...paths, '/404.html']) {
+    const html = await get(path);
+    // Only our own stylesheets: an address with a host in it is skipped.
+    const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="((?!\/\/)[^":]+\.css)"/g)].map((m) => m[1]);
+    let css = html;
+    for (const sheet of sheets) css += await get(new URL(sheet, `http://x${path}`).pathname);
+    if (!css.includes('@view-transition')) missing.push(path);
+  }
+  expect(missing).toEqual([]);
+});
