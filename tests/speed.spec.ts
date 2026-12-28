@@ -75,6 +75,7 @@ test('every page has the page fade, since a page without it makes the one before
   const sitemap = await get('/sitemap.xml');
   const paths = [...sitemap.matchAll(/<loc>https:\/\/joltrinhq\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
   expect(paths.length).toBeGreaterThan(20);
+  for (const path of paths) expect(path, 'a plain page address').toMatch(/^\/([a-z0-9-]+\/)*$/);
   const missing: string[] = [];
   for (const path of [...paths, '/404.html']) {
     const html = await get(path);
