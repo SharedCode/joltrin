@@ -2,6 +2,8 @@ package jsondb
 
 import (
 	"cmp"
+	"fmt"
+	"math"
 	"strconv"
 	"time"
 
@@ -15,10 +17,29 @@ import (
 // the order from the type of sample, but it compares the values as the file stores them. A key read
 // back has float64 for every number and text for UUIDs and times, and btree counts a value of another
 // type as zero, so a Go caller with an int would find, and overwrite, the item of another key.
+//
+// A value that JSON cannot hold is never in a store. It goes after every value that can be, so a
+// lookup with one finds nothing.
 func keyFieldComparer(sample any) func(x, y any) int {
-	compare := btree.CoerceComparer(storedValue(sample))
+	var compare func(x, y any) int
+	if s, err := storedValue(sample); err == nil {
+		compare = btree.CoerceComparer(s)
+	}
 	return func(x, y any) int {
-		return cmp.Or(compare(storedValue(x), storedValue(y)), compareWholeNumbers(x, y))
+		storedX, errX := storedValue(x)
+		storedY, errY := storedValue(y)
+		switch {
+		case errX != nil && errY != nil:
+			return 0
+		case errX != nil:
+			return 1
+		case errY != nil:
+			return -1
+		}
+		if compare == nil {
+			compare = btree.CoerceComparer(cmp.Or(storedX, storedY))
+		}
+		return cmp.Or(compare(storedX, storedY), compareWholeNumbers(x, y))
 	}
 }
 
@@ -45,56 +66,71 @@ func compareWholeNumbers(x, y any) int {
 	return 0
 }
 
-// storedValue returns v as it looks after it was saved as JSON and read back. A value JSON cannot
-// hold comes back as it is: it never gets into a store, since the commit fails with the JSON error.
-func storedValue(v any) any {
+// storedValue returns v as it looks after it was saved as JSON and read back, or an error when JSON
+// cannot hold it.
+func storedValue(v any) (any, error) {
 	switch v := v.(type) {
-	case nil, string, float64, bool:
-		return v
+	case nil, string, bool:
+		return v, nil
+	case float64:
+		if math.IsNaN(v) || math.IsInf(v, 0) {
+			return nil, fmt.Errorf("JSON has no number for %v", v)
+		}
+		return v, nil
 	case int:
-		return float64(v)
+		return float64(v), nil
 	case int8:
-		return float64(v)
+		return float64(v), nil
 	case int16:
-		return float64(v)
+		return float64(v), nil
 	case int32:
-		return float64(v)
+		return float64(v), nil
 	case int64:
-		return float64(v)
+		return float64(v), nil
 	case uint:
-		return float64(v)
+		return float64(v), nil
 	case uint8:
-		return float64(v)
+		return float64(v), nil
 	case uint16:
-		return float64(v)
+		return float64(v), nil
 	case uint32:
-		return float64(v)
+		return float64(v), nil
 	case uint64:
-		return float64(v)
+		return float64(v), nil
 	case float32:
 		// JSON has the shortest text for it: 0.1, not 0.10000000149011612.
-		f, _ := strconv.ParseFloat(strconv.FormatFloat(float64(v), 'g', -1, 32), 64)
-		return f
+		f, err := strconv.ParseFloat(strconv.FormatFloat(float64(v), 'g', -1, 32), 64)
+		if err != nil {
+			return nil, err
+		}
+		return storedValue(f)
 	case sop.UUID:
-		return v.String()
+		return v.String(), nil
 	case uuid.UUID:
-		return v.String()
+		return v.String(), nil
 	case time.Time:
-		return v.Format(time.RFC3339Nano)
+		text, err := v.MarshalText()
+		if err != nil {
+			return nil, err
+		}
+		return string(text), nil
 	case []any:
 		list := make([]any, len(v))
 		for i := range v {
-			list[i] = storedValue(v[i])
+			var err error
+			if list[i], err = storedValue(v[i]); err != nil {
+				return nil, err
+			}
 		}
-		return list
+		return list, nil
 	}
 	b, err := encoding.DefaultMarshaler.Marshal(v)
 	if err != nil {
-		return v
+		return nil, err
 	}
 	var stored any
 	if err := encoding.DefaultMarshaler.Unmarshal(b, &stored); err != nil {
-		return v
+		return nil, err
 	}
-	return stored
+	return stored, nil
 }

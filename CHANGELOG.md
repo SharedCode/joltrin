@@ -18,6 +18,7 @@
 - `setup` ends with a line for your `CLAUDE.md` or `AGENTS.md` that tells the agent to run the steps a block names. Without it, some agents stopped at the block because nobody had asked for a backup.
 - The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
+- JSON stores with map keys and no index specification tell keys with different fields apart. Before, when the first key had fewer fields, saving `{city, zip}` could overwrite `{city}`.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
@@ -36,7 +37,7 @@
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - Private Intent refuses an action that holds text that is not valid UTF-8. Before, two such actions could share one hash, and a receipt for one was good for the other.
 - The founders are easy to find: "Meet the founders" is in the top menu, first screen of the phone menu and in its own section on the homepage. Their photos are the same size on the same line at every width.
-- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it.
+- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it. A key that JSON cannot hold, like `NaN` or a channel, is refused before anything is added.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.

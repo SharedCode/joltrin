@@ -1,6 +1,8 @@
 package jsondb
 
 import (
+	"cmp"
+	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -115,56 +117,123 @@ func TestMapKey_BigNumbersStayDifferentKeys(t *testing.T) {
 	}
 }
 
-// The comparer cannot return an error, so the caller has to get it from the commit.
-func TestMapKey_KeyThatJSONCannotHoldFailsTheCommit(t *testing.T) {
-	ctx := t.Context()
+// Values JSON cannot write, and one it can write but not read back.
+var notStorable = map[string]any{
+	"chan":          make(chan int),
+	"NaN":           math.NaN(),
+	"infinity":      math.Inf(1),
+	"float32 NaN":   float32(math.NaN()),
+	"year 10000":    time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC),
+	"list":          []any{1, make(chan int)},
+	"map":           map[string]any{"a": make(chan int)},
+	"slice":         []chan int{make(chan int)},
+	"read back err": json.Number("1e999"),
+}
+
+func newKeyFieldStore(t *testing.T, spec string) (sop.DatabaseOptions, sop.Transaction, *JsonDBMapKey) {
+	t.Helper()
 	db := sop.DatabaseOptions{StoresFolders: []string{t.TempDir()}, CacheType: sop.InMemory}
-	tx, err := database.BeginTransaction(ctx, db, sop.ForWriting)
+	tx, err := database.BeginTransaction(t.Context(), db, sop.ForWriting)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b3, err := NewJsonBtreeMapKey(ctx, db, sop.StoreOptions{Name: "s", IsUnique: true, SlotLength: 4}, tx, "")
+	b3, err := NewJsonBtreeMapKey(t.Context(), db, sop.StoreOptions{Name: "s", IsUnique: true, SlotLength: 4}, tx, spec)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for range 3 {
-		v := any("v")
-		if ok, err := b3.Add(ctx, []Item[map[string]any, any]{{Key: map[string]any{"id": make(chan int)}, Value: &v}}); !ok || err != nil {
-			t.Fatal(ok, err)
+	return db, tx, b3
+}
+
+// The bad key is last in the batch. Nothing of the batch may be written, and the good items still commit.
+func TestMapKey_KeyThatJSONCannotHoldIsRefusedBeforeAnyWrite(t *testing.T) {
+	type items = []Item[map[string]any, any]
+	for name, bad := range notStorable {
+		for specName, spec := range keyFieldSpecs {
+			t.Run(name+" "+specName, func(t *testing.T) {
+				ctx := t.Context()
+				db, tx, b3 := newKeyFieldStore(t, spec)
+				old, changed := any("old"), any("changed")
+				// The first lookup has the bad value, so it must not decide how the field is compared.
+				if ok, err := b3.Find(ctx, map[string]any{"id": bad}, false); ok || err != nil {
+					t.Fatalf("find in an empty store: %v, %v", ok, err)
+				}
+				for i := range 20 {
+					if ok, err := b3.Add(ctx, items{{Key: map[string]any{"id": i}, Value: &old}}); !ok || err != nil {
+						t.Fatal(ok, err)
+					}
+				}
+				batch := items{{Key: map[string]any{"id": 100}, Value: &changed}, {Key: map[string]any{"id": bad}, Value: &changed}}
+				known := items{{Key: map[string]any{"id": 0}, Value: &changed}, batch[1]}
+				for op, call := range map[string]func() (bool, error){
+					"Add":           func() (bool, error) { return b3.Add(ctx, batch) },
+					"AddIfNotExist": func() (bool, error) { return b3.AddIfNotExist(ctx, batch) },
+					"Upsert":        func() (bool, error) { return b3.Upsert(ctx, batch) },
+					"Update":        func() (bool, error) { return b3.Update(ctx, known) },
+					"UpdateKey":     func() (bool, error) { return b3.UpdateKey(ctx, known) },
+					"UpdateCurrentKey": func() (bool, error) {
+						if ok, err := b3.Find(ctx, known[0].Key, false); !ok || err != nil {
+							t.Fatal(ok, err)
+						}
+						return b3.UpdateCurrentKey(ctx, batch[1])
+					},
+				} {
+					if ok, err := call(); ok || err == nil || !strings.Contains(err.Error(), `field "id" cannot be stored`) {
+						t.Errorf("%s returned %v, %v", op, ok, err)
+					}
+				}
+				if ok, err := b3.Remove(ctx, []map[string]any{batch[1].Key}); ok || err != nil {
+					t.Errorf("remove returned %v, %v", ok, err)
+				}
+				if err := tx.Commit(ctx); err != nil {
+					t.Fatal(err)
+				}
+
+				tx, err := database.BeginTransaction(ctx, db, sop.ForReading)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if b3, err = OpenJsonBtreeMapKey(ctx, db, "s", tx); err != nil {
+					t.Fatal(err)
+				}
+				if b3.Count() != 20 {
+					t.Errorf("%d items, want 20", b3.Count())
+				}
+				for i := range 20 {
+					if ok, err := b3.Find(ctx, map[string]any{"id": i}, false); !ok || err != nil {
+						t.Errorf("find %d: %v, %v", i, ok, err)
+					} else if v, err := b3.BtreeInterface.GetCurrentValue(ctx); v != "old" || err != nil {
+						t.Errorf("item %d is %v, %v", i, v, err)
+					}
+				}
+				if err := tx.Commit(ctx); err != nil {
+					t.Fatal(err)
+				}
+			})
 		}
-	}
-	if err := tx.Commit(ctx); err == nil || !strings.Contains(err.Error(), "unsupported type: chan int") {
-		t.Errorf("commit returned %v, want the JSON error", err)
 	}
 }
 
-func TestMapKey_NestedValueThatJSONCannotHoldFailsTheCommit(t *testing.T) {
-	for name, id := range map[string]any{
-		"list":  []any{1, make(chan int)},
-		"map":   map[string]any{"a": make(chan int)},
-		"slice": []chan int{make(chan int)},
-	} {
-		t.Run(name, func(t *testing.T) {
-			ctx := t.Context()
-			db := sop.DatabaseOptions{StoresFolders: []string{t.TempDir()}, CacheType: sop.InMemory}
-			tx, err := database.BeginTransaction(ctx, db, sop.ForWriting)
-			if err != nil {
-				t.Fatal(err)
-			}
-			b3, err := NewJsonBtreeMapKey(ctx, db, sop.StoreOptions{Name: "s", IsUnique: true, SlotLength: 4}, tx, "")
-			if err != nil {
-				t.Fatal(err)
-			}
-			for i := range 3 {
-				v := any("v")
-				if ok, err := b3.Add(ctx, []Item[map[string]any, any]{{Key: map[string]any{"a": i, "id": id}, Value: &v}}); !ok || err != nil {
-					t.Fatal(ok, err)
+func TestMapKey_StoredValueReturnsTheJSONError(t *testing.T) {
+	for name, bad := range notStorable {
+		if v, err := storedValue(bad); err == nil {
+			t.Errorf("%s: got %v and no error", name, v)
+		}
+	}
+}
+
+// The answer must not depend on which values were compared first, also with a value JSON cannot hold.
+func TestMapKey_FieldOrderDoesNotDependOnTheFirstValue(t *testing.T) {
+	values := []any{-3, int64(0), uint8(2), 2.5, float32(7.5), int64(1<<53 + 1), math.NaN(), make(chan int)}
+	for _, sample := range values {
+		compare := keyFieldComparer(sample)
+		for i, x := range values {
+			for j, y := range values {
+				want := cmp.Compare(min(i, 6), min(j, 6))
+				if got := compare(x, y); got != want {
+					t.Errorf("sample %v: compare(%v, %v) = %d, want %d", sample, x, y, got, want)
 				}
 			}
-			if err := tx.Commit(ctx); err == nil || !strings.Contains(err.Error(), "unsupported type: chan int") {
-				t.Errorf("commit returned %v, want the JSON error", err)
-			}
-		})
+		}
 	}
 }
 
