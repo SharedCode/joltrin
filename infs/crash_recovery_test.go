@@ -123,6 +123,8 @@ type recovery struct {
 	UseFirst bool
 	// UpdateFirst does the same with the items that are there.
 	UpdateFirst bool
+	// DropFirst deletes the store before the cleanup.
+	DropFirst bool
 
 	Used     []int
 	Updated  bool
@@ -210,6 +212,11 @@ func (r *recovery) run(ctx context.Context) error {
 			}
 			return nil
 		})
+	}
+	if r.DropFirst {
+		if err := infs.RemoveBtree(ctx, "items", []string{r.Dir}, nil, sop.InMemory); err != nil {
+			return err
+		}
 	}
 	// Old logs wait for more than an hour before they count as dead, so move the clock.
 	now := time.Now
@@ -349,6 +356,35 @@ func TestCleanupKeepsWhatOthersUpdated(t *testing.T) {
 				t.Error("no step let another transaction write before the cleanup")
 			}
 		})
+	}
+}
+
+// The store is deleted after the crash, and a new one with the same name is made before the cleanup.
+// A log that can never be finished would also keep the logs after it from being cleaned up.
+func TestCleanupFinishesWhenTheStoreIsGone(t *testing.T) {
+	for name, size := range crashSizes {
+		for _, first := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s first commit=%v", name, first), func(t *testing.T) {
+				t.Parallel()
+				dir := t.TempDir()
+				add := func(ctx context.Context, b3 btree.BtreeInterface[int, string]) {
+					n := int(b3.Count())
+					for k := range n + 40 {
+						b3.Upsert(ctx, k, "value")
+					}
+				}
+				if !first {
+					write(t, dir, size, func(string) {}, add)
+				}
+				for _, c := range writeAndCopy(t, dir, size, add) {
+					t.Run("step "+c.step, func(t *testing.T) {
+						if got := recoverCopy(t, recovery{Dir: c.dir, Size: size, DropFirst: true}); len(got.Items) != 0 || got.Count != 0 {
+							t.Errorf("the new store has %d items and a count of %d", len(got.Items), got.Count)
+						}
+					})
+				}
+			})
+		}
 	}
 }
 

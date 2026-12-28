@@ -216,9 +216,22 @@ func (tl *transactionLog) doPriorityRollbacks(ctx context.Context, t *Transactio
 			if cuhAndrh, err := t.registry.Get(ctx, reqIDs); err != nil {
 				log.Info(fmt.Sprintf("error reading (partly expected) current registry sector values for transaction %s, err details: %v", tid.String(), err))
 			} else {
+				// Get leaves out the handles that are gone, so match them by ID and not by position.
+				current := make(map[sop.UUID]sop.Handle)
+				for i := range cuhAndrh {
+					for _, h := range cuhAndrh[i].IDs {
+						current[h.LogicalID] = h
+					}
+				}
+				missing := false
 				for i := range uhAndrh {
-					for ii := range uhAndrh[i].IDs {
-						if !(uhAndrh[i].IDs[ii].Version == cuhAndrh[i].IDs[ii].Version || uhAndrh[i].IDs[ii].Version+1 == cuhAndrh[i].IDs[ii].Version) {
+					for _, h := range uhAndrh[i].IDs {
+						c, ok := current[h.LogicalID]
+						if !ok {
+							missing = true
+							continue
+						}
+						if h.Version != c.Version && h.Version+1 != c.Version {
 							t.l2Cache.Unlock(ctx, lks)
 							// Version in Registry had gone past the value we can repair, 'just trigger a failover.
 							return false, sop.Error{
@@ -227,6 +240,12 @@ func (tl *transactionLog) doPriorityRollbacks(ctx context.Context, t *Transactio
 								UserData: tid,
 							}
 						}
+					}
+				}
+				if missing {
+					if uhAndrh, err = t.ofExistingStores(ctx, uhAndrh); err != nil {
+						t.l2Cache.Unlock(ctx, lks)
+						return false, err
 					}
 				}
 			}
@@ -428,7 +447,8 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 
 	inUse, unlock, err := tl.storesUsedSince(ctx, t, committedFunctionLogs)
 	if err != nil {
-		// Keep the log, the next cleanup tries again.
+		// Keep the log and delete nothing. The next cleanup, minutes later, takes the same log again.
+		// It gets through: the lock of another expires, and a store or a node that is gone is no error.
 		return err
 	}
 	defer unlock()
@@ -495,7 +515,9 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 						sis = append(sis, si.StoreInfo)
 					}
 				}
-				if len(sis) > 0 {
+				if sis, err = t.sameStores(ctx, sis); err != nil {
+					lastErr = err
+				} else if len(sis) > 0 {
 					if _, err := t.StoreRepository.Update(ctx, sis); err != nil {
 						lastErr = err
 					}

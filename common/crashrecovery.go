@@ -160,8 +160,10 @@ func (tl *transactionLog) storesUsedSince(ctx context.Context, t *Transaction, l
 	}
 	keys := t.l2Cache.CreateLockKeys(names)
 	if ok, _, err := t.l2Cache.DualLock(ctx, defaultLockDuration, keys); err != nil || !ok {
-		// It may have locked some of them. Unlock releases only those, not the locks of others.
-		t.l2Cache.Unlock(ctx, keys)
+		// It may have locked some of them. Release only those, the rest can belong to others.
+		if owned := slices.DeleteFunc(keys, func(k *sop.LockKey) bool { return !k.IsLockOwner }); len(owned) > 0 {
+			t.l2Cache.Unlock(ctx, owned)
+		}
 		if err == nil {
 			err = errors.New("root nodes of a dead transaction are locked by another")
 		}
@@ -190,4 +192,38 @@ func withoutStores(nodes sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsP
 	nodes.First = slices.DeleteFunc(nodes.First, func(v sop.RegistryPayload[sop.UUID]) bool { return inUse[v.RegistryTable] })
 	nodes.Second = slices.DeleteFunc(nodes.Second, func(v sop.BlobsPayload[sop.UUID]) bool { return inUse[v.BlobTable] })
 	return nodes
+}
+
+// ofExistingStores leaves out the handles of stores that were deleted since. Writing those back would
+// make the registry file of the deleted store again.
+func (t *Transaction) ofExistingStores(ctx context.Context, handles []sop.RegistryPayload[sop.Handle]) ([]sop.RegistryPayload[sop.Handle], error) {
+	names, err := t.StoreRepository.GetAll(ctx)
+	if err != nil {
+		return nil, err
+	}
+	stores, err := t.StoreRepository.Get(ctx, names...)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(slices.Clone(handles), func(h sop.RegistryPayload[sop.Handle]) bool {
+		return !slices.ContainsFunc(stores, func(si sop.StoreInfo) bool { return si.RegistryTable == h.RegistryTable })
+	}), nil
+}
+
+// sameStores leaves out the stores that were deleted since, also when a new one has the same name.
+func (t *Transaction) sameStores(ctx context.Context, logged []sop.StoreInfo) ([]sop.StoreInfo, error) {
+	if len(logged) == 0 {
+		return nil, nil
+	}
+	names := make([]string, len(logged))
+	for i := range logged {
+		names[i] = logged[i].Name
+	}
+	stores, err := t.StoreRepository.Get(ctx, names...)
+	if err != nil {
+		return nil, err
+	}
+	return slices.DeleteFunc(logged, func(l sop.StoreInfo) bool {
+		return !slices.ContainsFunc(stores, func(si sop.StoreInfo) bool { return si.Name == l.Name && si.RootNodeID == l.RootNodeID })
+	}), nil
 }
