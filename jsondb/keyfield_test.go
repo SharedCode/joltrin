@@ -245,3 +245,13 @@ func BenchmarkIndexSpecificationComparer(b *testing.B) {
 		spec.Comparer(x, y)
 	}
 }
+
+func TestMapKey_EmptyValuesDoNotDecideTheOrder(t *testing.T) {
+	compare := keyFieldComparer(math.NaN())
+	if got := compare(nil, nil); got != 0 {
+		t.Errorf("two empty values compare as %d", got)
+	}
+	if got := compare(9, 10); got != -1 {
+		t.Errorf("9 and 10 compare as %d, want -1", got)
+	}
+}

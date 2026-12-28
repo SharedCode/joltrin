@@ -37,13 +37,18 @@ func keyFieldComparer(sample any) func(x, y any) int {
 			return -1
 		}
 		if compare == nil {
-			compare = btree.CoerceComparer(cmp.Or(storedX, storedY))
+			first := cmp.Or(storedX, storedY)
+			if first == nil {
+				return 0
+			}
+			compare = btree.CoerceComparer(first)
 		}
 		return cmp.Or(compare(storedX, storedY), compareWholeNumbers(x, y))
 	}
 }
 
-// compareWholeNumbers tells apart whole numbers over 2^53, which can be the same float64.
+// compareWholeNumbers tells apart whole numbers over 2^53, which can be the same float64. Types of 32
+// bits and less never get that far.
 func compareWholeNumbers(x, y any) int {
 	switch x := x.(type) {
 	case int:
