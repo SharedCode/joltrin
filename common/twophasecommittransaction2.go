@@ -93,10 +93,12 @@ func (t *Transaction) rollback(ctx context.Context, rollbackTrackedItemsValues b
 	defer cancel()
 	var lastErr error
 
-	// Rollback pre commit logged items.
-	if t.logger.committedState == addActivelyPersistedItem {
-		itemsForDelete := t.getForRollbackTrackedItemsValues()
-		if err := t.deleteTrackedItemsValues(ctx, itemsForDelete); err != nil {
+	// Nothing is committed yet, but new stores and actively persisted values are already on disk.
+	if t.logger.committedState == addActivelyPersistedItem || t.logger.committedState == createStore {
+		if err := t.deleteTrackedItemsValues(ctx, t.getForRollbackTrackedItemsValues()); err != nil {
+			lastErr = err
+		}
+		if err := t.removeCreatedStores(ctx); err != nil {
 			lastErr = err
 		}
 		// Transaction got rolled back, no need for the logs.
@@ -178,12 +180,8 @@ func (t *Transaction) rollback(ctx context.Context, rollbackTrackedItemsValues b
 	}
 
 	if t.logger.committedState >= createStore {
-		for i := range t.btreesBackend {
-			if t.btreesBackend[i].created {
-				if err := t.StoreRepository.Remove(ctx, t.btreesBackend[i].getStoreInfo().Name); err != nil {
-					lastErr = err
-				}
-			}
+		if err := t.removeCreatedStores(ctx); err != nil {
+			lastErr = err
 		}
 	}
 
@@ -192,6 +190,18 @@ func (t *Transaction) rollback(ctx context.Context, rollbackTrackedItemsValues b
 	// Rewind the transaction log in case retry will check it.
 	t.logger.log(ctx, unknown, nil)
 
+	return lastErr
+}
+
+func (t *Transaction) removeCreatedStores(ctx context.Context) error {
+	var lastErr error
+	for i := range t.btreesBackend {
+		if t.btreesBackend[i].created {
+			if err := t.StoreRepository.Remove(ctx, t.btreesBackend[i].getStoreInfo().Name); err != nil {
+				lastErr = err
+			}
+		}
+	}
 	return lastErr
 }
 
