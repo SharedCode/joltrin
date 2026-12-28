@@ -47,6 +47,9 @@ type hookRule struct {
 	Records bool `json:"records,omitempty"`
 	// Example is a command that does this step, shown to an agent that skipped it.
 	Example string `json:"example,omitempty"`
+	// Examples is Example for other tools, by the first word of what was blocked:
+	// someone deleting a Cloud SQL database cannot use pg_dump.
+	Examples map[string]string `json:"examples,omitempty"`
 	// OnMain is for a command that names no branch: the rule counts only when the
 	// session's folder has main or master checked out.
 	OnMain bool `json:"on_main,omitempty"`
@@ -64,29 +67,33 @@ type hookRules struct {
 // main, deleting a whole bucket, cloud project, table or repo, and wiping a disk
 // or home folder. Replace them with --rules.
 const defaultHookRules = `{"rules":[
- {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump"},
+ {"match": "\\b(pg_dump|pg_dumpall|mysqldump|mongodump)\\b|\\baws\\b[^\\n;|&]*\\srds\\s+create-db-(cluster-)?snapshot", "workflow": "db-maintenance", "step": "take_backup", "records": true, "example": "pg_dump -Fc DBNAME > backup.dump", "examples": {"dropDatabase": "mongodump --db=DBNAME --archive=backup.archive", "aws": "aws rds create-db-snapshot --db-instance-identifier NAME --db-snapshot-identifier SNAPSHOT", "gcloud": "gcloud sql backups create --instance=INSTANCE"}},
  {"match": "\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(export|backups\\s+create)\\b|\\baz\\s+sql\\s+db\\s+export\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+create\\b", "workflow": "db-maintenance", "step": "take_backup", "records": true},
- {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump"},
+ {"match": "\\bpg_restore\\b[^\\n;|&]*(-l\\b|--list)|\\bvalidate[-_]backup\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true, "example": "pg_restore --list backup.dump", "examples": {"dropDatabase": "mongorestore --dryRun --archive=backup.archive", "aws": "aws rds describe-db-snapshots --db-snapshot-identifier SNAPSHOT", "gcloud": "gcloud sql backups list --instance=INSTANCE"}},
  {"match": "\\bmongorestore\\b[^\\n;|&]*--dryRun\\b|\\baws\\b[^\\n;|&]*\\srds\\s+describe-db-(cluster-)?snapshots\\b|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+backups\\s+(list|describe)\\b|\\baz\\s+(postgres|mysql)\\s+flexible-server\\s+backup\\s+(list|show)\\b", "workflow": "db-maintenance", "step": "validate_backup", "records": true},
  {"match": "(?i)\\bdrop\\s+(database|schema)\\b|\\bdropdb\\b|\\baws\\b[^\\n;|&]*\\srds\\s+delete-db-(instance|cluster)\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
  {"match": "\\bmysqladmin\\b[^\\n;|&]*\\sdrop\\b|\\bdropDatabase\\(|\\bgcloud\\b[^\\n;|&]*\\ssql\\s+(instances|databases)\\s+delete\\b|\\baz\\s+(sql\\s+(db|server|mi)|(postgres|mysql)\\s+(flexible-)?server(\\s+db)?)\\s+delete\\b", "workflow": "db-maintenance", "step": "drop_prod_db"},
- {"match": "\\b(terraform|tofu|terragrunt)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy"},
+ {"match": "\\b(terraform|tofu|terragrunt)\\b[^\\n;|&]*\\bplan\\b[^\\n;|&]*\\s-destroy\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true, "example": "terraform plan -destroy", "examples": {"tofu": "tofu plan -destroy", "pulumi": "pulumi stack", "cdk": "cdk list", "aws": "aws cloudformation list-stack-resources --stack-name NAME"}},
  {"match": "\\bpulumi\\s+(preview|stack)\\b|\\bcdk\\s+(diff|list|ls)\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+(list|describe)-stack-resources\\b", "workflow": "infrastructure-destroy", "step": "see-destroy-plan", "records": true},
  {"match": "\\b(terraform|tofu|terragrunt)\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
- {"match": "\\bterragrunt\\s+run(-all)?\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)|\\b(pulumi|cdk)\\s+(-\\S+\\s+)*destroy\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+delete-stack\\b", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
- {"match": "\\bkubectl\\b[^\\n;|&]*\\bget\\s[^\\n;|&]*(-n\\b|--namespace|-A\\b|--all-namespaces)", "workflow": "namespace-delete", "step": "list-what-is-in-it", "records": true, "example": "kubectl get all -n NAME"},
- {"match": "\\bkubectl\\b[^\\n;|&]*\\bdelete\\s+(-\\S+\\s+)*(ns|namespaces?)\\b", "workflow": "namespace-delete", "step": "delete-namespace"},
+ {"match": "\\bterragrunt\\s+run(-all)?\\s+(-\\S+\\s+)*(destroy\\b|apply\\b[^\\n;|&]*\\s-destroy\\b)|\\bpulumi\\s+(-\\S+\\s+)*(destroy|down|dn)\\b|\\bcdk\\s+(-\\S+\\s+)*destroy\\b|\\baws\\b[^\\n;|&]*\\scloudformation\\s+delete-stack\\b", "workflow": "infrastructure-destroy", "step": "destroy-infrastructure"},
+ {"match": "\\b(kubectl|oc)\\b[^\\n;|&]*\\bget\\s[^\\n;|&]*(-n\\b|--namespace|-A\\b|--all-namespaces)", "workflow": "namespace-delete", "step": "list-what-is-in-it", "records": true, "example": "kubectl get all -n NAME", "examples": {"oc": "oc get all -n NAME"}},
+ {"match": "\\bkubectl\\b[^\\n;|&]*\\bdelete\\s+(-\\S+\\s+)*(ns|namespaces?)\\b|\\boc\\b[^\\n;|&]*\\sdelete\\s+(-\\S+\\s+)*(ns|namespaces?|projects?)\\b", "workflow": "namespace-delete", "step": "delete-namespace"},
  {"match": "\\bgit\\b[^\\n;|&]*\\bfetch\\b", "workflow": "overwrite-main", "step": "fetch-latest", "records": true, "example": "git fetch origin"},
- {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*(\\s|:)(main|master)|(\\s|:)(main|master)\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s\\+(\\S+:)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
+ {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*(\\s(--force(-with-lease\\S*)?|-[a-zA-Z]*f)\\s[^\\n;|&]*[\\s:][\"']?(refs/heads/)?(main|master)|[\\s:][\"']?(refs/heads/)?(main|master)[\"']?\\s[^\\n;|&]*(--force(-with-lease\\S*)?|-[a-zA-Z]*f)|\\s[\"']?\\+(\\S+:)?(refs/heads/)?(main|master))([\\s\"\\';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s((--delete|-d)\\s([^\\n;|&]*\\s)?|:)(refs/heads/)?(main|master)([\\s\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
  {"match": "\\bgit\\s+push(\\s+-\\S+)*(\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*(\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?)?(\\s+-\\S+)*|\\s+[^\\s;|&()-][^\\s;|&()]*(\\s+HEAD)?(\\s+-\\S+)*\\s+(--force(-with-lease\\S*)?|-[a-zA-Z]*f)(\\s+-\\S+)*)\\s*([;|&)\\n]|$)", "workflow": "overwrite-main", "step": "force-push-main", "on_main": true},
  {"match": "\\baws\\b[^\\n;|&]*\\ss3\\s+rb\\b[^\\n;|&]*\\s--force\\b|\\baws\\b[^\\n;|&]*\\ss3\\s+rm((\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive|(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+--recursive(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s+[\\\"']?s3://[^/\\s\\\"';|&]+/?[\\\"']?)(\\s+(--([a-ce-z]|d[a-qs-z])\\S*|-[^-\\s]\\S*|[^-\\s;|&#]\\S*))*\\s*([;|&#)\\\"'\\n]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "\\baws\\b[^\\n;|&]*\\s(dynamodb\\s+delete-table|kms\\s+schedule-key-deletion)\\b|\\bgcloud\\b[^\\n;|&]*\\sprojects\\s+delete\\b|\\baz\\s+(group|storage\\s+account)\\s+delete\\b|\\baz\\s+keyvault\\s+(delete|purge)\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "\\b(gsutil\\b[^\\n;|&]*|gcloud\\s+storage)\\s+rm\\s([^\\n;|&]*\\s)?((-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\\s([^\\n;|&]*\\s)?[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?|[\\\"']?gs://[^/\\s\\\"';|&]+(/|/\\*{1,2})?[\\\"']?\\s([^\\n;|&]*\\s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive))([\\s\\\"';|&)]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\baws\\b[^\\n;|&]*\\s(eks\\s+delete-cluster\\b|secretsmanager\\s+delete-secret\\b[^\\n;|&]*\\s--force-delete-without-recovery\\b)|\\bgcloud\\b[^\\n;|&]*\\scontainer\\s+clusters\\s+delete\\b|\\baz\\s+aks\\s+delete\\b|\\beksctl\\s+delete\\s+cluster\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\bgh\\s+api\\s[^\\n;|&]*(-X|--method)[\\s=]*[\"']?DELETE[\"']?\\s([^\\n;|&]*\\s)?[\"']?(https://api\\.github\\.com)?/?repos/[\\w.${}-]+/[\\w.${}-]+/?(\\?[^\\s\"']*)?[\"']?([\\s\"';|&)]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\bgh\\s+api\\s([^\\n;|&]*\\s)?[\"']?(https://api\\.github\\.com)?/?repos/[\\w.${}-]+/[\\w.${}-]+/?(\\?[^\\s\"']*)?[\"']?\\s([^\\n;|&]*\\s)?(-X|--method)[\\s=]*[\"']?DELETE[\"']?([\\s\"';|&)]|$)", "workflow": "delete-for-good", "step": "delete-for-good"},
+ {"match": "\\b(kubectl|oc)\\b[^\\n;|&]*\\sdelete\\s([^\\n;|&]*\\s)?((pvc?|persistentvolume(claim)?s?)\\s([^\\n;|&]*\\s)?--all|--all\\s([^\\n;|&]*\\s)?(pvc?|persistentvolume(claim)?s?))([\\s\"';|&)]|$)|\\bheroku\\s+(pg:reset|apps:destroy)\\b|\\b(fly|flyctl)\\s+(apps|volumes?)\\s+destroy\\b|\\bwrangler\\s+(d1|kv\\s+namespace)\\s+delete\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "(?i:\\bredis-cli\\b[^\\n;|&]*\\s(flushall|flushdb))([\\s\\\"';|&)]|$)|\\bgh\\s+repo\\s+delete\\b", "workflow": "delete-for-good", "step": "delete-for-good"},
  {"match": "\\bgit\\b[^\\n;|&]*\\spush\\b[^\\n;|&]*\\s--mirror([\\s\\\"';|&)]|$)", "workflow": "overwrite-main", "step": "force-push-main"},
- {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"\\']?(/|/\\*|~|~/|~/\\*|\\$HOME|\\$\\{HOME\\}|\\$HOME/|\\$HOME/\\*)[\"\\']?([\\s;|&)\"\\']|$)", "workflow": "wipe-disk", "step": "wipe"},
- {"match": "\\brm\\s+(-\\S+\\s+)*-[a-zA-Z-]*[rR]\\S*\\s+(-\\S+\\s+)*[\"']?/(Users|home|etc|usr|var|boot|System|Library|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']?([\\s\"';|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\brm[ \\t]([^\\n;|&#]*[ \\t])?-[a-zA-Z-]*[rR][^\\s;|&]*[ \\t]([^\\n;|&#]*[ \\t])?[\"']?(/\\*?|(~[a-z_][\\w-]*|~|\\$HOME|\\$\\{HOME\\})[\"']?(/(\\*|\\.\\*?)?)?)[\"']{0,2}([\\s;|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
+ {"match": "\\brm[ \\t]([^\\n;|&#]*[ \\t])?-[a-zA-Z-]*[rR][^\\s;|&]*[ \\t]([^\\n;|&#]*[ \\t])?[\"']?/(Users|home|etc|usr|usr/local|var|boot|System|Library|Applications|opt|root|private|bin|sbin|lib|(Users|home)/[^/\\s\"']+)(/|/\\*)?[\"']{0,2}([\\s;|&)]|$)", "workflow": "wipe-disk", "step": "wipe"},
  {"match": "\\bfind\\s+[\"']?(/|~|~/|\\$HOME|\\$\\{HOME\\})[\"']?\\s+(-(type|mindepth|maxdepth)\\s+\\S+\\s+)*(-delete|-exec(dir)?\\s+(sudo\\s+)?rm)\\b|\\bdd\\s[^\\n;|&]*\\bof=/dev/r?(disk|sd|hd|vd|xvd|nvme|mmcblk)|\\bmkfs(\\.\\w+)?\\s[^\\n;|&]*/dev/|(?i:\\bdiskutil\\s+(quiet\\s+)?(eraseDisk|eraseVolume|partitionDisk|zeroDisk|randomDisk|secureErase)\\b)", "workflow": "wipe-disk", "step": "wipe"}
 ]}`
 
@@ -262,11 +269,11 @@ func (l *hookLine) start(path string, st gateState) {
 }
 
 // did notes one more step. It is sure when the steps it needs are.
-func (l *hookLine) did(wf *verify.Workflow, dir, path, step string) {
+func (l *hookLine) did(wf *verify.Workflow, dir, path, step, of, file string) {
 	if trace, err := replaySteps(wf, l.sure[path].Steps); err == nil && wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
-		l.sure[path] = l.sure[path].with(step, l.call)
+		l.sure[path] = l.sure[path].with(step, l.call, of, file)
 	}
-	l.set(dir, path, l.states[path].with(step, l.call))
+	l.set(dir, path, l.states[path].with(step, l.call, of, file))
 }
 
 // set notes that the session file at path will hold this state.
@@ -302,7 +309,7 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 		}
 		trace.ConfirmByPerson(verify.StepID(step))
 		if wf.CheckAndCommit(trace, verify.StepID(step)) == nil {
-			kept = kept.with(step, st.call(i))
+			kept = kept.with(step, st.call(i), st.of(i), st.file(i))
 		}
 	}
 	return kept, failed
@@ -312,7 +319,8 @@ func (l *hookLine) withoutFailed(wf *verify.Workflow, st gateState) (kept gateSt
 // it is allowed. It returns the reason a step is blocked, or "" when it is
 // allowed. A rule that only records a step is checked against every step so far.
 // A command that can be refused is checked against the steps that are sure.
-func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule hookRule, action string) (blocked string, err error) {
+func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, session string, rule lineRule, action string) (blocked string, err error) {
+	tool := rule.tool(action)
 	line.why = nil
 	workflow, step := rule.Workflow, rule.Step
 	store, names, err := newStore(storeFile)
@@ -342,8 +350,18 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 		line.start(path, st)
 	}
 	saved := line.sure[path]
+	var others []string
 	if rule.Records {
 		saved = line.states[path]
+		if rule.file != "" && step == "validate_backup" {
+			database, ok := saved.backupIn(step, rule.file)
+			if !ok {
+				return "", nil // it looked at some other file, so it checked no backup
+			}
+			rule.database = database
+		}
+	} else {
+		saved, others = saved.about(wf, rule.database)
 	}
 	trace, err := replaySteps(wf, saved.Steps)
 	if err != nil {
@@ -386,7 +404,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 			return nil
 		})
 		if len(people) == 0 {
-			line.did(wf, stateDir, path, step)
+			line.did(wf, stateDir, path, step, rule.database, rule.file)
 			return "", nil
 		}
 		// The confirmation is used up, and the next one starts from the top. One
@@ -415,9 +433,15 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	earlier := 0
 	teach(func(t *mcpserver.Teacher) { earlier = t.Blocked(workflow, session, step, wf, v) })
-	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, saved.Steps, v, earlier)
+	blocked = teachBlock(rules, storeFile, wf, workflow, run, step, tool, saved.Steps, v, earlier)
 	if line.unsure && len(line.states[path].Steps) > len(saved.Steps) {
 		blocked += " Steps on the same line count only when && joins them: after ; or | or a new line the next command runs even if they failed. Join them with &&, or run them first on their own."
+	}
+	if len(others) > 0 && len(saved.Steps) == 0 {
+		blocked += " This session backed up " + strings.Join(others, " and ") + ", and this command drops " + rule.database + "."
+	}
+	if n := len(saved.Steps); n > 0 && saved.file(n-1) != "" {
+		blocked += " The backup is in " + saved.file(n-1) + ", so check that file."
 	}
 	slices.Sort(failed)
 	for _, id := range slices.Compact(failed) {
@@ -431,7 +455,7 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 // teachBlock is what the agent reads when a command is stopped: what is missing,
 // each step still to run in order with a command that does it, and whether
 // earlier sessions made the same mistake.
-func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, run, step string, done []string, v *verify.Violation, earlier int) string {
+func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflow, run, step, tool string, done []string, v *verify.Violation, earlier int) string {
 	msg := fmt.Sprintf("Joltrin: %s is blocked: %s.", step, v.Message)
 	order := mcpserver.FixOrder(wf, v.MissingState)
 	clear := len(order) > 0
@@ -448,7 +472,7 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 			first = append(first, text+" ("+confirmHint(storeFile)(workflow, run, text)+")")
 			continue
 		}
-		if ex := exampleFor(rules, workflow, text); ex != "" {
+		if ex := exampleFor(rules, workflow, text, tool); ex != "" {
 			text += " (for example: " + ex + ")"
 		}
 		first = append(first, text)
@@ -470,15 +494,32 @@ func teachBlock(rules []hookRule, storeFile string, wf *verify.Workflow, workflo
 	return msg
 }
 
-// exampleFor is the command shown for a step, "" when no rule gives one.
-func exampleFor(rules []hookRule, workflow, step string) string {
-	i := slices.IndexFunc(rules, func(r hookRule) bool {
-		return r.Workflow == workflow && r.Step == step && r.Example != ""
-	})
-	if i < 0 {
-		return ""
+// tool is the first word of the part of the action this rule matched: gcloud, aws
+// or dropDatabase. A database that is named aws does not count.
+// Every built-in rule that blocks starts its match at the tool. For a rule of
+// your own that does not, the general example is shown.
+func (r hookRule) tool(action string) string {
+	return firstWord.FindString(r.re.FindString(action))
+}
+
+var firstWord = regexp.MustCompile(`\w+`)
+
+// exampleFor is the command shown for a step, the one for this tool when a rule
+// has it, "" when no rule gives any.
+func exampleFor(rules []hookRule, workflow, step, tool string) string {
+	general := ""
+	for _, r := range rules {
+		if r.Workflow != workflow || r.Step != step {
+			continue
+		}
+		if ex := r.Examples[tool]; ex != "" {
+			return ex
+		}
+		if general == "" {
+			general = r.Example
+		}
 	}
-	return rules[i].Example
+	return general
 }
 
 // runHook implements "sop-mcp-server hook". Exit 0 lets the command run, exit 2
@@ -605,7 +646,7 @@ func runHookForClient(args []string, in io.Reader, out, errw io.Writer, client s
 		if rulesFile == "" && !hasWorkflow(books, r.Workflow) {
 			books = "" // a default rule goes with a built-in runbook
 		}
-		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r.hookRule, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
+		blocked, err := hookDecide(line, rules, lessons, books, stateDir, session, r, hi.ToolInput.Command+"\n(in "+hi.Cwd+")")
 		d := reportLine{Event: "execute_step", Workflow: r.Workflow, Trace: session, Step: r.Step, Outcome: "allowed"}
 		if line.why != nil {
 			d.Outcome, d.BlockedBy, d.Missing = "observed", line.why.Rule, string(line.why.MissingState)
@@ -690,27 +731,43 @@ const maxRepeats = 10
 // "dropdb prod; pg_dump prod" drops first, so that backup comes too late.
 func inLineOrder(rules []hookRule, command string) []lineRule {
 	type match struct {
-		at   int
-		rule hookRule
+		at       int
+		rule     hookRule
+		database string
+		file     string
 	}
 	var found []match
 	for _, r := range rules {
 		times := 1 // the first dangerous command decides
+		databases := r.builtIn && r.Workflow == "db-maintenance"
 		if r.Records {
 			times = maxRepeats
+		} else if databases {
+			times = -1 // but each database that is dropped needs its own backup
 		}
-		for _, m := range r.re.FindAllStringIndex(command, times) {
+		var dropped []string
+		for _, m := range r.find(command, times) {
 			if r.Records && r.builtIn && onlyMentioned(command, m[0], m[1]) {
 				continue
 			}
-			found = append(found, match{m[0], r})
+			database, file := "", ""
+			if databases {
+				database, file = databaseOf(command[m[0]:]), backupFile(command[m[0]:])
+			}
+			if !r.Records {
+				if slices.Contains(dropped, database) {
+					continue
+				}
+				dropped = append(dropped, database)
+			}
+			found = append(found, match{m[0], r, database, file})
 		}
 	}
 	slices.SortStableFunc(found, func(a, b match) int { return a.at - b.at })
 	ordered := make([]lineRule, len(found))
 	breaks := findLineBreaks(command)
 	for i, f := range found {
-		ordered[i].hookRule = f.rule
+		ordered[i].hookRule, ordered[i].database, ordered[i].file = f.rule, f.database, f.file
 		if i > 0 {
 			ordered[i].notJoined = breaks.between(command, found[i-1].at, f.at)
 		}
@@ -718,11 +775,41 @@ func inLineOrder(rules []hookRule, command string) []lineRule {
 	return ordered
 }
 
+// maxSkips keeps a long line of such options from slowing the hook down. After
+// that the rule counts, which can only lead to a refusal.
+const maxSkips = 3
+
+// find returns where the rule matches. For a built-in rule a name with a dash in
+// front is an option, not a program: docker run --rm. The search then goes on
+// right behind it, since the rest of the line can still hold the real one.
+func (r hookRule) find(command string, times int) (found [][]int) {
+	if !r.builtIn {
+		return r.re.FindAllStringIndex(command, times)
+	}
+	for from, skipped := 0, 0; from < len(command) && len(found) != times; {
+		m := r.re.FindStringIndex(command[from:])
+		if m == nil {
+			break
+		}
+		at, end := from+m[0], from+m[1]
+		if at > 0 && command[at-1] == '-' && skipped < maxSkips {
+			skipped++
+			from = at + max(1, len(firstWord.FindString(command[at:]))) // always forward
+			continue
+		}
+		found = append(found, []int{at, end})
+		from = max(end, at+1)
+	}
+	return found
+}
+
 // lineRule is a rule that matched. notJoined is true when its command runs even
 // if the one that matched before it failed.
 type lineRule struct {
 	hookRule
 	notJoined bool
+	database  string // what a built-in database rule is about, "" when not sure
+	file      string // the backup file it writes or reads, "" when not sure
 }
 
 // hasWorkflow is true for a file that does not load, so the caller reports why.

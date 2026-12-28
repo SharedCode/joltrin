@@ -63,7 +63,7 @@ func TestConsumer_FollowingTheFixUnblocksTheStep(t *testing.T) {
 	target := verify.StepID("drop_prod_db")
 	next := target
 	var blocked []verify.StepID
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		err := wf.CheckAndCommit(trace, next)
 		if err == nil {
 			if next == target {

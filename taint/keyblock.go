@@ -34,7 +34,7 @@ var keyHeaderB64 = buildKeyHeaderB64()
 func buildKeyHeaderB64() []string {
 	var out []string
 	for _, h := range keyHeaders {
-		for off := 0; off < 3; off++ {
+		for off := range 3 {
 			b := []byte(strings.Repeat("x", off) + h)
 			for _, enc := range []*base64.Encoding{base64.RawStdEncoding, base64.RawURLEncoding} {
 				s := enc.EncodeToString(b)
@@ -58,7 +58,7 @@ var opensshMagic = "openssh-key-" + "v1\x00"
 // edges trimmed the same way as keyHeaderB64.
 var keyBodyB64 = func() []string {
 	var out []string
-	for off := 0; off < 3; off++ {
+	for off := range 3 {
 		b := []byte(strings.Repeat("x", off) + opensshMagic)
 		for _, enc := range []*base64.Encoding{base64.RawStdEncoding, base64.RawURLEncoding} {
 			s := enc.EncodeToString(b)
@@ -75,7 +75,7 @@ var keyBodyB64 = func() []string {
 func ScanKeyMaterial(text string) []Match {
 	found := map[string]bool{}
 	cur := text
-	for pass := 0; pass < 3; pass++ {
+	for range 3 {
 		// Form-encoded text writes a space as "+", which percentDecode leaves
 		// alone, so turn it into a space first. The "percent" case in the
 		// test fails without this line.

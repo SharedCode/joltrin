@@ -66,3 +66,37 @@ test('from the keyboard: Request Pro opens the form, Escape closes it and gives 
   await expect(page.locator('#pro-checkout-modal')).toBeHidden();
   await expect(request).toBeFocused();
 });
+
+for (const [button, tier] of [['Talk to us', 'enterprise'], ['Join the waitlist', 'hosted']]) {
+  test(`"${button}" opens the contact form with the right choice picked`, async ({ page }) => {
+    await page.goto('/pricing/');
+    await page.getByRole('button', { name: button, exact: true }).click();
+    await expect(page.locator('#inq-name')).toBeFocused();
+    await expect(page.locator('#inq-tier')).toHaveValue(tier);
+  });
+}
+
+test('an old link to the contact form on the homepage lands on it', async ({ page }) => {
+  await page.goto('/#enterprise');
+  await expect(page).toHaveURL(/\/pricing\/#enterprise$/);
+  await expect(page.locator('#enterprise')).toBeInViewport();
+});
+
+test('an old pricing bookmark opens the plans, and Back returns to the page before it', async ({ page }) => {
+  await page.goto('/docs/');
+  await page.goto('/#pricing');
+  await expect(page).toHaveURL(/\/pricing\/#pricing$/);
+  await expect(page.locator('#pro')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/docs\/$/);
+});
+
+for (const from of ['/docs/', '/agents/']) {
+  test(`${from} links straight to the pricing page`, async ({ page }) => {
+    await page.goto(from);
+    const targets = await page.locator('a[href]').evaluateAll((links) =>
+      links.map((a) => new URL((a as HTMLAnchorElement).href)).filter((url) => url.origin === location.origin).map((url) => url.pathname + url.hash));
+    expect(targets).toContain('/pricing/');
+    expect(targets.filter((target) => target.startsWith('/#pric'))).toEqual([]);
+  });
+}

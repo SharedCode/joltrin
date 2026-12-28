@@ -2,11 +2,11 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b7285,100:1f6feb&height=110&section=header&animation=fadeIn" alt="" width="100%" />
 
-<img src="docs/assets/joltrin-org-logo.jpg" alt="Joltrin logo" width="160" />
+<img src="https://joltrinhq.com/assets/joltrin-org-logo.jpg" alt="Joltrin logo" width="160" />
 
 # Joltrin
 
-<img src="docs/assets/hero-tagline.svg" alt="Independent, deterministic verification for AI agent actions." width="800" />
+<img src="https://joltrinhq.com/assets/hero-tagline.svg" alt="Independent, deterministic verification for AI agent actions." width="800" />
 
 <a href="https://joltrinhq.com/agents/"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1500&color=34D399&center=true&vCenter=true&width=760&height=44&lines=Blocks+a+risky+agent+step+until+the+safe+steps+are+recorded;MCP+server%2C+A2A+bridge+and+Kubernetes+admission+gate;Open+source+Go%2C+MIT+licensed;Try+the+barrier+in+your+browser%2C+no+install" alt="Typing animation: blocks a risky agent step until the safe steps are recorded" /></a>
 
@@ -15,7 +15,7 @@
 [![CI](https://github.com/SharedCode/joltrin/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/SharedCode/joltrin/actions/workflows/ci.yml)
 [![Go Tests](https://github.com/SharedCode/joltrin/actions/workflows/go.yml/badge.svg?event=push&branch=master)](https://github.com/SharedCode/joltrin/actions/workflows/go.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/sharedcode/joltrin/v5.svg)](https://pkg.go.dev/github.com/sharedcode/joltrin/v5)
-[![License](https://img.shields.io/github/license/SharedCode/joltrin)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![joltrin MCP server on Glama](https://glama.ai/mcp/servers/SharedCode/joltrin/badges/score.svg)](https://glama.ai/mcp/servers/SharedCode/joltrin)
 [![Release](https://img.shields.io/github/v/release/SharedCode/joltrin)](https://github.com/SharedCode/joltrin/releases)
 [![Stars](https://img.shields.io/github/stars/SharedCode/joltrin?style=flat)](https://github.com/SharedCode/joltrin/stargazers)
@@ -31,7 +31,7 @@ Joltrin blocks an AI agent's risky step, like dropping a database, until the ste
 **What Joltrin does.** The agent emits intent. Joltrin checks the intent against the trace and the runbook's rules, outside the agent's context window. The check and the commit are one call, so a step is recorded only if it passed. A step whose required state is missing is refused. A claim that something happened is not evidence that it happened.
 
 <p align="center">
-  <img src="docs/assets/ltl-barrier.gif" alt="Terminal recording of go run ./examples/verify_barrier. The agent tries drop_prod_db and is blocked, takes and validates a backup, then the drop is allowed." width="760" />
+  <img src="https://joltrinhq.com/assets/ltl-barrier.gif" alt="Terminal recording of go run ./examples/verify_barrier. The agent tries drop_prod_db and is blocked, takes and validates a backup, then the drop is allowed." width="760" />
 </p>
 
 **See it work in your browser, no install:** [joltrinhq.com/agents](https://joltrinhq.com/agents/).
@@ -59,7 +59,7 @@ Just want to stop obviously dangerous commands first? [agent-guardrails](https:/
 ## A blocked step, then the safe order
 
 <p align="center">
-  <img src="docs/assets/barrier-animated.svg" alt="Animation: drop_prod_db is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed." width="760" />
+  <img src="https://joltrinhq.com/assets/barrier-animated.svg" alt="Animation: drop_prod_db is blocked, validate_backup is blocked, take_backup is allowed, validate_backup is allowed, then drop_prod_db is allowed." width="760" />
 </p>
 
 A production database drop is blocked until the backup is taken and validated:
@@ -204,6 +204,12 @@ To see the barrier before you connect an agent, run `sop-mcp-server demo`. It ne
 
 After setup, run `sop-mcp-server status` to see which agents and guards are on.
 
+Then add this to your `CLAUDE.md` or `AGENTS.md`. Without it, an agent may stop at a block and tell you the backup was not part of your request:
+
+```
+Joltrin checks risky commands here. When it blocks one, run the steps it names, then run the command again. If a step needs a person, stop and ask.
+```
+
 To take it out again, run `~/.joltrin/bin/sop-mcp-server uninstall`, or `sop-mcp-server uninstall` if you installed it with Go. It removes the server, the hooks and this repo's git check, and keeps your other settings. `--print` only lists what it would remove. An agent may not run it.
 
 Then tell your agent: "Use the joltrin tools to run `drop_prod_db` on workflow `db-maintenance` with trace id `t1`." The server refuses until `take_backup` and `validate_backup` have run in that trace, whatever the agent claims. A recorded run with real agents, and what it does not prove, is in [docs/AGENT_BARRIER_TESTS.md](docs/AGENT_BARRIER_TESTS.md). The same check also gates an A2A agent, described in [docs/AGENT_PROTOCOLS.md](docs/AGENT_PROTOCOLS.md).
@@ -256,7 +262,7 @@ The agent cannot change the URL, the method or the header, `SOP_VAULT_SIGNER` re
 Jira, Grafana, AWS, and PagerDuty agents hand off work, and every call passes three checks first: the tool is on that agent's allowlist, any claim matches evidence a tool returned, and the steps it depends on have committed (`verify`). The tools are stubs and the checks are real.
 
 <p align="center">
-  <img src="docs/assets/agent-team-pagerduty.gif" alt="Terminal recording: PagerDuty, Grafana, and AWS agents resolve an incident while the barrier blocks a skipped step, a made-up number, and out-of-scope calls" width="900" />
+  <img src="https://joltrinhq.com/assets/agent-team-pagerduty.gif" alt="Terminal recording: PagerDuty, Grafana, and AWS agents resolve an incident while the barrier blocks a skipped step, a made-up number, and out-of-scope calls" width="900" />
 </p>
 
 Run it with `./scripts/demo.sh --team`, or watch it replay on [joltrinhq.com](https://joltrinhq.com/demos/#agent-team). When a step is blocked on order, the output includes a `result:` line: the structured block an MCP agent gets back from `execute_step`, with the rule, the missing state, and the steps that would establish it. The tools are stubs and the checks are real. Source: [examples/agent_team](examples/agent_team/main.go).

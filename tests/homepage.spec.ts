@@ -52,13 +52,14 @@ test.describe('Homepage', () => {
     await expect(page.locator('link[rel="preload"][href$="sop.wasm"]')).toHaveCount(0);
   });
 
-  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page }) => {
+  test('the 6 MB engine downloads on its own page, and never on the homepage', async ({ page, isMobile }) => {
     let fetched = 0;
     await page.route('**/sop.wasm', (route) => { fetched++; route.continue(); });
     await page.goto('/', { waitUntil: 'load' });
     await page.getByRole('link', { name: 'Explore demos' }).hover();
-    await page.locator('#engine').scrollIntoViewIfNeeded();
-    await page.locator('#engine a[href="./engine/"]').hover();
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    await page.locator(isMobile ? '#mobile-menu-btn' : '#nav-more summary').click();
+    await page.locator(`${isMobile ? '#mobile-menu-panel' : '#nav-more'} a[href="./engine/"]`).hover();
     await page.waitForTimeout(500);
     expect(fetched, 'the homepage does not pay for the engine').toBe(0);
     await page.goto('/engine/', { waitUntil: 'load' });
@@ -132,7 +133,7 @@ test.describe('Homepage', () => {
   });
 
   test('intro video is a click-to-play thumbnail that loads YouTube only on click', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/demos/', { waitUntil: 'domcontentloaded' });
     const play = page.locator('#demo-video-play');
     await expect(page.locator('#demo-video iframe')).toHaveCount(0);
     await play.scrollIntoViewIfNeeded();
@@ -151,7 +152,12 @@ test.describe('Homepage', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const btn = page.locator('#watch-demo-btn');
     await expect(btn).toBeVisible();
-    await expect(btn).toHaveAttribute('href', '#demo-video');
+    await expect(btn).toHaveAttribute('href', './demos/#demo-video');
+    await btn.click();
+    // The click leaves the homepage. The video is checked on /demos/, after that page has loaded.
+    await page.waitForURL(/\/demos\/#demo-video$/, { waitUntil: 'load' });
+    await expect(page).toHaveURL(/\/demos\/#demo-video$/);
+    await expect(page.locator('#demo-video-play')).toBeVisible();
     await expect(page.locator('#demo-video-play')).toHaveCount(1);
   });
 
@@ -209,15 +215,15 @@ test.describe('Homepage', () => {
     });
   }
 
-  test('the engine demos are linked with the engine, not before the agent demo', async ({ page }) => {
+  test('the engine, its two games and the first steps are one press away', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const strip = page.locator('#engine');
-    await expect(strip.locator('a')).toHaveCount(3);
-    await expect(strip.locator('a[href="./engine/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./arena/"]')).toBeVisible();
-    await expect(strip.locator('a[href="./btree/"]')).toBeVisible();
-    expect(await strip.evaluate((el) => Boolean(document.getElementById('start')!.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-    await expect(page.locator('#start-here a[href="./agents/"]')).toBeVisible();
+    for (const href of ['./engine/', './arena/', './btree/']) expect(await page.locator(`a[href="${href}"]`).count(), href).toBeGreaterThan(0);
+    await page.goto('/#start-here');
+    await expect(page).toHaveURL(/\/demos\/#start-here$/);
+    await expect(page.locator('main a[href="../engine/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="../arena/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href="../btree/"]').first()).toBeVisible();
+    await expect(page.locator('#start-here a[href="../agents/"]')).toBeVisible();
   });
 
   test('agent team demo replays blocked and allowed calls for both scenarios', async ({ page }) => {
@@ -291,7 +297,7 @@ test.describe('Homepage', () => {
   });
 
   test('pricing explains when to move to Pro and Enterprise', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('Move to Pro when');
     await expect(pricing).toContainText('Move to Enterprise when');
@@ -299,22 +305,22 @@ test.describe('Homepage', () => {
   });
 
   test('pricing says what Private Intent is today and what is only planned for teams', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     const free = pricing.locator('li', { hasText: 'your rules, signed approvals and receipts for one owner' });
-    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', './private-intent/');
-    const team = pricing.locator('li', { hasText: 'Private Intent for teams' });
+    await expect(free.getByRole('link', { name: 'Private Intent' })).toHaveAttribute('href', '../private-intent/');
+    const team = pricing.getByRole('row').filter({ hasText: 'Private Intent for teams' });
     await expect(team).toContainText('Planned');
-    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', './private-intent/#pro');
+    await expect(team.getByRole('link', { name: /private intent for teams/i })).toHaveAttribute('href', '../private-intent/#pro');
   });
 
   test('pricing shows open source, Pro, and Enterprise contact without live-checkout claims', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     const pricing = page.locator('#pricing');
     await expect(pricing).toContainText('$0');
     await expect(pricing).toContainText('$9.99');
     await expect(pricing.getByRole('button', { name: /talk to us/i })).toBeVisible();
-    await expect(pricing.getByRole('button', { name: /request pro/i })).toBeVisible();
+    await expect(page.locator('#pro').getByRole('button', { name: /request pro/i })).toBeVisible();
     const text = (await pricing.innerText()).toLowerCase();
     for (const claim of ['instant workspace', 'apple pay', 'google pay', 'automated stripe', 'most popular']) {
       expect(text, `pricing must not say "${claim}"`).not.toContain(claim);
@@ -361,6 +367,71 @@ test.describe('Homepage', () => {
     expect(ticketRequests).toBe(0);
   });
 
+  // The billing server sleeps when nobody uses it, and a cold start took 31 seconds on 2026-12-27.
+  test('opening the Pro form wakes the billing server, and a slow start still reaches Stripe', async ({ page }) => {
+    const stripeURL = 'https://checkout.stripe.com/c/pay/cs_test_joltrin_slow';
+    let wakes = 0;
+    let tickets = 0;
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => { answer = resolve; });
+    await page.clock.install();
+    await page.route(stripeURL, (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Mock Stripe Checkout</h1>' }));
+    await page.route('**/api/health', (route) => { wakes += 1; return route.fulfill({ json: { status: 'ok' } }); });
+    await page.route('**/*contact', (route) => { tickets += 1; return route.abort(); });
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      await slow;
+      await route.fulfill({ json: { checkout_url: stripeURL } });
+    });
+    const modal = await openProModal(page);
+    await expect.poll(() => wakes).toBeGreaterThanOrEqual(1);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeDisabled();
+    await page.clock.runFor(35_000);
+    await expect(page.locator('#pro-checkout-status')).toContainText('Opening Stripe');
+    expect(tickets).toBe(0);
+    answer();
+    await expect(page).toHaveURL(stripeURL);
+    expect(tickets).toBe(0);
+  });
+
+  test('coming back from Stripe leaves the Pro form ready to send again', async ({ page }) => {
+    await page.route('**/api/billing/public-checkout', () => { /* never answers */ });
+    const modal = await openProModal(page);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeDisabled();
+    // What the browser sends when Back restores the page as it was left.
+    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await expect(page.locator('#pro-submit-btn')).toBeEnabled();
+    await expect(page.locator('#pro-submit-btn')).toHaveText('Request Pro');
+    await expect(page.locator('#pro-checkout-status')).toBeHidden();
+  });
+
+  test('the Pro form takes the cursor as it opens, not after someone starts typing', async ({ page }) => {
+    await page.goto('/pricing/', { waitUntil: 'load' });
+    const focused = await page.evaluate(() => { (window as any).openProCheckoutModal(); return document.activeElement?.id; });
+    expect(focused).toBe('pro-team-name');
+  });
+
+  test('closing the Pro form while Stripe opens cancels it, also when the form is opened again', async ({ page }) => {
+    let answer = () => {};
+    const slow = new Promise<void>((resolve) => { answer = resolve; });
+    await page.route('**/api/billing/public-checkout', async (route) => {
+      await slow;
+      await route.fulfill({ json: { checkout_url: 'https://checkout.stripe.com/c/pay/cs_test_joltrin_closed' } });
+    });
+    const modal = await openProModal(page);
+    await modal.getByRole('button', { name: /^request pro$/i }).click();
+    await modal.getByRole('button', { name: 'Close' }).click();
+    await page.locator('#pro').getByRole('button', { name: /request pro/i }).click();
+    await expect(page.locator('#pro-submit-btn')).toBeEnabled();
+    const answered = page.waitForResponse('**/api/billing/public-checkout');
+    answer();
+    await answered;
+    await page.waitForTimeout(500);
+    await expect(modal).toBeVisible();
+    await expect(page).toHaveURL(/\/pricing\/$/);
+  });
+
   test('requesting Pro with no checkout opens a ticket from what the visitor typed', async ({ page }) => {
     let sent: any = null;
     await page.route('**/*contact', async (route) => {
@@ -378,7 +449,7 @@ test.describe('Homepage', () => {
     const modal = await openProModal(page);
     await modal.getByRole('button', { name: /^request pro$/i }).click();
     await expect(page.locator('#pro-checkout-status')).toContainText(/isn't available on this site yet/i, { timeout: 10_000 });
-    await expect(page.locator('#pro-checkout-status a[href="../#enterprise"]')).toBeVisible();
+    await expect(page.locator('#pro-checkout-status a[href="#enterprise"]')).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('joltrin_pro_orders'))).toBeNull();
     expect((await page.content()).toLowerCase()).not.toContain("gmail.com");
   });
@@ -422,7 +493,7 @@ test.describe('Homepage', () => {
         return outcome === 'lost response' ? route.abort('failed')
           : route.fulfill({ status: outcome === 'accepted' ? 200 : 503, body: '{}' });
       });
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
       await waitForFormReady(page, 'interest-ts');
       await page.fill('#inq-name', 'Test Person');
       await page.fill('#inq-email', 'test@example.test');
@@ -445,7 +516,7 @@ test.describe('Homepage', () => {
       localStorage.setItem('joltrin_pro_orders', '[{"email":"old@example.test"}]');
     });
     await page.route('**/api/billing/enterprise-contact', route => route.fulfill({ status: 503, body: '{}' }));
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect.poll(() => page.evaluate(() => [
       localStorage.getItem('joltrin_inquiries'),
       localStorage.getItem('joltrin_pro_orders'),
@@ -463,7 +534,7 @@ test.describe('Homepage', () => {
   });
 
   test('enterprise inquiry status is announced to screen readers', async ({ page }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#form-status-alert')).toHaveAttribute('role', 'status');
     await expect(page.locator('#form-status-alert')).toHaveAttribute('aria-live', 'polite');
   });
@@ -497,8 +568,9 @@ test.describe('Homepage', () => {
   test('hero says what Joltrin does and the FAQ says Request Pro opens a ticket and nothing is charged on the page', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/stop unsafe ai actions/i);
+    await page.goto('/pricing/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#faq details')).toHaveCount(5);
-    const buy = page.locator('#faq details').last();
+    const buy = page.locator('#faq details').filter({ hasText: 'How do I buy' });
     await expect(buy).toContainText('opens a ticket');
     await expect(buy).toContainText('never charged');
   });
@@ -506,15 +578,22 @@ test.describe('Homepage', () => {
   test('every way to buy has one name, and the card and the form say what happens after the press', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'load' });
-    const ways = page.locator('[onclick*="openProCheckoutModal"], #pro-price-btn');
-    expect(await ways.count()).toBeGreaterThanOrEqual(4);
-    for (const text of await ways.allTextContents()) expect(text.replace(/\s+/g, ' ')).toContain('Request Pro');
+    // Outside the pricing page every Pro link leads to the plans. The form opens only from the Pro card.
+    await expect(page.locator('[onclick*="openProCheckoutModal"]')).toHaveCount(0);
+    const ways = page.locator('a[href^="./pricing/"]');
+    const onHome = await ways.count();
+    expect(onHome).toBeGreaterThanOrEqual(3);
+    for (const id of ['#pro-price-btn', '#mobile-menu-panel a[href="./pricing/#pro"]']) await expect(page.locator(id)).toContainText('See Pro plans');
     const all = await page.locator('body').innerText();
     for (const old of ['Buy now', 'not switched on']) expect(all).not.toContain(old);
-    const pricing = page.locator('#pricing');
-    for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
-    await page.locator('#top-pro-btn').click();
+    await expect(page.locator('#joltrin-pro')).toContainText('$9.99');
+    await page.locator('#pro-price-btn').click();
     await expect(page).toHaveURL(/\/pricing\/#pro$/);
+    await expect(page.locator('#pro-checkout-modal')).toBeHidden();
+    const pricing = page.locator('main');
+    // The plan card's button moved here from the homepage.
+    expect(onHome + await pricing.getByRole('button', { name: 'Request Pro' }).count()).toBeGreaterThanOrEqual(4);
+    for (const said of ['on Stripe before you pay', 'set it up with your team', 'not an instant download']) await expect(pricing).toContainText(said);
     await page.locator('#pro').getByRole('button', { name: 'Request Pro' }).click();
     const form = page.locator('#pro-checkout-modal');
     for (const said of ['Request Pro', 'continue to Stripe', 'follow up by email', 'Nothing is charged here']) await expect(form).toContainText(said);
@@ -558,6 +637,7 @@ test.describe('About the founder in the top navigation', () => {
   test('desktop nav links straight to the founder page', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const link = page.locator('header nav[aria-label="Main"] a[href="./about/"]');
     await expect(link).toBeVisible();
     await expect(link).toHaveText('Meet the founders');
@@ -566,12 +646,10 @@ test.describe('About the founder in the top navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'The people behind Joltrin' })).toBeVisible();
   });
 
-  test('the homepage introduces the founders and leads to their page', async ({ page }) => {
+  test('an old link to the founders on the homepage opens their page', async ({ page }) => {
     await page.goto('/#founders', { waitUntil: 'load' });
-    const section = page.locator('#founders');
-    await expect(section.getByRole('heading', { name: 'Meet the founders.' })).toBeInViewport();
-    await section.getByRole('link', { name: 'Read their story' }).click();
-    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(page).toHaveURL(/\/about\/#founders$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'The people behind Joltrin' })).toBeVisible();
   });
 
   test('phone menu lists the founder page', async ({ page }) => {
@@ -586,6 +664,7 @@ test.describe('Founder page is one step away', () => {
   test('header shows an About button from laptop width up', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const link = page.locator('#header-about-link');
     await expect(link).toBeVisible();
     await link.click();
@@ -597,6 +676,7 @@ test('About is one tab stop in the header at every desktop width', async ({ page
   for (const width of [1024, 1100, 1279, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.locator('#nav-more summary').click();
     const visible = await page.locator('header a[href="./about/"]').evaluateAll((els) =>
       els.filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden'; }).length);
     expect(visible, `${width}px shows About ${visible} times in the header`).toBe(1);
@@ -613,8 +693,8 @@ test('the desktop header is one row, and everything it used to link to is still 
     expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
   }
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  expect([...links].sort()).toEqual(['#enterprise', '#pricing', '#verification-barrier', './about/', './agents/',
-    './arena/', './btree/', './compare/', './docs/', './engine/', './engine/#durable-memory', './private-intent/', './secure-agents/']);
+  expect([...links].sort()).toEqual(['./about/', './agents/', './arena/', './btree/', './compare/', './demos/', './demos/#verification-barrier',
+    './docs/', './engine/', './engine/#durable-memory', './pricing/', './pricing/#enterprise', './private-intent/', './secure-agents/']);
 });
 
 test('More opens from the keyboard, names its two groups, and Escape closes it', async ({ page }) => {
@@ -623,15 +703,15 @@ test('More opens from the keyboard, names its two groups, and Escape closes it',
   await page.locator('#nav-more summary').focus();
   await page.keyboard.press('Enter');
   const menu = page.locator('#nav-more');
-  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(6);
-  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(2);
+  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(8);
+  await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();
 });
 
 test('Get Joltrin in the header goes to the install command from anywhere on the page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('/#pricing', { waitUntil: 'load' });
+  await page.goto('/#joltrin-pro', { waitUntil: 'load' });
   await page.locator('header').getByRole('link', { name: 'Get Joltrin' }).click();
   await expect(page.locator('#install-cmd')).toBeInViewport();
   // A second press must not close what the first one opened.
@@ -740,4 +820,25 @@ test('nothing scrolls sideways on a phone in the arena log or the barrier test d
   }
   await page.goto('/docs/agent-barrier-tests/');
   expect(await wide()).toBeLessThanOrEqual(1);
+});
+
+for (const [width, height, screens] of [[375, 812, 3], [768, 1024, 2], [1440, 900, 2]] as const) {
+  test(`the homepage ends within ${screens} screens at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'load' });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height * screens);
+  });
+}
+
+test('the homepage has six demo cards, and each one opens its demo', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'load' });
+  const hrefs = await page.locator('#demo-cards .grid a').evaluateAll((all) => all.map((a) => a.getAttribute('href')!));
+  expect(hrefs).toHaveLength(6);
+  for (const href of hrefs) {
+    const url = new URL(href, page.url());
+    const reply = await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    expect(reply?.status() ?? 200, href).toBeLessThan(400);
+    if (url.hash) await expect(page.locator(url.hash), href).toHaveCount(1);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+  }
 });

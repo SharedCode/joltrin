@@ -25,11 +25,11 @@ func TestHandleSaveConfig_PersistsRootUserForLogin(t *testing.T) {
 	config = Config{}
 	config.ConfigFile = configFile
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"registry_path": filepath.Join(tmpDir, "system"),
 		"port":          8080,
 		"root_password": "secret123",
-		"system_options": map[string]interface{}{
+		"system_options": map[string]any{
 			"stores_folders": []string{},
 			"type":           0,
 		},
@@ -74,11 +74,11 @@ func TestHandleSaveConfig_AllowsImmediateSessionCreation(t *testing.T) {
 	tokenFacade = nil
 	tokenFacadeOnce = sync.Once{}
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"registry_path": filepath.Join(tmpDir, "system"),
 		"port":          8080,
 		"root_password": "secret123",
-		"system_options": map[string]interface{}{
+		"system_options": map[string]any{
 			"stores_folders": []string{},
 			"type":           0,
 		},
@@ -137,11 +137,11 @@ func TestHandleSaveConfig_DeduplicatesPaths(t *testing.T) {
 	regPath := filepath.Join(tmpDir, "system")
 	storePath := regPath + "/" // Trailing slash
 
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"registry_path": regPath,
 		"port":          8080,
 		"root_password": "secret123",
-		"system_options": map[string]interface{}{
+		"system_options": map[string]any{
 			"stores_folders": []string{storePath},
 			"type":           0,
 		},
@@ -190,15 +190,15 @@ func TestHandleSaveConfig_AllowsUniqueECPaths(t *testing.T) {
 	d2 := filepath.Join(tmpDir, "d2")
 
 	// Payload with unique EC paths
-	payload := map[string]interface{}{
+	payload := map[string]any{
 		"registry_path": regPath,
 		"port":          8080,
 		"root_password": "secret123",
-		"system_options": map[string]interface{}{
+		"system_options": map[string]any{
 			"stores_folders": []string{},
 			"type":           0,
-			"erasure_config": map[string]interface{}{
-				"default": map[string]interface{}{
+			"erasure_config": map[string]any{
+				"default": map[string]any{
 					"data_shards_count":               1,
 					"parity_shards_count":             1,
 					"base_folder_paths_across_drives": []string{d1, d2},
@@ -241,7 +241,7 @@ func TestHandleSaveConfig_ErasureIsolation(t *testing.T) {
 	path2 := filepath.Join(tmpDir, "disk2")
 
 	// Helper to send request
-	sendReq := func(payload map[string]interface{}) (int, string) {
+	sendReq := func(payload map[string]any) (int, string) {
 		body, _ := json.Marshal(payload)
 		req := httptest.NewRequest("POST", "/api/config/save", bytes.NewBuffer(body))
 		w := httptest.NewRecorder()
@@ -252,15 +252,15 @@ func TestHandleSaveConfig_ErasureIsolation(t *testing.T) {
 	}
 
 	t.Run("Fails with duplicate BasePaths in Global Config", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"registry_path": filepath.Join(tmpDir, "system_dup_global"),
 			"port":          8080,
 			"root_password": "secret123",
-			"system_options": map[string]interface{}{
+			"system_options": map[string]any{
 				"stores_folders": []string{filepath.Join(tmpDir, "stores")},
 				"type":           0, // Standalone
-				"erasure_config": map[string]interface{}{
-					"default": map[string]interface{}{
+				"erasure_config": map[string]any{
+					"default": map[string]any{
 						"data_shards_count":               1,
 						"parity_shards_count":             1,
 						"base_folder_paths_across_drives": []string{path1, path1}, // Duplicate
@@ -278,15 +278,15 @@ func TestHandleSaveConfig_ErasureIsolation(t *testing.T) {
 	})
 
 	t.Run("Fails with mismatch chunk count in Global Config", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"registry_path": filepath.Join(tmpDir, "system_mismatch"),
 			"port":          8080,
 			"root_password": "secret123",
-			"system_options": map[string]interface{}{
+			"system_options": map[string]any{
 				"stores_folders": []string{filepath.Join(tmpDir, "stores")},
 				"type":           0, // Standalone
-				"erasure_config": map[string]interface{}{
-					"default": map[string]interface{}{
+				"erasure_config": map[string]any{
+					"default": map[string]any{
 						"data_shards_count":               1,
 						"parity_shards_count":             1,
 						"base_folder_paths_across_drives": []string{path1}, // Only 1, need 2
@@ -304,15 +304,15 @@ func TestHandleSaveConfig_ErasureIsolation(t *testing.T) {
 	})
 
 	t.Run("Fails with duplicate BasePaths in Per-Store Config", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"registry_path": filepath.Join(tmpDir, "system_dup_store"),
 			"port":          8080,
 			"root_password": "secret123",
-			"system_options": map[string]interface{}{
+			"system_options": map[string]any{
 				"stores_folders": []string{filepath.Join(tmpDir, "stores")},
 				"type":           0, // Standalone
-				"erasure_config": map[string]interface{}{
-					"storeA": map[string]interface{}{
+				"erasure_config": map[string]any{
+					"storeA": map[string]any{
 						"data_shards_count":               1,
 						"parity_shards_count":             1,
 						"base_folder_paths_across_drives": []string{path1, path1}, // Duplicate
@@ -334,15 +334,15 @@ func TestHandleSaveConfig_ErasureIsolation(t *testing.T) {
 	})
 
 	t.Run("Succeeds with valid unique paths", func(t *testing.T) {
-		payload := map[string]interface{}{
+		payload := map[string]any{
 			"registry_path": filepath.Join(tmpDir, "system_valid"),
 			"port":          8080,
 			"root_password": "secret123",
-			"system_options": map[string]interface{}{
+			"system_options": map[string]any{
 				"stores_folders": []string{filepath.Join(tmpDir, "stores")},
 				"type":           0, // Standalone
-				"erasure_config": map[string]interface{}{
-					"default": map[string]interface{}{
+				"erasure_config": map[string]any{
+					"default": map[string]any{
 						"data_shards_count":               1,
 						"parity_shards_count":             1,
 						"base_folder_paths_across_drives": []string{path1, path2}, // Unique

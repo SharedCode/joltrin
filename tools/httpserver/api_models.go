@@ -85,7 +85,7 @@ type SpaceIngestChunk struct {
 	Category         string         `json:"category"`
 	Text             string         `json:"text"`
 	Description      string         `json:"description"`
-	Summaries        interface{}    `json:"summaries"`
+	Summaries        any            `json:"summaries"`
 	Vectors          [][]float32    `json:"vectors"`
 	SummariesVectors [][]float32    `json:"summaries_vectors,omitempty"`
 	Data             map[string]any `json:"data,omitempty"`

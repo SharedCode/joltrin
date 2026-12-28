@@ -105,7 +105,7 @@ func handleCreateEnvironment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]interface{}{
+	json.NewEncoder(w).Encode(map[string]any{
 		"status":  "ok",
 		"message": "Environment prepared (in-memory) and active",
 		"file":    filename,

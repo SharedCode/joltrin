@@ -67,7 +67,7 @@ func randomWorkflow(r *rand.Rand) (*Workflow, []StepID) {
 	states := []State{"s0", "s1", "s2", "s3", "s4", "s5"}
 	pick := func(n int) []State {
 		var out []State
-		for i := 0; i < n; i++ {
+		for range n {
 			out = append(out, states[r.Intn(len(states))])
 		}
 		return out
@@ -113,13 +113,13 @@ func sameStates(a, b map[State]bool) bool {
 
 func TestProperty_BarrierMatchesModel(t *testing.T) {
 	keyNames := []string{"k1", "k2", "k3"}
-	for seed := int64(0); seed < 3000; seed++ {
+	for seed := range int64(3000) {
 		r := rand.New(rand.NewSource(seed))
 		wf, ids := randomWorkflow(r)
 		trace := NewTrace()
 		m := newBarrierModel()
 
-		for op := 0; op < 40; op++ {
+		for op := range 40 {
 			step := ids[r.Intn(len(ids))]
 			if r.Intn(12) == 0 {
 				step = "no_such_step"
@@ -191,12 +191,12 @@ func sortedStates(m map[State]bool) []string {
 // A Violation must name the first thing that is missing, and that thing must
 // really be missing, so an agent that acts on it is acting on the truth.
 func TestProperty_ViolationNamesARealMissingState(t *testing.T) {
-	for seed := int64(0); seed < 3000; seed++ {
+	for seed := range int64(3000) {
 		r := rand.New(rand.NewSource(seed))
 		wf, ids := randomWorkflow(r)
 		trace := NewTrace()
 		m := newBarrierModel()
-		for op := 0; op < 30; op++ {
+		for range 30 {
 			step := ids[r.Intn(len(ids))]
 			err := wf.CheckAndCommit(trace, step)
 			if err == nil {

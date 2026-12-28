@@ -10,6 +10,7 @@ import (
 	"html/template"
 	"io"
 	log "log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"os"
@@ -1600,9 +1601,7 @@ func cloneStringMap(src map[string]string) map[string]string {
 		return map[string]string{}
 	}
 	cloned := make(map[string]string, len(src))
-	for k, v := range src {
-		cloned[k] = v
-	}
+	maps.Copy(cloned, src)
 	return cloned
 }
 

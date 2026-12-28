@@ -17,7 +17,7 @@ const (
 
 func TestStatsCountsRunsOnceEach(t *testing.T) {
 	l := New()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		l.RecordRun(wf, ver, "run-1")
 	}
 	l.RecordRun(wf, ver, "run-2")
@@ -143,7 +143,7 @@ func TestStatsIgnoreExpiredEntries(t *testing.T) {
 // lessons are built from.
 func TestSummaryMatchesTheRowInSummaries(t *testing.T) {
 	l := New()
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		e := entry(fmt.Sprintf("run-%d", i), verify.StepID(fmt.Sprintf("step_%d", i%3)))
 		e.MissingState = verify.State(fmt.Sprintf("state_%d", i%2))
 		if _, err := l.Record(e); err != nil {
@@ -173,7 +173,7 @@ func TestStatsCountsARepeatedBlockOnceAndIgnoresRunsThatNeverBlocked(t *testing.
 	l.RecordRun(wf, ver, "r1")
 	l.RecordRun(wf, ver, "clean")
 	// The same step blocked three times in one run is one blocked step.
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		l.Record(entry("r1", "drop_prod_db"))
 	}
 	st := l.Stats(wf, ver)

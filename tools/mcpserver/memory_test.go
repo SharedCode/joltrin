@@ -120,7 +120,7 @@ func TestNextSessionIsToldWhatBlockedBefore(t *testing.T) {
 func TestRetriesInOneRunCountOnce(t *testing.T) {
 	log := blocklog.New()
 	c, _ := connect(t, WithMemory(log, ""))
-	for i := 0; i < 4; i++ {
+	for range 4 {
 		execute(t, c, "run-1", "drop_prod_db", "")
 	}
 	// A retried call replayed from an idempotency key is not a new block either.
@@ -157,7 +157,7 @@ func TestSuccessfulStepsAndUnknownStepsAreNotRecorded(t *testing.T) {
 func TestMemoryNeverRelaxesTheBarrier(t *testing.T) {
 	log := blocklog.New()
 	c, _ := connect(t, WithMemory(log, ""))
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		execute(t, c, "earlier-run", "drop_prod_db", "")
 	}
 	// A new run with a lot of history behind it is still blocked until the
@@ -213,7 +213,7 @@ func TestLessonsAreCapped(t *testing.T) {
 	}
 	wf, _ := store.Workflow("db-maintenance")
 	v := workflowVersion(wf)
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		log.Record(blocklog.Entry{Workflow: "db-maintenance", Version: v, TraceID: "t", Step: "drop_prod_db",
 			BlockedBy: "rule-" + string(rune('a'+i%26)) + string(rune('a'+i/26)), MissingState: "backup_validated"})
 	}
@@ -255,7 +255,7 @@ func TestConcurrentBlocksLeaveACompleteLessonsFile(t *testing.T) {
 	c, _ := connect(t, WithMemory(log, lessons))
 
 	var wg sync.WaitGroup
-	for i := 0; i < 40; i++ {
+	for i := range 40 {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()

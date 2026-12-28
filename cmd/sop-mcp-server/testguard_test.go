@@ -353,6 +353,41 @@ func TestInstallPreCommitHook(t *testing.T) {
 	}
 }
 
+// A hook outlives the program it names. When that is gone the commit still stops,
+// but nobody is told that they removed a test.
+func TestPreCommitHookSaysWhyItStopped(t *testing.T) {
+	dir := t.TempDir()
+	for name, c := range map[string]struct {
+		program string
+		ok      bool
+		want    string
+	}{
+		"clean":           {"#!/bin/sh\nexit 0\n", true, ""},
+		"test removed":    {"#!/bin/sh\nexit 1\n", false, "A test was removed"},
+		"could not check": {"#!/bin/sh\nexit 2\n", false, "could not check"},
+		"program gone":    {"", false, "testguard --install-hook"},
+	} {
+		// The space is on purpose: the hook has to quote the program it names.
+		exe := filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+" sop-mcp-server")
+		if c.program != "" {
+			if err := os.WriteFile(exe, []byte(c.program), 0o700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		hook, err := installPreCommitHook(filepath.Join(dir, "hooks"), exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command("sh", hook).CombinedOutput()
+		if (err == nil) != c.ok || !strings.Contains(string(out), c.want) {
+			t.Errorf("%s: err %v, said %q", name, err, out)
+		}
+		if name != "test removed" && strings.Contains(string(out), "A test was removed") {
+			t.Errorf("%s: blames a test: %q", name, out)
+		}
+	}
+}
+
 func TestTestguardEvasions(t *testing.T) {
 	cases := []struct {
 		name, diff, want string

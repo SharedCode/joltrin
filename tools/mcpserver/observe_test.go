@@ -131,7 +131,7 @@ func TestRetryLimitTellsTheAgentToStopAndAsk(t *testing.T) {
 func TestNoRetryLimitByDefault(t *testing.T) {
 	c := clientWith(t)
 	var r ExecuteStepResult
-	for i := 0; i < 6; i++ {
+	for range 6 {
 		r = exec(t, c, "db-maintenance", "t1", "drop_prod_db")
 	}
 	if r.Blocked == nil || r.Blocked.Next != verify.NextRunEstablishingSteps || r.Hint != "" {

@@ -197,7 +197,7 @@ func TestHandleVectorizeSpace_Success(t *testing.T) {
 	}
 
 	// Check if task is created
-	var resp map[string]interface{}
+	var resp map[string]any
 	json.NewDecoder(res.Body).Decode(&resp)
 
 	if resp["task_id"] == nil || resp["task_id"] == "" {

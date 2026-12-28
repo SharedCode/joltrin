@@ -2,12 +2,12 @@ package fs
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	log "log/slog"
 	"math"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/ncw/directio"
@@ -66,6 +66,9 @@ const (
 	// 750k, should generate 3GB file segment.  Formula: 750k X 4096 = 3GB
 	MaximumModValue = 750000
 )
+
+// errIDNotFound is returned by a read when no segment file holds the ID.
+var errIDNotFound = errors.New(idNotFoundErr)
 
 // Configurable lock TTL and slack for file-region operations.
 // Defaults retain previous behavior: 5m TTL and ~2% slack (min 2s).
@@ -132,7 +135,7 @@ func (hm *hashmap) findOneFileRegion(ctx context.Context, forWriting bool, filen
 			}
 			if !fileExists || fs < hm.getSegmentFileSize() {
 				if !forWriting {
-					return result, fmt.Errorf("%s '%v'", idNotFoundErr, id)
+					return result, fmt.Errorf("%w '%v'", errIDNotFound, id)
 				}
 				// Initialize a new segment file and return the location for the first write.
 				frd, err := hm.setupNewFile(ctx, forWriting, fn, id, dio)
@@ -248,7 +251,7 @@ func (hm *hashmap) fetch(ctx context.Context, filename string, ids []sop.UUID) (
 		frd, err := hm.findOneFileRegion(ctx, false, filename, id)
 		if err != nil {
 			// Missing IDs are normal in a sparse registry; skip them.
-			if strings.Contains(err.Error(), idNotFoundErr) {
+			if errors.Is(err, errIDNotFound) {
 				continue
 			}
 			return nil, err
@@ -266,8 +269,12 @@ func (hm *hashmap) fetch(ctx context.Context, filename string, ids []sop.UUID) (
 func (hm *hashmap) findFileRegion(ctx context.Context, filename string, ids []sop.UUID) ([]fileRegionDetails, error) {
 	foundItems := make([]fileRegionDetails, 0, len(ids))
 	for _, id := range ids {
-		// Pre-resolve each UUID to its target file region (block + slot) for batch callers.
-		frd, err := hm.findOneFileRegion(ctx, true, filename, id)
+		// Look for the record itself first. A search for a place to write stops at the first free slot,
+		// and the record can sit after it when a neighbor was deleted.
+		frd, err := hm.findOneFileRegion(ctx, false, filename, id)
+		if errors.Is(err, errIDNotFound) {
+			frd, err = hm.findOneFileRegion(ctx, true, filename, id)
+		}
 		if err != nil {
 			return nil, err
 		}

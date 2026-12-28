@@ -12,7 +12,7 @@ func benchWorkflow(b *testing.B, n int) (*Workflow, []StepID) {
 	b.Helper()
 	steps := make([]Step, n)
 	ids := make([]StepID, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		id := StepID(fmt.Sprintf("step_%03d", i))
 		ids[i] = id
 		steps[i] = Step{ID: id, Establishes: []State{State(fmt.Sprintf("state_%03d", i))}}

@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	log "log/slog"
+	"maps"
 	"net/http"
 	"time"
 
@@ -120,9 +121,7 @@ func handleUpdateSpaceItem(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Apply all incoming data props to our existing data to retain other fields
-	for k, v := range req.Data {
-		mergedData[k] = v
-	}
+	maps.Copy(mergedData, req.Data)
 
 	// Fetch category to get SummaryMaxCount and Name
 	maxSummaries := MAX_ITEM_SUMMARIES

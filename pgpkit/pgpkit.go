@@ -356,8 +356,8 @@ func VerifyClearSigned(publicKey, signed string) (string, error) {
 	if blk == nil {
 		return "", errors.New("input is not a clear-signed message")
 	}
-	start := strings.Index(signed, "-----BEGIN PGP SIGNED MESSAGE-----")
-	if start < 0 || len(bytes.TrimSpace([]byte(signed[:start]))) != 0 || len(bytes.TrimSpace(rest)) != 0 {
+	before, _, ok := strings.Cut(signed, "-----BEGIN PGP SIGNED MESSAGE-----")
+	if !ok || len(bytes.TrimSpace([]byte(before))) != 0 || len(bytes.TrimSpace(rest)) != 0 {
 		return "", errors.New("unsigned text surrounds the signed block")
 	}
 	if _, err := openpgp.CheckDetachedSignature(ring, bytes.NewReader(blk.Bytes), blk.ArmoredSignature.Body, config()); err != nil {
