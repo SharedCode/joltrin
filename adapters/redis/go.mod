@@ -1,6 +1,8 @@
 module github.com/sharedcode/joltrin/adapters/redis
 
-go 1.27.0
+go 1.26.12
+
+require github.com/redis/go-redis/v9 v9.24.1
 
 require (
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
@@ -12,7 +14,4 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 )
 
-require (
-	github.com/redis/go-redis/v9 v9.24.1
-	github.com/sharedcode/joltrin/v5 v5.8.0
-)
+require github.com/sharedcode/joltrin/v5 v5.8.0

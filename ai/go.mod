@@ -1,6 +1,8 @@
 module github.com/sharedcode/joltrin/ai
 
-go 1.27.0
+go 1.26.12
+
+toolchain go1.27.5
 
 require (
 	github.com/google/cel-go v0.30.0

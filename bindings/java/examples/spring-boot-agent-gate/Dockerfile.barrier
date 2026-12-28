@@ -1,5 +1,5 @@
 # Build context: the joltrin repo root (see compose.yaml).
-FROM golang:1.26-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -o /out/sop-mcp-server ./cmd/sop-mcp-server

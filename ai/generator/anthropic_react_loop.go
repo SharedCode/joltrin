@@ -330,14 +330,14 @@ func executeAnthropicOwnedLoopToolCall(ctx context.Context, req ai.ReasoningRequ
 	}
 
 	return ai.ReActToolResult{
-			Name:   toolCall.Name,
-			Args:   cloneAnthropicToolArgs(toolCall.Args),
-			Result: resultText,
-			Hint:   cloneAnthropicToolProgressHint(hint),
-		}, ai.ToolCallContinuation{
-			ToolCall: toolCall,
-			Response: continuationResponse,
-		}
+		Name:   toolCall.Name,
+		Args:   cloneAnthropicToolArgs(toolCall.Args),
+		Result: resultText,
+		Hint:   cloneAnthropicToolProgressHint(hint),
+	}, ai.ToolCallContinuation{
+		ToolCall: toolCall,
+		Response: continuationResponse,
+	}
 }
 
 func unwrapAnthropicToolResultEnvelope(rawResult string) (string, *ai.ToolProgressHint) {

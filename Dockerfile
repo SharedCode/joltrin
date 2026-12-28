@@ -18,6 +18,7 @@ COPY adapters/cassandra/go.mod adapters/cassandra/go.sum* ./adapters/cassandra/
 COPY adapters/nats/go.mod adapters/nats/go.sum* ./adapters/nats/
 COPY adapters/redis/go.mod adapters/redis/go.sum* ./adapters/redis/
 COPY ai/go.mod ai/go.sum* ./ai/
+COPY examples/verify_barrier_nats/go.mod examples/verify_barrier_nats/go.sum* ./examples/verify_barrier_nats/
 COPY incfs/go.mod incfs/go.sum* ./incfs/
 COPY infs/go.mod infs/go.sum* ./infs/
 COPY jsondb/go.mod jsondb/go.sum* ./jsondb/
