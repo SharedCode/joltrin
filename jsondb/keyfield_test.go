@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 	"time"
 
@@ -111,6 +112,29 @@ func TestMapKey_BigNumbersStayDifferentKeys(t *testing.T) {
 		if spec.Comparer(x, y) != -1 || spec.Comparer(y, x) != 1 || j.defaultComparer(x, y) != -1 || j.defaultComparer(y, x) != 1 {
 			t.Errorf("%v and %v are not in order", x, y)
 		}
+	}
+}
+
+// The comparer cannot return an error, so the caller has to get it from the commit.
+func TestMapKey_KeyThatJSONCannotHoldFailsTheCommit(t *testing.T) {
+	ctx := t.Context()
+	db := sop.DatabaseOptions{StoresFolders: []string{t.TempDir()}, CacheType: sop.InMemory}
+	tx, err := database.BeginTransaction(ctx, db, sop.ForWriting)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b3, err := NewJsonBtreeMapKey(ctx, db, sop.StoreOptions{Name: "s", IsUnique: true, SlotLength: 4}, tx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 3 {
+		v := any("v")
+		if ok, err := b3.Add(ctx, []Item[map[string]any, any]{{Key: map[string]any{"id": make(chan int)}, Value: &v}}); !ok || err != nil {
+			t.Fatal(ok, err)
+		}
+	}
+	if err := tx.Commit(ctx); err == nil || !strings.Contains(err.Error(), "unsupported type: chan int") {
+		t.Errorf("commit returned %v, want the JSON error", err)
 	}
 }
 

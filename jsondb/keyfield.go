@@ -45,7 +45,8 @@ func compareWholeNumbers(x, y any) int {
 	return 0
 }
 
-// storedValue returns v as it looks after it was saved as JSON and read back.
+// storedValue returns v as it looks after it was saved as JSON and read back. A value JSON cannot
+// hold comes back as it is: it never gets into a store, since the commit fails with the JSON error.
 func storedValue(v any) any {
 	switch v := v.(type) {
 	case nil, string, float64, bool:
