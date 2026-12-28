@@ -67,16 +67,21 @@ test('the homepage paints from one request: no stylesheet to wait for, and the f
 });
 
 test('every page has the page fade, since a page without it makes the one before log an error', async ({ request }) => {
-  const sitemap = await (await request.get('/sitemap.xml')).text();
+  const get = async (path: string) => {
+    const res = await request.get(path);
+    expect(res.ok(), `${path} answers ${res.status()}`).toBe(true);
+    return res.text();
+  };
+  const sitemap = await get('/sitemap.xml');
   const paths = [...sitemap.matchAll(/<loc>https:\/\/joltrinhq\.com(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
   expect(paths.length).toBeGreaterThan(20);
   const missing: string[] = [];
   for (const path of [...paths, '/404.html']) {
-    const html = await (await request.get(path)).text();
+    const html = await get(path);
     // Only our own stylesheets: an address with a host in it is skipped.
     const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="((?!\/\/)[^":]+\.css)"/g)].map((m) => m[1]);
     let css = html;
-    for (const sheet of sheets) css += await (await request.get(new URL(sheet, `http://x${path}`).pathname)).text();
+    for (const sheet of sheets) css += await get(new URL(sheet, `http://x${path}`).pathname);
     if (!css.includes('@view-transition')) missing.push(path);
   }
   expect(missing).toEqual([]);
