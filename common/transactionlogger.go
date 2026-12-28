@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	log "log/slog"
+	"slices"
 	"time"
 
 	"github.com/sharedcode/joltrin/v5"
@@ -112,7 +113,7 @@ func (tl *transactionLog) processExpiredTransactionLogs(ctx context.Context, t *
 	if tid == tl.transactionID {
 		return nil
 	}
-	return tl.rollback(ctx, t, tid, committedFunctionLogs)
+	return tl.rollback(ctx, t, tid, withoutOldValueLogs(committedFunctionLogs))
 }
 
 // resurrectPriorityLogLocks iterates all priority logs and re-acquires locks for their handles.
@@ -429,10 +430,44 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 
 	var lastErr error
 	lastCommittedFunctionLog := committedFunctionLogs[len(committedFunctionLogs)-1].Key
+
+	// Cleanup runs when a transaction begins. It has no open store and is at no step yet, so the
+	// step that counts is the one the dead transaction got to.
+	step := tl.committedState
+	if step == unknown {
+		step = commitFunction(lastCommittedFunctionLog)
+	}
+	nodes := &nodeRepositoryBackend{
+		transaction: &Transaction{
+			registry: t.registry, blobStore: t.blobStore, l1Cache: t.l1Cache, l2Cache: t.l2Cache,
+			logger: &transactionLog{committedState: step},
+		},
+		l2Cache: t.l2Cache,
+	}
+
+	inUse, unlock, err := tl.storesUsedSince(ctx, t, committedFunctionLogs)
+	if err != nil {
+		// Keep the log and delete nothing. The next cleanup, minutes later, takes the same log again.
+		// It gets through: the lock of another expires, and a store or a node that is gone is no error.
+		return err
+	}
+	defer unlock()
+
+	switch tl.finalStep(ctx, t, committedFunctionLogs) {
+	case finalStepDone:
+		// Same as a crash one step later: only the replaced nodes and values are left to delete.
+		lastCommittedFunctionLog = deleteTrackedItemsValues
+	case finalStepUnknown:
+		// Deleting could hit nodes that are in use. Unused files only take space.
+		return tl.TransactionLog.Remove(ctx, tid)
+	}
 	for i := len(committedFunctionLogs) - 1; i >= 0; i-- {
 		// Process pre commit log functions.
 		if committedFunctionLogs[i].Key == addActivelyPersistedItem && committedFunctionLogs[i].Value != nil {
 			itemsForDelete := toStruct[sop.BlobsPayload[sop.UUID]](committedFunctionLogs[i].Value)
+			if inUse[itemsForDelete.BlobTable] {
+				continue
+			}
 			if err := t.blobStore.Remove(ctx, []sop.BlobsPayload[sop.UUID]{itemsForDelete}); err != nil {
 				lastErr = err
 			}
@@ -441,12 +476,7 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 
 		// Process commit log functions.
 		if committedFunctionLogs[i].Key == createStore {
-			if committedFunctionLogs[i].Value != nil {
-				storeName := toStruct[string](committedFunctionLogs[i].Value)
-				if err := t.StoreRepository.Remove(ctx, storeName); err != nil {
-					lastErr = err
-				}
-			}
+			// The store stays. Others can open it as soon as it is created, so it may hold their items by now.
 			continue
 		}
 		if committedFunctionLogs[i].Key == finalizeCommit {
@@ -459,7 +489,7 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 				}
 				continue
 			}
-			v := toStruct[sop.Tuple[sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]], []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]]](committedFunctionLogs[i].Value)
+			v := toStruct[finalizeLog](committedFunctionLogs[i].Value)
 			if lastCommittedFunctionLog == deleteTrackedItemsValues {
 				if err := t.deleteTrackedItemsValues(ctx, v.Second); err != nil {
 					lastErr = err
@@ -478,9 +508,21 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 		}
 		if committedFunctionLogs[i].Key == commitStoreInfo {
 			if lastCommittedFunctionLog > commitStoreInfo && committedFunctionLogs[i].Value != nil {
-				sis := toStruct[[]sop.StoreInfo](committedFunctionLogs[i].Value)
-				if _, err := t.StoreRepository.Update(ctx, sis); err != nil {
+				var sis []sop.StoreInfo
+				for _, si := range toStruct[[]storeInfoLog](committedFunctionLogs[i].Value) {
+					if !inUse[si.RegistryTable] {
+						si.StoreInfo.CountDelta = si.CountDelta
+						sis = append(sis, si.StoreInfo)
+					}
+				}
+				if sis, err = t.withoutReplacedStores(ctx, sis); err != nil {
 					lastErr = err
+				}
+				// One at a time: Update takes all or none, and one of the stores can be deleted since.
+				for i := range sis {
+					if _, err := t.StoreRepository.Update(ctx, sis[i:i+1]); err != nil {
+						lastErr = err
+					}
 				}
 			}
 			continue
@@ -488,7 +530,8 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 		if committedFunctionLogs[i].Key == commitAddedNodes {
 			if lastCommittedFunctionLog > commitAddedNodes && committedFunctionLogs[i].Value != nil {
 				bv := toStruct[sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]](committedFunctionLogs[i].Value)
-				if err := t.btreesBackend[0].nodeRepository.rollbackAddedNodes(ctx, bv); err != nil {
+				bv = withoutStores(bv, inUse)
+				if err := nodes.rollbackAddedNodes(ctx, bv); err != nil {
 					lastErr = err
 				}
 			}
@@ -497,7 +540,7 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 		if committedFunctionLogs[i].Key == commitRemovedNodes {
 			if lastCommittedFunctionLog > commitRemovedNodes && committedFunctionLogs[i].Value != nil {
 				vids := toStruct[[]sop.RegistryPayload[sop.UUID]](committedFunctionLogs[i].Value)
-				if err := t.btreesBackend[0].nodeRepository.rollbackRemovedNodes(ctx, false, vids); err != nil {
+				if err := nodes.rollbackRemovedNodes(ctx, false, vids); err != nil {
 					lastErr = err
 				}
 			}
@@ -509,7 +552,7 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 				log.Info(fmt.Sprintf("about to remove unused Nodes: %v", blobsIDs))
 				// In Updated Nodes, removal of left hanging temp Nodes is the task. No need to do anything else as the main data flow,
 				// transaction is able to clean up the Handle and kick out the unfinalized InactiveID that refers to the temp Node.
-				if err := t.btreesBackend[0].nodeRepository.removeNodes(ctx, blobsIDs); err != nil {
+				if err := nodes.removeNodes(ctx, blobsIDs); err != nil {
 					lastErr = err
 				}
 			}
@@ -518,7 +561,8 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 		if committedFunctionLogs[i].Key == commitNewRootNodes {
 			if lastCommittedFunctionLog > commitNewRootNodes && committedFunctionLogs[i].Value != nil {
 				bv := toStruct[sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]](committedFunctionLogs[i].Value)
-				if err := t.btreesBackend[0].nodeRepository.rollbackNewRootNodes(ctx, bv); err != nil {
+				bv = withoutStores(bv, inUse)
+				if err := nodes.rollbackNewRootNodes(ctx, bv); err != nil {
 					lastErr = err
 				}
 			}
@@ -527,6 +571,7 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 		if committedFunctionLogs[i].Key == commitTrackedItemsValues {
 			if lastCommittedFunctionLog >= commitTrackedItemsValues && committedFunctionLogs[i].Value != nil {
 				ifd := toStruct[[]sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]](committedFunctionLogs[i].Value)
+				ifd = slices.DeleteFunc(ifd, func(v sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]) bool { return inUse[v.Second.BlobTable] })
 				if err := t.deleteTrackedItemsValues(ctx, ifd); err != nil {
 					lastErr = err
 				}

@@ -162,7 +162,7 @@ func (t *itemActionTracker[TK, TV]) Add(ctx context.Context, item *btree.Item[TK
 		}
 		if len(itemsForAdd.Blobs) > 0 {
 			// Log so on crash it can get cleaned up.
-			if err := t.tlogger.log(ctx, addActivelyPersistedItem, extractRequestPayloadIDs(&itemsForAdd)); err != nil {
+			if err := t.tlogger.log(ctx, addActivelyPersistedItem, toNewValuesLog(&itemsForAdd)); err != nil {
 				return err
 			}
 			if err := t.blobStore.Add(ctx, []sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{itemsForAdd}); err != nil {
@@ -186,6 +186,7 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 	activelyPersist := func(v cacheItem[TK, TV]) error {
 		if t.storeInfo.IsValueDataActivelyPersisted {
 			// Actively persist the item.
+			idBefore := v.item.ID
 			itemsForAdd := sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{
 				BlobTable: t.storeInfo.BlobTable,
 				Blobs:     make([]sop.KeyValuePair[sop.UUID, []byte], 0, 1),
@@ -205,9 +206,12 @@ func (t *itemActionTracker[TK, TV]) Update(ctx context.Context, item *btree.Item
 				itemsForAdd.Blobs = append(itemsForAdd.Blobs, *itemForAdd)
 			}
 			if len(itemsForAdd.Blobs) > 0 {
-				// Log so on crash it can get cleaned up.
-				if err := t.tlogger.log(ctx, updateActivelyPersistedItem, extractRequestPayloadIDs(&itemsForAdd)); err != nil {
-					return err
+				// Log so on crash it can get cleaned up. A value that keeps its ID is in the file of the
+				// committed one or is logged already, and the cleanup deletes what is logged here.
+				if v.item.ID != idBefore {
+					if err := t.tlogger.log(ctx, updateActivelyPersistedItem, toNewValuesLog(&itemsForAdd)); err != nil {
+						return err
+					}
 				}
 				if err := t.blobStore.Add(ctx, []sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{itemsForAdd}); err != nil {
 					return err

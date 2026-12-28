@@ -567,6 +567,10 @@ var priorityLogFound bool
 
 var onStartUpFlag bool = true
 
+// startUpLocker makes a transaction wait while another one does the sweep after a restart. The sweep
+// takes every priority log for one of a dead transaction, so none may be written meanwhile.
+var startUpLocker sync.Mutex
+
 func (t *Transaction) onStartUp() bool {
 	if t.l2Cache == nil {
 		return false
@@ -583,8 +587,7 @@ func (t *Transaction) onStartUp() bool {
 // Background task processing for dead transaction logs' restore & cleanup.
 // Elegant solution, not so elegant code but works.
 func (t *Transaction) onIdle(ctx context.Context) {
-	// Required to have a backend btree to do cleanup.
-	if len(t.btreesBackend) == 0 {
+	if t.l2Cache == nil || t.logger == nil {
 		return
 	}
 
@@ -641,9 +644,11 @@ func (t *Transaction) processNewerPriorityLogsLocksResurrection(ctx context.Cont
 func (t *Transaction) processPriorityRollbackOnRestart(ctx context.Context) {
 	// If this (standalone!) app restarted, attempt a one-time priority rollback sweep immediately.
 	if t.l2Cache != nil && t.logger != nil && t.logger.PriorityLog().IsEnabled() {
+		startUpLocker.Lock()
+		defer startUpLocker.Unlock()
 		if t.onStartUp() {
 			// On restart of standalone app, sweep all priority logs (ignore age) once.
-			log.Info("onIdle: cache restarted or on startup, doing priority rollback check(sweep mode)...")
+			log.Debug("onIdle: cache restarted or on startup, doing priority rollback check(sweep mode)...")
 			ctxAll := context.WithValue(ctx, sop.ContextPriorityLogIgnoreAge, true)
 			if _, err := t.logger.doPriorityRollbacks(ctxAll, t); err != nil {
 				if t.HandleReplicationRelatedError != nil {
@@ -651,6 +656,8 @@ func (t *Transaction) processPriorityRollbackOnRestart(ctx context.Context) {
 				}
 			}
 			// Reset the priority log found flag so interval will be at decent time (default).
+			priorityLocker.Lock()
+			defer priorityLocker.Unlock()
 			priorityLogFound = false
 			lastPriorityOnIdleTime = sop.Now().UnixMilli()
 		}
@@ -658,7 +665,11 @@ func (t *Transaction) processPriorityRollbackOnRestart(ctx context.Context) {
 }
 
 func (t *Transaction) processScheduledPriorityRollback(ctx context.Context) {
-	// Allow only one priority rollback processor.
+	// Allow only one priority rollback processor. The others go on with their transaction.
+	if !priorityLocker.TryLock() {
+		return
+	}
+	defer priorityLocker.Unlock()
 	// Check every 5 minutes if there are any pending rollbacks that "aged" (5min or older).
 	interval := priorityRollbackCheckIntervalSeconds
 	// If there is known pending priority log, do more frequent checks.
@@ -668,27 +679,17 @@ func (t *Transaction) processScheduledPriorityRollback(ctx context.Context) {
 
 	nextRunTime := sop.Now().Add(time.Duration(-interval) * time.Second).UnixMilli()
 	if t.logger.PriorityLog().IsEnabled() && lastPriorityOnIdleTime < nextRunTime {
-		runTime := func() bool {
-			priorityLocker.Lock()
-			defer priorityLocker.Unlock()
-			if lastPriorityOnIdleTime < nextRunTime {
-				lastPriorityOnIdleTime = sop.Now().UnixMilli()
-				return true
+		lastPriorityOnIdleTime = sop.Now().UnixMilli()
+		log.Debug("onIdle: doing scheduled priority rollback check...")
+		// Do the priority rollbacks of aged 5mins & older priority logs.
+		if found, err := t.logger.doPriorityRollbacks(ctx, t); err != nil {
+			// Trigger a failover if a handler is registered; otherwise, just log path state.
+			if t.HandleReplicationRelatedError != nil {
+				t.HandleReplicationRelatedError(ctx, err, nil, true)
 			}
-			return false
-		}()
-		if runTime {
-			log.Info("onIdle: doing scheduled priority rollback check...")
-			// Do the priority rollbacks of aged 5mins & older priority logs.
-			if found, err := t.logger.doPriorityRollbacks(ctx, t); err != nil {
-				// Trigger a failover if a handler is registered; otherwise, just log path state.
-				if t.HandleReplicationRelatedError != nil {
-					t.HandleReplicationRelatedError(ctx, err, nil, true)
-				}
-				priorityLogFound = found
-			} else {
-				priorityLogFound = found
-			}
+			priorityLogFound = found
+		} else {
+			priorityLogFound = found
 		}
 	}
 }
@@ -697,23 +698,19 @@ func (t *Transaction) processExpiredLogs(ctx context.Context) {
 	// If it is known that there is nothing to clean up then do 4hr interval polling,
 	// otherwise do shorter interval of 5 minutes, to allow faster cleanup.
 	// Having "abandoned" commit is a very rare occurrence.
+	if !locker.TryLock() {
+		return
+	}
+	defer locker.Unlock()
 	interval := cleanupCheckIntervalMinutes
 	if hourBeingProcessed != "" {
 		interval = cleanupQuickCheckIntervalMinutes
 	}
 	nextRunTime := sop.Now().Add(time.Duration(-interval) * time.Minute).UnixMilli()
 	if lastOnIdleRunTime < nextRunTime {
-		runTime := func() bool {
-			locker.Lock()
-			defer locker.Unlock()
-			if lastOnIdleRunTime < nextRunTime {
-				lastOnIdleRunTime = sop.Now().UnixMilli()
-				return true
-			}
-			return false
-		}()
-		if runTime {
-			t.logger.processExpiredTransactionLogs(ctx, t)
+		lastOnIdleRunTime = sop.Now().UnixMilli()
+		if err := t.logger.processExpiredTransactionLogs(ctx, t); err != nil {
+			log.Warn(fmt.Sprintf("cleanup after a dead transaction failed, details: %v", err))
 		}
 	}
 }
