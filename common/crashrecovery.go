@@ -194,22 +194,6 @@ func withoutStores(nodes sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsP
 	return nodes
 }
 
-// ofExistingStores leaves out the handles of stores that were deleted since. Writing those back would
-// make the registry file of the deleted store again.
-func (t *Transaction) ofExistingStores(ctx context.Context, handles []sop.RegistryPayload[sop.Handle]) ([]sop.RegistryPayload[sop.Handle], error) {
-	names, err := t.StoreRepository.GetAll(ctx)
-	if err != nil {
-		return nil, err
-	}
-	stores, err := t.StoreRepository.Get(ctx, names...)
-	if err != nil {
-		return nil, err
-	}
-	return slices.DeleteFunc(slices.Clone(handles), func(h sop.RegistryPayload[sop.Handle]) bool {
-		return !slices.ContainsFunc(stores, func(si sop.StoreInfo) bool { return si.RegistryTable == h.RegistryTable })
-	}), nil
-}
-
 // withoutReplacedStores leaves out the stores that were deleted since and have a new one with the same name.
 func (t *Transaction) withoutReplacedStores(ctx context.Context, logged []sop.StoreInfo) ([]sop.StoreInfo, error) {
 	if len(logged) == 0 {
