@@ -5,7 +5,7 @@ go 1.26.12
 require (
 	github.com/gocql/gocql v1.7.0
 	github.com/sethvargo/go-retry v0.7.0
-	github.com/sharedcode/joltrin/v5 v5.8.0
+	github.com/sharedcode/joltrin/v5 v5.21.0
 )
 
 require (

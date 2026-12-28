@@ -14,3 +14,15 @@ use (
 	./jsondb
 	./search
 )
+
+// The v0.2.0 tags go on the commit that merges this. Until they exist the build reads them from here.
+replace (
+	github.com/sharedcode/joltrin/adapters/cassandra v0.2.0 => ./adapters/cassandra
+	github.com/sharedcode/joltrin/adapters/nats v0.2.0 => ./adapters/nats
+	github.com/sharedcode/joltrin/adapters/redis v0.2.0 => ./adapters/redis
+	github.com/sharedcode/joltrin/ai v0.2.0 => ./ai
+	github.com/sharedcode/joltrin/incfs v0.2.0 => ./incfs
+	github.com/sharedcode/joltrin/infs v0.2.0 => ./infs
+	github.com/sharedcode/joltrin/jsondb v0.2.0 => ./jsondb
+	github.com/sharedcode/joltrin/search v0.2.0 => ./search
+)
