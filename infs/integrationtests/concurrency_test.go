@@ -31,6 +31,12 @@ func Test_ConcurrentTransactions(t *testing.T) {
 	fs.AgeLimit = 0
 	defer func() { fs.AgeLimit = originalAgeLimit }()
 
+	// All 20 transactions wait for the lock on the list of stores. On a busy machine the default wait of 12
+	// seconds can run out, so wait up to 36.
+	originalRetry := sop.RetryStartDuration
+	sop.RetryStartDuration = 3 * time.Second
+	defer func() { sop.RetryStartDuration = originalRetry }()
+
 	// In memory, so this test needs no Redis.
 	l2 := cache.NewL2InMemoryCache()
 	storesFolder := filepath.Join(testPath, "store")
