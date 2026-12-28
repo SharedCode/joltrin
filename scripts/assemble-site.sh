@@ -66,24 +66,24 @@ fi
 # A new visitor then needs one request before the first paint, not four.
 python3 - "$SITE" <<'PY'
 import pathlib, re, sys
-site = pathlib.Path(sys.argv[1]).resolve()
-page = site / "index.html"
-def inline(link):
-    path = (site / link.group(1).lstrip("/")).resolve()
-    if not path.is_relative_to(site):
-        sys.exit(f"Error: {link.group(1)} is outside the site folder")
-    css = path.read_text(encoding="utf-8")
-    if re.search(r"</style|url\((?![\"']?(/|data:))", css):
-        sys.exit(f"Error: {link.group(1)} cannot go inside the page: it has a relative url() or a closing style tag")
-    return "<style>" + css + "</style>"
-html, count = re.subn(r'<link rel="stylesheet" href="([^"]+)" ?/?>', inline, page.read_text(encoding="utf-8"))
-if count != 3:
-    sys.exit(f"Error: expected 3 stylesheets on the homepage, found {count}")
-tag = '<script src="./assets/get-joltrin.js"></script>'
-script = (site / "assets/get-joltrin.js").read_text(encoding="utf-8")
-if html.count(tag) != 1 or "</script" in script:
-    sys.exit("Error: cannot put get-joltrin.js inside the homepage")
-page.write_text(html.replace(tag, "<script>" + script + "</script>"), encoding="utf-8")
+site = pathlib.Path(sys.argv[1])
+html = (site / "index.html").read_text(encoding="utf-8")
+parts = [
+    ('<link rel="stylesheet" href="./tailwind.css" />', "tailwind.css", "style"),
+    ('<link rel="stylesheet" href="/assets/site.css" />', "assets/site.css", "style"),
+    ('<link rel="stylesheet" href="/assets/reading.css" />', "assets/reading.css", "style"),
+    ('<script src="./assets/get-joltrin.js"></script>', "assets/get-joltrin.js", "script"),
+]
+for tag, name, kind in parts:
+    text = (site / name).read_text(encoding="utf-8")
+    if html.count(tag) != 1:
+        sys.exit(f"Error: the homepage must have this exactly once: {tag}")
+    if f"</{kind}" in text or (kind == "style" and re.search(r"url\((?![\"']?(/|data:))", text)):
+        sys.exit(f"Error: {name} cannot go inside the homepage: it has a relative url() or a closing {kind} tag")
+    html = html.replace(tag, f"<{kind}>{text}</{kind}>")
+if 'rel="stylesheet"' in html:
+    sys.exit("Error: the homepage has a stylesheet that is not in this list")
+(site / "index.html").write_text(html, encoding="utf-8")
 PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
