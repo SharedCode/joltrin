@@ -40,9 +40,12 @@ p a, li a { text-underline-offset: .22em; }
   #root main .flex:not(.flex-col) { flex-wrap: wrap; }
   #root main { overflow-wrap: anywhere; }
 }
-/* Pages fade into each other where the browser can do it. Clicks go through while they do. */
+/* Pages fade into each other in Chrome and Safari. Clicks go through while they do.
+   Firefox logs an error for every page that is opened in a hidden tab, so it is left out. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
+  @supports not (-moz-appearance: none) {
+    @view-transition { navigation: auto; }
+  }
   ::view-transition { pointer-events: none; }
   ::view-transition-group(root) { animation-duration: .16s; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
