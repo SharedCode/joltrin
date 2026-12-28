@@ -332,6 +332,9 @@ jobs:
           echo "Running unit tests"
           go test -timeout 30m -v -count=1 ./inmemory ./infs ./btree ./common
 
+      - name: Run common stress scenarios
+        run: go test -timeout 5m -tags=stress -count=1 -run '^TestStress_' ./common
+
       - name: Verify AI Knowledge Compiler
         shell: bash
         run: |

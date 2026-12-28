@@ -27,7 +27,7 @@ func (tl *MockTransactionLog) GetOne(ctx context.Context) (sop.UUID, string, []s
 	if tl.datesLogs.First() {
 		kt, _ := time.Parse(DateHourLayout, tl.datesLogs.GetCurrentKey())
 		// Cap the returned entries to older than an hour to safeguard ongoing transactions.
-		nt, _ := time.Parse(DateHourLayout, time.Now().Format(DateHourLayout))
+		nt, _ := time.Parse(DateHourLayout, sop.Now().Format(DateHourLayout))
 		cappedTime := nt.Add(-time.Duration(1 * time.Hour))
 		if kt.Unix() < cappedTime.Unix() {
 			v := tl.datesLogs.GetCurrentValue()
@@ -85,7 +85,7 @@ func (tl *MockTransactionLog) GetTIDLogs(tid sop.UUID) []sop.KeyValuePair[int, [
 
 // Add blob(s) to the Blob store.
 func (tl *MockTransactionLog) Add(ctx context.Context, tid sop.UUID, commitFunction int, payload []byte) error {
-	date := time.Now().Format(DateHourLayout)
+	date := sop.Now().Format(DateHourLayout)
 	found := tl.datesLogs.Find(date, false)
 	dayLogs := tl.datesLogs.GetCurrentValue()
 	if dayLogs == nil {
