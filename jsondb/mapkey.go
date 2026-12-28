@@ -5,7 +5,6 @@ import (
 	"sort"
 
 	"github.com/sharedcode/joltrin/v5"
-	"github.com/sharedcode/joltrin/v5/btree"
 	"github.com/sharedcode/joltrin/v5/cel"
 	"github.com/sharedcode/joltrin/v5/encoding"
 )
@@ -50,7 +49,7 @@ func (j *JsonDBMapKey) defaultComparer(mapX map[string]any, mapY map[string]any)
 	for i, k := range j.defaultComparerSortedFields {
 		// Coerce the default Comparers needed by each field of the Key class (which is an entry in the MapKey).
 		if j.defaultCoercedFieldsComparers[i] == nil {
-			j.defaultCoercedFieldsComparers[i] = btree.CoerceComparer(mapX[k])
+			j.defaultCoercedFieldsComparers[i] = keyFieldComparer(mapX[k])
 		}
 		res := j.defaultCoercedFieldsComparers[i](mapX[k], mapY[k])
 		if res != 0 {

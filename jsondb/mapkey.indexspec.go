@@ -1,9 +1,5 @@
 package jsondb
 
-import (
-	"github.com/sharedcode/joltrin/v5/btree"
-)
-
 // IndexFieldSpecification declares a field and its sort order in the composite index.
 type IndexFieldSpecification struct {
 	FieldName string `json:"field_name"`
@@ -30,7 +26,7 @@ func (idx *IndexSpecification) Comparer(x map[string]any, y map[string]any) int 
 	for i := range idx.IndexFields {
 		// Coerce the comparer once per field for efficiency.
 		if idx.IndexFields[i].coercedComparer == nil {
-			idx.IndexFields[i].coercedComparer = btree.CoerceComparer(x[idx.IndexFields[i].FieldName])
+			idx.IndexFields[i].coercedComparer = keyFieldComparer(x[idx.IndexFields[i].FieldName])
 		}
 		valX := x[idx.IndexFields[i].FieldName]
 		valY := y[idx.IndexFields[i].FieldName]
