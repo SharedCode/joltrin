@@ -195,3 +195,46 @@ func TestCleanupKeepsTheValuesInALogOfAnOlderVersion(t *testing.T) {
 		})
 	}
 }
+
+// allOrNoneStores fails an update when one of the stores is gone, like the one on disk.
+type allOrNoneStores struct {
+	sop.StoreRepository
+	counts map[string]int64
+}
+
+func (r allOrNoneStores) Get(_ context.Context, names ...string) (found []sop.StoreInfo, _ error) {
+	for _, n := range names {
+		if _, ok := r.counts[n]; ok {
+			found = append(found, sop.StoreInfo{Name: n})
+		}
+	}
+	return found, nil
+}
+
+func (r allOrNoneStores) Update(_ context.Context, stores []sop.StoreInfo) ([]sop.StoreInfo, error) {
+	for _, s := range stores {
+		if _, ok := r.counts[s.Name]; !ok {
+			return nil, errors.New("no store " + s.Name)
+		}
+	}
+	for _, s := range stores {
+		r.counts[s.Name] += s.CountDelta
+	}
+	return stores, nil
+}
+
+func TestCleanupPutsTheCountBackWhenAnotherStoreIsGone(t *testing.T) {
+	l2, counts := mocks.NewMockClient(), map[string]int64{"left": 50}
+	tx := &Transaction{l2Cache: l2, l1Cache: cache.GetGlobalL1Cache(l2), StoreRepository: allOrNoneStores{counts: counts}}
+	tl := newTransactionLogger(mocks.NewMockTransactionLog(), true)
+	err := tl.rollback(t.Context(), tx, sop.NewUUID(), []sop.KeyValuePair[int, []byte]{
+		{Key: commitStoreInfo, Value: toByteArray(toStoreInfoLogs([]sop.StoreInfo{{Name: "gone", CountDelta: -7}, {Name: "left", CountDelta: -10}}))},
+		{Key: beforeFinalize},
+	})
+	if err == nil {
+		t.Error("nobody hears that a store is gone")
+	}
+	if counts["left"] != 40 {
+		t.Errorf("the count is %d, want 40", counts["left"])
+	}
+}

@@ -210,8 +210,8 @@ func (t *Transaction) ofExistingStores(ctx context.Context, handles []sop.Regist
 	}), nil
 }
 
-// sameStores leaves out the stores that were deleted since, also when a new one has the same name.
-func (t *Transaction) sameStores(ctx context.Context, logged []sop.StoreInfo) ([]sop.StoreInfo, error) {
+// withoutReplacedStores leaves out the stores that were deleted since and have a new one with the same name.
+func (t *Transaction) withoutReplacedStores(ctx context.Context, logged []sop.StoreInfo) ([]sop.StoreInfo, error) {
 	if len(logged) == 0 {
 		return nil, nil
 	}
@@ -224,6 +224,6 @@ func (t *Transaction) sameStores(ctx context.Context, logged []sop.StoreInfo) ([
 		return nil, err
 	}
 	return slices.DeleteFunc(logged, func(l sop.StoreInfo) bool {
-		return !slices.ContainsFunc(stores, func(si sop.StoreInfo) bool { return si.Name == l.Name && si.RootNodeID == l.RootNodeID })
+		return slices.ContainsFunc(stores, func(si sop.StoreInfo) bool { return si.Name == l.Name && si.RootNodeID != l.RootNodeID })
 	}), nil
 }

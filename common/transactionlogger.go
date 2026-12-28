@@ -515,10 +515,12 @@ func (tl *transactionLog) rollback(ctx context.Context, t *Transaction, tid sop.
 						sis = append(sis, si.StoreInfo)
 					}
 				}
-				if sis, err = t.sameStores(ctx, sis); err != nil {
+				if sis, err = t.withoutReplacedStores(ctx, sis); err != nil {
 					lastErr = err
-				} else if len(sis) > 0 {
-					if _, err := t.StoreRepository.Update(ctx, sis); err != nil {
+				}
+				// One at a time: Update takes all or none, and one of the stores can be deleted since.
+				for i := range sis {
+					if _, err := t.StoreRepository.Update(ctx, sis[i:i+1]); err != nil {
 						lastErr = err
 					}
 				}
