@@ -155,6 +155,10 @@ func TestHandlePublicCheckout_Requests(t *testing.T) {
 		t.Errorf("bad json: expected 400, got %d", w.Code)
 	}
 
+	if w := post(`{"email":"a@example.com","workspace_name":"` + strings.Repeat("x", 201) + `"}`); w.Code != http.StatusBadRequest {
+		t.Errorf("long team name: expected 400, got %d", w.Code)
+	}
+
 	get := httptest.NewRecorder()
 	handlePublicCheckout(get, httptest.NewRequest(http.MethodGet, "/api/billing/public-checkout", nil))
 	if get.Code != http.StatusMethodNotAllowed {

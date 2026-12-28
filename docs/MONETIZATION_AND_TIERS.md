@@ -39,7 +39,9 @@ To maintain clean separation between the open-source storage engine and commerci
   - Deduplicates completed events using a thread-safe event cache and durable completion markers when configured. Storage writes are separate upserts, so a retry may repeat a partial write; this is not a transaction across billing records.
   - Handles `checkout.session.completed`, `customer.subscription.created/updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, and `invoice.payment_failed`.
   - A live deployment (Stripe secret key set) refuses every webhook until `STRIPE_WEBHOOK_SECRET` is configured, so an unsigned event can never change the tier.
-  - Automatically upgrades or downgrades the server's `FeatureGate` tier based on authoritative subscription state.
+  - Each buyer from the public site gets their own record (`buyer_<id>`) with email and team name. Only a paid checkout or a free trial makes it active. A buyer's payment or cancellation never changes the tier of the server or another buyer's record.
+  - Changes the server's own `FeatureGate` tier only for a subscription started from the server's plan page.
+  - A payment does not create a login or send a license. Setup is done by email.
 - **Zero-Credential Simulation Mode**:
   - When `STRIPE_SECRET_KEY` is omitted, the engine automatically operates in deterministic simulation mode.
   - Enables local testing of the complete upgrade/checkout lifecycle without third-party network dependencies.
@@ -97,6 +99,7 @@ The standalone HTTP management server provides integrated plan, billing, and ent
 | :--- | :--- | :--- | :--- |
 | `/api/billing/plan` | GET | `withAuth` | Returns active tier, capability matrix, subscription object, Stripe status, and a `checkout` block showing which tiers can be bought and which environment variables are missing (names only). |
 | `/api/billing/checkout` | POST | `withAuth` | Creates a Stripe Checkout session (or simulation URL in dev mode). |
+| `/api/billing/public-checkout` | POST | Public | Starts a Pro checkout for a buyer on joltrinhq.com (email and team name). Stripe sends them to `/thanks/` after they pay. |
 | `/api/billing/portal` | POST | `withAuth` | Generates a Stripe Customer Portal link to manage cards or subscriptions. |
 | `/api/billing/checkout/simulate` | GET | Public | Simulation-mode callback that completes a fake checkout. Returns 404 when live Stripe keys are configured. |
 | `/api/billing/enterprise-contact` | POST | Public | Captures enterprise inquiries (Name, Email, Company, Team Size, Use Cases). |

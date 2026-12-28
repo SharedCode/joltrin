@@ -4,6 +4,8 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 
+- Everyone who buys Pro on the site gets their own billing record, with email and team name. Before, a second buyer overwrote the first, and one cancellation could cancel another buyer's plan. A checkout that was not paid no longer counts as Pro.
+
 ## v5.21.1
 
 A small release: the storage engine and the guards do the same as in v5.21.0.

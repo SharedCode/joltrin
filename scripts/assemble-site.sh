@@ -41,6 +41,9 @@ cp demo-intent/index.html demo-intent/tailwind.css demo-intent/intent.wasm demo-
 cp about/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png about/gerard-louis-recinto.jpg about/gerardo-recinto.jpg "$SITE/about/"
 # The pilot worksheet lives at joltrinhq.com/pilot/ and shares the About page styles and icons.
 cp pilot/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/pilot/"
+# Where Stripe sends someone who bought Pro. It has no search listing, so it is not in the sitemap.
+mkdir -p "$SITE/thanks"
+cp thanks/index.html "$SITE/thanks/"
 # Agent security page lives at joltrinhq.com/secure-agents/ and shares the About page styles and icons.
 cp secure-agents/index.html about/tailwind.css about/favicon.svg about/favicon.ico about/og-image.png about/logo-mark.png "$SITE/secure-agents/"
 # Every line must be a docs URL. A stray message on stdout would end up in the sitemap.

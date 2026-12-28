@@ -16,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/sharedcode/joltrin/v5/governance"
 )
@@ -274,8 +275,8 @@ var publicCheckoutOrigins = map[string]bool{
 }
 
 // handlePublicCheckout lets the static site start a Pro Checkout Session
-// without a login. The tier and tenant are fixed server side, the caller only
-// supplies an email, and the plan is granted by the signed webhook, never by
+// without a login. The tier and tenant are set server side, the caller only
+// supplies an email and a team name, and the plan is granted by the signed webhook, never by
 // this request. It is rate limited like the other pre-auth billing routes.
 func handlePublicCheckout(w http.ResponseWriter, r *http.Request) {
 	if origin := r.Header.Get("Origin"); publicCheckoutOrigins[origin] {
@@ -298,6 +299,7 @@ func handlePublicCheckout(w http.ResponseWriter, r *http.Request) {
 
 	var req struct {
 		Email string `json:"email"`
+		Team  string `json:"workspace_name"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req); err != nil {
 		writeJSONError(w, http.StatusBadRequest, "invalid request body")
@@ -308,8 +310,13 @@ func handlePublicCheckout(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusBadRequest, "a valid email is required")
 		return
 	}
+	team := strings.TrimSpace(req.Team)
+	if utf8.RuneCountInString(team) > 200 {
+		writeJSONError(w, http.StatusBadRequest, "the team name is longer than 200 characters")
+		return
+	}
 
-	sess, err := getBillingService().CreateCheckoutSession(r.Context(), "public", addr.Address, governance.TierPro)
+	sess, err := getBillingService().CreateBuyerCheckout(r.Context(), addr.Address, team)
 	if errors.Is(err, governance.ErrBillingNotConfigured) {
 		writeJSONError(w, http.StatusServiceUnavailable, "checkout is not available yet: billing is not fully configured")
 		return
