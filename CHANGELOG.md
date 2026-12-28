@@ -3,8 +3,15 @@
 ## Unreleased
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
-- New versions of the Go modules: `adapters/redis`, `adapters/cassandra`, `adapters/nats`, `infs`, `incfs`, `jsondb`, `search` and `ai` are at v0.2.0 and use v5.21.0. Before, `go get` gave the code from v0.1.0, without the fixes made since.
+
+## v5.21.1
+
+A small release: the storage engine and the guards do the same as in v5.21.0.
+
 - The Python, C# and Rust packages have the number of the release. They stayed at 5.17.0 from v5.18.0 to v5.21.0, so `pip install` of a newer file kept the old engine. A test now fails when the numbers differ.
+- New versions of the Go modules: `adapters/redis`, `adapters/cassandra`, `adapters/nats`, `infs`, `incfs`, `jsondb`, `search` and `ai` are at v0.2.0 and use v5.21.0. Before, `go get` gave the code from v0.1.0, without the fixes made since. The main module asks for them too.
+- The crash tests in `infs/integrationtests` compile again and run in CI. They check that a commit that returned success is still there after a crash.
+- Guide pages and the 404 page on joltrinhq.com fade in like the other pages, without an error in the browser console.
 
 ## v5.21.0
 
