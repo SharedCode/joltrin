@@ -1,7 +1,10 @@
 package common
 
 import (
+	"context"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/cache"
@@ -121,6 +124,44 @@ func TestCleanupWaitsWhileARootNodeIsLocked(t *testing.T) {
 	}
 	if err := d.tx.logger.rollback(ctx, d.tx, sop.NewUUID(), d.logs); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// failingDualLock locks the keys, then fails like a lost connection at the check that follows.
+type failingDualLock struct{ sop.L2Cache }
+
+func (c failingDualLock) DualLock(ctx context.Context, d time.Duration, keys []*sop.LockKey) (bool, sop.UUID, error) {
+	if ok, owner, err := c.L2Cache.Lock(ctx, d, keys); !ok || err != nil {
+		return ok, owner, err
+	}
+	return false, sop.NilUUID, errors.New("connection lost")
+}
+
+func TestCleanupReleasesItsLocksOnlyWhenItCannotLockTheRootNodes(t *testing.T) {
+	ctx, l2 := t.Context(), cache.NewL2InMemoryCache()
+	root := sop.NewUUID()
+	logs := []sop.KeyValuePair[int, []byte]{
+		{Key: commitNewRootNodes, Value: toByteArray(sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]{
+			First:  []sop.RegistryPayload[sop.UUID]{{RegistryTable: "r", IDs: []sop.UUID{root}}},
+			Second: []sop.BlobsPayload[sop.UUID]{{BlobTable: "b", Blobs: []sop.UUID{root}}},
+		})},
+		{Key: commitAddedNodes},
+	}
+	tl := newTransactionLogger(mocks.NewMockTransactionLog(), true)
+	other := l2.CreateLockKeys([]string{root.String()})
+
+	if _, _, err := tl.storesUsedSince(ctx, &Transaction{l2Cache: failingDualLock{l2}}, logs); err == nil {
+		t.Fatal("the error of the lock is gone")
+	}
+	if ok, _, err := l2.DualLock(ctx, time.Minute, other); !ok || err != nil {
+		t.Fatalf("the root node is still locked after the cleanup gave up: %v %v", ok, err)
+	}
+
+	if _, _, err := tl.storesUsedSince(ctx, &Transaction{l2Cache: l2}, logs); err == nil {
+		t.Fatal("the cleanup went on while another transaction holds the root node")
+	}
+	if ok, err := l2.IsLocked(ctx, other); !ok || err != nil {
+		t.Fatalf("the cleanup released the lock of another transaction: %v %v", ok, err)
 	}
 }
 

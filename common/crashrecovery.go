@@ -159,11 +159,13 @@ func (tl *transactionLog) storesUsedSince(ctx context.Context, t *Transaction, l
 		}
 	}
 	keys := t.l2Cache.CreateLockKeys(names)
-	if ok, _, err := t.l2Cache.DualLock(ctx, defaultLockDuration, keys); err != nil {
-		return nil, unlock, err
-	} else if !ok {
+	if ok, _, err := t.l2Cache.DualLock(ctx, defaultLockDuration, keys); err != nil || !ok {
+		// It may have locked some of them. Unlock releases only those, not the locks of others.
 		t.l2Cache.Unlock(ctx, keys)
-		return nil, unlock, errors.New("root nodes of a dead transaction are locked by another")
+		if err == nil {
+			err = errors.New("root nodes of a dead transaction are locked by another")
+		}
+		return nil, unlock, err
 	}
 	unlock = func() { t.l2Cache.Unlock(ctx, keys) }
 
