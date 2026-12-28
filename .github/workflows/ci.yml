@@ -353,6 +353,9 @@ jobs:
           echo "Running infs integration tests"
           go test -timeout 30m -v -tags=integration -count=1 ./infs/integrationtests/...
 
+      - name: Run infs crash tests
+        run: go test -timeout 5m -v -tags=crash -count=1 ./infs/integrationtests/...
+
       - name: Run incfs integration tests
         shell: bash
         env:

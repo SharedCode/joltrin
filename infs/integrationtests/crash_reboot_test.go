@@ -14,22 +14,17 @@ import (
 
 	"github.com/sharedcode/joltrin/infs"
 	"github.com/sharedcode/joltrin/v5"
+	"github.com/sharedcode/joltrin/v5/cache"
 	"github.com/sharedcode/joltrin/v5/common"
 	"github.com/sharedcode/joltrin/v5/fs"
 )
 
 func Test_CrashReboot(t *testing.T) {
-	// Switch to InMemory cache for this test to avoid Redis dependency.
-	sop.SetCacheFactory(sop.InMemory)
-
 	ctx := context.Background()
 
 	// 1. Setup dependencies.
 	// Use a separate data path for this test to avoid conflicts.
-	testPath := filepath.Join(dataPath, "crash_reboot_test")
-	_ = os.RemoveAll(testPath)
-	_ = os.MkdirAll(testPath, 0755)
-	defer os.RemoveAll(testPath)
+	testPath := t.TempDir()
 
 	// Set AgeLimit to 0 to allow immediate cleanup.
 	// Save original value to restore later.
@@ -37,47 +32,30 @@ func Test_CrashReboot(t *testing.T) {
 	fs.AgeLimit = 0
 	defer func() { fs.AgeLimit = originalAgeLimit }()
 
-	cache := sop.NewCacheClient()
+	// In memory, so this test needs no Redis.
+	l2 := cache.NewL2InMemoryCache()
 
 	// Stores folder.
 	storesFolder := filepath.Join(testPath, "store")
 	_ = os.MkdirAll(storesFolder, 0755)
 
 	fio := fs.NewFileIO()
-	replicationTracker, err := fs.NewReplicationTracker(ctx, []string{storesFolder}, false, cache)
+	replicationTracker, err := fs.NewReplicationTracker(ctx, []string{storesFolder}, false, l2)
 	if err != nil {
 		t.Fatalf("Failed to create replication tracker: %v", err)
 	}
 
 	mbsf := fs.NewManageStoreFolder(fio)
-	sr, err := fs.NewStoreRepository(ctx, replicationTracker, mbsf, cache, 10) // 10 is arbitrary hash mod
+	_, err = fs.NewStoreRepository(ctx, replicationTracker, mbsf, l2, 10) // 10 is arbitrary hash mod
 	if err != nil {
 		t.Fatalf("Failed to create store repository: %v", err)
 	}
 
-	// Use REAL TransactionLog.
-	realLog := fs.NewTransactionLog(cache, replicationTracker)
-
-	// Determine where the logs are stored.
-	// fs.TransactionLog uses "translogs" folder relative to the store base.
-	// We need to find the active folder.
-	// Since we passed [storesFolder], and it's the only one, it should be there.
+	// The transaction logs are in "translogs" in the stores folder.
 	transLogsFolder := filepath.Join(storesFolder, "translogs")
 
-	// Helper to create a transaction.
 	createTx := func(mode sop.TransactionMode) (sop.Transaction, error) {
-		reg := fs.NewRegistry(mode == sop.ForWriting, 10, replicationTracker, cache)
-		blobStore := fs.NewBlobStore("", fs.DefaultToFilePath, nil)
-
-		twoPC, err := common.NewTwoPhaseCommitTransaction(mode, time.Minute*15, true, blobStore, sr, reg, cache, realLog)
-		if err != nil {
-			return nil, err
-		}
-
-		twoPC.HandleReplicationRelatedError = replicationTracker.HandleReplicationRelatedError
-		replicationTracker.SetTransactionID(twoPC.GetID())
-
-		return sop.NewTransaction(mode, twoPC, true)
+		return newTxOn(ctx, storesFolder, l2, mode)
 	}
 
 	// 2. Start Transaction 1 (The "Crasher").
@@ -158,13 +136,22 @@ func Test_CrashReboot(t *testing.T) {
 		t.Logf(" - %s", e.Name())
 	}
 
-	// 7. Commit T2.
-	// This calls Phase1Commit, which calls onIdle, which calls processExpiredTransactionLogs.
-	// Since fs.AgeLimit is 0, it should pick up T1's log.
+	// 7. Clean up T1, then commit T2.
+	// The cleanup of expired logs runs when a transaction begins. Since fs.AgeLimit is 0, it picks up T1's log.
 	common.ResetOnIdleTimers()
-	// T2 might fail because T1 rollback deletes the store T2 is using (since T1 created it).
-	// We don't strictly require T2 to succeed, we require T1 to be rolled back.
-	_ = t2.Commit(ctx)
+	cleaner, err := createTx(sop.ForWriting)
+	if err != nil {
+		t.Fatalf("Failed to create the transaction that cleans up: %v", err)
+	}
+	if err := cleaner.Begin(ctx); err != nil {
+		t.Fatalf("Failed to begin the transaction that cleans up: %v", err)
+	}
+	if err := cleaner.Rollback(ctx); err != nil {
+		t.Fatalf("Failed to end the transaction that cleans up: %v", err)
+	}
+	// T2 opened the store before T1 was rolled back. If its commit reports success, its item has to be there.
+	t2Err := t2.Commit(ctx)
+	t.Logf("T2 commit: %v", t2Err)
 
 	// 8. Verify T1 Log is Gone.
 	// Give it some time as onIdle is async.
@@ -183,7 +170,7 @@ func Test_CrashReboot(t *testing.T) {
 
 	// 9. Verify Data Integrity.
 	// "key1" should NOT exist (rolled back).
-	// "key2" should NOT exist (T2 failed or store deleted).
+	// "key2" should exist only if T2 committed.
 
 	t3, err := createTx(sop.ForReading)
 	if err != nil {
@@ -211,8 +198,8 @@ func Test_CrashReboot(t *testing.T) {
 	found, err = s3.Find(ctx, "key2", false)
 	if err != nil {
 		t.Logf("Find key2 failed (expected if store is deleted): %v", err)
-	} else if found {
-		t.Errorf("key2 should not exist (T2 failed).")
+	} else if found != (t2Err == nil) {
+		t.Errorf("key2 found: %v, but T2 commit returned: %v", found, t2Err)
 	}
 
 	t3.Commit(ctx)
@@ -283,13 +270,13 @@ func Test_CrashReboot(t *testing.T) {
 		t.Errorf("key1 should not exist (T1 rolled back).")
 	}
 
-	// "key2" should NOT exist.
+	// "key2" should exist only if T2 committed.
 	found, err = s5.Find(ctx, "key2", false)
 	if err != nil {
 		t.Fatalf("Error finding key2: %v", err)
 	}
-	if found {
-		t.Errorf("key2 should not exist (T2 failed).")
+	if found != (t2Err == nil) {
+		t.Errorf("key2 found: %v, but T2 commit returned: %v", found, t2Err)
 	}
 
 	t5.Commit(ctx)
