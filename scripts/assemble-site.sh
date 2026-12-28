@@ -66,15 +66,13 @@ fi
 # A new visitor then needs one request before the first paint, not four.
 python3 - "$SITE" <<'PY'
 import pathlib, re, sys
-from urllib.parse import urljoin
-site = pathlib.Path(sys.argv[1])
+site = pathlib.Path(sys.argv[1]).resolve()
 page = site / "index.html"
 def inline(link):
-    # Resolve the address the way a browser does on the homepage. "../" cannot leave the site.
-    path = urljoin("https://joltrinhq.com/", link.group(1))
-    if not path.startswith("https://joltrinhq.com/"):
-        sys.exit(f"Error: {link.group(1)} is not a stylesheet of this site")
-    css = (site / path.removeprefix("https://joltrinhq.com/")).read_text()
+    path = (site / link.group(1).lstrip("/")).resolve()
+    if not path.is_relative_to(site):
+        sys.exit(f"Error: {link.group(1)} is outside the site folder")
+    css = path.read_text()
     if re.search(r"</style|url\((?![\"']?(/|data:))", css):
         sys.exit(f"Error: {link.group(1)} cannot go inside the page: it has a relative url() or a closing style tag")
     return "<style>" + css + "</style>"
