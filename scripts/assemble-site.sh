@@ -72,18 +72,18 @@ def inline(link):
     path = (site / link.group(1).lstrip("/")).resolve()
     if not path.is_relative_to(site):
         sys.exit(f"Error: {link.group(1)} is outside the site folder")
-    css = path.read_text()
+    css = path.read_text(encoding="utf-8")
     if re.search(r"</style|url\((?![\"']?(/|data:))", css):
         sys.exit(f"Error: {link.group(1)} cannot go inside the page: it has a relative url() or a closing style tag")
     return "<style>" + css + "</style>"
-html, count = re.subn(r'<link rel="stylesheet" href="([^"]+)" ?/?>', inline, page.read_text())
+html, count = re.subn(r'<link rel="stylesheet" href="([^"]+)" ?/?>', inline, page.read_text(encoding="utf-8"))
 if count != 3:
     sys.exit(f"Error: expected 3 stylesheets on the homepage, found {count}")
 tag = '<script src="./assets/get-joltrin.js"></script>'
-script = (site / "assets/get-joltrin.js").read_text()
+script = (site / "assets/get-joltrin.js").read_text(encoding="utf-8")
 if html.count(tag) != 1 or "</script" in script:
     sys.exit("Error: cannot put get-joltrin.js inside the homepage")
-page.write_text(html.replace(tag, "<script>" + script + "</script>"))
+page.write_text(html.replace(tag, "<script>" + script + "</script>"), encoding="utf-8")
 PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
