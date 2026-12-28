@@ -289,6 +289,8 @@ The verifier sits on an embedded, ACID-compliant B-Tree storage engine, so the t
 | C# | `dotnet add package Sop` |
 | Container | `docker run ghcr.io/sharedcode/joltrin-quickstart:stable` |
 
+In Go, run `go mod tidy` after you add the import. Without it the build stops with "missing go.sum entry".
+
 The published Python and C# packages are old: `sop4py` on PyPI is 2.3.3 and `Sop` on NuGet is 4.5.0, both from before v5. The v5 builds are on the [releases page](https://github.com/SharedCode/joltrin/releases) as a wheel and a `.nupkg`. Java and Rust bindings exist in the repo and are not published yet. Version pinning, the note on the old SOP package names, and the full list are in [docs/PACKAGES.md](docs/PACKAGES.md).
 
 ## Open core and plans

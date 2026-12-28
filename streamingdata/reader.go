@@ -31,6 +31,8 @@ func (r *reader[TK]) Read(p []byte) (int, error) {
 		if c+r.readCount >= len(r.readChunk) {
 			r.readChunk = nil
 			r.readCount = 0
+			// This chunk is done, the next Read call starts on the next one.
+			r.chunkIndex++
 		} else {
 			r.readCount = r.readCount + c
 		}

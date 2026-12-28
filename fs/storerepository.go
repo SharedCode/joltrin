@@ -184,22 +184,20 @@ func (sr *StoreRepository) Add(ctx context.Context, stores ...sop.StoreInfo) err
 	// 8. Unlock Store List. The defer statement will unlock store list.
 }
 
-// Update merges the provided deltas into store metadata. To reduce deadlock chances it
-// sorts store names and locks them in order using TTL-based cache locks with retry.
-// On any failure mid-flight, an undo routine best-effort restores the affected entries.
+// patchJSONNumericField replaces the number of one field and leaves every other byte as it is.
 func patchJSONNumericField(data []byte, field string, value int64) ([]byte, error) {
 	key := []byte(`"` + field + `"`)
-	start := bytes.Index(data, key)
-	if start < 0 {
-		return nil, fmt.Errorf("field %q not found", field)
-	}
-	colon := bytes.IndexByte(data[start+len(key):], ':')
-	if colon < 0 {
-		return nil, fmt.Errorf("field %q missing ':' delimiter", field)
-	}
-	valueStart := start + len(key) + colon + 1
-	for valueStart < len(data) && (data[valueStart] == ' ' || data[valueStart] == '\t' || data[valueStart] == '\n' || data[valueStart] == '\r') {
-		valueStart++
+	valueStart := -1
+	for from := 0; valueStart < 0; {
+		at := bytes.Index(data[from:], key)
+		if at < 0 {
+			return nil, fmt.Errorf("field %q not found", field)
+		}
+		from += at + len(key)
+		// The same text can be a value, for example the name of a store. Only a key has a colon after it.
+		if next := skipSpace(data, from); next < len(data) && data[next] == ':' {
+			valueStart = skipSpace(data, next+1)
+		}
 	}
 	valueEnd := valueStart
 	for valueEnd < len(data) && data[valueEnd] != ',' && data[valueEnd] != '}' {
@@ -215,6 +213,16 @@ func patchJSONNumericField(data []byte, field string, value int64) ([]byte, erro
 	return patched, nil
 }
 
+func skipSpace(data []byte, at int) int {
+	for at < len(data) && (data[at] == ' ' || data[at] == '\t' || data[at] == '\n' || data[at] == '\r') {
+		at++
+	}
+	return at
+}
+
+// Update merges the provided deltas into store metadata. To reduce deadlock chances it
+// sorts store names and locks them in order using TTL-based cache locks with retry.
+// On any failure mid-flight, an undo routine best-effort restores the affected entries.
 func (sr *StoreRepository) Update(ctx context.Context, stores []sop.StoreInfo) ([]sop.StoreInfo, error) {
 	if len(stores) == 0 {
 		return nil, nil
@@ -266,40 +274,8 @@ func (sr *StoreRepository) Update(ctx context.Context, stores []sop.StoreInfo) (
 			si.Count = si.Count - stores[ii].CountDelta
 			si.Timestamp = original[ii].Timestamp
 
-			storePath := fmt.Sprintf("%c%s%c%s", os.PathSeparator, stores[ii].Name, os.PathSeparator, StoreInfoFilename)
-			if si.Name != "" && !stores[ii].NeedsMetaDataSave {
-				// Fast path: patch only the persisted count/timestamp bytes in place.
-				ba, err := storeWriter.read(ctx, storePath)
-				if err == nil {
-					patched, err := patchJSONNumericField(ba, fieldCount, si.Count)
-					if err == nil {
-						patched, err = patchJSONNumericField(patched, fieldTimestamp, si.Timestamp)
-					}
-					if err == nil {
-						if err := storeWriter.write(ctx, storePath, patched); err == nil {
-							if err := sr.cache.SetStruct(ctx, sr.formatCacheKey(si.Name), &si, si.CacheConfig.StoreInfoCacheDuration); err != nil {
-								log.Warn(fmt.Sprintf("StoreRepository Update Undo (redis setstruct) store %s failed, details: %v", si.Name, err))
-							}
-							continue
-						}
-					}
-				}
-			}
-
-			// Fallback path preserves the original full-JSON write behavior when patching is not safe.
-			ba, err := encoding.Marshal(si)
-			if err != nil {
-				log.Warn(fmt.Sprintf("StoreRepository Update Undo store %s failed Marshal, details: %v", si.Name, err))
-				continue
-			}
-
-			if err := storeWriter.write(ctx, storePath, ba); err != nil {
-				log.Warn(fmt.Sprintf("StoreRepository Update Undo store %s failed write, details: %v", si.Name, err))
-				continue
-			}
-			si.NeedsMetaDataSave = false
-			if err := sr.cache.SetStruct(ctx, sr.formatCacheKey(si.Name), &si, si.CacheConfig.StoreInfoCacheDuration); err != nil {
-				log.Warn(fmt.Sprintf("StoreRepository Update Undo (redis setstruct) store %s failed, details: %v", si.Name, err))
+			if err := sr.saveStoreInfo(ctx, storeWriter, stores[ii].Name, &si, si.Name != "" && !stores[ii].NeedsMetaDataSave); err != nil {
+				log.Warn(fmt.Sprintf("StoreRepository Update Undo store %s failed, details: %v", si.Name, err))
 			}
 		}
 	}
@@ -319,48 +295,48 @@ func (sr *StoreRepository) Update(ctx context.Context, stores []sop.StoreInfo) (
 		// Merge or apply the "count delta".
 		stores[i].Count = si.Count + stores[i].CountDelta
 
-		storePath := fmt.Sprintf("%c%s%c%s", os.PathSeparator, stores[i].Name, os.PathSeparator, StoreInfoFilename)
-		if si.Name != "" && !stores[i].NeedsMetaDataSave {
-			// Fast path: patch only the persisted count/timestamp bytes in place.
-			ba, err := storeWriter.read(ctx, storePath)
-			if err == nil {
-				patched, err := patchJSONNumericField(ba, fieldCount, stores[i].Count)
-				if err == nil {
-					patched, err = patchJSONNumericField(patched, fieldTimestamp, stores[i].Timestamp)
-				}
-				if err == nil {
-					if err := storeWriter.write(ctx, storePath, patched); err == nil {
-						beforeUpdateStores = append(beforeUpdateStores, sis...)
-						if err := sr.cache.SetStruct(ctx, sr.formatCacheKey(stores[i].Name), &stores[i], stores[i].CacheConfig.StoreInfoCacheDuration); err != nil {
-							log.Warn(fmt.Sprintf("StoreRepository Update (redis setstruct) store %s failed, details: %v", stores[i].Name, err))
-						}
-						continue
-					}
-				}
-			}
-		}
-
-		// Fallback path preserves the original full-JSON update behavior when patching is not safe.
-		ba, err := encoding.Marshal(stores[i])
-		if err != nil {
+		if err := sr.saveStoreInfo(ctx, storeWriter, stores[i].Name, &stores[i], si.Name != "" && !stores[i].NeedsMetaDataSave); err != nil {
 			undo(i, beforeUpdateStores)
 			return nil, err
 		}
-
-		if err := storeWriter.write(ctx, storePath, ba); err != nil {
-			// Undo changes.
-			undo(i, beforeUpdateStores)
-			return nil, err
-		}
-
 		beforeUpdateStores = append(beforeUpdateStores, sis...)
-		stores[i].NeedsMetaDataSave = false
-		if err := sr.cache.SetStruct(ctx, sr.formatCacheKey(stores[i].Name), &stores[i], stores[i].CacheConfig.StoreInfoCacheDuration); err != nil {
-			log.Warn(fmt.Sprintf("StoreRepository Update (redis setstruct) store %s failed, details: %v", stores[i].Name, err))
-		}
 	}
 
 	return stores, nil
+}
+
+// saveStoreInfo writes the store's info file, then its cache entry. When only the count and timestamp
+// changed it patches those two numbers in the file, and writes the whole file if that does not work.
+func (sr *StoreRepository) saveStoreInfo(ctx context.Context, w *fileIO, name string, si *sop.StoreInfo, onlyCountChanged bool) error {
+	path := fmt.Sprintf("%c%s%c%s", os.PathSeparator, name, os.PathSeparator, StoreInfoFilename)
+	if !onlyCountChanged || patchStoreInfo(ctx, w, path, si) != nil {
+		ba, err := encoding.Marshal(*si)
+		if err != nil {
+			return err
+		}
+		if err := w.write(ctx, path, ba); err != nil {
+			return err
+		}
+		si.NeedsMetaDataSave = false
+	}
+	if err := sr.cache.SetStruct(ctx, sr.formatCacheKey(si.Name), si, si.CacheConfig.StoreInfoCacheDuration); err != nil {
+		log.Warn(fmt.Sprintf("StoreRepository Update (redis setstruct) store %s failed, details: %v", si.Name, err))
+	}
+	return nil
+}
+
+func patchStoreInfo(ctx context.Context, w *fileIO, path string, si *sop.StoreInfo) error {
+	ba, err := w.read(ctx, path)
+	if err != nil {
+		return err
+	}
+	if ba, err = patchJSONNumericField(ba, fieldCount, si.Count); err != nil {
+		return err
+	}
+	if ba, err = patchJSONNumericField(ba, fieldTimestamp, si.Timestamp); err != nil {
+		return err
+	}
+	return w.write(ctx, path, ba)
 }
 
 // Get returns store info for the named stores, consulting the cache first.
