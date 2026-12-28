@@ -22,6 +22,7 @@
 - The inquiry forms on the pricing and agents pages take a website typed as `example.com`. Before, they wanted `https://` in front, and with the optional section closed the Send button did nothing and said nothing.
 - Streaming data stores read back every value. Before, a value longer than about 500 bytes came back again and again, and the values after it were never reached.
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
+- JSON stores with map keys and no index specification tell keys with different fields apart. Before, when the first key had fewer fields, saving `{city, zip}` could overwrite `{city}`.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
 - A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
