@@ -62,6 +62,32 @@ if [ "$(grep -cE '<loc>https://joltrinhq\.com/docs/[a-z0-9-]+/</loc>' "$SITE/sit
   echo "Error: the docs pages are missing from sitemap.xml (is </urlset> on its own line?)" >&2
   exit 1
 fi
+# The homepage carries its stylesheets and the install button script inside the page.
+# A new visitor then needs one request before the first paint, not four.
+python3 - "$SITE" <<'PY'
+import pathlib, sys
+site = pathlib.Path(sys.argv[1])
+html = (site / "index.html").read_text(encoding="utf-8")
+parts = [
+    ('<link rel="stylesheet" href="./tailwind.css" />', "tailwind.css", "style"),
+    ('<link rel="stylesheet" href="/assets/site.css" />', "assets/site.css", "style"),
+    ('<link rel="stylesheet" href="/assets/reading.css" />', "assets/reading.css", "style"),
+    ('<script src="./assets/get-joltrin.js"></script>', "assets/get-joltrin.js", "script"),
+]
+for tag, name, kind in parts:
+    text = (site / name).read_text(encoding="utf-8")
+    if html.count(tag) != 1:
+        sys.exit(f"Error: the homepage must have this exactly once: {tag}")
+    banned = [f"</{kind}", "<!--"] + (["@import", "url("] if kind == "style" else [])
+    left = text.lower().replace("url(/assets/fonts/", "")
+    for word in banned:
+        if word in left:
+            sys.exit(f"Error: {name} cannot go inside the homepage: it has {word} (the only url() allowed is a font in /assets/fonts/)")
+    html = html.replace(tag, f"<{kind}>{text}</{kind}>")
+if 'rel="stylesheet"' in html:
+    sys.exit("Error: the homepage has a stylesheet that is not in this list")
+(site / "index.html").write_text(html, encoding="utf-8")
+PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).

@@ -255,6 +255,19 @@ test.describe('Hero barrier scene', () => {
     expect((await sceneAnimations(page)).some((a) => a.state === 'running')).toBe(true);
   });
 
+  test('rests after a minute with no input and wakes up when the visitor is back', async ({ page }) => {
+    await page.clock.install();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator(SCENE)).not.toHaveClass(/\boff\b/);
+    await page.clock.fastForward(50_000);
+    await expect(page.locator(SCENE)).not.toHaveClass(/\boff\b/);
+    await page.clock.fastForward(11_000);
+    await expect(page.locator(SCENE)).toHaveClass(/\boff\b/);
+    await page.keyboard.press('Shift');
+    await expect(page.locator(SCENE)).not.toHaveClass(/\boff\b/);
+  });
+
   test('the intro video is still a click-to-load thumbnail with no iframe', async ({ page }) => {
     await page.goto('/demos/', { waitUntil: 'load' });
     await page.waitForLoadState('networkidle');

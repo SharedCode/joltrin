@@ -53,3 +53,15 @@ test('speculation rules are valid JSON, added only over https', async ({ page, r
   const onHttp = new URL(page.url()).protocol === 'http:';
   expect(await page.locator('script[type="speculationrules"]').count()).toBe(onHttp ? 0 : 1);
 });
+
+test('the homepage paints from one request: no stylesheet to wait for, and the font is asked for first', async ({ page, request }) => {
+  const html = await (await request.get('/')).text();
+  expect(html).not.toMatch(/<link[^>]+rel="stylesheet"/);
+  expect(html).toMatch(/<link rel="preload" href="\/assets\/fonts\/inter-latin\.woff2" as="font"/);
+  const css: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'stylesheet') css.push(r.url()); });
+  await page.goto('/', { waitUntil: 'load' });
+  expect(css).toEqual([]);
+  await expect(page.locator('#get-joltrin')).toBeVisible();
+  await expect(page.locator('#get-panel')).toBeHidden();
+});
