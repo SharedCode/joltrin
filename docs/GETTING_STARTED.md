@@ -18,18 +18,7 @@ On Windows, download `sop-httpserver-windows-amd64.exe` (or `-arm64.exe`) from t
 
 > **AI usage note:** to use the AI Copilot features, you must supply your own LLM API key (for example from Google AI Studio or OpenAI). The system does not come with a trial key. You can enter your key in the "Environment Configuration" after starting the server.
 
-**Only for Python, C#, Java, or Rust.** Those packages are also in the platform bundle on the release page, `sop-bundle-<os>-<arch>-<version>.tar.gz` (`.zip` on Windows). It is about 120 MB and unpacks to a folder of the same name:
-
-```text
-sop-bundle-<os>-<arch>-<version>/
-├── sop-httpserver       # The Database Server & UI
-├── libs/                # Shared libraries (for C/Rust)
-├── python/              # Python package (.whl)
-├── java/                # Java library (.jar)
-├── dotnet/              # C# package (.nupkg)
-├── rust/
-└── docs/
-```
+**Python, C# and Java** have their own packages on the release page, see [Developing with SOP](#3-developing-with-sop). The platform bundle, `sop-bundle-<os>-<arch>-<version>.tar.gz` (`.zip` on Windows, 140 to 230 MB), holds the server, the shared libraries and the source of each binding.
 
 ---
 
@@ -62,7 +51,7 @@ On your first visit, you will see the **Setup Wizard**.
 
 ## 3. Developing with SOP
 
-Now that your server is running, you can write code to interact with it. SOP is **polyglot**, meaning you can access the same data from Go, Python, C#, or Java.
+The library runs inside your program and reads and writes the store folder itself, so the server does not have to be running. There are packages for Go, Python, C# and Java.
 
 ### Go (Native)
 1.  **Install**:
@@ -115,56 +104,115 @@ Now that your server is running, you can write code to interact with it. SOP is 
         }
     }
     ```
+3.  **Run**. `go mod tidy` adds the packages the code imports:
+    ```bash
+    go mod tidy
+    go run .
+    ```
 
 ### Python
 1.  **Install**:
+    Download `sop4py-<version>-py3-none-any.whl` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest), then:
     ```bash
-    pip install python/sop-*.whl
+    pip install ./sop4py-*.whl
     ```
-2.  **Code**:
+2.  **Code** (`hello.py`, run it with `python hello.py`, it prints `Alice`):
     ```python
-    from sop.store import StoreFactory
+    from sop import Context, Item
+    from sop.database import Database, DatabaseOptions, DatabaseType
 
-    # Connect to the local server
-    factory = StoreFactory()
-    store = factory.get_store("user")
+    ctx = Context()
+    db = Database(DatabaseOptions(stores_folders=["./data"], type=DatabaseType.Standalone))
 
-    # Add a user
-    store.add("user_999", {"name": "Alice", "age": 30})
-    
-    # Get a user
-    user = store.get("user_999")
-    print(user)
+    # Commits at the end of the block, rolls back if something in it fails.
+    with db.begin_transaction(ctx) as tx:
+        users = db.new_btree(ctx, "users", tx)
+        users.add(ctx, Item(key="user_999", value="Alice"))
+
+    with db.begin_transaction(ctx) as tx:
+        users = db.open_btree(ctx, "users", tx)
+        print(users.get_values(ctx, Item(key="user_999"))[0].value)
     ```
 
 ### C# / .NET
 1.  **Install**:
-    Add the `.nupkg` to your project or local feed.
+    Download `Sop4CS.<version>.nupkg` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest) into a folder named `pkgs`. In your project (.NET 8 or newer):
     ```bash
-    dotnet add package Sop --source ./dotnet
+    dotnet nuget add source "$PWD/pkgs" --name joltrin
+    dotnet add package Sop4CS
     ```
-2.  **Code**:
+2.  **Code** (`Program.cs`, run it with `dotnet run`, it prints `Alice`):
     ```csharp
     using Sop;
 
-    var factory = new StoreFactory();
-    var store = factory.GetStore<string, User>("user");
+    using var ctx = new Context();
+    var db = new Database(new DatabaseOptions { StoresFolders = new() { "./data" }, Type = (int)DatabaseType.Standalone });
 
-    store.Add("user_999", new User { Name = "Alice", Age = 30 });
+    // Leaving the block without Commit rolls back.
+    using (var tx = db.BeginTransaction(ctx))
+    {
+        var users = db.NewBtree<string, string>(ctx, "users", tx);
+        users.Add(ctx, "user_999", "Alice");
+        tx.Commit();
+    }
+
+    using (var tx = db.BeginTransaction(ctx))
+    {
+        var users = db.OpenBtree<string, string>(ctx, "users", tx);
+        Console.WriteLine(users.GetValues(ctx, "user_999")[0].Value);
+        tx.Commit();
+    }
     ```
 
 ### Java
-1.  **Install**:
-    Add the `.jar` to your classpath.
-2.  **Code**:
+1.  **Install** (Java 21 or newer):
+    Download `sop4j-<version>.jar` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest) and add it to your local Maven repository:
+    ```bash
+    mvn install:install-file -Dfile=sop4j-v5.20.0.jar
+    ```
+    Then in `pom.xml`. The version is the one in the file name, with the `v`:
+    ```xml
+    <dependency>
+      <groupId>io.github.sharedcode</groupId>
+      <artifactId>sop4j</artifactId>
+      <version>v5.20.0</version>
+    </dependency>
+    ```
+2.  **Code** (`src/main/java/App.java`, it prints `Alice`):
     ```java
-    import sop.StoreFactory;
-    import sop.Store;
+    import com.sharedcode.sop.*;
+    import java.util.List;
 
-    StoreFactory factory = new StoreFactory();
-    Store<String, User> store = factory.getStore("user");
+    public class App {
+        public static void main(String[] args) throws SopException {
+            DatabaseOptions opts = new DatabaseOptions();
+            opts.stores_folders = List.of("./data");
+            opts.type = DatabaseType.Standalone;
 
-    store.add("user_999", new User("Alice", 30));
+            try (Context ctx = new Context()) {
+                Database db = new Database(opts);
+
+                // Leaving the block without commit rolls back.
+                try (Transaction tx = db.beginTransaction(ctx)) {
+                    BTree<String, String> users = db.newBtree(ctx, "users", tx, null, String.class, String.class);
+                    users.add("user_999", "Alice");
+                    tx.commit();
+                }
+
+                try (Transaction tx = db.beginTransaction(ctx)) {
+                    BTree<String, String> users = db.openBtree(ctx, "users", tx, String.class, String.class);
+                    if (users.find("user_999")) {
+                        System.out.println(users.getCurrentValue().value);
+                    }
+                    tx.commit();
+                }
+            }
+        }
+    }
+    ```
+3.  **Run**:
+    ```bash
+    mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=App
     ```
 
 ---
