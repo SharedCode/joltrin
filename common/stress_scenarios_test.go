@@ -58,8 +58,9 @@ func TestStress_StreamingDataStoreRollbackShouldEraseTIDLogs(t *testing.T) {
 // ---- Transaction logging time-window behavior ----
 func TestStress_TLog_FailOnFinalizeCommit(t *testing.T) {
 	// Unwind time to yesterday.
+	realNow := sop.Now
+	defer func() { sop.Now = realNow }()
 	yesterday := time.Now().Add(time.Duration(-24 * time.Hour))
-	// cas.Now = func() time.Time { return yesterday }
 	sop.Now = func() time.Time { return yesterday }
 
 	trans, _ := newMockTransactionWithLogging(t, sop.ForWriting, -1)
@@ -99,7 +100,6 @@ func TestStress_TLog_FailOnFinalizeCommit(t *testing.T) {
 
 	// Fast forward by a day to allow us to expire the uncommitted transaction.
 	today := time.Now()
-	// cas.Now = func() time.Time { return today }
 	sop.Now = func() time.Time { return today }
 
 	tid, _, _, _ = twoPhaseTrans.logger.GetOne(ctx)
@@ -168,11 +168,11 @@ func TestStress_TwoTransactionsUpdatesOnSameItem(t *testing.T) {
 	b3.Add(ctx, pk3, p3)
 	b3.Find(ctx, pk2, false)
 	p2.SSN = "789"
-	b3.UpdateCurrentItem(ctx, p2)
+	b3.UpdateCurrentItem(ctx, pk2, p2)
 
 	b32.Find(ctx, pk2, false)
 	p2.SSN = "xyz"
-	b32.UpdateCurrentItem(ctx, p2)
+	b32.UpdateCurrentItem(ctx, pk2, p2)
 
 	// Commit t1 & t2.
 	_ = t1.Commit(ctx)
@@ -231,11 +231,11 @@ func TestStress_TwoTransactionsUpdatesOnSameNodeDifferentItems(t *testing.T) {
 	// edit both "pirellis" in both btrees, one each.
 	b3.Find(ctx, pk, false)
 	p.SSN = "789"
-	b3.UpdateCurrentItem(ctx, p)
+	b3.UpdateCurrentItem(ctx, pk, p)
 
 	b32.Find(ctx, pk2, false)
 	p2.SSN = "abc"
-	b32.UpdateCurrentItem(ctx, p2)
+	b32.UpdateCurrentItem(ctx, pk2, p2)
 
 	_ = t1.Commit(ctx)
 	_ = t2.Commit(ctx)
