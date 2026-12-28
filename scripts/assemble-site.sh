@@ -65,7 +65,7 @@ fi
 # The homepage carries its stylesheets and the install button script inside the page.
 # A new visitor then needs one request before the first paint, not four.
 python3 - "$SITE" <<'PY'
-import pathlib, sys
+import pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
 html = (site / "index.html").read_text(encoding="utf-8")
 parts = [
@@ -96,9 +96,10 @@ for page in sorted(site.rglob("*.html")):
     html = page.read_text(encoding="utf-8")
     if "@view-transition" in html:
         continue
-    if html.count("<head>") != 1:
-        sys.exit(f"Error: {page} must have <head> exactly once")
-    page.write_text(html.replace("<head>", "<head>" + fade), encoding="utf-8")
+    html, found = re.subn(r"<head(\s[^>]*)?>", lambda m: m.group(0) + fade, html, flags=re.IGNORECASE)
+    if found != 1:
+        sys.exit(f"Error: {page} must have a <head> tag exactly once, found {found}")
+    page.write_text(html, encoding="utf-8")
 PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
