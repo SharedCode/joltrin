@@ -30,6 +30,7 @@
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - Asking about a risky command is no longer refused: `dropdb --help`, `which dropdb`, `man dropdb`, `terraform destroy --help`, `find . -name 'dropdb*'`, or its name in a comment. `pulumi down`, the short name of `pulumi destroy`, is now refused until the plan is seen and a person approves.
 - `status` lists every agent `setup` registers. Before, it left out the Claude app, Copilot, Antigravity and the VS Code user profile, so someone who uses only one of those was told that Joltrin is not set up. It also reads `CODEX_HOME`, and says so when it cannot read a settings file.
+- With `LeafLoadBalancing` on, adding items after removes no longer puts keys out of order, where `Find` could miss them.
 - A backup on the same line as `dropdb` counts only when `&&` joins them. Before, `pg_dump ...; pg_restore --list ...; dropdb prod` was allowed, and the shell drops the database there even if the backup failed. The refusal says how to fix the line.
 - An agent is refused more ways of switching Joltrin off: `disableAllHooks` in any Claude Code settings file, an edit that only drops `--enforce`, copying over the settings, and removing the installed program or the whole settings folder.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
