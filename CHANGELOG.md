@@ -20,6 +20,7 @@
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
+- A store can be named or described as `count` or `timestamp`. Before, the first commit wrote the new count over another field of the store's info file, and the store could not be opened again in some cases.
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
 - Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
