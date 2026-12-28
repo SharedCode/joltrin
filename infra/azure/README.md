@@ -12,7 +12,7 @@ on push to `master`; this doc covers what it provisions and how to run it by han
 - **Key Vault** (RBAC-authorized) holding the Stripe secret key, webhook secret, and publishable key
 - **Log Analytics workspace** (30-day retention, caps ingestion cost)
 - **Container Apps environment** wired to that workspace
-- **Container App**, `minReplicas = 0`, `maxReplicas = 1` so it scales to zero when idle and costs close to nothing between requests (see the comment in `modules/container-app.bicep` for why it never scales past 1), 0.5 vCPU / 1Gi, liveness and startup probes on `/api/health`, readiness probe on `/api/ready`
+- **Container App**, `minReplicas = 1`, `maxReplicas = 1` so it is always on and the first visitor does not wait for a cold start. That costs about $12 a month while idle (see the comment in `modules/container-app.bicep` for why it never scales past 1), 0.5 vCPU / 1Gi, liveness and startup probes on `/api/health`, readiness probe on `/api/ready`
 - **Cost budget** with alerts at 50/75/90/100% of a monthly USD threshold
 - **Azure Monitor metric alerts** (CPU%, memory%, restart-loop, no running replica, burst of 5xx responses) on the Container App, wired to an email action group. The app also serves Prometheus metrics at `/metrics`, including a request duration histogram
 

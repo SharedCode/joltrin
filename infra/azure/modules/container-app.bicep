@@ -68,13 +68,11 @@ param dataStorageName string
 // Redis-backed distributed locking (adapters/redis) is wired in and this
 // value is deliberately raised.
 //
-// minReplicas is 0 so the app scales to zero when nobody is calling it. The
-// static site is served from GitHub Pages; this app only handles Stripe
-// checkout and webhooks, so an always-on replica was the main cost against
-// the monthly budget. The first request after idle waits for a cold start,
-// and Stripe retries webhooks it cannot deliver. Data lives on the Azure
-// Files share, so it survives scale-to-zero.
-var minReplicas = 0
+// minReplicas is 1 so the first visitor does not wait for a cold start. At 0,
+// a request after idle timed out at 40 seconds and the next one took 19.
+// An idle replica of this size costs about $12 a month (East US, Dec 2026),
+// close to half of the monthly budget. Set it back to 0 to save that.
+var minReplicas = 1
 var maxReplicas = 1
 
 resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
