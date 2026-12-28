@@ -28,7 +28,6 @@ require (
 	github.com/redis/go-redis/v9 v9.24.1 // indirect
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.2 // indirect
 	github.com/spf13/cast v1.7.1 // indirect
-	github.com/stretchr/objx v0.5.3 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
@@ -49,13 +48,13 @@ require (
 	github.com/gocql/gocql v1.7.0
 	github.com/ncw/directio v1.0.5
 	github.com/sethvargo/go-retry v0.7.0
-	github.com/sharedcode/joltrin/adapters/cassandra v0.1.0
-	github.com/sharedcode/joltrin/adapters/redis v0.1.0
-	github.com/sharedcode/joltrin/ai v0.1.0
-	github.com/sharedcode/joltrin/incfs v0.1.0
-	github.com/sharedcode/joltrin/infs v0.1.0
-	github.com/sharedcode/joltrin/jsondb v0.1.0
-	github.com/sharedcode/joltrin/search v0.1.0
+	github.com/sharedcode/joltrin/adapters/cassandra v0.2.0
+	github.com/sharedcode/joltrin/adapters/redis v0.2.0
+	github.com/sharedcode/joltrin/ai v0.2.0
+	github.com/sharedcode/joltrin/incfs v0.2.0
+	github.com/sharedcode/joltrin/infs v0.2.0
+	github.com/sharedcode/joltrin/jsondb v0.2.0
+	github.com/sharedcode/joltrin/search v0.2.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/sync v0.25.0
 )
