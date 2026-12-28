@@ -115,6 +115,11 @@ Now that your server is running, you can write code to interact with it. SOP is 
         }
     }
     ```
+3.  **Run**. `go mod tidy` adds the packages the code imports:
+    ```bash
+    go mod tidy
+    go run .
+    ```
 
 ### Python
 1.  **Install**:

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# Form endpoints, not pages. Crawlers find them in the scripts and report a 404 or 405.
+Disallow: /api/
 
 Sitemap: https://joltrinhq.com/sitemap.xml
