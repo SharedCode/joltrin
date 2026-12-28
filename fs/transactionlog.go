@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	iofs "io/fs"
 	log "log/slog"
 	"os"
 	"slices"
@@ -293,7 +294,13 @@ func getFilesSortedDescByModifiedTime(ctx context.Context, directoryPath string,
 
 	fileInfoWithTimes := make([]FileInfoWithModTime, 0, len(files)/2)
 	for _, file := range files {
-		inf, _ := file.Info()
+		inf, err := file.Info()
+		if err != nil {
+			// The transaction that owns the file ended and removed it since the folder was read.
+			continue
+		}
+		// Keep what was read. Asking the disk again in the filter could find the file gone.
+		file = iofs.FileInfoToDirEntry(inf)
 		if strings.HasSuffix(file.Name(), fileSuffix) {
 			if filter != nil {
 				if !filter(file) {
