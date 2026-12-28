@@ -16,59 +16,46 @@ import (
 
 	"github.com/sharedcode/joltrin/infs"
 	"github.com/sharedcode/joltrin/v5"
-	"github.com/sharedcode/joltrin/v5/common"
+	"github.com/sharedcode/joltrin/v5/cache"
 	"github.com/sharedcode/joltrin/v5/fs"
 )
 
 func Test_ConcurrentTransactions(t *testing.T) {
-	// Switch to InMemory cache for this test.
-	sop.SetCacheFactory(sop.InMemory)
-
 	ctx := context.Background()
 
 	// 1. Setup dependencies.
-	testPath := filepath.Join(dataPath, "concurrent_test")
-	_ = os.RemoveAll(testPath)
-	_ = os.MkdirAll(testPath, 0755)
-	defer os.RemoveAll(testPath)
+	testPath := t.TempDir()
 
 	// Set AgeLimit to 0 to allow immediate cleanup.
 	originalAgeLimit := fs.AgeLimit
 	fs.AgeLimit = 0
 	defer func() { fs.AgeLimit = originalAgeLimit }()
 
-	cache := sop.NewCacheClient()
+	// All 20 transactions wait for the lock on the list of stores. On a busy machine the default wait of 12
+	// seconds can run out, so wait up to 36.
+	originalRetry := sop.RetryStartDuration
+	sop.RetryStartDuration = 3 * time.Second
+	defer func() { sop.RetryStartDuration = originalRetry }()
+
+	// In memory, so this test needs no Redis.
+	l2 := cache.NewL2InMemoryCache()
 	storesFolder := filepath.Join(testPath, "store")
 	_ = os.MkdirAll(storesFolder, 0755)
 
 	fio := fs.NewFileIO()
-	replicationTracker, err := fs.NewReplicationTracker(ctx, []string{storesFolder}, false, cache)
+	replicationTracker, err := fs.NewReplicationTracker(ctx, []string{storesFolder}, false, l2)
 	if err != nil {
 		t.Fatalf("Failed to create replication tracker: %v", err)
 	}
 
 	mbsf := fs.NewManageStoreFolder(fio)
-	sr, err := fs.NewStoreRepository(ctx, replicationTracker, mbsf, cache, 10)
+	sr, err := fs.NewStoreRepository(ctx, replicationTracker, mbsf, l2, 10)
 	if err != nil {
 		t.Fatalf("Failed to create store repository: %v", err)
 	}
 
-	// Helper to create a transaction with its own logger.
 	createTx := func(mode sop.TransactionMode) (sop.Transaction, error) {
-		reg := fs.NewRegistry(mode == sop.ForWriting, 10, replicationTracker, cache)
-		blobStore := fs.NewBlobStore("", fs.DefaultToFilePath, nil)
-		// IMPORTANT: Create a NEW TransactionLog for each transaction instance.
-		transLog := fs.NewTransactionLog(cache, replicationTracker)
-
-		twoPC, err := common.NewTwoPhaseCommitTransaction(mode, time.Minute*15, true, blobStore, sr, reg, cache, transLog)
-		if err != nil {
-			return nil, err
-		}
-
-		twoPC.HandleReplicationRelatedError = replicationTracker.HandleReplicationRelatedError
-		replicationTracker.SetTransactionID(twoPC.GetID())
-
-		return sop.NewTransaction(mode, twoPC, true)
+		return newTxOn(ctx, storesFolder, l2, mode)
 	}
 
 	// 2. Run Concurrent Transactions.
