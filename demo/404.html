@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
+  <style>
+    /* The same fade as every other page. A page without it makes the one before log an error. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports not (-moz-appearance: none) { @view-transition { navigation: auto; } }
+      ::view-transition { pointer-events: none; }
+      ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+    }html{-webkit-text-size-adjust:100%;text-size-adjust:100%}</style>
   <script>
     // iPads and phones can keep the portrait layout width after a rotation until a reload.
     // Re-reading the viewport tag on rotation makes the browser lay the page out again.
