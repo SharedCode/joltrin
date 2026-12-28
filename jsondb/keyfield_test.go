@@ -138,6 +138,36 @@ func TestMapKey_KeyThatJSONCannotHoldFailsTheCommit(t *testing.T) {
 	}
 }
 
+func TestMapKey_NestedValueThatJSONCannotHoldFailsTheCommit(t *testing.T) {
+	for name, id := range map[string]any{
+		"list":  []any{1, make(chan int)},
+		"map":   map[string]any{"a": make(chan int)},
+		"slice": []chan int{make(chan int)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ctx := t.Context()
+			db := sop.DatabaseOptions{StoresFolders: []string{t.TempDir()}, CacheType: sop.InMemory}
+			tx, err := database.BeginTransaction(ctx, db, sop.ForWriting)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b3, err := NewJsonBtreeMapKey(ctx, db, sop.StoreOptions{Name: "s", IsUnique: true, SlotLength: 4}, tx, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i := range 3 {
+				v := any("v")
+				if ok, err := b3.Add(ctx, []Item[map[string]any, any]{{Key: map[string]any{"a": i, "id": id}, Value: &v}}); !ok || err != nil {
+					t.Fatal(ok, err)
+				}
+			}
+			if err := tx.Commit(ctx); err == nil || !strings.Contains(err.Error(), "unsupported type: chan int") {
+				t.Errorf("commit returned %v, want the JSON error", err)
+			}
+		})
+	}
+}
+
 func BenchmarkIndexSpecificationComparer(b *testing.B) {
 	spec := NewIndexSpecification([]IndexFieldSpecification{{FieldName: "region"}, {FieldName: "id"}})
 	x, y := map[string]any{"region": "us", "id": 41.0}, map[string]any{"region": "us", "id": 42.0}
