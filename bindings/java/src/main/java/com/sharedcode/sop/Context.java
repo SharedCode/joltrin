@@ -16,7 +16,6 @@ public class Context implements AutoCloseable {
     public Context() {
         this.lib = SopLibrary.INSTANCE;
         this.id = lib.createContext();
-        System.out.println("Context created with ID: " + this.id);
     }
 
     /**

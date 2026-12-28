@@ -24,6 +24,7 @@
 - Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
 - `setup` now refuses risky shell commands in Codex and Gemini CLI too, as it already did in Claude Code. Before, those two needed `--codex-hook` or `--gemini-hook`. Run `setup` again to turn it on, and trust the changed hook when the agent asks. `--warn`, `--observe` and `--no-hook` work for all three.
+- Python, Java and C# programs no longer print your keys in the log. Every `find` with a plain key wrote that key, for example an email, at the default level. Creating a store or a Java `Context` is quiet too.
 - The Arena loads its fonts from joltrinhq.com, like every other page, and no longer from Google. Its logo is 7 KB instead of 66 KB.
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - Asking about a risky command is no longer refused: `dropdb --help`, `which dropdb`, `man dropdb`, `terraform destroy --help`, `find . -name 'dropdb*'`, or its name in a comment. `pulumi down`, the short name of `pulumi destroy`, is now refused until the plan is seen and a person approves.
