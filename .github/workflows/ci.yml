@@ -216,7 +216,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for m in search jsondb incfs adapters/cassandra adapters/redis adapters/nats; do
+          for m in search jsondb incfs adapters/cassandra adapters/redis adapters/nats examples/verify_barrier_nats; do
             echo "::group::$m"
             (cd "$m" && go build ./... && go vet ./... && go test -timeout 20m ./...)
             echo "::endgroup::"

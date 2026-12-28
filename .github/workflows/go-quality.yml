@@ -42,4 +42,4 @@ jobs:
         run: scripts/go-coverage-gate.sh
 
       - name: staticcheck (root, logsafe and taint)
-        run: go run honnef.co/go/tools/cmd/staticcheck@v0.7.0 -tests=false . ./logsafe ./taint
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tests=false . ./logsafe ./taint

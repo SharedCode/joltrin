@@ -35,7 +35,7 @@ check_prerequisites() {
     echo "Available options:"
     echo "  1. Install Go from https://go.dev/dl/ (or brew install go / apt install golang)"
     echo "  2. Run via Docker without a local Go toolchain:"
-    echo "     docker run --rm -it -v \"\$PWD\":/src -w /src golang:1.26-alpine ./scripts/demo.sh"
+    echo "     docker run --rm -it -v \"\$PWD\":/src -w /src golang:1.27-alpine ./scripts/demo.sh"
     echo "  3. Pull the published quickstart container:"
     echo "     docker run --rm ghcr.io/sharedcode/joltrin-quickstart:stable"
     exit 1

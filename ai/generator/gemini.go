@@ -663,14 +663,14 @@ func executeGeminiOwnedLoopToolCall(ctx context.Context, req ai.ReasoningRequest
 	}
 
 	return ai.ReActToolResult{
-			Name:   toolCall.Name,
-			Args:   cloneGeminiToolArgs(toolCall.Args),
-			Result: resultText,
-			Hint:   cloneGeminiToolProgressHint(hint),
-		}, ai.ToolCallContinuation{
-			ToolCall: toolCall,
-			Response: continuationResponse,
-		}
+		Name:   toolCall.Name,
+		Args:   cloneGeminiToolArgs(toolCall.Args),
+		Result: resultText,
+		Hint:   cloneGeminiToolProgressHint(hint),
+	}, ai.ToolCallContinuation{
+		ToolCall: toolCall,
+		Response: continuationResponse,
+	}
 }
 
 func shouldStreamGeminiToolResult(req ai.ReasoningRequest, finalToolResult bool) bool {

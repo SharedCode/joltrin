@@ -375,15 +375,15 @@ func executeSingleToolCall(ctx context.Context, req ai.ReasoningRequest, iterati
 	}
 
 	return ai.ReActToolResult{
-			Name:   toolCall.Name,
-			Args:   cloneChatGPTToolArgs(toolCall.Args),
-			Result: resultText,
-			Hint:   cloneChatGPTToolProgressHint(hint),
-		}, openAIResponsesInputItem{
-			Type:   "function_call_output",
-			CallID: strings.TrimSpace(toolCall.NativeID),
-			Output: summarizeChatGPTContinuationToolOutput(toolCall.Name, resultText, finalToolResult),
-		}
+		Name:   toolCall.Name,
+		Args:   cloneChatGPTToolArgs(toolCall.Args),
+		Result: resultText,
+		Hint:   cloneChatGPTToolProgressHint(hint),
+	}, openAIResponsesInputItem{
+		Type:   "function_call_output",
+		CallID: strings.TrimSpace(toolCall.NativeID),
+		Output: summarizeChatGPTContinuationToolOutput(toolCall.Name, resultText, finalToolResult),
+	}
 }
 
 func summarizeChatGPTContinuationToolOutput(toolName, resultText string, finalToolResult bool) string {
