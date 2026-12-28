@@ -73,7 +73,8 @@ test('every page has the page fade, since a page without it makes the one before
   const missing: string[] = [];
   for (const path of [...paths, '/404.html']) {
     const html = await (await request.get(path)).text();
-    const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+\.css)"/g)].map((m) => m[1]);
+    // Only our own stylesheets: an address with a host in it is skipped.
+    const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="((?!\/\/)[^":]+\.css)"/g)].map((m) => m[1]);
     let css = html;
     for (const sheet of sheets) css += await (await request.get(new URL(sheet, `http://x${path}`).pathname)).text();
     if (!css.includes('@view-transition')) missing.push(path);
