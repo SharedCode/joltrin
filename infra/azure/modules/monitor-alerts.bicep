@@ -137,19 +137,15 @@ resource restartAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-// Fired when the app had no running replica for 5 minutes. The app now scales
-// to zero when idle, so zero replicas is normal and this alert is disabled.
-// Outages are still caught by the restart-loop and 5xx alerts. It is kept as a
-// disabled resource so an existing deployment turns it off instead of
-// leaving the old enabled copy in place. A replica that fails to start from
-// zero shows up as 5xx from the ingress, which the 5xx-burst alert counts;
-// its threshold is 2 or more in 15 minutes because traffic is now sparse.
+// Fires when the app had no running replica for 5 minutes. minReplicas is 1 in
+// container-app.bicep, so zero replicas means an outage. Disable this alert if
+// that goes back to 0.
 resource noReplicaAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   name: '${appName}-no-replica'
   location: 'global'
   properties: {
     severity: 0
-    enabled: false
+    enabled: true
     scopes: [
       containerAppId
     ]
