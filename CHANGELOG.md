@@ -20,7 +20,6 @@
 - `setup` keeps long numbers in your agent settings as they are. Before, a number of more than about 16 digits was rounded.
 - The homepage header is one row on a desktop. The other product pages and playgrounds are grouped under More, and Get Joltrin is always in reach.
 - The Arena's inquiry form always answers, right next to the button. Before, a bot check could stop a person without a word, and on a phone a failed send was reported out of view.
-- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it.
 - Pro has one button name on the site, "Request Pro". The pricing card no longer says checkout is switched off while the button leads to Stripe: you review the plan there, then we email you and set it up with your team.
 - Stopping an agent no longer loses the last episodes of its short-term memory. Before, the open batch failed to commit and the queue was dropped.
 - When an agent runs several commands at once, all of their steps count. Before, the command hook and `gate` could keep only the last one, so a step that did run was reported as missing.
@@ -37,6 +36,7 @@
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
 - Private Intent refuses an action that holds text that is not valid UTF-8. Before, two such actions could share one hash, and a receipt for one was good for the other.
 - The founders are easy to find: "Meet the founders" is in the top menu, first screen of the phone menu and in its own section on the homepage. Their photos are the same size on the same line at every width.
+- Go programs find their own map keys again after a restart. A key with an `int`, a UUID or a time was saved as JSON and came back as another type, so a lookup could return the item of another key, and a save could overwrite it.
 - The barrier on the homepage says what is happening: the rule, then Blocked, then Allowed. The gate turns solid while it holds an agent, and the agent turns green once it is allowed. The whole scene now fits on the first screen, phones too. The drawing and the loop are the same.
 - JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.
