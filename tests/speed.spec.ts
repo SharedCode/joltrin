@@ -66,7 +66,7 @@ test('the homepage paints from one request: no stylesheet to wait for, and the f
   await expect(page.locator('#get-panel')).toBeHidden();
 });
 
-test('every page has the page fade, since a page without it makes the one before log an error', async ({ request }) => {
+test('every page has the page fade rule inside it, since without it Chrome logs an error', async ({ request }) => {
   const get = async (path: string) => {
     const res = await request.get(path);
     expect(res.ok(), `${path} answers ${res.status()}`).toBe(true);
@@ -79,11 +79,8 @@ test('every page has the page fade, since a page without it makes the one before
   const missing: string[] = [];
   for (const path of [...paths, '/404.html']) {
     const html = await get(path);
-    // Only our own stylesheets: an address with a host in it is skipped.
-    const sheets = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="((?!\/\/)[^":]+\.css)"/g)].map((m) => m[1]);
-    let css = html;
-    for (const sheet of sheets) css += await get(new URL(sheet, `http://x${path}`).pathname);
-    if (!css.includes('@view-transition')) missing.push(path);
+    // In the page itself: from a linked stylesheet the rule can arrive too late.
+    if (!html.includes('@view-transition')) missing.push(path);
   }
   expect(missing).toEqual([]);
 });

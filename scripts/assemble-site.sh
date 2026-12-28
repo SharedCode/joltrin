@@ -87,6 +87,18 @@ for tag, name, kind in parts:
 if 'rel="stylesheet"' in html:
     sys.exit("Error: the homepage has a stylesheet that is not in this list")
 (site / "index.html").write_text(html, encoding="utf-8")
+
+# Every page has the page fade rule inside it. From a linked stylesheet the rule can
+# reach Chrome too late, and the page then logs "ViewTransition opt-in disabled".
+fade = ("<style>@media (prefers-reduced-motion:no-preference){@supports not (-moz-appearance:none)"
+        "{@view-transition{navigation:auto}}}</style>")
+for page in sorted(site.rglob("*.html")):
+    html = page.read_text(encoding="utf-8")
+    if "@view-transition" in html:
+        continue
+    if html.count("<head>") != 1:
+        sys.exit(f"Error: {page} must have <head> exactly once")
+    page.write_text(html.replace("<head>", "<head>" + fade), encoding="utf-8")
 PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
