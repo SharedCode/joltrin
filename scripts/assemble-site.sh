@@ -78,8 +78,8 @@ for tag, name, kind in parts:
     text = (site / name).read_text(encoding="utf-8")
     if html.count(tag) != 1:
         sys.exit(f"Error: the homepage must have this exactly once: {tag}")
-    if f"</{kind}" in text or (kind == "style" and re.search(r"@import|url\((?![\"']?(/[^/]|data:))", text)):
-        sys.exit(f"Error: {name} cannot go inside the homepage: it has a closing {kind} tag, an @import, or a url() that is not a file on this site")
+    if re.search(rf"</{kind}|<!--", text, re.I) or (kind == "style" and re.search(r"@import|url\((?![\"']?(/[^/]|data:))", text)):
+        sys.exit(f"Error: {name} cannot go inside the homepage: it has a closing {kind} tag, a <!--, an @import, or a url() that is not a file on this site")
     html = html.replace(tag, f"<{kind}>{text}</{kind}>")
 if 'rel="stylesheet"' in html:
     sys.exit("Error: the homepage has a stylesheet that is not in this list")
