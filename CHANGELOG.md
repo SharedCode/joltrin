@@ -32,6 +32,7 @@
 - `setup` now refuses risky shell commands in Codex and Gemini CLI too, as it already did in Claude Code. Before, those two needed `--codex-hook` or `--gemini-hook`. Run `setup` again to turn it on, and trust the changed hook when the agent asks. `--warn`, `--observe` and `--no-hook` work for all three.
 - Removing an item no longer deletes the value of the item next to it, in stores that keep values in their own files. Removes in a store set up for big values are saved when nothing else changed, and when the commit has to retry.
 - A commit that has to retry because of another transaction keeps the latest value. Before, an item added and then updated in one transaction got its first value back, and in a store for big values so did any updated item. The commit returned no error.
+- Python, Java and C# programs no longer print your keys in the log. Every `find` with a plain key wrote that key, for example an email, at the default level. Creating a store or a Java `Context` is quiet too.
 - The Arena loads its fonts from joltrinhq.com, like every other page, and no longer from Google. Its logo is 7 KB instead of 66 KB.
 - On the engine page nothing moves when the engine starts, so an old link to `#durable-memory` lands on it in Safari too.
 - Asking about a risky command is no longer refused: `dropdb --help`, `which dropdb`, `man dropdb`, `terraform destroy --help`, `find . -name 'dropdb*'`, or its name in a comment. `pulumi down`, the short name of `pulumi destroy`, is now refused until the plan is seen and a person approves.

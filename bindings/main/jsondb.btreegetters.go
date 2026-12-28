@@ -8,8 +8,6 @@ import (
 	"context"
 	"fmt"
 
-	log "log/slog"
-
 	"github.com/sharedcode/joltrin/jsondb"
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/encoding"
@@ -282,9 +280,6 @@ func find(ctx context.Context, payload, payload2 *C.char) *C.char {
 		}
 
 		ps2 := C.GoString(payload2)
-
-		log.Info(fmt.Sprintf("Payload: %v", ps2))
-
 		var payload ManageBtreePayload[any, any]
 		if err := encoding.DefaultMarshaler.Unmarshal([]byte(ps2), &payload); err != nil {
 			errMsg := fmt.Sprintf("error Unmarshal keys array, details: %v", err)

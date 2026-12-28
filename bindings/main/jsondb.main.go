@@ -433,8 +433,8 @@ func manageDatabase(ctxID C.longlong, action C.int, targetID *C.char, payload *C
 		if err := encoding.DefaultMarshaler.Unmarshal([]byte(jsonPayload), &b3o); err != nil {
 			return C.CString(fmt.Sprintf("error Unmarshal BtreeOptions, details: %v", err))
 		}
-		log.Info(fmt.Sprintf("BtreeOptions: %v", b3o))
-		log.Info(fmt.Sprintf("NewBtree IndexSpec: %s", b3o.IndexSpecification))
+		log.Debug(fmt.Sprintf("BtreeOptions: %v", b3o))
+		log.Debug(fmt.Sprintf("NewBtree IndexSpec: %s", b3o.IndexSpecification))
 
 		// Validate Database exists
 		targetUUID, err := sop.ParseUUID(targetIDStr)
