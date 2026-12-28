@@ -14,4 +14,4 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 )
 
-require github.com/sharedcode/joltrin/v5 v5.8.0
+require github.com/sharedcode/joltrin/v5 v5.21.0

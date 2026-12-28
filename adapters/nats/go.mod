@@ -7,7 +7,7 @@ toolchain go1.27.5
 require (
 	github.com/nats-io/nats-server/v2 v2.15.4
 	github.com/nats-io/nats.go v1.56.0
-	github.com/sharedcode/joltrin/v5 v5.8.1
+	github.com/sharedcode/joltrin/v5 v5.21.0
 )
 
 require (

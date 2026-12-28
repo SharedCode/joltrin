@@ -3,6 +3,7 @@
 ## Unreleased
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
+- New versions of the Go modules: `adapters/redis`, `adapters/cassandra`, `adapters/nats`, `infs`, `incfs`, `jsondb`, `search` and `ai` are at v0.2.0 and use v5.21.0. Before, `go get` gave the code from v0.1.0, without the fixes made since.
 
 ## v5.21.0
 
