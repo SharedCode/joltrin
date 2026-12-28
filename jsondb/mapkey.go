@@ -3,10 +3,10 @@ package jsondb
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"slices"
 
 	"github.com/sharedcode/joltrin/v5"
-	"github.com/sharedcode/joltrin/v5/btree"
 	"github.com/sharedcode/joltrin/v5/cel"
 	"github.com/sharedcode/joltrin/v5/encoding"
 )
@@ -79,7 +79,7 @@ func (j *JsonDBMapKey) compareDefaultFields(mapX, mapY map[string]any) (res int,
 			continue
 		}
 		if f.compare == nil {
-			f.compare = btree.CoerceComparer(cmp.Or(x, y))
+			f.compare = keyFieldComparer(cmp.Or(x, y))
 		}
 		res = f.compare(x, y)
 	}
@@ -219,4 +219,63 @@ func OpenJsonBtreeMapKeyCursor(ctx context.Context, config sop.DatabaseOptions, 
 
 	j.JsonDBAnyKey = b3
 	return &j, nil
+}
+
+// Add inserts items without duplicate checks. A key that JSON cannot hold is refused before any item is added.
+func (j *JsonDBMapKey) Add(ctx context.Context, items []Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(items...); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.Add(ctx, items)
+}
+
+// AddIfNotExist inserts items whose key does not exist yet, after the same key check as Add.
+func (j *JsonDBMapKey) AddIfNotExist(ctx context.Context, items []Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(items...); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.AddIfNotExist(ctx, items)
+}
+
+// Update replaces the values of the given keys, after the same key check as Add.
+func (j *JsonDBMapKey) Update(ctx context.Context, items []Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(items...); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.Update(ctx, items)
+}
+
+// UpdateKey replaces the keys of the items found with them, after the same key check as Add.
+func (j *JsonDBMapKey) UpdateKey(ctx context.Context, items []Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(items...); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.UpdateKey(ctx, items)
+}
+
+// UpdateCurrentKey replaces the key of the current item, after the same key check as Add.
+func (j *JsonDBMapKey) UpdateCurrentKey(ctx context.Context, item Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(item); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.UpdateCurrentKey(ctx, item)
+}
+
+// Upsert adds items or updates the ones that exist, after the same key check as Add.
+func (j *JsonDBMapKey) Upsert(ctx context.Context, items []Item[map[string]any, any]) (bool, error) {
+	if err := checkKeys(items...); err != nil {
+		return false, err
+	}
+	return j.JsonDBAnyKey.Upsert(ctx, items)
+}
+
+func checkKeys(items ...Item[map[string]any, any]) error {
+	for i := range items {
+		for name, v := range items[i].Key {
+			if _, err := storedValue(v); err != nil {
+				return fmt.Errorf("map key field %q cannot be stored: %w", name, err)
+			}
+		}
+	}
+	return nil
 }
