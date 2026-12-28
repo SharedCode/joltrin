@@ -107,6 +107,10 @@ func (t *itemActionTracker[TK, TV]) getForRollbackTrackedItemsValues() *sop.Blob
 				continue
 			}
 			itemsForDelete.Blobs = append(itemsForDelete.Blobs, cachedItem.item.ID)
+			if t.storeInfo.IsValueDataActivelyPersisted {
+				// The new value is already in the file of the new ID, and is written only once.
+				continue
+			}
 			// Restore the Item ID now that the temp got added for deletion.
 			cachedItem.item.ID = itemID
 			t.items[itemID] = cachedItem
