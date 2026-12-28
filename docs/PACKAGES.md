@@ -29,7 +29,7 @@ When integrating Joltrin into your stack, choose between official versioned rele
 For production deployments, pin your dependency to a tagged release. This guarantees reproducible builds, backward-compatible API guarantees, and security-scanned transitive dependencies:
 - **Go**: `go get github.com/sharedcode/joltrin/v5@v5.12.1` (see [tags](https://github.com/sharedcode/joltrin/tags) for the latest)
 - **Python**: PyPI has `sop4py` 2.3.3 only, which predates v5. For v5, install the wheel from the [latest release](https://github.com/sharedcode/joltrin/releases/latest) (currently `sop4py-5.11.1-py3-none-any.whl`).
-- **C# / .NET**: NuGet has `Sop` 4.5.0 only, which predates v5. For v5, use the `Sop4CS.5.11.1.nupkg` file from the latest release as a local package source.
+- **C# / .NET**: NuGet has `Sop` 4.5.0 only, which predates v5. For v5, use the `Sop4CS.<version>.nupkg` file from the latest release as a local package source.
 
 #### 2. In-Repo Source / Submodule (Prototyping & Contribution)
 If you are extending storage engine internals (`btree/`, `fs/`), modifying protocol servers (`verify`, `cmd/sop-mcp-server`, `cmd/sop-a2a-agent`), or benchmarking performance enhancements, consuming from source is recommended:

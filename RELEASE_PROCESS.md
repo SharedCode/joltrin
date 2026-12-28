@@ -33,7 +33,7 @@ Use the helper script to update version numbers across all 5 languages simultane
 
 ```bash
 # 1. Bump version (e.g., to 2.2.5)
-./update_version.sh 2.2.5
+./scripts/update_version.sh 2.2.5
 
 # 2. Check changes (optional verify)
 git diff
@@ -110,7 +110,7 @@ Instead of building wheels and nuget packages locally (which requires setting up
 
 ### The CI-First Steps:
 
-1.  **Bump Version**: Run `./update_version.sh <version>` and commit the changes locally.
+1.  **Bump Version**: Run `./scripts/update_version.sh <version>` and commit the changes locally.
 2.  **Tag & Push**: Run `git tag v<version>` and `git push origin v<version>`.
     *   This triggers the `release.yml` workflow on GitHub.
 3.  **Wait for CI**: Go to the Actions tab on GitHub and wait for the "Release SOP Data Manager" workflow to complete.
@@ -140,7 +140,7 @@ We adhere to **Strict Version Parity**. All artifacts (Shared Libs, EXE, Python 
 To ensure consistency across this polyglot codebase, use the `update_version.sh` script. **Do not manually edit version files.**
 
 ```bash
-./update_version.sh 2.2.5
+./scripts/update_version.sh 2.2.5
 ```
 
 This script automatically updates:
