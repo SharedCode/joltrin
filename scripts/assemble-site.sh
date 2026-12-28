@@ -65,7 +65,7 @@ fi
 # The homepage carries its stylesheets and the install button script inside the page.
 # A new visitor then needs one request before the first paint, not four.
 python3 - "$SITE" <<'PY'
-import pathlib, sys
+import pathlib, re, sys
 site = pathlib.Path(sys.argv[1])
 html = (site / "index.html").read_text(encoding="utf-8")
 parts = [
@@ -87,6 +87,19 @@ for tag, name, kind in parts:
 if 'rel="stylesheet"' in html:
     sys.exit("Error: the homepage has a stylesheet that is not in this list")
 (site / "index.html").write_text(html, encoding="utf-8")
+
+# Every page has the page fade rule inside it. From a linked stylesheet the rule can
+# reach Chrome too late, and the page then logs "ViewTransition opt-in disabled".
+fade = ("<style>@media (prefers-reduced-motion:no-preference){@supports not (-moz-appearance:none)"
+        "{@view-transition{navigation:auto}}}</style>")
+for page in sorted(site.rglob("*.html")):
+    html = page.read_text(encoding="utf-8")
+    if "@view-transition" in html:
+        continue
+    html, found = re.subn(r"<head(\s[^>]*)?>", lambda m: m.group(0) + fade, html, flags=re.IGNORECASE)
+    if found != 1:
+        sys.exit(f"Error: {page} must have a <head> tag exactly once, found {found}")
+    page.write_text(html, encoding="utf-8")
 PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
