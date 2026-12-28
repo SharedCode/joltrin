@@ -41,6 +41,7 @@
 - An agent is refused more ways of switching Joltrin off: `disableAllHooks` in any Claude Code settings file, an edit that only drops `--enforce`, copying over the settings, and removing the installed program or the whole settings folder.
 - The signs over the barrier take turns. Two of them used to show through each other for a moment at every change. The green gate stays visible between stories.
 - The replay on the homepage fits on one phone screen and is over in under four seconds. Before, it took up to ten and a half and was taller than the screen. The attempt and the names of all five steps show from the first frame, and blocked and allowed have a mark as well as a color.
+- `Begin` no longer panics, or asks for a failover, when it repairs a commit that a crash cut off and one of its nodes was deleted since. The log of a commit with a step over 64 KB, about 1,500 items, can be read back.
 - Rolling back a transaction that added big values also removes the stores it created, deletes the value files it wrote, and no longer deletes the value file of an item it updated in another store.
 - The first sentence on the homepage says what Joltrin checks and what the agent gets back, and there is a link to try it in the browser under Get Joltrin.
 - The pilot page has four steps with a command to copy, and pasting the report fills in the counts. Before, it named two settings that the hook `setup` installs does not read. It follows your light or dark setting.
