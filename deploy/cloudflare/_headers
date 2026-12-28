@@ -26,6 +26,16 @@
 /assets/site.css
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
+# The logo and the icon hardly ever change. Keep them for a day.
+/logo-mark.png
+  Cache-Control: public, max-age=86400
+/*/logo-mark.png
+  Cache-Control: public, max-age=86400
+/favicon.svg
+  Cache-Control: public, max-age=86400
+/*/favicon.svg
+  Cache-Control: public, max-age=86400
+
 # Preview and workers.dev hostnames must never be indexed.
 https://:name.:account.workers.dev/*
   X-Robots-Tag: noindex, nofollow

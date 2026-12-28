@@ -40,3 +40,10 @@ p a, li a { text-underline-offset: .22em; }
   #root main .flex:not(.flex-col) { flex-wrap: wrap; }
   #root main { overflow-wrap: anywhere; }
 }
+/* Pages fade into each other where the browser can do it. Clicks go through while they do. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root) { animation-duration: .16s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+}

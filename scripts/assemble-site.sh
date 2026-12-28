@@ -62,6 +62,26 @@ if [ "$(grep -cE '<loc>https://joltrinhq\.com/docs/[a-z0-9-]+/</loc>' "$SITE/sit
   echo "Error: the docs pages are missing from sitemap.xml (is </urlset> on its own line?)" >&2
   exit 1
 fi
+# The homepage carries its stylesheets and the install button script inside the page.
+# A new visitor then needs one request before the first paint, not four.
+python3 - "$SITE" <<'PY'
+import pathlib, re, sys
+site = pathlib.Path(sys.argv[1])
+page = site / "index.html"
+def inline(link):
+    css = (site / link.group(1).lstrip("./")).read_text()
+    if re.search(r"</style|url\((?![\"']?(/|data:))", css):
+        sys.exit(f"Error: {link.group(1)} cannot go inside the page: it has a relative url() or a closing style tag")
+    return "<style>" + css + "</style>"
+html, count = re.subn(r'<link rel="stylesheet" href="([^"]+)" ?/?>', inline, page.read_text())
+if count != 3:
+    sys.exit(f"Error: expected 3 stylesheets on the homepage, found {count}")
+tag = '<script src="./assets/get-joltrin.js"></script>'
+script = (site / "assets/get-joltrin.js").read_text()
+if html.count(tag) != 1 or "</script" in script:
+    sys.exit("Error: cannot put get-joltrin.js inside the homepage")
+page.write_text(html.replace(tag, "<script>" + script + "</script>"))
+PY
 # Response headers for the Cloudflare deployment.
 cp deploy/cloudflare/_headers deploy/cloudflare/_redirects "$SITE/"
 # Security contact for researchers (RFC 9116).

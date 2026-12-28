@@ -115,3 +115,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cmp tbody th{font-weight:600;width:20%}
 .cmp td{opacity:.85}.cmp .us{background:rgba(14,165,233,.14);opacity:1;font-weight:500}
 .cmp .yes::before{content:"\2713\00a0";color:#059669;font-weight:700}.cmp .no::before{content:"\2717\00a0";opacity:.55}
+/* Pages fade into each other where the browser can do it. Clicks go through while they do. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(root) { animation-duration: .16s; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+}
