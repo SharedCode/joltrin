@@ -65,7 +65,7 @@ fi
 # The homepage carries its stylesheets and the install button script inside the page.
 # A new visitor then needs one request before the first paint, not four.
 python3 - "$SITE" <<'PY'
-import pathlib, re, sys
+import pathlib, sys
 site = pathlib.Path(sys.argv[1])
 html = (site / "index.html").read_text(encoding="utf-8")
 parts = [
@@ -78,8 +78,11 @@ for tag, name, kind in parts:
     text = (site / name).read_text(encoding="utf-8")
     if html.count(tag) != 1:
         sys.exit(f"Error: the homepage must have this exactly once: {tag}")
-    if re.search(rf"</{kind}|<!--", text, re.I) or (kind == "style" and re.search(r"@import|url\((?![\"']?(/[^/]|data:))", text)):
-        sys.exit(f"Error: {name} cannot go inside the homepage: it has a closing {kind} tag, a <!--, an @import, or a url() that is not a file on this site")
+    banned = [f"</{kind}", "<!--"] + (["@import", "url("] if kind == "style" else [])
+    left = text.lower().replace("url(/assets/fonts/", "")
+    for word in banned:
+        if word in left:
+            sys.exit(f"Error: {name} cannot go inside the homepage: it has {word} (the only url() allowed is a font in /assets/fonts/)")
     html = html.replace(tag, f"<{kind}>{text}</{kind}>")
 if 'rel="stylesheet"' in html:
     sys.exit("Error: the homepage has a stylesheet that is not in this list")
