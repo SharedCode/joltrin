@@ -27,7 +27,7 @@ jobs:
   binaries:
     name: Build and attach sop-mcp-server
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -77,12 +77,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for i in $(seq 1 90); do
+          for i in $(seq 1 180); do
             if gh release view "$TAG" >/dev/null 2>&1; then
               echo "Release $TAG found."
               exit 0
             fi
-            echo "Waiting for release $TAG ($i of 90)..."
+            echo "Waiting for release $TAG ($i of 180)..."
             sleep 30
           done
           echo "Release $TAG did not appear in time." >&2
@@ -125,6 +125,27 @@ jobs:
 
       - name: Attach MCP bundles
         run: gh release upload "$TAG" dist/joltrin-mcpb-*.mcpb --clobber
+
+      # release.yml creates the release as a draft and makes it public after its
+      # own uploads. The registry downloads the bundles without a login, so
+      # publishing during the draft fails with a 400.
+      - name: Wait for the bundles to be public
+        shell: bash
+        run: |
+          set -euo pipefail
+          for bundle in dist/joltrin-mcpb-*.mcpb; do
+            url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/$(basename "$bundle")"
+            for i in $(seq 1 60); do
+              if curl -fsSLI -o /dev/null "$url"; then
+                echo "Public: $url"
+                continue 2
+              fi
+              echo "Waiting for $url ($i of 60)..."
+              sleep 15
+            done
+            echo "$url is not public. Publish release $TAG, then rerun this job." >&2
+            exit 1
+          done
 
       - name: Publish to the MCP Registry
         shell: bash

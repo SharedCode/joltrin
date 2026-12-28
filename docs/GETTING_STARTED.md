@@ -112,7 +112,7 @@ The library runs inside your program and reads and writes the store folder itsel
 
 ### Python
 1.  **Install**:
-    Download `sop4py-<version>-py3-none-any.whl` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest), then:
+    Download `sop4py-<version>-py3-none-any.whl` from the [latest release](https://github.com/SharedCode/joltrin/releases/latest). If an older `sop4py` wheel is in the same folder, delete it first: with two, pip stops with `ResolutionImpossible`. Then:
     ```bash
     pip install ./sop4py-*.whl
     ```
