@@ -33,7 +33,7 @@ func TestPackageVersionsMatchTheChangelog(t *testing.T) {
 		"bindings/python/pyproject.toml":  first("bindings/python/pyproject.toml", `(?m)^version = "(.*)"`),
 		"bindings/python/sop/__init__.py": first("bindings/python/sop/__init__.py", `(?m)^__version__="(.*)"`),
 		"bindings/rust/Cargo.toml":        first("bindings/rust/Cargo.toml", `(?m)^version = "(.*)"`),
-		"bindings/java/pom.xml":           first("bindings/java/pom.xml", `<version>(.*)</version>`),
+		"bindings/java/pom.xml":           first("bindings/java/pom.xml", `<artifactId>sop4j</artifactId>\s*<version>(.*)</version>`),
 	}
 	projects, err := filepath.Glob("bindings/csharp/*/*.csproj")
 	if err != nil {
