@@ -48,13 +48,13 @@
 - JoltrinSwift no longer replaces a receipt key file it cannot read. Before, a damaged or locked file got a new key without a word, and older receipts did not match it. Two callers that start together now get the same key too.
 - "How it works" on the homepage is one picture: the agent proposes, the barrier checks, and a block goes back to the agent with the step to run first. It also says what the check depends on. The install commands it repeated are in the docs.
 - Search results show the whole title and description of every page on the site, every page has structured data, and llms.txt has the install commands.
-- A crash in the middle of a commit is cleaned up again. Since December 13, 2025 that cleanup never ran, so a store could refuse new keys or show a wrong count after a crash. It never deletes a store or a node that others use.
 - The install steps on the homepage have even line spacing on a phone. A link inside a sentence used to push the lines around it apart.
 - The install panel has big buttons that add Joltrin to Claude Desktop, Cursor, VS Code and LM Studio. Claude Desktop needs no terminal. The others start the Joltrin the install line put on your computer. On a phone it says why Joltrin installs on a computer and opens the browser demo.
 - The install panel and the docs cover desktop apps besides Claude Desktop: ChatGPT, GitHub Copilot, LM Studio, Gemini for Mac, OpenCode, goose and Jan, and say Perplexity for Mac cannot run a local server yet.
 - On phones the sound button sits beside the headline, where it covers no text.
 - New page: https://joltrinhq.com/engine/ runs the storage engine in your browser. Transactions, vector search, a benchmark, the B-tree inspector and agent memory. The demos and durable memory moved there from the homepage, which no longer downloads the 6 MB engine. Old links follow.
 - With reduced motion on, Safari no longer runs tiny transitions on the homepage.
+- A crash in the middle of a commit is cleaned up again. Since December 13, 2025 that cleanup never ran, so a store could refuse new keys or show a wrong count after a crash. It never deletes a store or a node that others use.
 - `setup` registers Joltrin with GitHub Copilot, the CLI and the desktop app, and with the ChatGPT app on a Mac that has no Codex CLI.
 - `setup` adds Joltrin to Claude Desktop too, unless the bundle is there already. `installer/macos/build.sh` builds one Mac installer that puts Joltrin in place and runs `setup`. It is not in releases yet, because it has to be signed first.
 

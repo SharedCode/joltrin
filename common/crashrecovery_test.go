@@ -11,10 +11,18 @@ import (
 	"github.com/sharedcode/joltrin/v5/common/mocks"
 )
 
+type (
+	file    = sop.KeyValuePair[sop.UUID, []byte]
+	files   = sop.BlobsPayload[file]
+	steps   = []sop.KeyValuePair[int, []byte]
+	blobIDs = sop.BlobsPayload[sop.UUID]
+	nodeIDs = sop.RegistryPayload[sop.UUID]
+)
+
 type deadCommit struct {
 	tx   *Transaction
 	node sop.Handle
-	logs []sop.KeyValuePair[int, []byte]
+	logs steps
 }
 
 // newDeadCommit has one updated node. Its new version is in the blob store, and the log ends at the last step.
@@ -30,22 +38,20 @@ func newDeadCommit(t *testing.T, logHandles bool) deadCommit {
 	if err := d.tx.registry.Add(ctx, []sop.RegistryPayload[sop.Handle]{{RegistryTable: "r", IDs: []sop.Handle{d.node}}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := d.tx.blobStore.Add(ctx, []sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{{BlobTable: "b", Blobs: []sop.KeyValuePair[sop.UUID, []byte]{
-		{Key: d.node.GetActiveID(), Value: []byte("old")}, {Key: fresh, Value: []byte("new")},
-	}}}); err != nil {
+	if err := d.tx.blobStore.Add(ctx, []files{{BlobTable: "b", Blobs: []file{{Key: d.node.GetActiveID(), Value: []byte("old")}, {Key: fresh, Value: []byte("new")}}}}); err != nil {
 		t.Fatal(err)
 	}
 	switched := d.node
 	switched.FlipActiveID()
 	switched.Version++
-	final := finalizeLog{First: sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]{
-		Second: []sop.BlobsPayload[sop.UUID]{{BlobTable: "b", Blobs: []sop.UUID{d.node.GetActiveID()}}},
+	final := finalizeLog{First: sop.Tuple[[]nodeIDs, []blobIDs]{
+		Second: []blobIDs{{BlobTable: "b", Blobs: []sop.UUID{d.node.GetActiveID()}}},
 	}}
 	if logHandles {
 		final.Updated = []sop.RegistryPayload[sop.Handle]{{RegistryTable: "r", IDs: []sop.Handle{switched}}}
 	}
-	d.logs = []sop.KeyValuePair[int, []byte]{
-		{Key: commitUpdatedNodes, Value: toByteArray([]sop.BlobsPayload[sop.UUID]{{BlobTable: "b", Blobs: []sop.UUID{fresh}}})},
+	d.logs = steps{
+		{Key: commitUpdatedNodes, Value: toByteArray([]blobIDs{{BlobTable: "b", Blobs: []sop.UUID{fresh}}})},
 		{Key: finalizeCommit, Value: toByteArray(final)},
 	}
 	return d
@@ -102,16 +108,20 @@ func TestCleanupKeepsTheVersionOfANodeThatIsInUse(t *testing.T) {
 	})
 }
 
-func TestCleanupWaitsWhileARootNodeIsLocked(t *testing.T) {
-	ctx, d := t.Context(), newDeadCommit(t, true)
-	root := sop.NewUUID()
-	d.logs = []sop.KeyValuePair[int, []byte]{
-		{Key: commitNewRootNodes, Value: toByteArray(sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]{
-			First:  []sop.RegistryPayload[sop.UUID]{{RegistryTable: "r", IDs: []sop.UUID{root}}},
-			Second: []sop.BlobsPayload[sop.UUID]{{BlobTable: "b", Blobs: []sop.UUID{root}}},
+func newRootLogs(root sop.UUID) steps {
+	return steps{
+		{Key: commitNewRootNodes, Value: toByteArray(sop.Tuple[[]nodeIDs, []blobIDs]{
+			First:  []nodeIDs{{RegistryTable: "r", IDs: []sop.UUID{root}}},
+			Second: []blobIDs{{BlobTable: "b", Blobs: []sop.UUID{root}}},
 		})},
 		{Key: commitAddedNodes},
 	}
+}
+
+func TestCleanupWaitsWhileARootNodeIsLocked(t *testing.T) {
+	ctx, d := t.Context(), newDeadCommit(t, true)
+	root := sop.NewUUID()
+	d.logs = newRootLogs(root)
 	keys := d.tx.l2Cache.CreateLockKeys([]string{root.String()})
 	if ok, _, err := d.tx.l2Cache.Lock(ctx, defaultLockDuration, keys); !ok || err != nil {
 		t.Fatal(ok, err)
@@ -140,13 +150,7 @@ func (c failingDualLock) DualLock(ctx context.Context, d time.Duration, keys []*
 func TestCleanupReleasesItsLocksOnlyWhenItCannotLockTheRootNodes(t *testing.T) {
 	ctx, l2 := t.Context(), cache.NewL2InMemoryCache()
 	root := sop.NewUUID()
-	logs := []sop.KeyValuePair[int, []byte]{
-		{Key: commitNewRootNodes, Value: toByteArray(sop.Tuple[[]sop.RegistryPayload[sop.UUID], []sop.BlobsPayload[sop.UUID]]{
-			First:  []sop.RegistryPayload[sop.UUID]{{RegistryTable: "r", IDs: []sop.UUID{root}}},
-			Second: []sop.BlobsPayload[sop.UUID]{{BlobTable: "b", Blobs: []sop.UUID{root}}},
-		})},
-		{Key: commitAddedNodes},
-	}
+	logs := newRootLogs(root)
 	tl := newTransactionLogger(mocks.NewMockTransactionLog(), true)
 	other := l2.CreateLockKeys([]string{root.String()})
 
@@ -168,24 +172,25 @@ func TestCleanupReleasesItsLocksOnlyWhenItCannotLockTheRootNodes(t *testing.T) {
 // Logs of older versions also list the value files that committed items use.
 func TestCleanupKeepsTheValuesInALogOfAnOlderVersion(t *testing.T) {
 	ctx, value := t.Context(), sop.NewUUID()
-	listed := sop.BlobsPayload[sop.UUID]{BlobTable: "b", Blobs: []sop.UUID{value}}
-	tracked := []sop.Tuple[bool, sop.BlobsPayload[sop.UUID]]{{Second: listed}}
+	listed := blobIDs{BlobTable: "b", Blobs: []sop.UUID{value}}
+	tracked := []sop.Tuple[bool, blobIDs]{{Second: listed}}
 	for _, c := range []struct {
 		name string
-		log  sop.KeyValuePair[int, []byte]
+		step int
+		log  any
 		left bool
 	}{
-		{"old, big value", sop.KeyValuePair[int, []byte]{Key: addActivelyPersistedItem, Value: toByteArray(listed)}, true},
-		{"old, medium value", sop.KeyValuePair[int, []byte]{Key: commitTrackedItemsValues, Value: toByteArray(tracked)}, true},
-		{"new, big value", sop.KeyValuePair[int, []byte]{Key: addActivelyPersistedItem, Value: toByteArray(newValuesLog{listed, true})}, false},
-		{"new, medium value", sop.KeyValuePair[int, []byte]{Key: commitTrackedItemsValues, Value: toByteArray(toTrackedValuesLogs(tracked))}, false},
+		{"old, big value", addActivelyPersistedItem, listed, true},
+		{"old, medium value", commitTrackedItemsValues, tracked, true},
+		{"new, big value", addActivelyPersistedItem, newValuesLog{listed, true}, false},
+		{"new, medium value", commitTrackedItemsValues, toTrackedValuesLogs(tracked), false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			d := newDeadCommit(t, true)
-			if err := d.tx.blobStore.Add(ctx, []sop.BlobsPayload[sop.KeyValuePair[sop.UUID, []byte]]{{BlobTable: "b", Blobs: []sop.KeyValuePair[sop.UUID, []byte]{{Key: value, Value: []byte("v")}}}}); err != nil {
+			if err := d.tx.blobStore.Add(ctx, []files{{BlobTable: "b", Blobs: []file{{Key: value, Value: []byte("v")}}}}); err != nil {
 				t.Fatal(err)
 			}
-			logs := withoutOldValueLogs([]sop.KeyValuePair[int, []byte]{c.log})
+			logs := withoutOldValueLogs(steps{{Key: c.step, Value: toByteArray(c.log)}})
 			if err := d.tx.logger.rollback(ctx, d.tx, sop.NewUUID(), logs); err != nil {
 				t.Fatal(err)
 			}
@@ -227,7 +232,7 @@ func TestCleanupPutsTheCountBackWhenAnotherStoreIsGone(t *testing.T) {
 	l2, counts := mocks.NewMockClient(), map[string]int64{"left": 50}
 	tx := &Transaction{l2Cache: l2, l1Cache: cache.GetGlobalL1Cache(l2), StoreRepository: allOrNoneStores{counts: counts}}
 	tl := newTransactionLogger(mocks.NewMockTransactionLog(), true)
-	err := tl.rollback(t.Context(), tx, sop.NewUUID(), []sop.KeyValuePair[int, []byte]{
+	err := tl.rollback(t.Context(), tx, sop.NewUUID(), steps{
 		{Key: commitStoreInfo, Value: toByteArray(toStoreInfoLogs([]sop.StoreInfo{{Name: "gone", CountDelta: -7}, {Name: "left", CountDelta: -10}}))},
 		{Key: beforeFinalize},
 	})
