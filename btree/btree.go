@@ -662,58 +662,45 @@ func (btree *Btree[TK, TV]) RemoveCurrentItem(ctx context.Context) (bool, error)
 	if node.Slots[btree.currentItemRef.getNodeItemIndex()].ID.IsNil() {
 		return false, nil
 	}
-	// Check if there are children nodes.
-	if node.hasChildren() {
-		index := btree.currentItemRef.getNodeItemIndex()
-		deletedItem := node.Slots[index]
-		if ok, err := node.removeItemOnNodeWithNilChild(ctx, btree, index); ok || err != nil {
-			if ok {
-				// Register to local cache the "item remove" for submit/resolution on Commit.
-				if err := btree.storeInterface.ItemActionTracker.Remove(ctx, &deletedItem); err != nil {
-					return false, err
-				}
-				// Make the current item pointer point to null since we just deleted the current item.
-				btree.setCurrentItemID(sop.NilUUID, 0)
-				btree.StoreInfo.Count--
-			}
-			return ok, err
-		}
+	index := btree.currentItemRef.getNodeItemIndex()
+	// Keep the item: below, another one can take its slot.
+	deletedItem := node.Slots[index]
+	removed, err := node.removeItemOnNodeWithNilChild(ctx, btree, index)
+	if err != nil {
+		return false, err
+	}
+	if !removed && node.hasChildren() {
 		// Below code allows for deletion to happen in the leaf(a.k.a. outermost) node's slots.
 		// MoveNext method will position the Current Item ref to point to a leaf node.
 		if ok, err := node.moveToNext(ctx, btree); !ok || err != nil {
 			return false, err
 		}
-		currentNode, err := btree.getCurrentNode(ctx)
-		if err != nil || currentNode == nil {
-			return false, nil
+		leaf, err := btree.getCurrentNode(ctx)
+		if err != nil || leaf == nil {
+			return false, err
 		}
 		// Replace the requested item for delete with the next item found on leaf node,
 		// so we can delete that instead & make it happen on the leaf.
 		// Deletion on leaf nodes is easier to repair/fix respective leaf branch.
-		node.Slots[index] = currentNode.Slots[btree.currentItemRef.getNodeItemIndex()]
+		leafIndex := btree.currentItemRef.getNodeItemIndex()
+		node.Slots[index] = leaf.Slots[leafIndex]
 		btree.saveNode(node)
-		deletedItem = currentNode.Slots[btree.currentItemRef.getNodeItemIndex()]
-		if ok, err := currentNode.removeItemOnNodeWithNilChild(ctx, btree, btree.currentItemRef.getNodeItemIndex()); ok || err != nil {
-			if ok {
-				// Register to local cache the "item remove" for submit/resolution on Commit.
-				if err := btree.storeInterface.ItemActionTracker.Remove(ctx, &deletedItem); err != nil {
-					return false, err
-				}
-				// Make the current item pointer point to null since we just deleted the current item.
-				btree.setCurrentItemID(sop.NilUUID, 0)
-				btree.StoreInfo.Count--
-			}
-			return ok, err
+		if removed, err = leaf.removeItemOnNodeWithNilChild(ctx, btree, leafIndex); err != nil {
+			return false, err
 		}
-		node = currentNode
+		node = leaf
 	}
-	err = node.fixVacatedSlot(ctx, btree)
-	if err != nil {
+	// Register to local cache the "item remove" for submit/resolution on Commit.
+	if err := btree.storeInterface.ItemActionTracker.Remove(ctx, &deletedItem); err != nil {
 		return false, err
+	}
+	if !removed {
+		if err := node.fixVacatedSlot(ctx, btree); err != nil {
+			return false, err
+		}
 	}
 	// Make the current item pointer point to null since we just deleted the current item.
 	btree.setCurrentItemID(sop.NilUUID, 0)
-	// Not needed in in-memory (V1) version.
 	btree.StoreInfo.Count--
 
 	return true, nil

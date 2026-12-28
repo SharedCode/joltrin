@@ -38,21 +38,21 @@
       });
     })();
   </script>
-  <title>The storage engine under Joltrin</title>
-  <meta name="description" content="Joltrin's storage engine, running in your browser. Commit or roll back a transfer, search vectors, run a benchmark, and crash an agent that then resumes." />
+  <title>Embedded storage engine for Go: ACID B-tree | Joltrin</title>
+  <meta name="description" content="An ACID B-tree storage engine you embed in a Go program, open source. Run it in your browser: commit, roll back, search vectors, crash an agent and resume." />
   <link rel="canonical" href="https://joltrinhq.com/engine/" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Storage engine", "url": "https://joltrinhq.com/engine/", "description": "Joltrin's storage engine, running in your browser. Commit or roll back a transfer, search vectors, run a benchmark, and crash an agent that then resumes.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Storage engine", "url": "https://joltrinhq.com/engine/", "description": "An ACID B-tree storage engine you embed in a Go program, open source. Run it in your browser: commit, roll back, search vectors, crash an agent and resume.", "isPartOf": {"@type": "WebSite", "name": "Joltrin", "url": "https://joltrinhq.com/"}}</script>
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" content="#07090E" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#F4F5F8" media="(prefers-color-scheme: light)" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://joltrinhq.com/engine/" />
-  <meta property="og:title" content="The storage engine under Joltrin" />
-  <meta property="og:description" content="Joltrin's storage engine, running in your browser. Commit or roll back a transfer, search vectors, run a benchmark, and crash an agent that then resumes." />
+  <meta property="og:title" content="Embedded storage engine for Go: ACID B-tree | Joltrin" />
+  <meta property="og:description" content="An ACID B-tree storage engine you embed in a Go program, open source. Run it in your browser: commit, roll back, search vectors, crash an agent and resume." />
   <meta property="og:image" content="https://joltrinhq.com/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="The storage engine under Joltrin" />
-  <meta name="twitter:description" content="Joltrin's storage engine, running in your browser. Commit or roll back a transfer, search vectors, run a benchmark, and crash an agent that then resumes." />
+  <meta name="twitter:title" content="Embedded storage engine for Go: ACID B-tree | Joltrin" />
+  <meta name="twitter:description" content="An ACID B-tree storage engine you embed in a Go program, open source. Run it in your browser: commit, roll back, search vectors, crash an agent and resume." />
   <meta name="twitter:image" content="https://joltrinhq.com/og-image.png" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="alternate icon" href="./favicon.ico" />
@@ -613,6 +613,23 @@
       </div>
     </div>
     </section> <!-- /#under-the-hood -->
+
+    <section id="use-in-go" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">
+      <div class="max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">Use it in your Go program</h2>
+        <p class="text-slate-400 text-sm sm:text-base mt-2 leading-relaxed">The engine is a library, not a server. It runs inside your program, so there is no database process to install or patch. Keys stay sorted, and a transaction either commits as a whole or leaves nothing behind.</p>
+        <pre class="mt-5 p-4 rounded-xl bg-dark-950 border border-dark-800 text-xs text-slate-300 font-mono overflow-x-auto" tabindex="0" aria-label="Go example"><code>go get github.com/sharedcode/joltrin/v5/inmemory
+
+steps := inmemory.NewBtree[int, string](true)
+steps.Add(2, "check the backup")
+steps.Add(1, "back up")
+for id, step := range steps.All() {
+	fmt.Println(id, step) // 1 back up, then 2 check the backup
+}</code></pre>
+        <p class="text-slate-400 text-sm sm:text-base mt-5 leading-relaxed">This one lives in memory. To keep data on disk, open a database in standalone mode with a local folder. Clustered mode shares it between machines and needs Redis. <a class="text-brand-400 underline" href="/docs/getting-started/">Getting started</a> has both.</p>
+        <p class="text-slate-400 text-sm sm:text-base mt-3 leading-relaxed">It is not the right tool for petabyte-scale analytics or for consensus across regions, and it is younger than Postgres. Try it on one small workload first. <a class="text-brand-400 underline" href="/docs/why-joltrin/">When not to use it</a>, <a class="text-brand-400 underline" href="/docs/architecture-whitepaper/">how it works inside</a> and <a class="text-brand-400 underline" href="/docs/benchmarks/">benchmarks</a>.</p>
+      </div>
+    </section>
 
     <!-- Old homepage links to #durable-memory land here. Keep the id. -->
     <section id="durable-memory" class="mb-12 p-6 sm:p-10 rounded-2xl bg-dark-900 border border-dark-800">

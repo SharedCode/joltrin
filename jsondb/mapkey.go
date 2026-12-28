@@ -1,8 +1,9 @@
 package jsondb
 
 import (
+	"cmp"
 	"context"
-	"sort"
+	"slices"
 
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/btree"
@@ -13,10 +14,16 @@ import (
 // JsonDBMapKey wraps JsonDBAnyKey to support map[string]any keys with configurable index specifications.
 type JsonDBMapKey struct {
 	*JsonDBAnyKey[map[string]any, any]
-	indexSpecification            *IndexSpecification
-	defaultComparerSortedFields   []string
-	defaultCoercedFieldsComparers []func(a, b any) int
-	celEvaluator                  *cel.Evaluator
+	indexSpecification *IndexSpecification
+	// defaultFields has every field seen in a key so far, sorted by name.
+	defaultFields []mapKeyField
+	celEvaluator  *cel.Evaluator
+}
+
+type mapKeyField struct {
+	name string
+	// compare is set from the first value seen for this field.
+	compare func(a, b any) int
 }
 
 // proxyComparer is used for delayed construction of the comparer until store metadata is available.
@@ -34,30 +41,60 @@ func (j *JsonDBMapKey) proxyComparer(mapX map[string]any, mapY map[string]any) i
 	return j.defaultComparer(mapX, mapY)
 }
 
-// defaultComparer compares two flat maps by sorted field names using type-coerced field comparers.
+// defaultComparer compares two flat maps field by field, in the order of the field names.
+// A field that only one of them has counts too: otherwise two different keys look the same,
+// and saving one overwrites the other.
 func (j *JsonDBMapKey) defaultComparer(mapX map[string]any, mapY map[string]any) int {
-	if j.defaultComparerSortedFields == nil {
-		arr := make([]string, len(mapX))
-		i := 0
-		for k := range mapX {
-			arr[i] = k
-			i++
-		}
-		sort.Strings(arr)
-		j.defaultComparerSortedFields = arr
-		j.defaultCoercedFieldsComparers = make([]func(a any, b any) int, len(arr))
+	res, complete := j.compareDefaultFields(mapX, mapY)
+	if !complete {
+		j.addDefaultFields(mapX)
+		j.addDefaultFields(mapY)
+		res, _ = j.compareDefaultFields(mapX, mapY)
 	}
-	for i, k := range j.defaultComparerSortedFields {
-		// Coerce the default Comparers needed by each field of the Key class (which is an entry in the MapKey).
-		if j.defaultCoercedFieldsComparers[i] == nil {
-			j.defaultCoercedFieldsComparers[i] = btree.CoerceComparer(mapX[k])
+	return res
+}
+
+// compareDefaultFields compares the fields in defaultFields. complete is false when a key has a field that is not in there.
+func (j *JsonDBMapKey) compareDefaultFields(mapX, mapY map[string]any) (res int, complete bool) {
+	// A missing field counts as the zero value. If that is the only difference, the key without it goes first.
+	missing := 0
+	seenX, seenY := 0, 0
+	for i := range j.defaultFields {
+		f := &j.defaultFields[i]
+		x, inX := mapX[f.name]
+		y, inY := mapY[f.name]
+		if inX {
+			seenX++
 		}
-		res := j.defaultCoercedFieldsComparers[i](mapX[k], mapY[k])
-		if res != 0 {
-			return res
+		if inY {
+			seenY++
+		}
+		if missing == 0 && inX != inY {
+			missing = 1
+			if inY {
+				missing = -1
+			}
+		}
+		if res != 0 || (x == nil && y == nil) {
+			continue
+		}
+		if f.compare == nil {
+			f.compare = btree.CoerceComparer(cmp.Or(x, y))
+		}
+		res = f.compare(x, y)
+	}
+	return cmp.Or(res, missing), seenX == len(mapX) && seenY == len(mapY)
+}
+
+func (j *JsonDBMapKey) addDefaultFields(key map[string]any) {
+	for name := range key {
+		i, found := slices.BinarySearchFunc(j.defaultFields, name, func(f mapKeyField, name string) int {
+			return cmp.Compare(f.name, name)
+		})
+		if !found {
+			j.defaultFields = slices.Insert(j.defaultFields, i, mapKeyField{name: name})
 		}
 	}
-	return 0
 }
 
 // NewJsonBtreeMapKey creates a schema-less JSON B-Tree using map[string]any keys and optional index spec.

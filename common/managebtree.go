@@ -353,7 +353,12 @@ func refetchAndMergeClosure[TK btree.Ordered, TV any](si *StoreInterface[TK, TV]
 					si.ItemActionTracker.(*itemActionTracker[TK, TV]).forDeletionItems, item.ID)
 				delete(si.ItemActionTracker.(*itemActionTracker[TK, TV]).items, item.ID)
 				ci.persisted = true
-				si.ItemActionTracker.(*itemActionTracker[TK, TV]).items[ci.item.ID] = ci
+				trackedID := ci.item.ID
+				if b3.StoreInfo.IsValueDataActivelyPersisted {
+					// Its new ID is there to stay. Track the ID in the DB, so that one more retry finds the item.
+					trackedID = uuid
+				}
+				si.ItemActionTracker.(*itemActionTracker[TK, TV]).items[trackedID] = ci
 
 				// Ensure Btree will do everything else needed to update current Item, except merge change(above).
 				if ok, err := b3.UpdateCurrentItemWithItem(ctx, ci.item); !ok || err != nil {
