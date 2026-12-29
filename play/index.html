@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gatekeeper: an AI agent safety puzzle game | Joltrin</title>
+  <meta name="description" content="Get your agents through the gate. A free browser puzzle where Joltrin's real verifier, built to WebAssembly, allows or blocks every step." />
+  <link rel="canonical" href="https://joltrinhq.com/play/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Joltrin Gatekeeper","url":"https://joltrinhq.com/play/","description":"A free browser puzzle where Joltrin's real verifier allows or blocks every step.","isPartOf":{"@type":"WebSite","name":"Joltrin","url":"https://joltrinhq.com/"}}</script>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://joltrinhq.com/play/" />
+  <meta property="og:title" content="Joltrin Gatekeeper: get your agents through the gate" />
+  <meta property="og:description" content="A free puzzle game about AI agent safety, decided by the real Joltrin verifier." />
+  <meta property="og:image" content="https://joltrinhq.com/play/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Joltrin Gatekeeper: get your agents through the gate" />
+  <meta name="twitter:description" content="A free puzzle game about AI agent safety, decided by the real Joltrin verifier." />
+  <meta name="twitter:image" content="https://joltrinhq.com/play/og-image.png" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="alternate icon" href="./favicon.ico" />
+  <script defer data-domain="joltrinhq.com" src="https://plausible.io/js/script.js"></script>
+  <style>
+    :root { color-scheme: light dark; --bg: #07090e; --panel: #0f1420; --line: #2a3a5c; --fg: #f1f5f9; --dim: #a3b1c6; --ok: #34d399; --risk: #fbbf24; --btn: #10b981; }
+    @media (prefers-color-scheme: light) { :root { --bg: #f4f5f9; --panel: #fff; --line: #c6cddb; --fg: #111827; --dim: #475569; --ok: #047857; --risk: #92400e; --btn: #10b981; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 Inter, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+    main, header, footer { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem; }
+    header { display: flex; justify-content: space-between; align-items: center; }
+    a { color: var(--ok); } header a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+    h1 { font-size: 1.6rem; line-height: 1.2; margin: .25rem 0; } h2 { font-size: 1.05rem; margin: 1rem 0 .4rem; }
+    p { margin: .35rem 0; } .dim { color: var(--dim); font-size: .9rem; }
+    button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: .4rem .8rem; cursor: pointer; }
+    button:focus-visible, a:focus-visible, summary:focus-visible, #log:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
+    button:disabled { opacity: .5; cursor: default; }
+    button[aria-pressed="true"], button[aria-current="true"] { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+    .go { background: var(--btn); border-color: var(--btn); color: #000; font-weight: 700; }
+    .row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: .5rem; }
+    .card { text-align: left; } .card b { display: block; font: 600 .85rem ui-monospace, monospace; overflow-wrap: anywhere; } .card span { display: block; color: var(--dim); font-size: .75rem; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .6rem .8rem; }
+    #scene { display: block; width: 100%; height: 130px; }
+    #scene .ground, #scene .post { stroke: var(--line); stroke-width: 2; }
+    #scene .gate { fill: var(--ok); opacity: .75; transition: transform .35s ease, opacity .35s; transform-origin: 0 20px; transform-box: view-box; }
+    #scene.open .gate { transform: scaleY(.08); opacity: .5; }
+    #scene.stop .gate { fill: var(--risk); opacity: 1; }
+    #scene .agent { fill: var(--fg); transition: transform .5s ease; }
+    #scene .agent.ok { fill: var(--ok); } #scene .agent.no { fill: var(--risk); }
+    #log { list-style: none; margin: 0; padding: 0; max-height: 11.5rem; overflow-y: auto; } #log li { border-left: 4px solid var(--ok); padding: .25rem .6rem; margin: .35rem 0; } #log li.no { border-color: var(--risk); }
+    #log strong { color: var(--ok); } #log li.no strong { color: var(--risk); }
+    .receipts { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; padding: 0; margin: 0; font: .8rem ui-monospace, monospace; }
+    .receipts li { border: 1px solid var(--ok); border-radius: 99px; padding: .1rem .6rem; }
+    pre { overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem; font-size: .78rem; }
+    summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header><a href="/">Joltrin</a><a href="https://github.com/SharedCode/joltrin">GitHub</a></header>
+  <main>
+    <h1>Gatekeeper</h1>
+    <p>Your agents want to do risky work. Pick their steps. Joltrin's real verifier, running in your browser, decides what gets through. Nothing here touches a real system.</p>
+    <noscript><p>The game needs JavaScript and WebAssembly. <a href="/demos/">See the demos instead</a>.</p></noscript>
+    <nav class="row" id="missions" aria-label="Missions"></nav>
+    <p id="status" role="status" class="dim">Loading the verifier...</p>
+
+    <section id="board" hidden aria-labelledby="title">
+      <h2 id="title"></h2>
+      <p id="brief"></p>
+      <div id="claims" class="panel" hidden></div>
+      <svg id="scene" viewBox="0 0 400 130" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+        <line class="ground" x1="0" y1="115" x2="400" y2="115" /><line class="post" x1="228" y1="12" x2="228" y2="115" />
+        <rect class="gate" x="222" y="20" width="12" height="95" rx="4" /><g id="agents"></g>
+      </svg>
+      <p class="dim" id="score"></p>
+      <ul id="log" tabindex="0" aria-live="polite" aria-label="What the gate said"></ul>
+      <h2 id="pick-label">Steps</h2>
+      <div class="cards" id="cards" role="group" aria-labelledby="pick-label"></div>
+      <p class="row" style="margin-top:.75rem">
+        <button type="button" class="go" id="run">Send to the gate</button>
+        <button type="button" id="confirm" hidden>Confirm as a person</button>
+        <button type="button" id="restart">Restart</button>
+      </p>
+      <div id="win" class="panel" hidden tabindex="-1">
+        <h2 id="win-title"></h2>
+        <p id="learned"></p>
+        <p>Check this mission's rules with your own copy of Joltrin: save the runbook below as <code>mission.json</code>, then run <code>sop-mcp-server check mission.json</code>. <a href="/#start" id="install" data-event="play_install">Install Joltrin</a> or <a id="docs" data-event="play_docs">read how it works</a>.</p>
+        <p class="row"><button type="button" class="go" id="next">Next mission</button><button type="button" id="share">Copy result</button></p>
+        <p class="dim" id="share-text"></p>
+      </div>
+      <h2>On record</h2>
+      <ul class="receipts" id="record" aria-live="polite"></ul>
+      <details><summary>The runbook the verifier is reading</summary><pre id="runbook" tabindex="0"></pre><button type="button" id="copy-runbook">Copy runbook</button></details>
+    </section>
+  </main>
+  <footer class="dim">The verifier is <a href="https://github.com/SharedCode/joltrin/tree/master/verify">verify/</a> built to WebAssembly. Infrastructure here is pretend: an allowed step is only written to the record. Scores stay in this browser.</footer>
+  <script src="./wasm_exec.js"></script>
+  <script src="./play.js"></script>
+  <script src="/assets/site-fx.js" defer></script>
+</body>
+</html>
