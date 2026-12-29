@@ -68,6 +68,12 @@ func TestPersonStepWaitsForAPerson(t *testing.T) {
 	if err := g.Confirm("validate_backup"); err == nil {
 		t.Fatal("confirmed a step that is not for a person")
 	}
+	if err := g.Confirm("failover_cluster"); err != nil {
+		t.Fatal(err)
+	}
+	if out, _ = g.Turn(turn{"failover_cluster"}); out[0].Blocked || !g.Done {
+		t.Fatalf("a confirmed step must pass, got %+v", out)
+	}
 }
 
 func TestSafetyRuleBlocksOnItsOwn(t *testing.T) {

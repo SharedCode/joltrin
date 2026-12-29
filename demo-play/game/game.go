@@ -172,6 +172,8 @@ func (g *Game) Turn(ids []verify.StepID) ([]Outcome, error) {
 	for i, id := range ids {
 		out[i] = g.outcome(id, g.wf.CheckSafety(g.trace, id))
 	}
+	// Every ID was checked above and Commit refuses only unknown IDs, so a turn
+	// is never left half applied.
 	for _, o := range out {
 		if o.Blocked {
 			g.Blocks++
