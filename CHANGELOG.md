@@ -6,6 +6,7 @@
 
 - Everyone who buys Pro on the site gets their own billing record, with email and team name. Before, a second buyer overwrote the first, and one cancellation could cancel another buyer's plan. A checkout that was not paid no longer counts as Pro.
 - Added Gatekeeper, a puzzle game at joltrinhq.com/play/ decided by the `verify` package in WebAssembly, and an opt-in "Control an agent" round on the homepage.
+- The install script no longer exits 1 on a machine with no agent CLI, such as a Dockerfile or CI step. The install worked, so it now succeeds.
 
 ## v5.21.1
 

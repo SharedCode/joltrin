@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           Add-Content $env:GITHUB_ENV "JOLTRIN_BIN_DIR=$env:RUNNER_TEMP\joltrin-bin"
-          # The runner has no agent CLI, and setup exits 1 when it finds none.
+          # Setup is left to the last two steps.
           Add-Content $env:GITHUB_ENV "JOLTRIN_NO_SETUP=1"
 
       - name: Windows PowerShell 5.1, piped into iex
@@ -50,6 +50,22 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-Content -Raw scripts\install.ps1 | iex"
           if errorlevel 1 exit /b 1
           if not exist "%JOLTRIN_BIN_DIR%\sop-mcp-server.exe" exit /b 1
+
+      - name: With setup, no agent CLI is not a failed install (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $env:JOLTRIN_NO_SETUP = ''
+          Get-Content -Raw scripts\install.ps1 | iex
+          if (-not (Test-Path "$env:JOLTRIN_BIN_DIR\sop-mcp-server.exe")) { throw 'binary was not installed' }
+          Remove-Item -Recurse -Force $env:JOLTRIN_BIN_DIR
+
+      - name: With setup, no agent CLI is not a failed install (PowerShell 7)
+        shell: pwsh
+        run: |
+          $env:JOLTRIN_NO_SETUP = ''
+          Get-Content -Raw scripts\install.ps1 | iex
+          if (-not (Test-Path "$env:JOLTRIN_BIN_DIR\sop-mcp-server.exe")) { throw 'binary was not installed' }
+          Remove-Item -Recurse -Force $env:JOLTRIN_BIN_DIR
 
       - name: A failed download installs nothing
         shell: pwsh
