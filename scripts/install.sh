@@ -106,9 +106,9 @@ else
   # setup exits 1 when there is no agent here to register with. The install
   # itself worked, so a Dockerfile or CI step running this must not fail.
   rc=0
-  "$dest/sop-mcp-server" setup --apply >setup.log 2>&1 || rc=$?
-  cat setup.log
-  if [ "$rc" != 0 ] && ! grep -q '^No agent CLI found' setup.log; then
+  "$dest/sop-mcp-server" setup --apply >"$tmp/setup.log" 2>&1 || rc=$?
+  cat "$tmp/setup.log"
+  if [ "$rc" != 0 ] && ! grep -q '^No agent CLI found' "$tmp/setup.log"; then
     exit "$rc"
   fi
 fi
