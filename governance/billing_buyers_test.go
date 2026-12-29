@@ -3,10 +3,13 @@ package governance
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -181,5 +184,53 @@ func TestCreateBuyerCheckout_SendsEachBuyersOwnIDAndDetails(t *testing.T) {
 	}
 	if len(tenants) != 2 {
 		t.Fatal("two buyers got the same tenant ID")
+	}
+}
+
+// Stripe can deliver many events at once, and repeat them while the first try is still running.
+func TestBuyers_ConcurrentDeliveries(t *testing.T) {
+	path := t.TempDir()
+	svc := NewDefaultBillingService(StripeConfig{Simulate: true}, NewFeatureGate(TierCore), NewJoltrinBillingStore(path))
+	const buyers, repeats = 8, 4
+	var accepted atomic.Int32
+	var wg sync.WaitGroup
+	for i := range buyers {
+		who := fmt.Sprintf("n%d", i)
+		for eventType, obj := range map[string]map[string]any{
+			"checkout.session.completed":    buyerCheckout(who, "paid"),
+			"customer.subscription.created": buyerSubscription(who, "incomplete"),
+			"customer.subscription.updated": buyerSubscription(who, "active"),
+		} {
+			payload, err := json.Marshal(map[string]any{"id": eventType + who, "type": eventType, "data": map[string]any{"object": obj}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range repeats {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					_, err := svc.HandleWebhook(context.Background(), payload, "")
+					if err == nil {
+						accepted.Add(1)
+					} else if !errors.Is(err, ErrDuplicateWebhookEvent) {
+						t.Errorf("%s %s: %v", eventType, who, err)
+					}
+					if _, err := svc.GetSubscription(context.Background(), "buyer_"+who); err != nil {
+						t.Error(err)
+					}
+				}()
+			}
+		}
+	}
+	wg.Wait()
+	if got := accepted.Load(); got != buyers*3 {
+		t.Errorf("%d events applied, want each of the %d once", got, buyers*3)
+	}
+	b := &billingEvents{t: t, svc: NewDefaultBillingService(StripeConfig{Simulate: true}, NewFeatureGate(TierCore), NewJoltrinBillingStore(path))}
+	for i := range buyers {
+		who := fmt.Sprintf("n%d", i)
+		if sub := b.want("buyer_"+who, SubStatusActive); sub.Email != who+"@example.com" {
+			t.Errorf("%s: email %q", who, sub.Email)
+		}
 	}
 }
