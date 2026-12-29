@@ -90,7 +90,7 @@ function Install-Joltrin {
       # itself worked, so that is not a failed install.
       $log = & "$exe" setup --apply | ForEach-Object { Write-Host $_; $_ }
       if ($LASTEXITCODE -ne 0) {
-        if (-not ($log -match '^No agent CLI found')) { throw "install: setup exited with code $LASTEXITCODE" }
+        if (-not ($log | Select-String -Pattern '^No agent CLI found' -Quiet)) { throw "install: setup exited with code $LASTEXITCODE" }
         $global:LASTEXITCODE = 0
       }
     }
