@@ -57,6 +57,8 @@ type Subscription struct {
 	ID                 string             `json:"id"`
 	TenantID           string             `json:"tenant_id"`
 	CustomerID         string             `json:"customer_id"`
+	Email              string             `json:"email,omitempty"`
+	Team               string             `json:"team,omitempty"`
 	PlanTier           Tier               `json:"plan_tier"`
 	Status             SubscriptionStatus `json:"status"`
 	CurrentPeriodStart time.Time          `json:"current_period_start"`
@@ -294,6 +296,7 @@ type StripeWebhookEvent struct {
 type BillingService interface {
 	Config() StripeConfig
 	CreateCheckoutSession(ctx context.Context, tenantID, email string, tier Tier) (*CheckoutSession, error)
+	CreateBuyerCheckout(ctx context.Context, email, team string) (*CheckoutSession, error)
 	CreatePortalSession(ctx context.Context, customerID, returnURL string) (string, error)
 	HandleWebhook(ctx context.Context, payload []byte, sigHeader string) (*StripeWebhookEvent, error)
 	GetSubscription(ctx context.Context, tenantID string) (*Subscription, error)
@@ -435,8 +438,35 @@ func (s *DefaultBillingService) stripeRequest(ctx context.Context, method, url, 
 	return nil, nil, lastErr
 }
 
+// buyerTenantPrefix starts the tenant ID of everyone who buys on the public
+// site. Each buyer gets their own ID, so one record never overwrites another.
+const buyerTenantPrefix = "buyer_"
+
+// Where Stripe sends a buyer from the public site. They have no login on this server.
+const (
+	buyerSuccessURL = "https://joltrinhq.com/thanks/"
+	buyerCancelURL  = "https://joltrinhq.com/pricing/"
+)
+
+// setsServerTier reports whether a tenant's plan is the plan of this server.
+// Buyers from the public site, and Stripe customers with no known tenant, are
+// customers of the server: their payments must not change its tier.
+func setsServerTier(tenantID string) bool {
+	return tenantID != "public" && !strings.HasPrefix(tenantID, buyerTenantPrefix) && !strings.HasPrefix(tenantID, "cus_")
+}
+
 // CreateCheckoutSession generates a Stripe Checkout session or a deterministic simulated session.
 func (s *DefaultBillingService) CreateCheckoutSession(ctx context.Context, tenantID, email string, tier Tier) (*CheckoutSession, error) {
+	return s.createCheckout(ctx, tenantID, email, "", tier)
+}
+
+// CreateBuyerCheckout starts a Pro checkout for someone on the public site,
+// under a new tenant ID of their own.
+func (s *DefaultBillingService) CreateBuyerCheckout(ctx context.Context, email, team string) (*CheckoutSession, error) {
+	return s.createCheckout(ctx, buyerTenantPrefix+uuid.NewString(), email, team, TierPro)
+}
+
+func (s *DefaultBillingService) createCheckout(ctx context.Context, tenantID, email, team string, tier Tier) (*CheckoutSession, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -498,8 +528,15 @@ func (s *DefaultBillingService) CreateCheckoutSession(ctx context.Context, tenan
 	data.Set("line_items[0][price]", priceID)
 	data.Set("line_items[0][quantity]", "1")
 	data.Set("client_reference_id", tenantID)
-	data.Set("metadata[tenant_id]", tenantID)
-	data.Set("metadata[tier]", string(tier))
+	// Stripe can send the subscription events before the checkout one, so the
+	// subscription carries the same metadata as the session.
+	for _, prefix := range []string{"metadata", "subscription_data[metadata]"} {
+		data.Set(prefix+"[tenant_id]", tenantID)
+		data.Set(prefix+"[tier]", string(tier))
+		if team != "" {
+			data.Set(prefix+"[team]", team)
+		}
+	}
 
 	if s.cfg.TrialDays > 0 && tier == TierPro {
 		data.Set("subscription_data[trial_period_days]", strconv.Itoa(s.cfg.TrialDays))
@@ -516,6 +553,9 @@ func (s *DefaultBillingService) CreateCheckoutSession(ctx context.Context, tenan
 	cancelURL := s.cfg.CancelURL
 	if cancelURL == "" {
 		cancelURL = "https://joltrinhq.com/app?checkout=canceled"
+	}
+	if strings.HasPrefix(tenantID, buyerTenantPrefix) {
+		successURL, cancelURL = buyerSuccessURL, buyerCancelURL
 	}
 	data.Set("success_url", successURL)
 	data.Set("cancel_url", cancelURL)
@@ -637,148 +677,58 @@ func (s *DefaultBillingService) HandleWebhook(ctx context.Context, payload []byt
 	}
 	switch eventType {
 	case "checkout.session.completed":
-		tenantID := "default"
-		if meta, ok := obj["metadata"].(map[string]any); ok {
-			if tid, ok := meta["tenant_id"].(string); ok && tid != "" {
-				tenantID = tid
-			}
-		}
-		if ref, ok := obj["client_reference_id"].(string); ok && ref != "" {
-			tenantID = ref
-		}
-
-		targetTier := TierPro
-		if meta, ok := obj["metadata"].(map[string]any); ok {
-			if t, ok := meta["tier"].(string); ok && t != "" {
-				targetTier = Tier(t)
-			}
-		}
-
 		subID, _ := obj["subscription"].(string)
-		if subID == "" {
-			subID = "sub_" + uuid.NewString()[:8]
-		}
-		customerID, _ := obj["customer"].(string)
-
-		sub := &Subscription{
-			ID:                 subID,
-			TenantID:           tenantID,
-			CustomerID:         customerID,
-			PlanTier:           targetTier,
-			Status:             SubStatusActive,
-			CurrentPeriodStart: now,
-			CurrentPeriodEnd:   now.AddDate(0, 1, 0),
-			CreatedAt:          now,
-			UpdatedAt:          now,
-		}
-		s.subscriptions[tenantID] = sub
-		if customerID != "" {
-			s.customerMap[customerID] = tenantID
-		}
-		affectedTenant, affectedCustomer = tenantID, customerID
-
-		// Dynamically upgrade server FeatureGate
-		if s.gate != nil {
-			s.gate.SetTier(targetTier)
-		}
-
-	case "customer.subscription.created", "customer.subscription.updated":
-		subID, _ := obj["id"].(string)
-		customerID, _ := obj["customer"].(string)
-		statusStr, _ := obj["status"].(string)
-
-		tenantID := s.customerMap[customerID]
-		if tenantID == "" {
-			if meta, ok := obj["metadata"].(map[string]any); ok {
-				if tid, ok := meta["tenant_id"].(string); ok {
-					tenantID = tid
-				}
-			}
-		}
-		if tenantID == "" {
-			tenantID = "default"
-		}
-
-		targetTier := TierPro
-		if meta, ok := obj["metadata"].(map[string]any); ok {
-			if t, ok := meta["tier"].(string); ok && t != "" {
-				targetTier = Tier(t)
-			}
-		}
-
+		// A delayed payment method completes the checkout before the money arrives.
+		// invoice.payment_succeeded then makes the plan active.
 		status := SubStatusActive
-		if statusStr == "past_due" {
-			status = SubStatusPastDue
-		} else if statusStr == "canceled" {
+		if paid, _ := obj["payment_status"].(string); paid == "unpaid" {
+			status = SubStatusIncomplete
+		}
+		sub := s.applySubscription(obj, subID, status, now)
+		if sub.CurrentPeriodEnd.IsZero() {
+			sub.CurrentPeriodStart, sub.CurrentPeriodEnd = now, now.AddDate(0, 1, 0)
+		}
+		if email, _ := obj["customer_email"].(string); email != "" {
+			sub.Email = email
+		}
+		if details, ok := obj["customer_details"].(map[string]any); ok {
+			if email, _ := details["email"].(string); email != "" {
+				sub.Email = email
+			}
+		}
+		affectedTenant, affectedCustomer = sub.TenantID, sub.CustomerID
+
+	case "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted":
+		subID, _ := obj["id"].(string)
+		statusStr, _ := obj["status"].(string)
+		status := subscriptionStatus(statusStr)
+		if eventType == "customer.subscription.deleted" {
 			status = SubStatusCanceled
-		} else if statusStr == "trialing" {
-			status = SubStatusTrialing
 		}
+		sub := s.applySubscription(obj, subID, status, now)
+		affectedTenant, affectedCustomer = sub.TenantID, sub.CustomerID
 
-		existing, ok := s.subscriptions[tenantID]
-		if !ok {
-			existing = &Subscription{
-				ID:        subID,
-				TenantID:  tenantID,
-				CreatedAt: now,
-			}
-			s.subscriptions[tenantID] = existing
-		}
-		existing.CustomerID = customerID
-		existing.PlanTier = targetTier
-		existing.Status = status
-		existing.UpdatedAt = now
-		affectedTenant, affectedCustomer = tenantID, customerID
-
-		if s.gate != nil {
-			if status == SubStatusActive || status == SubStatusTrialing {
-				s.gate.SetTier(targetTier)
-			} else if status == SubStatusCanceled {
-				s.gate.SetTier(TierCore)
-			}
-		}
-
-	case "customer.subscription.deleted":
+	case "invoice.payment_succeeded", "invoice.payment_failed":
 		customerID, _ := obj["customer"].(string)
-		tenantID := s.customerMap[customerID]
-		if tenantID == "" {
-			tenantID = "default"
+		sub, ok := s.subscriptions[s.customerMap[customerID]]
+		// A canceled plan stays canceled, and a first payment that fails was never active.
+		if !ok || sub.Status == SubStatusCanceled || (eventType == "invoice.payment_failed" && sub.Status == SubStatusIncomplete) {
+			break
 		}
-
-		if sub, ok := s.subscriptions[tenantID]; ok {
-			sub.Status = SubStatusCanceled
-			sub.UpdatedAt = now
-			affectedTenant = tenantID
+		sub.Status = SubStatusActive
+		if eventType == "invoice.payment_failed" {
+			sub.Status = SubStatusPastDue
 		}
+		sub.UpdatedAt = now
+		affectedTenant = sub.TenantID
+	}
 
-		// Revert to open-source core tier
-		if s.gate != nil {
+	if sub, ok := s.subscriptions[affectedTenant]; ok && s.gate != nil && setsServerTier(affectedTenant) {
+		switch sub.Status {
+		case SubStatusActive, SubStatusTrialing:
+			s.gate.SetTier(sub.PlanTier)
+		case SubStatusCanceled:
 			s.gate.SetTier(TierCore)
-		}
-
-	case "invoice.payment_succeeded":
-		customerID, _ := obj["customer"].(string)
-		tenantID := s.customerMap[customerID]
-		if tenantID != "" {
-			if sub, ok := s.subscriptions[tenantID]; ok {
-				sub.Status = SubStatusActive
-				sub.UpdatedAt = now
-				affectedTenant = tenantID
-				if s.gate != nil {
-					s.gate.SetTier(sub.PlanTier)
-				}
-			}
-		}
-
-	case "invoice.payment_failed":
-		customerID, _ := obj["customer"].(string)
-		tenantID := s.customerMap[customerID]
-		if tenantID != "" {
-			if sub, ok := s.subscriptions[tenantID]; ok {
-				sub.Status = SubStatusPastDue
-				sub.UpdatedAt = now
-				affectedTenant = tenantID
-			}
 		}
 	}
 
@@ -807,6 +757,77 @@ func (s *DefaultBillingService) HandleWebhook(ctx context.Context, payload []byt
 	s.processedEvents[ev.ID] = processedAt
 
 	return &ev, nil
+}
+
+// subscriptionStatus maps a Stripe status. Only "active" and "trialing" give a
+// plan, so a status this code does not know never does.
+func subscriptionStatus(stripe string) SubscriptionStatus {
+	switch stripe {
+	case "active":
+		return SubStatusActive
+	case "trialing":
+		return SubStatusTrialing
+	case "past_due", "unpaid", "paused":
+		return SubStatusPastDue
+	case "canceled", "incomplete_expired":
+		return SubStatusCanceled
+	default:
+		return SubStatusIncomplete
+	}
+}
+
+// applySubscription updates the record of the tenant named in a checkout or
+// subscription object, and creates it when it is new. The caller holds s.mu.
+func (s *DefaultBillingService) applySubscription(obj map[string]any, subID string, status SubscriptionStatus, now time.Time) *Subscription {
+	meta, _ := obj["metadata"].(map[string]any)
+	customerID, _ := obj["customer"].(string)
+	tenantID, _ := obj["client_reference_id"].(string)
+	if tenantID == "" {
+		tenantID, _ = meta["tenant_id"].(string)
+	}
+	if tenantID == "" {
+		tenantID = s.customerMap[customerID]
+	}
+	if tenantID == "" {
+		tenantID = customerID
+	}
+	if tenantID == "" {
+		tenantID = "default"
+	}
+	if customerID != "" {
+		s.customerMap[customerID] = tenantID
+	}
+
+	sub, ok := s.subscriptions[tenantID]
+	if ok && subID == "" {
+		subID = sub.ID // an event without an ID is about the current subscription
+	}
+	if ok && sub.ID == "" {
+		sub.ID = subID
+	}
+	if ok && sub.ID != subID && status == SubStatusCanceled {
+		return sub // an older subscription ended, the current one goes on
+	}
+	if !ok || sub.ID != subID {
+		sub = &Subscription{ID: subID, TenantID: tenantID, PlanTier: TierPro, Status: status, CreatedAt: now}
+		s.subscriptions[tenantID] = sub
+	}
+	// Events can arrive out of order. A canceled subscription never comes back,
+	// and "incomplete" only comes before every other status.
+	if sub.Status != SubStatusCanceled && (status != SubStatusIncomplete || sub.Status == SubStatusIncomplete) {
+		sub.Status = status
+	}
+	if customerID != "" {
+		sub.CustomerID = customerID
+	}
+	if tier, _ := meta["tier"].(string); tier != "" {
+		sub.PlanTier = Tier(tier)
+	}
+	if team, _ := meta["team"].(string); team != "" {
+		sub.Team = team
+	}
+	sub.UpdatedAt = now
+	return sub
 }
 
 // GetSubscription returns the current subscription for a tenant.
