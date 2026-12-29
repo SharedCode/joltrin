@@ -74,6 +74,7 @@ jobs:
         run: |
           go build -o /tmp/demo.wasm ./demo
           go build -o /tmp/demo-agents.wasm ./demo-agents
+          go build -o /tmp/play.wasm ./demo-play
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

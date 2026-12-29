@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // hides content. These tests hold that: it loads without errors, it adds nothing
 // for visitors who ask for reduced motion, pointer effects stay off for touch,
 // and the pointer effects do what they say.
-const pages = ['/', '/compare/', '/teaching-agents/', '/demos/', '/pricing/', '/agents/', '/btree/', '/about/', '/docs/', '/secure-agents/', '/pilot/', '/engine/', '/private-intent/'];
+const pages = ['/', '/compare/', '/teaching-agents/', '/demos/', '/pricing/', '/agents/', '/btree/', '/play/', '/about/', '/docs/', '/secure-agents/', '/pilot/', '/engine/', '/private-intent/'];
 
 for (const path of pages) {
   test(`${path} loads the effects without console or page errors`, async ({ page }) => {

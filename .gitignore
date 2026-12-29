@@ -294,3 +294,7 @@ STRIPE_SETUP_PROGRESS.md
 
 # go build run inside the folder leaves this
 /cmd/sop-mcp-server/sop-mcp-server
+
+# Built by scripts/build-site.sh and the Pages deploy
+demo-play/play.wasm
+demo-play/wasm_exec.js

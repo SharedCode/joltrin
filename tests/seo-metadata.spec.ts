@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
  * a Twitter card with an absolute image that really loads, structured data
  * that says what the page is, and text that a search result does not cut.
  */
-const PAGES = ['/', '/compare/', '/teaching-agents/', '/demos/', '/pricing/', '/agents/', '/private-intent/', '/btree/', '/docs/'];
+const PAGES = ['/', '/compare/', '/teaching-agents/', '/demos/', '/pricing/', '/agents/', '/private-intent/', '/btree/', '/play/', '/docs/'];
 
 test.describe('Search and link-preview metadata', () => {
   for (const path of PAGES) {

@@ -5,6 +5,7 @@
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 
 - Everyone who buys Pro on the site gets their own billing record, with email and team name. Before, a second buyer overwrote the first, and one cancellation could cancel another buyer's plan. A checkout that was not paid no longer counts as Pro.
+- Added Gatekeeper, a puzzle game at joltrinhq.com/play/ decided by the `verify` package in WebAssembly.
 
 ## v5.21.1
 

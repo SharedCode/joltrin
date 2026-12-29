@@ -9,8 +9,12 @@ on:
       - 'demo/**'
       - 'demo-agents/**'
       - 'demo-btree/**'
+      - 'demo-play/**'
+      - 'play/**'
       - 'demo-intent/**'
       - 'intent/**'
+      - 'verify/**'
+      - 'tools/runbookstore/**'
       - 'about/**'
       - 'engine/**'
       - 'compare/**'
@@ -59,7 +63,7 @@ jobs:
           # tip of master, however many commits the PR has, so HEAD^1 to HEAD is the whole PR.
           # git diff --quiet gives 0 only when none of these changed. Any error runs the tests.
           if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
-            demo demo-agents demo-btree demo-intent intent about engine pilot secure-agents \
+            demo demo-agents demo-btree demo-intent demo-play play verify tools/runbookstore intent about engine pilot secure-agents \
             sop-arena docs tests scripts playwright.config.ts package.json package-lock.json \
             .github/workflows/e2e.yml; then
             site=false
@@ -97,11 +101,13 @@ jobs:
             cp "${GOROOT}/lib/wasm/wasm_exec.js" demo-agents/wasm_exec.js
             cp "${GOROOT}/lib/wasm/wasm_exec.js" demo-btree/wasm_exec.js
             cp "${GOROOT}/lib/wasm/wasm_exec.js" demo-intent/wasm_exec.js
+            cp "${GOROOT}/lib/wasm/wasm_exec.js" demo-play/wasm_exec.js
           elif [ -f "${GOROOT}/misc/wasm/wasm_exec.js" ]; then
             cp "${GOROOT}/misc/wasm/wasm_exec.js" demo/wasm_exec.js
             cp "${GOROOT}/misc/wasm/wasm_exec.js" demo-agents/wasm_exec.js
             cp "${GOROOT}/misc/wasm/wasm_exec.js" demo-btree/wasm_exec.js
             cp "${GOROOT}/misc/wasm/wasm_exec.js" demo-intent/wasm_exec.js
+            cp "${GOROOT}/misc/wasm/wasm_exec.js" demo-play/wasm_exec.js
           else
             echo "Error: wasm_exec.js not found in ${GOROOT}" >&2
             exit 1
@@ -119,6 +125,7 @@ jobs:
           GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o demo-btree/arena.wasm ./demo-btree/wasm
           echo "Compiling demo-intent/intent.wasm..."
           (cd demo-intent && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o intent.wasm .)
+          GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o demo-play/play.wasm ./demo-play
 
       - name: Setup Node.js Toolchain
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7

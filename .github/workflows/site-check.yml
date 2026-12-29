@@ -42,10 +42,12 @@ jobs:
           cp "$src" demo-agents/wasm_exec.js
           cp "$src" demo-btree/wasm_exec.js
           cp "$src" demo-intent/wasm_exec.js
+          cp "$src" demo-play/wasm_exec.js
           (cd demo && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o sop.wasm .)
           (cd demo-agents && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o sop-agents.wasm .)
           GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o demo-btree/arena.wasm ./demo-btree/wasm
           (cd demo-intent && GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o intent.wasm .)
+          GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o demo-play/play.wasm ./demo-play
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
