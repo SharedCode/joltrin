@@ -1,0 +1,13 @@
+{"workflows": {"safe-deployment": {
+  "steps": [
+    {"id": "lint", "establishes": ["lint_passed"]},
+    {"id": "unit_tests", "establishes": ["unit_passed"]},
+    {"id": "build_image", "requires": ["lint_passed", "unit_passed"], "establishes": ["image_built"]},
+    {"id": "security_scan", "requires": ["image_built"], "establishes": ["scan_passed"]},
+    {"id": "integration_tests", "requires": ["image_built"], "establishes": ["integration_passed"]},
+    {"id": "deploy_staging", "requires": ["image_built"], "establishes": ["staging_live"]},
+    {"id": "smoke_test", "requires": ["staging_live"], "establishes": ["smoke_passed"]},
+    {"id": "deploy_prod", "requires": ["scan_passed", "integration_passed"], "establishes": ["prod_live"]}
+  ],
+  "safety": [{"name": "no-prod-without-smoke-test", "forbidden": "prod_live", "requires": "smoke_passed"}]
+}}}
