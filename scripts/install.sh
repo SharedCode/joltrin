@@ -103,5 +103,12 @@ if [ "${JOLTRIN_NO_SETUP:-}" = 1 ]; then
   echo "Turn it on: $dest/sop-mcp-server setup --apply"
   echo "Or only count what it would refuse: $dest/sop-mcp-server setup --observe"
 else
-  "$dest/sop-mcp-server" setup --apply
+  # setup exits 1 when there is no agent here to register with. The install
+  # itself worked, so a Dockerfile or CI step running this must not fail.
+  rc=0
+  "$dest/sop-mcp-server" setup --apply >setup.log 2>&1 || rc=$?
+  cat setup.log
+  if [ "$rc" != 0 ] && ! grep -q '^No agent CLI found' setup.log; then
+    exit "$rc"
+  fi
 fi

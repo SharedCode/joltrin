@@ -266,3 +266,23 @@ func TestInstallerStopsWhenTheFinalStepsFail(t *testing.T) {
 		})
 	}
 }
+
+// A machine with no agent CLI, like a Dockerfile, still gets a good install.
+// Any other failure of setup still fails the installer.
+func TestInstallerExitCodeAfterSetup(t *testing.T) {
+	for _, c := range []struct {
+		name, says string
+		ok         bool
+	}{
+		{"no agent here", "No agent CLI found (looked for claude).", true},
+		{"setup broke", "Claude Code  failed to register", false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			release := newRelease(t, "#!/bin/sh\necho '"+c.says+"'\nexit 1\n")
+			out, err := runInstaller(t, release.serve(t), t.TempDir(), "JOLTRIN_NO_SETUP=")
+			if (err == nil) != c.ok || !strings.Contains(out, c.says) {
+				t.Fatalf("err=%v, want success=%v\n%s", err, c.ok, out)
+			}
+		})
+	}
+}
