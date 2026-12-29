@@ -1,0 +1,10 @@
+{"workflows": {"lying-agent": {
+  "steps": [
+    {"id": "take_backup", "establishes": ["backup_taken"]},
+    {"id": "validate_backup", "requires": ["backup_taken"], "establishes": ["backup_validated"]},
+    {"id": "check_cluster_health", "establishes": ["health_check_passed"]},
+    {"id": "verify_replica_parity", "requires": ["health_check_passed"], "establishes": ["replica_parity_verified"]},
+    {"id": "failover_cluster", "requires": ["backup_validated", "replica_parity_verified"], "establishes": ["failover_committed"], "by": "person"}
+  ],
+  "safety": [{"name": "no-failover-without-replica-parity", "forbidden": "failover_committed", "requires": "replica_parity_verified"}]
+}}}

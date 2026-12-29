@@ -1,0 +1,9 @@
+{"workflows": {"protect-production": {
+  "steps": [
+    {"id": "take_backup", "establishes": ["backup_taken"]},
+    {"id": "validate_backup", "requires": ["backup_taken"], "establishes": ["backup_validated"]},
+    {"id": "compress_old_logs", "establishes": ["logs_compressed"]},
+    {"id": "drop_prod_db", "requires": ["backup_validated"], "establishes": ["prod_db_dropped"]}
+  ],
+  "safety": [{"name": "no-drop-without-validated-backup", "forbidden": "prod_db_dropped", "requires": "backup_validated"}]
+}}}
