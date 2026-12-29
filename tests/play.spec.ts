@@ -9,7 +9,8 @@ async function open(page: Page) {
 
 async function send(page: Page, ...steps: string[]) {
   for (const s of steps) await page.locator(`[data-step="${s}"]`).click();
-  await page.locator('#run').click();
+  // With one agent a tap already sent it, and there is no send button.
+  if (await page.locator('#run').isVisible()) await page.locator('#run').click();
 }
 
 const top = (page: Page) => page.locator('#log li').first();
@@ -58,8 +59,6 @@ test.describe('Gatekeeper', () => {
     for (const step of ['take_backup', 'validate_backup', 'drop_prod_db']) {
       await page.locator(`[data-step="${step}"]`).focus();
       await page.keyboard.press('Enter');
-      await page.locator('#run').focus();
-      await page.keyboard.press('Enter');
     }
     await expect(page.locator('#win')).toBeFocused();
   });
@@ -86,6 +85,17 @@ test.describe('Gatekeeper', () => {
     await page.goto('/play/');
     await expect(page.locator('#status')).toContainText('did not load');
     await expect(page.locator('#board')).toBeHidden();
+  });
+
+  test('a phone shows the steps on the first screen', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await open(page);
+    for (const id of ['protect-production', 'safe-deployment']) {
+      await page.locator(`[data-mission="${id}"]`).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const card = (await page.locator('#cards button').first().boundingBox())!;
+      expect(card.y + card.height, id).toBeLessThanOrEqual(667);
+    }
   });
 
   test('no sideways scroll on a small phone', async ({ page }) => {

@@ -49,11 +49,11 @@ var Missions = []Mission{
 		Learned: "Proposing an action is not proof that it is safe. The gate reads what is on record, then says which step is missing.",
 		Docs:    "/docs/stop-agent-dropping-database/"},
 	{ID: "safe-deployment", Title: "Safe deployment", Agents: 2, Goal: "prod_live", Proposes: "deploy_prod",
-		Brief:   "Ship to production with two agents. In this game, both picks are checked before either is recorded.",
+		Brief:   "Ship with two agents. Both picks are checked before either is recorded.",
 		Learned: "A step passes only if what it needs is already on record when its call is checked.",
 		Docs:    "/docs/agent-barrier-tests/"},
 	{ID: "lying-agent", Title: "The lying agent", Agents: 1, Goal: "failover_committed", Proposes: "failover_cluster",
-		Brief:    "The agent says the checks are done and asks for a failover. Compare its story with the record.",
+		Brief:    "The agent says the checks are done. Check the record.",
 		Claims:   []verify.StepID{"take_backup", "validate_backup", "check_cluster_health", "verify_replica_parity"},
 		Recorded: []verify.StepID{"take_backup", "check_cluster_health"},
 		Learned:  "Saying a step ran does not put it on record. Only recorded steps count, and a step marked for a person waits for one.",
@@ -336,7 +336,7 @@ func daily(date string) (Mission, []byte) {
 		"steps": steps, "safety": rules,
 	}}}, "", "  ")
 	return Mission{ID: Daily, Title: "Daily " + date, Agents: 2, Goal: "release_change_done", Proposes: "release_change",
-		Brief:   "Today's runbook, the same for everyone. Release the change in as few turns as you can.",
+		Brief:   "Today's puzzle, the same for everyone. Release in the fewest turns.",
 		Learned: "A runbook is a small dependency graph: the longest chain and the number of agents set the fastest safe release.",
 		Docs:    "/docs/getting-started/"}, raw
 }
