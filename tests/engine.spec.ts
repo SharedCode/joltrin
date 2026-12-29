@@ -80,3 +80,11 @@ test.describe('on a phone', () => {
     expect(widths).toEqual(widths.map(() => 16));
   });
 });
+
+test('the benchmark tab does not scroll sideways on a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/engine/');
+  await page.locator('#btn-bench-tab').click();
+  await expect(page.locator('#bench-ops-label')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
