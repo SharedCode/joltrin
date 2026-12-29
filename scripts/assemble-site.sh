@@ -36,7 +36,7 @@ cp demo-agents/index.html demo-agents/tailwind.css demo-agents/sop-agents.wasm d
 # Joltrin Arena B-tree challenge (the in-memory B-tree in WASM) lives at joltrinhq.com/btree/
 cp demo-btree/index.html demo-btree/tailwind.css demo-btree/arena.wasm demo-btree/wasm_exec.js demo-btree/favicon.svg demo-btree/favicon.ico demo-btree/og-image.png demo-btree/logo-mark.png "$SITE/btree/"
 # Joltrin Gatekeeper, the game (verify in WASM), lives at joltrinhq.com/play/
-cp play/index.html play/play.js play/favicon.svg play/favicon.ico play/og-image.png play/logo-mark.png demo-play/play.wasm demo-play/wasm_exec.js "$SITE/play/"
+cp play/index.html play/play.js play/mini.js play/favicon.svg play/favicon.ico play/og-image.png play/logo-mark.png demo-play/play.wasm demo-play/wasm_exec.js "$SITE/play/"
 # Private Intent (the intent package in WASM) lives at joltrinhq.com/private-intent/
 cp demo-intent/index.html demo-intent/tailwind.css demo-intent/intent.wasm demo-intent/wasm_exec.js demo-intent/favicon.svg demo-intent/favicon.ico demo-intent/og-image.png demo-intent/logo-mark.png "$SITE/private-intent/"
 # About the Founder lives at joltrinhq.com/about/

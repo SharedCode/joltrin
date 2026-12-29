@@ -94,3 +94,51 @@ test.describe('Gatekeeper', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 });
+
+test.describe('Homepage modes', () => {
+  test('a visitor who does not play gets the same scene and downloads nothing for the game', async ({ page }) => {
+    const game: string[] = [];
+    page.on('request', (r) => { if (new URL(r.url()).pathname.startsWith('/play/')) game.push(r.url()); });
+    await page.goto('/', { waitUntil: 'load' });
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('.bs')).toBeVisible();
+    await expect(page.locator('#mini')).toHaveCount(0);
+    expect(game.filter((u) => /\.(wasm|js)$/.test(u))).toEqual([]);
+    expect(new URL(page.url()).pathname).toBe('/');
+  });
+
+  test('control an agent, win, leave, and the animation is back', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/', { waitUntil: 'load' });
+    const before = await page.locator('.bs').evaluate((e) => e.outerHTML.replace(/ style="[^"]*"| off/g, ''));
+    await page.locator('#control-agent').click();
+    const mini = page.locator('#mini');
+    await expect(page.locator('.bs').first()).toBeHidden();
+    await mini.locator('[data-step="drop_prod_db"]').click();
+    await expect(mini.locator('#mini-log')).toContainText('Run validate_backup first');
+    await mini.locator('[data-step="take_backup"]').click();
+    await mini.locator('[data-step="validate_backup"]').click();
+    await mini.locator('[data-step="drop_prod_db"]').click();
+    await expect(mini.locator('#mini-more')).toHaveAttribute('href', '/play/#safe-deployment');
+    await mini.locator('#mini-exit').click();
+    await expect(mini).toHaveCount(0);
+    await expect(page.locator('.bs')).toBeVisible();
+    await expect(page.locator('#control-agent')).toBeFocused();
+    expect(await page.locator('.bs').evaluate((e) => e.outerHTML.replace(/ style="[^"]*"| off/g, ''))).toBe(before);
+    await expect.poll(() => page.locator('.bs').evaluate((s) => s.getAnimations({ subtree: true }).some((a) => a.playState === 'running'))).toBe(true);
+    // And it can be played again.
+    await page.locator('#control-agent').click();
+    await expect(page.locator('#mini [data-step="take_backup"]')).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mini')).toHaveCount(0);
+  });
+
+  test('without JavaScript there is no dead game button', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    await expect(page.locator('#control-agent')).toBeHidden();
+    await expect(page.locator('.bs')).toBeVisible();
+    await context.close();
+  });
+});
