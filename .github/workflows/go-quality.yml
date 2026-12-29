@@ -36,7 +36,7 @@ jobs:
           fi
 
       - name: Race detector on core packages
-        run: go test -race -count=1 -timeout 20m . ./btree ./inmemory ./common ./cache ./logsafe ./taint
+        run: go test -race -count=1 -timeout 20m . ./btree ./inmemory ./common ./cache ./logsafe ./taint ./governance
 
       - name: Coverage floors
         run: scripts/go-coverage-gate.sh
