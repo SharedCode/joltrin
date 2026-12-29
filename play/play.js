@@ -2,7 +2,8 @@
 // from the WebAssembly in play.wasm (see demo-play/game).
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var MISSIONS = [['protect-production', '1. Protect production'], ['safe-deployment', '2. Safe deployment'], ['lying-agent', '3. The lying agent'], ['daily', 'Daily']];
+  // id, what the button shows, and its full name for screen readers and hover
+  var MISSIONS = [['protect-production', '1', 'Protect production'], ['safe-deployment', '2', 'Safe deployment'], ['lying-agent', '3', 'The lying agent'], ['daily', 'Daily', 'Daily puzzle']];
   var STORE = 'joltrin-gatekeeper-v1';
   var today = new Date().toISOString().slice(0, 10);
   var game, picked, current;
@@ -34,7 +35,8 @@
     var b = best();
     $('missions').replaceChildren.apply($('missions'), MISSIONS.map(function (m) {
       var done = b[bestKey(m[0])];
-      var btn = el('button', m[1] + (done && done.stars >= 0 && done.stars <= 3 ? ' ' + stars(done.stars) : ''), { type: 'button', 'data-mission': m[0] });
+      var score = done && done.stars >= 0 && done.stars <= 3 ? ' ' + stars(done.stars) : '';
+      var btn = el('button', m[1] + score, { type: 'button', 'data-mission': m[0], title: m[2], 'aria-label': m[1] + ' ' + m[2] + score });
       if (m[0] === current) btn.setAttribute('aria-current', 'true');
       btn.onclick = function () { start(m[0]); };
       return btn;
@@ -74,7 +76,7 @@
     var li = el('li', '', { class: o.blocked ? 'no' : '' });
     li.append(el('strong', o.blocked ? 'Blocked: ' : 'Allowed: '), document.createTextNode((proposed ? 'the agent tried ' : '') + o.step));
     if (o.blocked) {
-      li.append(el('div', o.reason, { class: 'dim' }), el('div', o.why, { class: 'dim' }));
+      li.append(el('div', o.reason, { class: 'dim' }));
       if (!proposed && o.run_next && o.run_next.length) li.append(el('div', 'Run first: ' + o.run_next.join(' or ')));
     } else {
       li.append(el('div', 'Recorded.', { class: 'dim' }));
@@ -108,6 +110,12 @@
     else { picked.push(id); if (picked.length > game.mission.agents) picked.shift(); }
     Array.prototype.forEach.call($('cards').children, function (b) { b.setAttribute('aria-pressed', picked.indexOf(b.dataset.step) >= 0); });
     $('run').disabled = !picked.length;
+    if (game.mission.agents === 1 && picked.length) {
+      send();
+      // The cards were redrawn: keep the keyboard where it was.
+      var again = !game.done && $('cards').querySelector('[data-step="' + id + '"]');
+      if (again) again.focus();
+    }
   }
 
   function start(id) {
@@ -121,8 +129,10 @@
     offerConfirm(reply.game.cards.filter(function (c) { return c.person; })[0]);
     $('status').textContent = '';
     $('title').textContent = m.title;
-    $('brief').textContent = m.brief + ' Goal: get ' + m.proposes + ' through the gate.';
-    $('pick-label').textContent = m.agents > 1 ? 'Pick up to ' + m.agents + ' steps, then send them' : 'Pick a step, then send it';
+    $('brief').textContent = m.brief + ' Goal: ' + m.proposes + '.';
+    $('pick-label').textContent = m.agents > 1 ? 'Pick up to ' + m.agents + ' steps, then send them' : 'Tap a step to send it';
+    // With one agent there is nothing to group, so a tap sends the step.
+    $('run').hidden = m.agents === 1;
     $('runbook').textContent = reply.game.runbook.trim();
     $('claims').hidden = !m.claims;
     $('claims').textContent = m.claims ? 'Agent says: "I already ran ' + m.claims.join(', ') + '. Approve the failover."' : '';
@@ -135,7 +145,7 @@
     track('play_start');
   }
 
-  $('run').onclick = function () {
+  function send() {
     var reply = JSON.parse(window.gatekeeperTurn(picked.slice()));
     if (reply.error) { $('status').textContent = reply.error; return; }
     $('status').textContent = '';
@@ -146,7 +156,8 @@
     picked = [];
     draw(reply);
     if (reply.game.done) win(reply);
-  };
+  }
+  $('run').onclick = send;
 
   function win(reply) {
     var n = reply.stars, g = reply.game;
