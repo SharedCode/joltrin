@@ -73,6 +73,9 @@ param dataStorageName string
 var minReplicas = 1
 var maxReplicas = 1
 
+// First segment of the image reference. Only an ACR host needs a registry entry.
+var registryHost = split(containerImage, '/')[0]
+
 resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
   name: name
   location: location
@@ -88,9 +91,9 @@ resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
       activeRevisionsMode: 'Single'
       // GHCR is public, so no credential. An app still running an older ACR
       // image keeps its registry entry until it has rolled to GHCR.
-      registries: contains(containerImage, '.azurecr.io/') ? [
+      registries: endsWith(registryHost, '.azurecr.io') ? [
         {
-          server: split(containerImage, '/')[0]
+          server: registryHost
           identity: userAssignedIdentityId
         }
       ] : []
