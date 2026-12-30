@@ -5,10 +5,8 @@ param location string
 
 param environmentId string
 
-@description('Full image reference: <acr-login-server>/joltrin:<tag>.')
+@description('Full image reference: ghcr.io/sharedcode/joltrin:<tag>.')
 param containerImage string
-
-param acrLoginServer string
 
 param userAssignedIdentityId string
 param userAssignedIdentityClientId string
@@ -88,12 +86,14 @@ resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
     managedEnvironmentId: environmentId
     configuration: {
       activeRevisionsMode: 'Single'
-      registries: [
+      // GHCR is public, so no credential. An app still running an older ACR
+      // image keeps its registry entry until it has rolled to GHCR.
+      registries: contains(containerImage, '.azurecr.io/') ? [
         {
-          server: acrLoginServer
+          server: split(containerImage, '/')[0]
           identity: userAssignedIdentityId
         }
-      ]
+      ] : []
       secrets: concat(stripeEnabled ? [
         {
           name: 'stripe-secret-key'
