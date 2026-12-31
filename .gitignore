@@ -298,3 +298,4 @@ STRIPE_SETUP_PROGRESS.md
 # Built by scripts/build-site.sh and the Pages deploy
 demo-play/play.wasm
 demo-play/wasm_exec.js
+compliance-out/

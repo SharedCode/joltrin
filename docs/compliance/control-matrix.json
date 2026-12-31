@@ -1,0 +1,2257 @@
+[
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.1",
+  "cmmc_l2_id": "AC.L2-3.1.1",
+  "family": "Access Control",
+  "objective": "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.2",
+  "cmmc_l2_id": "AC.L2-3.1.2",
+  "family": "Access Control",
+  "objective": "Limit system access to the types of transactions and functions that authorized users are permitted to execute.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.3",
+  "cmmc_l2_id": "AC.L2-3.1.3",
+  "family": "Access Control",
+  "objective": "Control the flow of CUI in accordance with approved authorizations.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "taint/policy.go:28"
+  ],
+  "tests": [
+   "taint:TestSinkPolicy",
+   "taint:TestVariantsAreBlocked"
+  ],
+  "note": "The taint barrier blocks labeled values from leaving in tool calls it is asked to check. Nothing intercepts tool calls by default.",
+  "remediation": "Route every tool call through the check from a hook or proxy."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.4",
+  "cmmc_l2_id": "AC.L2-3.1.4",
+  "family": "Access Control",
+  "objective": "Separate the duties of individuals to reduce the risk of malevolent activity without collusion.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "compliance/evidence.go:187"
+  ],
+  "tests": [
+   "compliance:TestSeparationOfDuties"
+  ],
+  "note": "Runbook approvals refuse the requester and anyone who signed another step. The organization assigns the roles and keys.",
+  "remediation": "Assign operator, verifier and approver keys to different people."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.5",
+  "cmmc_l2_id": "AC.L2-3.1.5",
+  "family": "Access Control",
+  "objective": "Employ the principle of least privilege, including for specific security functions and privileged accounts.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "Dockerfile:70",
+   "deploy/k8s-gate/deployment.yaml:19",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "note": "Server image runs as non-root; the gate pod is read-only and has no egress. Roles for people are the organization's.",
+  "remediation": "Review cloud and Kubernetes role bindings on a schedule."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.6",
+  "cmmc_l2_id": "AC.L2-3.1.6",
+  "family": "Access Control",
+  "objective": "Use non-privileged accounts or roles when accessing nonsecurity functions",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.7",
+  "cmmc_l2_id": "AC.L2-3.1.7",
+  "family": "Access Control",
+  "objective": "Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.8",
+  "cmmc_l2_id": "AC.L2-3.1.8",
+  "family": "Access Control",
+  "objective": "Limit unsuccessful logon attempts.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.9",
+  "cmmc_l2_id": "AC.L2-3.1.9",
+  "family": "Access Control",
+  "objective": "Provide privacy and security notices consistent with applicable CUI rules.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.10",
+  "cmmc_l2_id": "AC.L2-3.1.10",
+  "family": "Access Control",
+  "objective": "Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.11",
+  "cmmc_l2_id": "AC.L2-3.1.11",
+  "family": "Access Control",
+  "objective": "Terminate (automatically) a user session after a defined condition.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.12",
+  "cmmc_l2_id": "AC.L2-3.1.12",
+  "family": "Access Control",
+  "objective": "Monitor and control remote access sessions.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.13",
+  "cmmc_l2_id": "AC.L2-3.1.13",
+  "family": "Access Control",
+  "objective": "Employ cryptographic mechanisms to protect the confidentiality of remote access sessions.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "tools/k8sgate/serve.go"
+  ],
+  "tests": [
+   "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled"
+  ],
+  "note": "The Kubernetes gate serves TLS 1.2 or later. Other servers speak plain HTTP and need a TLS proxy.",
+  "remediation": "Terminate TLS in front of every network listener, or add certificate flags to the servers."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.14",
+  "cmmc_l2_id": "AC.L2-3.1.14",
+  "family": "Access Control",
+  "objective": "Route remote access via managed access control points.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Managed access control points are part of the deployment network."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.15",
+  "cmmc_l2_id": "AC.L2-3.1.15",
+  "family": "Access Control",
+  "objective": "Authorize remote execution of privileged commands and remote access to security-relevant information.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.16",
+  "cmmc_l2_id": "AC.L2-3.1.16",
+  "family": "Access Control",
+  "objective": "Authorize wireless access prior to allowing such connections",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.17",
+  "cmmc_l2_id": "AC.L2-3.1.17",
+  "family": "Access Control",
+  "objective": "Protect wireless access using authentication and encryption",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.18",
+  "cmmc_l2_id": "AC.L2-3.1.18",
+  "family": "Access Control",
+  "objective": "Control connection of mobile devices.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.19",
+  "cmmc_l2_id": "AC.L2-3.1.19",
+  "family": "Access Control",
+  "objective": "Encrypt CUI on mobile devices and mobile computing platforms.[23]",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.20",
+  "cmmc_l2_id": "AC.L2-3.1.20",
+  "family": "Access Control",
+  "objective": "Verify and control/limit connections to and use of external systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.21",
+  "cmmc_l2_id": "AC.L2-3.1.21",
+  "family": "Access Control",
+  "objective": "Limit use of portable storage devices on external systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.1.22",
+  "cmmc_l2_id": "AC.L2-3.1.22",
+  "family": "Access Control",
+  "objective": "Control CUI posted or processed on publicly accessible systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.2.1",
+  "cmmc_l2_id": "AT.L2-3.2.1",
+  "family": "Awareness and Training",
+  "objective": "Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Training is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.2.2",
+  "cmmc_l2_id": "AT.L2-3.2.2",
+  "family": "Awareness and Training",
+  "objective": "Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Training is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.2.3",
+  "cmmc_l2_id": "AT.L2-3.2.3",
+  "family": "Awareness and Training",
+  "objective": "Provide security awareness training on recognizing and reporting potential indicators of insider threat.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Training is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.1",
+  "cmmc_l2_id": "AU.L2-3.3.1",
+  "family": "Audit and Accountability",
+  "objective": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112",
+   "governance/audit_file.go:52"
+  ],
+  "tests": [
+   "governance:TestFileAuditRecorderSurvivesRestart"
+  ],
+  "note": "Audit events are recorded and can be written to disk. There is no retention setting.",
+  "remediation": "Set retention and archive the log."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.2",
+  "cmmc_l2_id": "AU.L2-3.3.2",
+  "family": "Audit and Accountability",
+  "objective": "Ensure that the actions of individual system users can be uniquely traced to those users, so they can be held accountable for their actions.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:41"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "Events carry an actor ID. Tying an actor to a person is the adopter's identity system."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.3",
+  "cmmc_l2_id": "AU.L2-3.3.3",
+  "family": "Audit and Accountability",
+  "objective": "Review and update logged events.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.4",
+  "cmmc_l2_id": "AU.L2-3.3.4",
+  "family": "Audit and Accountability",
+  "objective": "Alert in the event of an audit logging process failure.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "compliance/evidence.go:187"
+  ],
+  "tests": [
+   "compliance:TestFailsClosedWithoutAudit"
+  ],
+  "note": "The compliance gate and the taint barrier in enforce mode refuse when the audit write fails. Nothing alerts anyone.",
+  "remediation": "Alert on audit write errors."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.5",
+  "cmmc_l2_id": "AU.L2-3.3.5",
+  "family": "Audit and Accountability",
+  "objective": "Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity.",
+  "status": "partial",
+  "severity": "low",
+  "owner": "adopter",
+  "evidence": [
+   "governance/audit.go:231"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "JSON export and query only. Review and correlation need a SIEM.",
+  "remediation": "Ship events to a SIEM."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.6",
+  "cmmc_l2_id": "AU.L2-3.3.6",
+  "family": "Audit and Accountability",
+  "objective": "Provide audit record reduction and report generation to support on-demand analysis and reporting.",
+  "status": "partial",
+  "severity": "low",
+  "owner": "adopter",
+  "evidence": [
+   "governance/audit.go:231"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "JSON export and query only. Review and correlation need a SIEM.",
+  "remediation": "Ship events to a SIEM."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.7",
+  "cmmc_l2_id": "AU.L2-3.3.7",
+  "family": "Audit and Accountability",
+  "objective": "Provide a system capability that compares and synchronizes internal system clocks with an authoritative source to generate time stamps for audit records",
+  "status": "inherited",
+  "owner": "adopter",
+  "note": "Timestamps come from the host clock. Time synchronization is the host or cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.8",
+  "cmmc_l2_id": "AU.L2-3.3.8",
+  "family": "Audit and Accountability",
+  "objective": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112",
+   "governance/audit_file.go:52",
+   "governance/audit_encrypt.go:89",
+   "governance/audit_ed25519.go:15"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
+   "governance:TestEd25519SignAndVerify",
+   "governance:TestFileAuditRecorderAnchorDetectsTruncatedTail",
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "Hash chain, optional Ed25519 signatures, truncation anchor and optional AES-256-GCM. Access to the log file and the keys is the operator's to control.",
+  "remediation": "Keep the signing key and the anchor hash outside the reach of whoever can write the log."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.3.9",
+  "cmmc_l2_id": "AU.L2-3.3.9",
+  "family": "Audit and Accountability",
+  "objective": "Limit management of audit logging functionality to a subset of privileged users.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.1",
+  "cmmc_l2_id": "CM.L2-3.4.1",
+  "family": "Configuration Management",
+  "objective": "Establish and maintain baseline configurations and inventories of organizational systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles.",
+  "status": "partial",
+  "severity": "low",
+  "owner": "both",
+  "evidence": [
+   "infra/azure/main.bicep",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "note": "Infrastructure is declared in Bicep and Kubernetes manifests. No inventory of running components."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.2",
+  "cmmc_l2_id": "CM.L2-3.4.2",
+  "family": "Configuration Management",
+  "objective": "Establish and enforce security configuration settings for information technology products employed in organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.3",
+  "cmmc_l2_id": "CM.L2-3.4.3",
+  "family": "Configuration Management",
+  "objective": "Track, review, approve or disapprove, and log changes to organizational systems.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "maintainer",
+  "evidence": [
+   ".github/workflows/go-quality.yml"
+  ],
+  "note": "Changes go through pull requests with required status checks.",
+  "remediation": "Require a second reviewer on the default branch."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.4",
+  "cmmc_l2_id": "CM.L2-3.4.4",
+  "family": "Configuration Management",
+  "objective": "Analyze the security impact of changes prior to implementation.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.5",
+  "cmmc_l2_id": "CM.L2-3.4.5",
+  "family": "Configuration Management",
+  "objective": "Define, document, approve, and enforce physical and logical access restrictions associated with changes to organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.6",
+  "cmmc_l2_id": "CM.L2-3.4.6",
+  "family": "Configuration Management",
+  "objective": "Employ the principle of least functionality by configuring organizational systems to provide only essential capabilities.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.7",
+  "cmmc_l2_id": "CM.L2-3.4.7",
+  "family": "Configuration Management",
+  "objective": "Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services.",
+  "status": "partial",
+  "severity": "low",
+  "owner": "both",
+  "evidence": [
+   "Dockerfile:39"
+  ],
+  "note": "The server image is distroless with two binaries."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.8",
+  "cmmc_l2_id": "CM.L2-3.4.8",
+  "family": "Configuration Management",
+  "objective": "Apply deny-by-exception (blacklisting) policy to prevent the use of unauthorized software or deny-all, permit-by-exception (whitelisting) policy to allow the execution of authorized software.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.4.9",
+  "cmmc_l2_id": "CM.L2-3.4.9",
+  "family": "Configuration Management",
+  "objective": "Control and monitor user-installed software.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.1",
+  "cmmc_l2_id": "IA.L2-3.5.1",
+  "family": "Identification and Authentication",
+  "objective": "Identify system users, processes acting on behalf of users, and devices.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.2",
+  "cmmc_l2_id": "IA.L2-3.5.2",
+  "family": "Identification and Authentication",
+  "objective": "Authenticate (or verify) the identities of users, processes, or devices, as a prerequisite to allowing access to organizational systems.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.3",
+  "cmmc_l2_id": "IA.L2-3.5.3",
+  "family": "Identification and Authentication",
+  "objective": "Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.[24] [25].",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.4",
+  "cmmc_l2_id": "IA.L2-3.5.4",
+  "family": "Identification and Authentication",
+  "objective": "Employ replay-resistant authentication mechanisms for network access to privileged and non-privileged accounts.",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.5",
+  "cmmc_l2_id": "IA.L2-3.5.5",
+  "family": "Identification and Authentication",
+  "objective": "Prevent reuse of identifiers for a defined period.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.6",
+  "cmmc_l2_id": "IA.L2-3.5.6",
+  "family": "Identification and Authentication",
+  "objective": "Disable identifiers after a defined period of inactivity.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.7",
+  "cmmc_l2_id": "IA.L2-3.5.7",
+  "family": "Identification and Authentication",
+  "objective": "Enforce a minimum password complexity and change of characters when new passwords are created.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.8",
+  "cmmc_l2_id": "IA.L2-3.5.8",
+  "family": "Identification and Authentication",
+  "objective": "Prohibit password reuse for a specified number of generations.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.9",
+  "cmmc_l2_id": "IA.L2-3.5.9",
+  "family": "Identification and Authentication",
+  "objective": "Allow temporary password use for system logons with an immediate change to a permanent password.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.10",
+  "cmmc_l2_id": "IA.L2-3.5.10",
+  "family": "Identification and Authentication",
+  "objective": "Store and transmit only cryptographically-protected passwords.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.5.11",
+  "cmmc_l2_id": "IA.L2-3.5.11",
+  "family": "Identification and Authentication",
+  "objective": "Obscure feedback of authentication information",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.6.1",
+  "cmmc_l2_id": "IR.L2-3.6.1",
+  "family": "Incident response",
+  "objective": "Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.6.2",
+  "cmmc_l2_id": "IR.L2-3.6.2",
+  "family": "Incident response",
+  "objective": "Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.6.3",
+  "cmmc_l2_id": "IR.L2-3.6.3",
+  "family": "Incident response",
+  "objective": "Test the organizational incident response capability.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.1",
+  "cmmc_l2_id": "MA.L2-3.7.1",
+  "family": "Maintenance",
+  "objective": "Perform maintenance on organizational systems.[26].",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.2",
+  "cmmc_l2_id": "MA.L2-3.7.2",
+  "family": "Maintenance",
+  "objective": "Provide controls on the tools, techniques, mechanisms, and personnel used to conduct system maintenance.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.3",
+  "cmmc_l2_id": "MA.L2-3.7.3",
+  "family": "Maintenance",
+  "objective": "Ensure equipment removed for off-site maintenance is sanitized of any CUI.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.4",
+  "cmmc_l2_id": "MA.L2-3.7.4",
+  "family": "Maintenance",
+  "objective": "Check media containing diagnostic and test programs for malicious code before the media are used in organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.5",
+  "cmmc_l2_id": "MA.L2-3.7.5",
+  "family": "Maintenance",
+  "objective": "Require multifactor authentication to establish nonlocal maintenance sessions via external network connections and terminate such connections when nonlocal maintenance is complete.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.7.6",
+  "cmmc_l2_id": "MA.L2-3.7.6",
+  "family": "Maintenance",
+  "objective": "Supervise the maintenance activities of maintenance personnel without required access authorization.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "System maintenance is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.1",
+  "cmmc_l2_id": "MP.L2-3.8.1",
+  "family": "Media Protection",
+  "objective": "Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.2",
+  "cmmc_l2_id": "MP.L2-3.8.2",
+  "family": "Media Protection",
+  "objective": "Limit access to CUI on system media to authorized users",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.3",
+  "cmmc_l2_id": "MP.L2-3.8.3",
+  "family": "Media Protection",
+  "objective": "Sanitize or destroy system media containing CUI before disposal or release for reuse.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.4",
+  "cmmc_l2_id": "MP.L2-3.8.4",
+  "family": "Media Protection",
+  "objective": "Mark media with necessary CUI markings and distribution limitations.[27]",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.5",
+  "cmmc_l2_id": "MP.L2-3.8.5",
+  "family": "Media Protection",
+  "objective": "Control access to media containing CUI and maintain accountability for media during transport outside of controlled areas.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.6",
+  "cmmc_l2_id": "MP.L2-3.8.6",
+  "family": "Media Protection",
+  "objective": "Implement cryptographic mechanisms to protect the confidentiality of CUI stored on digital media during transport unless otherwise protected by alternative physical safeguards.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.7",
+  "cmmc_l2_id": "MP.L2-3.8.7",
+  "family": "Media Protection",
+  "objective": "Control the use of removable media on system components.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.8",
+  "cmmc_l2_id": "MP.L2-3.8.8",
+  "family": "Media Protection",
+  "objective": "Prohibit the use of portable storage devices when such devices have no identifiable owner.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Media handling is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.8.9",
+  "cmmc_l2_id": "MP.L2-3.8.9",
+  "family": "Media Protection",
+  "objective": "Protect the confidentiality of backup CUI at storage locations.",
+  "status": "missing",
+  "severity": "high",
+  "owner": "adopter",
+  "note": "Joltrin does not encrypt B-tree data or backups.",
+  "remediation": "Encrypt volumes and backups with managed keys."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.9.1",
+  "cmmc_l2_id": "PS.L2-3.9.1",
+  "family": "Personnel Security",
+  "objective": "Screen individuals prior to authorizing access to organizational systems containing CUI.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Personnel security is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.9.2",
+  "cmmc_l2_id": "PS.L2-3.9.2",
+  "family": "Personnel Security",
+  "objective": "Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Personnel security is run by the organization."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.1",
+  "cmmc_l2_id": "PE.L2-3.10.1",
+  "family": "Physical Protection",
+  "objective": "Limit physical access to organizational systems, equipment, and the respective operating environments to authorized individuals.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.2",
+  "cmmc_l2_id": "PE.L2-3.10.2",
+  "family": "Physical Protection",
+  "objective": "Protect and monitor the physical facility and support infrastructure for organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.3",
+  "cmmc_l2_id": "PE.L2-3.10.3",
+  "family": "Physical Protection",
+  "objective": "Escort visitors and monitor visitor activity.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.4",
+  "cmmc_l2_id": "PE.L2-3.10.4",
+  "family": "Physical Protection",
+  "objective": "Maintain audit logs of physical access.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.5",
+  "cmmc_l2_id": "PE.L2-3.10.5",
+  "family": "Physical Protection",
+  "objective": "Control and manage physical access devices.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.10.6",
+  "cmmc_l2_id": "PE.L2-3.10.6",
+  "family": "Physical Protection",
+  "objective": "Enforce safeguarding measures for CUI at alternate work sites.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Physical security is the organization's or the cloud provider's."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.11.1",
+  "cmmc_l2_id": "RA.L2-3.11.1",
+  "family": "Risk Assessment",
+  "objective": "Periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational systems and the associated processing, storage, or transmission of CUI",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.11.2",
+  "cmmc_l2_id": "RA.L2-3.11.2",
+  "family": "Risk Assessment",
+  "objective": "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified.",
+  "status": "unverified",
+  "owner": "maintainer",
+  "evidence": [
+   ".github/workflows/security.yml",
+   ".github/workflows/sast.yml",
+   ".github/workflows/sca.yml",
+   ".github/workflows/dast.yml",
+   ".github/workflows/codeql.yml"
+  ],
+  "note": "CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy and ZAP run in CI."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.11.3",
+  "cmmc_l2_id": "RA.L2-3.11.3",
+  "family": "Risk Assessment",
+  "objective": "Remediate vulnerabilities in accordance with risk assessments.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "maintainer",
+  "evidence": [
+   ".github/dependabot.yml"
+  ],
+  "note": "Dependency updates are automated. Code scanning alerts are triaged by hand and some are open.",
+  "remediation": "Close or justify each open alert with a date."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.12.1",
+  "cmmc_l2_id": "CA.L2-3.12.1",
+  "family": "Security Assessment",
+  "objective": "Periodically assess the security controls in organizational systems to determine if the controls are effective in their application.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.12.2",
+  "cmmc_l2_id": "CA.L2-3.12.2",
+  "family": "Security Assessment",
+  "objective": "Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.12.3",
+  "cmmc_l2_id": "CA.L2-3.12.3",
+  "family": "Security Assessment",
+  "objective": "Monitor security controls on an ongoing basis to ensure the continued effectiveness of the controls.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.12.4",
+  "cmmc_l2_id": "CA.L2-3.12.4",
+  "family": "Security Assessment",
+  "objective": "Develop, document, and periodically update system security plans that describe system boundaries, system environments of operation, how security requirements are implemented, and the relationships with or connections to other systems.[28]",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "adopter",
+  "evidence": [
+   "docs/compliance/SYSTEM_SECURITY_PLAN.md"
+  ],
+  "note": "A system security plan template exists. It is not a plan for a running organization.",
+  "remediation": "The adopter completes it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.1",
+  "cmmc_l2_id": "SC.L2-3.13.1",
+  "family": "System and Communications Protection",
+  "objective": "Monitor, control, and protect communications (i.e., information transmitted or received by organizational systems) at the external boundaries and key internal boundaries of organizational systems.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "netguard/netguard.go",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "tests": [
+   "netguard:TestValidateFetchURL_RejectsInternalTargets",
+   "netguard:TestSafeClient_RejectsAtDialTime"
+  ],
+  "note": "Outbound fetches refuse internal and metadata addresses; the gate has an ingress-only NetworkPolicy.",
+  "remediation": "Add network policy for the other deployments."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.2",
+  "cmmc_l2_id": "SC.L2-3.13.2",
+  "family": "System and Communications Protection",
+  "objective": "Employ architectural designs, software development techniques, and systems engineering principles that promote effective information security within organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.3",
+  "cmmc_l2_id": "SC.L2-3.13.3",
+  "family": "System and Communications Protection",
+  "objective": "Separate user functionality from system management functionality.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.4",
+  "cmmc_l2_id": "SC.L2-3.13.4",
+  "family": "System and Communications Protection",
+  "objective": "Prevent unauthorized and unintended information transfer via shared system resources.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.5",
+  "cmmc_l2_id": "SC.L2-3.13.5",
+  "family": "System and Communications Protection",
+  "objective": "Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.6",
+  "cmmc_l2_id": "SC.L2-3.13.6",
+  "family": "System and Communications Protection",
+  "objective": "Deny network communications traffic by default and allow network communications traffic by exception (i.e., deny all, permit by exception).",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "taint/policy.go:28",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "tests": [
+   "taint:TestSinkPolicy"
+  ],
+  "note": "The taint sink policy and the gate egress policy deny by default."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.7",
+  "cmmc_l2_id": "SC.L2-3.13.7",
+  "family": "System and Communications Protection",
+  "objective": "Prevent remote devices from simultaneously establishing non-remote connections with organizational systems and communicating via some other connection to resources in external networks (i.e., split tunneling).",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.8",
+  "cmmc_l2_id": "SC.L2-3.13.8",
+  "family": "System and Communications Protection",
+  "objective": "Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "tools/k8sgate/serve.go",
+   "infra/azure/modules/container-app.bicep:124"
+  ],
+  "tests": [
+   "tools/k8sgate:TestCertReloaderServesTheRotatedCertificate"
+  ],
+  "note": "TLS is enforced by the gate and the hosted ingress. Library and local servers leave it to the operator.",
+  "remediation": "Terminate TLS in front of every network listener."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.9",
+  "cmmc_l2_id": "SC.L2-3.13.9",
+  "family": "System and Communications Protection",
+  "objective": "Terminate network connections associated with communications sessions at the end of the sessions or after a defined period of inactivity.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.10",
+  "cmmc_l2_id": "SC.L2-3.13.10",
+  "family": "System and Communications Protection",
+  "objective": "Establish and manage cryptographic keys for cryptography employed in organizational systems.",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit_encrypt.go:89",
+   "deploy/terraform-aws/main.tf:29"
+  ],
+  "tests": [
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "The audit keyring supports key IDs and rotation. Keys are not stored, wrapped or rotated by Joltrin.",
+  "remediation": "Wrap data keys with a KMS key."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.11",
+  "cmmc_l2_id": "SC.L2-3.13.11",
+  "family": "System and Communications Protection",
+  "objective": "Employ FIPS-validated cryptography when used to protect the confidentiality of CUI.",
+  "status": "missing",
+  "severity": "high",
+  "owner": "both",
+  "note": "No FIPS 140-3 claim. The Go cryptographic module version and operating mode have not been checked against CMVP.",
+  "remediation": "Pick a validated module version, build with it, and record the CMVP certificate."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.12",
+  "cmmc_l2_id": "SC.L2-3.13.12",
+  "family": "System and Communications Protection",
+  "objective": "Prohibit remote activation of collaborative computing devices and provide indication of devices in use to users present at the device.[29].",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.13",
+  "cmmc_l2_id": "SC.L2-3.13.13",
+  "family": "System and Communications Protection",
+  "objective": "Control and monitor the use of mobile code.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.14",
+  "cmmc_l2_id": "SC.L2-3.13.14",
+  "family": "System and Communications Protection",
+  "objective": "Control and monitor the use of Voice over Internet Protocol (VoIP) technologies.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.15",
+  "cmmc_l2_id": "SC.L2-3.13.15",
+  "family": "System and Communications Protection",
+  "objective": "Protect the authenticity of communications sessions.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.13.16",
+  "cmmc_l2_id": "SC.L2-3.13.16",
+  "family": "System and Communications Protection",
+  "objective": "Protect the confidentiality of CUI at rest.",
+  "status": "partial",
+  "severity": "high",
+  "owner": "both",
+  "evidence": [
+   "governance/audit_encrypt.go:89"
+  ],
+  "tests": [
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "The audit log can be encrypted. B-tree data, transaction logs and agent memory are not.",
+  "remediation": "Use encrypted volumes until the storage layer can encrypt."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.1",
+  "cmmc_l2_id": "SI.L2-3.14.1",
+  "family": "System and Information Integrity",
+  "objective": "Identify, report, and correct system flaws in a timely manner.",
+  "status": "unverified",
+  "owner": "maintainer",
+  "evidence": [
+   "SECURITY.md",
+   ".github/dependabot.yml",
+   ".github/workflows/security.yml"
+  ],
+  "note": "Flaws are reported privately, scanned for in CI and dependency updates are automated."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.2",
+  "cmmc_l2_id": "SI.L2-3.14.2",
+  "family": "System and Information Integrity",
+  "objective": "Provide protection from malicious code at designated locations within organizational systems.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.3",
+  "cmmc_l2_id": "SI.L2-3.14.3",
+  "family": "System and Information Integrity",
+  "objective": "Monitor system security alerts and advisories and take action in response.",
+  "status": "partial",
+  "severity": "low",
+  "owner": "maintainer",
+  "evidence": [
+   ".github/dependabot.yml"
+  ],
+  "note": "Dependabot and scheduled scans raise alerts. Acting on them is manual."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.4",
+  "cmmc_l2_id": "SI.L2-3.14.4",
+  "family": "System and Information Integrity",
+  "objective": "Update malicious code protection mechanisms when new releases are available.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.5",
+  "cmmc_l2_id": "SI.L2-3.14.5",
+  "family": "System and Information Integrity",
+  "objective": "Perform periodic scans of organizational systems and real-time scans of files from external sources as files are downloaded, opened, or executed.",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.6",
+  "cmmc_l2_id": "SI.L2-3.14.6",
+  "family": "System and Information Integrity",
+  "objective": "Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks.",
+  "status": "missing",
+  "severity": "medium",
+  "owner": "adopter",
+  "note": "No runtime attack or misuse monitoring.",
+  "remediation": "Send logs to monitoring with alert rules."
+ },
+ {
+  "framework": "NIST SP 800-171 r2",
+  "id": "3.14.7",
+  "cmmc_l2_id": "SI.L2-3.14.7",
+  "family": "System and Information Integrity",
+  "objective": "Identify unauthorized use of organizational systems.",
+  "status": "missing",
+  "severity": "medium",
+  "owner": "adopter",
+  "note": "No runtime attack or misuse monitoring.",
+  "remediation": "Send logs to monitoring with alert rules."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.01",
+  "family": "Access Control",
+  "objective": "Account Management",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.02",
+  "family": "Access Control",
+  "objective": "Access Enforcement",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.03",
+  "family": "Access Control",
+  "objective": "Information Flow Enforcement",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "taint/policy.go:28"
+  ],
+  "tests": [
+   "taint:TestSinkPolicy"
+  ],
+  "note": "Taint barrier for tool calls that are routed through it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.04",
+  "family": "Access Control",
+  "objective": "Separation of Duties",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "compliance/evidence.go:187"
+  ],
+  "tests": [
+   "compliance:TestSeparationOfDuties"
+  ],
+  "note": "Runbook approvals enforce separation between requester, executor and approver."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.05",
+  "family": "Access Control",
+  "objective": "Least Privilege",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "Dockerfile:70",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "note": "Non-root image and a gate pod with no egress."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.06",
+  "family": "Access Control",
+  "objective": "Least Privilege – Privileged Accounts",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.07",
+  "family": "Access Control",
+  "objective": "Least Privilege – Privileged Functions",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.08",
+  "family": "Access Control",
+  "objective": "Unsuccessful Logon Attempts",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.09",
+  "family": "Access Control",
+  "objective": "System Use Notification",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.10",
+  "family": "Access Control",
+  "objective": "Device Lock",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.11",
+  "family": "Access Control",
+  "objective": "Session Termination",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.12",
+  "family": "Access Control",
+  "objective": "Remote Access",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.16",
+  "family": "Access Control",
+  "objective": "Wireless Access",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.18",
+  "family": "Access Control",
+  "objective": "Access Control for Mobile Devices",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.20",
+  "family": "Access Control",
+  "objective": "Use of External Systems",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.01.22",
+  "family": "Access Control",
+  "objective": "Publicly Accessible Content",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.02.01",
+  "family": "Awareness and Training",
+  "objective": "Literacy Training and Awareness",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.02.02",
+  "family": "Awareness and Training",
+  "objective": "Role-Based Training",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.01",
+  "family": "Audit and Accountability",
+  "objective": "Event Logging",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.02",
+  "family": "Audit and Accountability",
+  "objective": "Audit Record Content",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.03",
+  "family": "Audit and Accountability",
+  "objective": "Audit Record Generation",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_QueryAndExport"
+  ],
+  "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.04",
+  "family": "Audit and Accountability",
+  "objective": "Response to Audit Logging Process Failures",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "compliance/evidence.go:187"
+  ],
+  "tests": [
+   "compliance:TestFailsClosedWithoutAudit"
+  ],
+  "note": "Protected operations in the compliance gate fail closed. No alerting."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.05",
+  "family": "Audit and Accountability",
+  "objective": "Audit Record Review, Analysis, and Reporting",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.06",
+  "family": "Audit and Accountability",
+  "objective": "Audit Record Reduction and Report Generation",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.07",
+  "family": "Audit and Accountability",
+  "objective": "Time Stamps",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.03.08",
+  "family": "Audit and Accountability",
+  "objective": "Protection of Audit Information",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit.go:112",
+   "governance/audit_encrypt.go:89"
+  ],
+  "tests": [
+   "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
+   "governance:TestEd25519SignAndVerify",
+   "governance:TestFileAuditRecorderAnchorDetectsTruncatedTail",
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "Hash chain, signatures, anchor and optional encryption."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.01",
+  "family": "Configuration Management",
+  "objective": "Baseline Configuration",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.02",
+  "family": "Configuration Management",
+  "objective": "Configuration Settings",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.03",
+  "family": "Configuration Management",
+  "objective": "Configuration Change Control",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.04",
+  "family": "Configuration Management",
+  "objective": "Impact Analyses",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.05",
+  "family": "Configuration Management",
+  "objective": "Access Restrictions for Change",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.06",
+  "family": "Configuration Management",
+  "objective": "Least Functionality",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.08",
+  "family": "Configuration Management",
+  "objective": "Authorized Software – Allow by Exception",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.10",
+  "family": "Configuration Management",
+  "objective": "System Component Inventory",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.11",
+  "family": "Configuration Management",
+  "objective": "Information Location",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.04.12",
+  "family": "Configuration Management",
+  "objective": "System and Component Configuration for High-Risk Areas",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.01",
+  "family": "Identification and Authentication",
+  "objective": "User Identification and Authentication",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.02",
+  "family": "Identification and Authentication",
+  "objective": "Device Identification and Authentication",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.03",
+  "family": "Identification and Authentication",
+  "objective": "Multi-Factor Authentication",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.04",
+  "family": "Identification and Authentication",
+  "objective": "Replay-Resistant Authentication",
+  "status": "not_assessed",
+  "owner": "maintainer",
+  "note": "No claim made in this revision."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.05",
+  "family": "Identification and Authentication",
+  "objective": "Identifier Management",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.07",
+  "family": "Identification and Authentication",
+  "objective": "Password Management",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.11",
+  "family": "Identification and Authentication",
+  "objective": "Authentication Feedback",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.05.12",
+  "family": "Identification and Authentication",
+  "objective": "Authenticator Management",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.06.01",
+  "family": "Incident Response",
+  "objective": "Incident Handling",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.06.02",
+  "family": "Incident Response",
+  "objective": "Incident Monitoring, Reporting, and Response Assistance",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.06.03",
+  "family": "Incident Response",
+  "objective": "Incident Response Testing",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.06.04",
+  "family": "Incident Response",
+  "objective": "Incident Response Training",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.06.05",
+  "family": "Incident Response",
+  "objective": "Incident Response Plan",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.07.04",
+  "family": "Maintenance",
+  "objective": "Maintenance Tools",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.07.05",
+  "family": "Maintenance",
+  "objective": "Nonlocal Maintenance",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.07.06",
+  "family": "Maintenance",
+  "objective": "Maintenance Personnel",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.01",
+  "family": "Media Protection",
+  "objective": "Media Storage",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.02",
+  "family": "Media Protection",
+  "objective": "Media Access",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.03",
+  "family": "Media Protection",
+  "objective": "Media Sanitization",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.04",
+  "family": "Media Protection",
+  "objective": "Media Marking",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.05",
+  "family": "Media Protection",
+  "objective": "Media Transport",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.07",
+  "family": "Media Protection",
+  "objective": "Media Use",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.08.09",
+  "family": "Media Protection",
+  "objective": "System Backup – Cryptographic Protection",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.09.01",
+  "family": "Personnel Security",
+  "objective": "Personnel Screening",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.09.02",
+  "family": "Personnel Security",
+  "objective": "Personnel Termination and Transfer",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.10.01",
+  "family": "Physical Protection",
+  "objective": "Physical Access Authorizations",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.10.02",
+  "family": "Physical Protection",
+  "objective": "Monitoring Physical Access",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.10.06",
+  "family": "Physical Protection",
+  "objective": "Alternate Work Site",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.10.07",
+  "family": "Physical Protection",
+  "objective": "Physical Access Control",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.10.08",
+  "family": "Physical Protection",
+  "objective": "Access Control for Transmission",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.11.01",
+  "family": "Risk Assessment",
+  "objective": "Risk Assessment",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.11.02",
+  "family": "Risk Assessment",
+  "objective": "Vulnerability Monitoring and Scanning",
+  "status": "unverified",
+  "owner": "maintainer",
+  "evidence": [
+   ".github/workflows/security.yml",
+   ".github/workflows/sast.yml",
+   ".github/workflows/sca.yml"
+  ],
+  "note": "Scanners run in CI on pull requests and on a schedule."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.11.04",
+  "family": "Risk Assessment",
+  "objective": "Risk Response",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.12.01",
+  "family": "Security Assessment and Monitoring",
+  "objective": "Security Assessment",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.12.02",
+  "family": "Security Assessment and Monitoring",
+  "objective": "Plan of Action and Milestones",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.12.03",
+  "family": "Security Assessment and Monitoring",
+  "objective": "Continuous Monitoring",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.12.05",
+  "family": "Security Assessment and Monitoring",
+  "objective": "Information Exchange",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.01",
+  "family": "System and Communications Protection",
+  "objective": "Boundary Protection",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "netguard/netguard.go",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "tests": [
+   "netguard:TestValidateFetchURL_RejectsInternalTargets"
+  ],
+  "note": "Outbound address guard and deny-by-default policies in the parts that have them."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.04",
+  "family": "System and Communications Protection",
+  "objective": "Information in Shared System Resources",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.06",
+  "family": "System and Communications Protection",
+  "objective": "Network Communications – Deny by Default – Allow by Exception",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "netguard/netguard.go",
+   "deploy/k8s-gate/networkpolicy.yaml"
+  ],
+  "tests": [
+   "netguard:TestValidateFetchURL_RejectsInternalTargets"
+  ],
+  "note": "Outbound address guard and deny-by-default policies in the parts that have them."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.08",
+  "family": "System and Communications Protection",
+  "objective": "Transmission and Storage Confidentiality",
+  "status": "partial",
+  "severity": "high",
+  "owner": "both",
+  "evidence": [
+   "tools/k8sgate/serve.go",
+   "governance/audit_encrypt.go:89"
+  ],
+  "tests": [
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "TLS in the gate and hosted ingress. Encryption at rest only for the audit log."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.09",
+  "family": "System and Communications Protection",
+  "objective": "Network Disconnect",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.10",
+  "family": "System and Communications Protection",
+  "objective": "Cryptographic Key Establishment and Management",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "governance/audit_encrypt.go:89"
+  ],
+  "tests": [
+   "governance:TestEncryptedAuditLog"
+  ],
+  "note": "Key IDs and rotation for the audit keyring; storage and wrapping are external."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.11",
+  "family": "System and Communications Protection",
+  "objective": "Cryptographic Protection",
+  "status": "missing",
+  "severity": "high",
+  "owner": "both",
+  "note": "No FIPS 140-3 claim."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.12",
+  "family": "System and Communications Protection",
+  "objective": "Collaborative Computing Devices and Applications",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.13",
+  "family": "System and Communications Protection",
+  "objective": "Mobile Code",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.13.15",
+  "family": "System and Communications Protection",
+  "objective": "Session Authenticity",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.14.01",
+  "family": "System and Information Integrity",
+  "objective": "Flaw Remediation",
+  "status": "unverified",
+  "owner": "maintainer",
+  "evidence": [
+   "SECURITY.md",
+   ".github/dependabot.yml"
+  ],
+  "note": "Private reporting, CI scanning and automated dependency updates."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.14.02",
+  "family": "System and Information Integrity",
+  "objective": "Malicious Code Protection",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.14.03",
+  "family": "System and Information Integrity",
+  "objective": "Security Alerts, Advisories, and Directives",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.14.06",
+  "family": "System and Information Integrity",
+  "objective": "System Monitoring",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.14.08",
+  "family": "System and Information Integrity",
+  "objective": "Information Management and Retention",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.15.01",
+  "family": "Planning",
+  "objective": "Policy and Procedures",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.15.02",
+  "family": "Planning",
+  "objective": "System Security Plan",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.15.03",
+  "family": "Planning",
+  "objective": "Rules of Behavior",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.16.01",
+  "family": "System and Services Acquisition",
+  "objective": "Security Engineering Principles",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.16.02",
+  "family": "System and Services Acquisition",
+  "objective": "Unsupported System Components",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.16.03",
+  "family": "System and Services Acquisition",
+  "objective": "External System Services",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.17.01",
+  "family": "Supply Chain Risk Management",
+  "objective": "Supply Chain Risk Management Plan",
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "scripts/install.sh:10",
+   ".github/workflows/release.yml:17"
+  ],
+  "note": "SBOM and build provenance on releases; no written supply chain risk plan."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.17.02",
+  "family": "Supply Chain Risk Management",
+  "objective": "Acquisition Strategies, Tools, and Methods",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ },
+ {
+  "framework": "NIST SP 800-171 r3",
+  "id": "03.17.03",
+  "family": "Supply Chain Risk Management",
+  "objective": "Supply Chain Requirements and Processes",
+  "status": "organizational",
+  "owner": "adopter",
+  "note": "Depends on the organization that runs the system. Nothing in this repository shows it."
+ }
+]

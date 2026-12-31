@@ -1,0 +1,1325 @@
+{
+ "assessed": "2026-12-30",
+ "exceptions": [],
+ "r2": {
+  "3.1.1": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.1.10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.13": {
+   "evidence": [
+    "tools/k8sgate/serve.go"
+   ],
+   "note": "The Kubernetes gate serves TLS 1.2 or later. Other servers speak plain HTTP and need a TLS proxy.",
+   "owner": "both",
+   "remediation": "Terminate TLS in front of every network listener, or add certificate flags to the servers.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled"
+   ]
+  },
+  "3.1.14": {
+   "note": "Managed access control points are part of the deployment network.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.15": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.16": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.17": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.18": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.19": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.2": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.1.20": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.21": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.22": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.3": {
+   "evidence": [
+    "taint/policy.go#Policy"
+   ],
+   "note": "The taint barrier blocks labeled values from leaving in tool calls it is asked to check. Nothing intercepts tool calls by default.",
+   "owner": "both",
+   "remediation": "Route every tool call through the check from a hook or proxy.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy",
+    "taint:TestVariantsAreBlocked"
+   ]
+  },
+  "3.1.4": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Runbook approvals refuse the requester and anyone who signed another step. The organization assigns the roles and keys.",
+   "owner": "both",
+   "remediation": "Assign operator, verifier and approver keys to different people.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestSeparationOfDuties"
+   ]
+  },
+  "3.1.5": {
+   "evidence": [
+    "Dockerfile#USER nonroot",
+    "deploy/k8s-gate/deployment.yaml#runAsNonRoot",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Server image runs as non-root; the gate pod is read-only and has no egress. Roles for people are the organization's.",
+   "owner": "both",
+   "remediation": "Review cloud and Kubernetes role bindings on a schedule.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "3.1.6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.1.7": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.1.8": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.1.9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.1": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.2": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.3": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.4": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.5": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.10.6": {
+   "note": "Physical security is the organization's or the cloud provider's.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.11.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.11.2": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/dast.yml",
+    ".github/workflows/codeql.yml"
+   ],
+   "note": "CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy and ZAP run in CI.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "3.11.3": {
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "Dependency updates are automated. Code scanning alerts are triaged by hand and some are open.",
+   "owner": "maintainer",
+   "remediation": "Close or justify each open alert with a date.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "3.12.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.12.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.12.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.12.4": {
+   "evidence": [
+    "docs/compliance/SYSTEM_SECURITY_PLAN.md"
+   ],
+   "note": "A system security plan template exists. It is not a plan for a running organization.",
+   "owner": "adopter",
+   "remediation": "The adopter completes it.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "3.13.1": {
+   "evidence": [
+    "netguard/netguard.go",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Outbound fetches refuse internal and metadata addresses; the gate has an ingress-only NetworkPolicy.",
+   "owner": "both",
+   "remediation": "Add network policy for the other deployments.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets",
+    "netguard:TestSafeClient_RejectsAtDialTime"
+   ]
+  },
+  "3.13.10": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder",
+    "deploy/terraform-aws/main.tf#aws_kms_key"
+   ],
+   "note": "The audit keyring supports key IDs and rotation. Keys are not stored, wrapped or rotated by Joltrin.",
+   "owner": "both",
+   "remediation": "Wrap data keys with a KMS key.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "3.13.11": {
+   "note": "No FIPS 140-3 claim. The Go cryptographic module version and operating mode have not been checked against CMVP.",
+   "owner": "both",
+   "remediation": "Pick a validated module version, build with it, and record the CMVP certificate.",
+   "severity": "high",
+   "status": "missing"
+  },
+  "3.13.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.13": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.14": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.15": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.16": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "The audit log can be encrypted. B-tree data, transaction logs and agent memory are not.",
+   "owner": "both",
+   "remediation": "Use encrypted volumes until the storage layer can encrypt.",
+   "severity": "high",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "3.13.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.6": {
+   "evidence": [
+    "taint/policy.go#Policy",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "The taint sink policy and the gate egress policy deny by default.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy"
+   ]
+  },
+  "3.13.7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.13.8": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "infra/azure/modules/container-app.bicep#allowInsecure: false"
+   ],
+   "note": "TLS is enforced by the gate and the hosted ingress. Library and local servers leave it to the operator.",
+   "owner": "both",
+   "remediation": "Terminate TLS in front of every network listener.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestCertReloaderServesTheRotatedCertificate"
+   ]
+  },
+  "3.13.9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.14.1": {
+   "evidence": [
+    "SECURITY.md",
+    ".github/dependabot.yml",
+    ".github/workflows/security.yml"
+   ],
+   "note": "Flaws are reported privately, scanned for in CI and dependency updates are automated.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "3.14.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.14.3": {
+   "evidence": [
+    ".github/dependabot.yml"
+   ],
+   "note": "Dependabot and scheduled scans raise alerts. Acting on them is manual.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "3.14.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.14.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.14.6": {
+   "note": "No runtime attack or misuse monitoring.",
+   "owner": "adopter",
+   "remediation": "Send logs to monitoring with alert rules.",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "3.14.7": {
+   "note": "No runtime attack or misuse monitoring.",
+   "owner": "adopter",
+   "remediation": "Send logs to monitoring with alert rules.",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "3.2.1": {
+   "note": "Training is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.2.2": {
+   "note": "Training is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.2.3": {
+   "note": "Training is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.3.1": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder",
+    "governance/audit_file.go#OpenFileAuditRecorderAnchored"
+   ],
+   "note": "Audit events are recorded and can be written to disk. There is no retention setting.",
+   "owner": "both",
+   "remediation": "Set retention and archive the log.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestFileAuditRecorderSurvivesRestart"
+   ]
+  },
+  "3.3.2": {
+   "evidence": [
+    "governance/audit.go#ActorID"
+   ],
+   "note": "Events carry an actor ID. Tying an actor to a person is the adopter's identity system.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "3.3.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.3.4": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "The compliance gate and the taint barrier in enforce mode refuse when the audit write fails. Nothing alerts anyone.",
+   "owner": "both",
+   "remediation": "Alert on audit write errors.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestFailsClosedWithoutAudit"
+   ]
+  },
+  "3.3.5": {
+   "evidence": [
+    "governance/audit.go#ExportJSON"
+   ],
+   "note": "JSON export and query only. Review and correlation need a SIEM.",
+   "owner": "adopter",
+   "remediation": "Ship events to a SIEM.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "3.3.6": {
+   "evidence": [
+    "governance/audit.go#ExportJSON"
+   ],
+   "note": "JSON export and query only. Review and correlation need a SIEM.",
+   "owner": "adopter",
+   "remediation": "Ship events to a SIEM.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "3.3.7": {
+   "note": "Timestamps come from the host clock. Time synchronization is the host or cloud provider's.",
+   "owner": "adopter",
+   "status": "inherited"
+  },
+  "3.3.8": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder",
+    "governance/audit_file.go#OpenFileAuditRecorderAnchored",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder",
+    "governance/audit_ed25519.go#Ed25519Signer"
+   ],
+   "note": "Hash chain, optional Ed25519 signatures, truncation anchor and optional AES-256-GCM. Access to the log file and the keys is the operator's to control.",
+   "owner": "both",
+   "remediation": "Keep the signing key and the anchor hash outside the reach of whoever can write the log.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
+    "governance:TestEd25519SignAndVerify",
+    "governance:TestFileAuditRecorderAnchorDetectsTruncatedTail",
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "3.3.9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.1": {
+   "evidence": [
+    "infra/azure/main.bicep",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Infrastructure is declared in Bicep and Kubernetes manifests. No inventory of running components.",
+   "owner": "both",
+   "severity": "low",
+   "status": "partial"
+  },
+  "3.4.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.3": {
+   "evidence": [
+    ".github/workflows/go-quality.yml"
+   ],
+   "note": "Changes go through pull requests with required status checks.",
+   "owner": "maintainer",
+   "remediation": "Require a second reviewer on the default branch.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "3.4.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.7": {
+   "evidence": [
+    "Dockerfile#distroless"
+   ],
+   "note": "The server image is distroless with two binaries.",
+   "owner": "both",
+   "severity": "low",
+   "status": "partial"
+  },
+  "3.4.8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.4.9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.1": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.5.10": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.11": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.2": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.5.3": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.4": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "3.5.5": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.6": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.7": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.8": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.5.9": {
+   "note": "Account lifecycle, MFA and password rules belong to the identity provider the adopter runs.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.6.1": {
+   "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.6.2": {
+   "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.6.3": {
+   "note": "Incident handling is run by the organization. A response outline is in INCIDENT_RESPONSE.md.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.1": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.2": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.3": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.4": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.5": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.7.6": {
+   "note": "System maintenance is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.1": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.2": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.3": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.4": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.5": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.6": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.7": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.8": {
+   "note": "Media handling is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.8.9": {
+   "note": "Joltrin does not encrypt B-tree data or backups.",
+   "owner": "adopter",
+   "remediation": "Encrypt volumes and backups with managed keys.",
+   "severity": "high",
+   "status": "missing"
+  },
+  "3.9.1": {
+   "note": "Personnel security is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "3.9.2": {
+   "note": "Personnel security is run by the organization.",
+   "owner": "adopter",
+   "status": "organizational"
+  }
+ },
+ "r3": {
+  "03.01.01": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.01.02": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.01.03": {
+   "evidence": [
+    "taint/policy.go#Policy"
+   ],
+   "note": "Taint barrier for tool calls that are routed through it.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy"
+   ]
+  },
+  "03.01.04": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Runbook approvals enforce separation between requester, executor and approver.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestSeparationOfDuties"
+   ]
+  },
+  "03.01.05": {
+   "evidence": [
+    "Dockerfile#USER nonroot",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Non-root image and a gate pod with no egress.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "03.01.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.07": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.01.08": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.01.09": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.16": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.18": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.20": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.01.22": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.02.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.02.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.03.01": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "03.03.02": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "03.03.03": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Audit events with actor, action, resource, decision and time. Which events to log is the adopter's choice.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_QueryAndExport"
+   ]
+  },
+  "03.03.04": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Protected operations in the compliance gate fail closed. No alerting.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestFailsClosedWithoutAudit"
+   ]
+  },
+  "03.03.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.03.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.03.07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.03.08": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Hash chain, signatures, anchor and optional encryption.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
+    "governance:TestEd25519SignAndVerify",
+    "governance:TestFileAuditRecorderAnchorDetectsTruncatedTail",
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "03.04.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.04.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.05.01": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.05.02": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.05.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.05.04": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "03.05.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.05.07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.05.11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.05.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.06.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.06.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.06.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.06.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.06.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.07.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.07.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.07.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.08.09": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.09.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.09.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.10.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.10.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.10.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.10.07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.10.08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.11.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.11.02": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Scanners run in CI on pull requests and on a schedule.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "03.11.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.12.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.12.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.12.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.12.05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.13.01": {
+   "evidence": [
+    "netguard/netguard.go",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Outbound address guard and deny-by-default policies in the parts that have them.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets"
+   ]
+  },
+  "03.13.04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.13.06": {
+   "evidence": [
+    "netguard/netguard.go",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Outbound address guard and deny-by-default policies in the parts that have them.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets"
+   ]
+  },
+  "03.13.08": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "TLS in the gate and hosted ingress. Encryption at rest only for the audit log.",
+   "owner": "both",
+   "severity": "high",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "03.13.09": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.13.10": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Key IDs and rotation for the audit keyring; storage and wrapping are external.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "03.13.11": {
+   "note": "No FIPS 140-3 claim.",
+   "owner": "both",
+   "severity": "high",
+   "status": "missing"
+  },
+  "03.13.12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.13.13": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.13.15": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.14.01": {
+   "evidence": [
+    "SECURITY.md",
+    ".github/dependabot.yml"
+   ],
+   "note": "Private reporting, CI scanning and automated dependency updates.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "03.14.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.14.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.14.06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.14.08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.15.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.15.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.15.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.16.01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.16.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.16.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.17.01": {
+   "evidence": [
+    "scripts/install.sh#JOLTRIN_VERIFY",
+    ".github/workflows/release.yml#attest"
+   ],
+   "note": "SBOM and build provenance on releases; no written supply chain risk plan.",
+   "owner": "both",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "03.17.02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "03.17.03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  }
+ }
+}

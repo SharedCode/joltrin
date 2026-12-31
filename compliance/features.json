@@ -1,0 +1,151 @@
+[
+ {
+  "feature": "Runbook evidence gate (`compliance`)",
+  "does": "Blocks an action until signed evidence and a separate approver are on record",
+  "soc2": [
+   "CC6.3",
+   "CC8.1"
+  ],
+  "r2": [
+   "3.1.4",
+   "3.4.3"
+  ],
+  "r53": [
+   "AC-5",
+   "CM-3"
+  ],
+  "limit": "Shows who asserted a step, not that it happened"
+ },
+ {
+  "feature": "Audit log (`governance`)",
+  "does": "Hash-chained events, optional Ed25519 signatures and truncation anchor",
+  "soc2": [
+   "CC7.2"
+  ],
+  "r2": [
+   "3.3.1",
+   "3.3.8"
+  ],
+  "r53": [
+   "AU-2",
+   "AU-9",
+   "AU-10"
+  ],
+  "limit": "You set retention, keys and review"
+ },
+ {
+  "feature": "Encrypted audit log",
+  "does": "AES-256-GCM with key IDs for rotation",
+  "soc2": [
+   "CC6.1"
+  ],
+  "r2": [
+   "3.3.8",
+   "3.13.16"
+  ],
+  "r53": [
+   "SC-28",
+   "AU-9"
+  ],
+  "limit": "Audit log only. Not FIPS validated"
+ },
+ {
+  "feature": "Credential lifecycle check",
+  "does": "Rotation dates with a reminder window, no key material read",
+  "soc2": [
+   "CC6.1"
+  ],
+  "r2": [],
+  "r53": [
+   "IA-5"
+  ],
+  "limit": "Reports only, does not rotate"
+ },
+ {
+  "feature": "Taint barrier (`taint`)",
+  "does": "Blocks labeled secrets and PII in tool calls",
+  "soc2": [
+   "CC6.7"
+  ],
+  "r2": [
+   "3.1.3"
+  ],
+  "r53": [
+   "AC-4"
+  ],
+  "limit": "Only calls you route through it"
+ },
+ {
+  "feature": "Outbound guard (`netguard`)",
+  "does": "Refuses internal and cloud metadata addresses",
+  "soc2": [
+   "CC6.6"
+  ],
+  "r2": [
+   "3.13.1"
+  ],
+  "r53": [
+   "SC-7"
+  ],
+  "limit": "Does not limit public hosts"
+ },
+ {
+  "feature": "Kubernetes gate TLS",
+  "does": "TLS 1.2+ admission webhook with certificate reload",
+  "soc2": [
+   "CC6.7"
+  ],
+  "r2": [
+   "3.13.8"
+  ],
+  "r53": [
+   "SC-8"
+  ],
+  "limit": "Other servers need a TLS proxy"
+ },
+ {
+  "feature": "CI security scans",
+  "does": "CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy, Gitleaks, ZAP",
+  "soc2": [
+   "CC7.1"
+  ],
+  "r2": [
+   "3.11.2",
+   "3.14.1"
+  ],
+  "r53": [
+   "RA-5",
+   "SI-2"
+  ],
+  "limit": "Covers this repository, not yours"
+ },
+ {
+  "feature": "SBOM and build provenance",
+  "does": "Release SBOM and signed attestations",
+  "soc2": [
+   "CC8.1"
+  ],
+  "r2": [],
+  "r53": [
+   "SR-4",
+   "SI-7"
+  ],
+  "limit": "You verify them at install"
+ },
+ {
+  "feature": "AWS audit archive (Terraform)",
+  "does": "KMS rotation, private Object Lock bucket, separate write and read policies",
+  "soc2": [
+   "CC6.1"
+  ],
+  "r2": [
+   "3.13.10",
+   "3.13.16"
+  ],
+  "r53": [
+   "SC-12",
+   "SC-28"
+  ],
+  "limit": "Template tested with a mocked provider, never applied"
+ }
+]

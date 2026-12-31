@@ -1,0 +1,81 @@
+{
+ "source": "https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5",
+ "note": "Only the controls cited in features.json",
+ "requirements": [
+  {
+   "id": "AC-4",
+   "family": "AC",
+   "text": "Information Flow Enforcement"
+  },
+  {
+   "id": "AC-5",
+   "family": "AC",
+   "text": "Separation of Duties"
+  },
+  {
+   "id": "AU-10",
+   "family": "AU",
+   "text": "Non-repudiation"
+  },
+  {
+   "id": "AU-2",
+   "family": "AU",
+   "text": "Event Logging"
+  },
+  {
+   "id": "AU-9",
+   "family": "AU",
+   "text": "Protection of Audit Information"
+  },
+  {
+   "id": "CM-3",
+   "family": "CM",
+   "text": "Configuration Change Control"
+  },
+  {
+   "id": "IA-5",
+   "family": "IA",
+   "text": "Authenticator Management"
+  },
+  {
+   "id": "RA-5",
+   "family": "RA",
+   "text": "Vulnerability Monitoring and Scanning"
+  },
+  {
+   "id": "SC-12",
+   "family": "SC",
+   "text": "Cryptographic Key Establishment and Management"
+  },
+  {
+   "id": "SC-28",
+   "family": "SC",
+   "text": "Protection of Information at Rest"
+  },
+  {
+   "id": "SC-7",
+   "family": "SC",
+   "text": "Boundary Protection"
+  },
+  {
+   "id": "SC-8",
+   "family": "SC",
+   "text": "Transmission Confidentiality and Integrity"
+  },
+  {
+   "id": "SI-2",
+   "family": "SI",
+   "text": "Flaw Remediation"
+  },
+  {
+   "id": "SI-7",
+   "family": "SI",
+   "text": "Software, Firmware, and Information Integrity"
+  },
+  {
+   "id": "SR-4",
+   "family": "SR",
+   "text": "Provenance"
+  }
+ ]
+}

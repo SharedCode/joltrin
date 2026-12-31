@@ -1,0 +1,491 @@
+{
+ "source": "https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-171/rev3",
+ "version": "1.1.0",
+ "requirements": [
+  {
+   "id": "03.01.01",
+   "family": "Access Control",
+   "text": "Account Management"
+  },
+  {
+   "id": "03.01.02",
+   "family": "Access Control",
+   "text": "Access Enforcement"
+  },
+  {
+   "id": "03.01.03",
+   "family": "Access Control",
+   "text": "Information Flow Enforcement"
+  },
+  {
+   "id": "03.01.04",
+   "family": "Access Control",
+   "text": "Separation of Duties"
+  },
+  {
+   "id": "03.01.05",
+   "family": "Access Control",
+   "text": "Least Privilege"
+  },
+  {
+   "id": "03.01.06",
+   "family": "Access Control",
+   "text": "Least Privilege \u2013 Privileged Accounts"
+  },
+  {
+   "id": "03.01.07",
+   "family": "Access Control",
+   "text": "Least Privilege \u2013 Privileged Functions"
+  },
+  {
+   "id": "03.01.08",
+   "family": "Access Control",
+   "text": "Unsuccessful Logon Attempts"
+  },
+  {
+   "id": "03.01.09",
+   "family": "Access Control",
+   "text": "System Use Notification"
+  },
+  {
+   "id": "03.01.10",
+   "family": "Access Control",
+   "text": "Device Lock"
+  },
+  {
+   "id": "03.01.11",
+   "family": "Access Control",
+   "text": "Session Termination"
+  },
+  {
+   "id": "03.01.12",
+   "family": "Access Control",
+   "text": "Remote Access"
+  },
+  {
+   "id": "03.01.16",
+   "family": "Access Control",
+   "text": "Wireless Access"
+  },
+  {
+   "id": "03.01.18",
+   "family": "Access Control",
+   "text": "Access Control for Mobile Devices"
+  },
+  {
+   "id": "03.01.20",
+   "family": "Access Control",
+   "text": "Use of External Systems"
+  },
+  {
+   "id": "03.01.22",
+   "family": "Access Control",
+   "text": "Publicly Accessible Content"
+  },
+  {
+   "id": "03.02.01",
+   "family": "Awareness and Training",
+   "text": "Literacy Training and Awareness"
+  },
+  {
+   "id": "03.02.02",
+   "family": "Awareness and Training",
+   "text": "Role-Based Training"
+  },
+  {
+   "id": "03.03.01",
+   "family": "Audit and Accountability",
+   "text": "Event Logging"
+  },
+  {
+   "id": "03.03.02",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Content"
+  },
+  {
+   "id": "03.03.03",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Generation"
+  },
+  {
+   "id": "03.03.04",
+   "family": "Audit and Accountability",
+   "text": "Response to Audit Logging Process Failures"
+  },
+  {
+   "id": "03.03.05",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Review, Analysis, and Reporting"
+  },
+  {
+   "id": "03.03.06",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Reduction and Report Generation"
+  },
+  {
+   "id": "03.03.07",
+   "family": "Audit and Accountability",
+   "text": "Time Stamps"
+  },
+  {
+   "id": "03.03.08",
+   "family": "Audit and Accountability",
+   "text": "Protection of Audit Information"
+  },
+  {
+   "id": "03.04.01",
+   "family": "Configuration Management",
+   "text": "Baseline Configuration"
+  },
+  {
+   "id": "03.04.02",
+   "family": "Configuration Management",
+   "text": "Configuration Settings"
+  },
+  {
+   "id": "03.04.03",
+   "family": "Configuration Management",
+   "text": "Configuration Change Control"
+  },
+  {
+   "id": "03.04.04",
+   "family": "Configuration Management",
+   "text": "Impact Analyses"
+  },
+  {
+   "id": "03.04.05",
+   "family": "Configuration Management",
+   "text": "Access Restrictions for Change"
+  },
+  {
+   "id": "03.04.06",
+   "family": "Configuration Management",
+   "text": "Least Functionality"
+  },
+  {
+   "id": "03.04.08",
+   "family": "Configuration Management",
+   "text": "Authorized Software \u2013 Allow by Exception"
+  },
+  {
+   "id": "03.04.10",
+   "family": "Configuration Management",
+   "text": "System Component Inventory"
+  },
+  {
+   "id": "03.04.11",
+   "family": "Configuration Management",
+   "text": "Information Location"
+  },
+  {
+   "id": "03.04.12",
+   "family": "Configuration Management",
+   "text": "System and Component Configuration for High-Risk Areas"
+  },
+  {
+   "id": "03.05.01",
+   "family": "Identification and Authentication",
+   "text": "User Identification and Authentication"
+  },
+  {
+   "id": "03.05.02",
+   "family": "Identification and Authentication",
+   "text": "Device Identification and Authentication"
+  },
+  {
+   "id": "03.05.03",
+   "family": "Identification and Authentication",
+   "text": "Multi-Factor Authentication"
+  },
+  {
+   "id": "03.05.04",
+   "family": "Identification and Authentication",
+   "text": "Replay-Resistant Authentication"
+  },
+  {
+   "id": "03.05.05",
+   "family": "Identification and Authentication",
+   "text": "Identifier Management"
+  },
+  {
+   "id": "03.05.07",
+   "family": "Identification and Authentication",
+   "text": "Password Management"
+  },
+  {
+   "id": "03.05.11",
+   "family": "Identification and Authentication",
+   "text": "Authentication Feedback"
+  },
+  {
+   "id": "03.05.12",
+   "family": "Identification and Authentication",
+   "text": "Authenticator Management"
+  },
+  {
+   "id": "03.06.01",
+   "family": "Incident Response",
+   "text": "Incident Handling"
+  },
+  {
+   "id": "03.06.02",
+   "family": "Incident Response",
+   "text": "Incident Monitoring, Reporting, and Response Assistance"
+  },
+  {
+   "id": "03.06.03",
+   "family": "Incident Response",
+   "text": "Incident Response Testing"
+  },
+  {
+   "id": "03.06.04",
+   "family": "Incident Response",
+   "text": "Incident Response Training"
+  },
+  {
+   "id": "03.06.05",
+   "family": "Incident Response",
+   "text": "Incident Response Plan"
+  },
+  {
+   "id": "03.07.04",
+   "family": "Maintenance",
+   "text": "Maintenance Tools"
+  },
+  {
+   "id": "03.07.05",
+   "family": "Maintenance",
+   "text": "Nonlocal Maintenance"
+  },
+  {
+   "id": "03.07.06",
+   "family": "Maintenance",
+   "text": "Maintenance Personnel"
+  },
+  {
+   "id": "03.08.01",
+   "family": "Media Protection",
+   "text": "Media Storage"
+  },
+  {
+   "id": "03.08.02",
+   "family": "Media Protection",
+   "text": "Media Access"
+  },
+  {
+   "id": "03.08.03",
+   "family": "Media Protection",
+   "text": "Media Sanitization"
+  },
+  {
+   "id": "03.08.04",
+   "family": "Media Protection",
+   "text": "Media Marking"
+  },
+  {
+   "id": "03.08.05",
+   "family": "Media Protection",
+   "text": "Media Transport"
+  },
+  {
+   "id": "03.08.07",
+   "family": "Media Protection",
+   "text": "Media Use"
+  },
+  {
+   "id": "03.08.09",
+   "family": "Media Protection",
+   "text": "System Backup \u2013 Cryptographic Protection"
+  },
+  {
+   "id": "03.09.01",
+   "family": "Personnel Security",
+   "text": "Personnel Screening"
+  },
+  {
+   "id": "03.09.02",
+   "family": "Personnel Security",
+   "text": "Personnel Termination and Transfer"
+  },
+  {
+   "id": "03.10.01",
+   "family": "Physical Protection",
+   "text": "Physical Access Authorizations"
+  },
+  {
+   "id": "03.10.02",
+   "family": "Physical Protection",
+   "text": "Monitoring Physical Access"
+  },
+  {
+   "id": "03.10.06",
+   "family": "Physical Protection",
+   "text": "Alternate Work Site"
+  },
+  {
+   "id": "03.10.07",
+   "family": "Physical Protection",
+   "text": "Physical Access Control"
+  },
+  {
+   "id": "03.10.08",
+   "family": "Physical Protection",
+   "text": "Access Control for Transmission"
+  },
+  {
+   "id": "03.11.01",
+   "family": "Risk Assessment",
+   "text": "Risk Assessment"
+  },
+  {
+   "id": "03.11.02",
+   "family": "Risk Assessment",
+   "text": "Vulnerability Monitoring and Scanning"
+  },
+  {
+   "id": "03.11.04",
+   "family": "Risk Assessment",
+   "text": "Risk Response"
+  },
+  {
+   "id": "03.12.01",
+   "family": "Security Assessment and Monitoring",
+   "text": "Security Assessment"
+  },
+  {
+   "id": "03.12.02",
+   "family": "Security Assessment and Monitoring",
+   "text": "Plan of Action and Milestones"
+  },
+  {
+   "id": "03.12.03",
+   "family": "Security Assessment and Monitoring",
+   "text": "Continuous Monitoring"
+  },
+  {
+   "id": "03.12.05",
+   "family": "Security Assessment and Monitoring",
+   "text": "Information Exchange"
+  },
+  {
+   "id": "03.13.01",
+   "family": "System and Communications Protection",
+   "text": "Boundary Protection"
+  },
+  {
+   "id": "03.13.04",
+   "family": "System and Communications Protection",
+   "text": "Information in Shared System Resources"
+  },
+  {
+   "id": "03.13.06",
+   "family": "System and Communications Protection",
+   "text": "Network Communications \u2013 Deny by Default \u2013 Allow by Exception"
+  },
+  {
+   "id": "03.13.08",
+   "family": "System and Communications Protection",
+   "text": "Transmission and Storage Confidentiality"
+  },
+  {
+   "id": "03.13.09",
+   "family": "System and Communications Protection",
+   "text": "Network Disconnect"
+  },
+  {
+   "id": "03.13.10",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Key Establishment and Management"
+  },
+  {
+   "id": "03.13.11",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Protection"
+  },
+  {
+   "id": "03.13.12",
+   "family": "System and Communications Protection",
+   "text": "Collaborative Computing Devices and Applications"
+  },
+  {
+   "id": "03.13.13",
+   "family": "System and Communications Protection",
+   "text": "Mobile Code"
+  },
+  {
+   "id": "03.13.15",
+   "family": "System and Communications Protection",
+   "text": "Session Authenticity"
+  },
+  {
+   "id": "03.14.01",
+   "family": "System and Information Integrity",
+   "text": "Flaw Remediation"
+  },
+  {
+   "id": "03.14.02",
+   "family": "System and Information Integrity",
+   "text": "Malicious Code Protection"
+  },
+  {
+   "id": "03.14.03",
+   "family": "System and Information Integrity",
+   "text": "Security Alerts, Advisories, and Directives"
+  },
+  {
+   "id": "03.14.06",
+   "family": "System and Information Integrity",
+   "text": "System Monitoring"
+  },
+  {
+   "id": "03.14.08",
+   "family": "System and Information Integrity",
+   "text": "Information Management and Retention"
+  },
+  {
+   "id": "03.15.01",
+   "family": "Planning",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "03.15.02",
+   "family": "Planning",
+   "text": "System Security Plan"
+  },
+  {
+   "id": "03.15.03",
+   "family": "Planning",
+   "text": "Rules of Behavior"
+  },
+  {
+   "id": "03.16.01",
+   "family": "System and Services Acquisition",
+   "text": "Security Engineering Principles"
+  },
+  {
+   "id": "03.16.02",
+   "family": "System and Services Acquisition",
+   "text": "Unsupported System Components"
+  },
+  {
+   "id": "03.16.03",
+   "family": "System and Services Acquisition",
+   "text": "External System Services"
+  },
+  {
+   "id": "03.17.01",
+   "family": "Supply Chain Risk Management",
+   "text": "Supply Chain Risk Management Plan"
+  },
+  {
+   "id": "03.17.02",
+   "family": "Supply Chain Risk Management",
+   "text": "Acquisition Strategies, Tools, and Methods"
+  },
+  {
+   "id": "03.17.03",
+   "family": "Supply Chain Risk Management",
+   "text": "Supply Chain Requirements and Processes"
+  }
+ ]
+}
