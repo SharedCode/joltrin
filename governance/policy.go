@@ -201,22 +201,11 @@ func (cp *CompiledPolicy) EvaluateAndCommit(
 		return nil, err
 	}
 
-	if eval.Allowed {
-		if err := cp.Workflow.CheckAndCommit(trace, stepID); err != nil {
-			var v *verify.Violation
-			if errors.As(err, &v) {
-				eval.Allowed = false
-				eval.Decision = DecisionViolation
-				eval.Violation = v
-				eval.Reason = v.Message
-			} else {
-				return nil, err
-			}
+	record := func() error {
+		if sink == nil {
+			return nil
 		}
-	}
-
-	if sink != nil {
-		_ = sink.Record(ctx, &AuditEvent{
+		if err := sink.Record(ctx, &AuditEvent{
 			TenantID:    tenantID,
 			WorkspaceID: workspaceID,
 			ActorID:     actorID,
@@ -224,7 +213,32 @@ func (cp *CompiledPolicy) EvaluateAndCommit(
 			Resource:    cp.Manifest.ID,
 			Decision:    eval.Decision,
 			Reason:      eval.Reason,
-		})
+		}); err != nil {
+			return fmt.Errorf("governance: audit step %q: %w", stepID, err)
+		}
+		return nil
+	}
+
+	// Record before committing, so a step that cannot be audited does not run.
+	if err := record(); err != nil {
+		return nil, err
+	}
+
+	if eval.Allowed {
+		if err := cp.Workflow.CheckAndCommit(trace, stepID); err != nil {
+			var v *verify.Violation
+			if !errors.As(err, &v) {
+				return nil, err
+			}
+			// The trace changed after Evaluate; record what really happened.
+			eval.Allowed = false
+			eval.Decision = DecisionViolation
+			eval.Violation = v
+			eval.Reason = v.Message
+			if err := record(); err != nil {
+				return nil, err
+			}
+		}
 	}
 
 	return eval, nil
