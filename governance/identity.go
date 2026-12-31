@@ -180,14 +180,15 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 		return nil, fmt.Errorf("%w: JWT must have 3 segments", ErrInvalidToken)
 	}
 
-	// Signature verification if signing key secret is configured
-	if len(b.signingKey) > 0 {
-		mac := hmac.New(sha256.New, b.signingKey)
-		mac.Write([]byte(parts[0] + "." + parts[1]))
-		expectedSig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-		if !hmac.Equal([]byte(parts[2]), []byte(expectedSig)) {
-			return nil, fmt.Errorf("%w: signature mismatch", ErrInvalidToken)
-		}
+	// An unverified token proves nothing, so no key means no login.
+	if len(b.signingKey) == 0 {
+		return nil, fmt.Errorf("%w: no signing key is configured", ErrInvalidToken)
+	}
+	mac := hmac.New(sha256.New, b.signingKey)
+	mac.Write([]byte(parts[0] + "." + parts[1]))
+	expectedSig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+	if !hmac.Equal([]byte(parts[2]), []byte(expectedSig)) {
+		return nil, fmt.Errorf("%w: signature mismatch", ErrInvalidToken)
 	}
 
 	// Decode payload
@@ -279,7 +280,10 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 
 	// Validation
 	now := time.Now().Unix()
-	if claims.ExpiresAt > 0 && claims.ExpiresAt < (now-60) { // 60-second clock skew allowance
+	if claims.ExpiresAt <= 0 {
+		return nil, fmt.Errorf("%w: missing exp claim", ErrInvalidToken)
+	}
+	if claims.ExpiresAt < (now - 60) { // 60-second clock skew allowance
 		return nil, ErrTokenExpired
 	}
 
@@ -291,7 +295,10 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 		}
 	}
 
-	if b.cfg.ClientID != "" && claims.Audience != "" && claims.Audience != b.cfg.ClientID {
+	if claims.Audience == "" {
+		return nil, fmt.Errorf("%w: missing aud claim", ErrInvalidAudience)
+	}
+	if b.cfg.ClientID != "" && claims.Audience != b.cfg.ClientID {
 		return nil, fmt.Errorf("%w: expected %q got %q", ErrInvalidAudience, b.cfg.ClientID, claims.Audience)
 	}
 
