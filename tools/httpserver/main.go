@@ -435,6 +435,7 @@ func main() {
 	http.HandleFunc("/api/config/environments/delete", withAuth(handleDeleteEnvironment))
 	http.HandleFunc("/api/auth/login", handleLogin)
 	http.HandleFunc("/api/auth/refresh", handleRefresh)
+	http.HandleFunc("/api/auth/logout", handleLogout)
 	http.HandleFunc("/api/auth/providers", handleListAuthProviders)
 	http.HandleFunc("/api/auth/oidc/authorize", handleOIDCAuthorize)
 	http.HandleFunc("/api/auth/oidc/callback", handleOIDCCallback)

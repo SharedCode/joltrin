@@ -418,7 +418,7 @@ func TestHandleRefresh_SetsPersistentCookies(t *testing.T) {
 	}
 }
 
-func TestValidateToken_AcceptsStatelessAccessTokenAfterSessionRemoval(t *testing.T) {
+func TestValidateToken_RejectsAccessTokenAfterSessionRemoval(t *testing.T) {
 	withIsolatedSessionStore(t)
 	store := NewSessionStore(30 * time.Minute)
 	ctx := context.Background()
@@ -441,12 +441,8 @@ func TestValidateToken_AcceptsStatelessAccessTokenAfterSessionRemoval(t *testing
 		t.Fatalf("Commit() error = %v", err)
 	}
 
-	user, err := store.ValidateToken(ctx, access)
-	if err != nil {
-		t.Fatalf("ValidateToken() error = %v", err)
-	}
-	if user == nil || !strings.EqualFold(user.Username, "root") || !strings.EqualFold(user.Role, sop.RoleAdmin) {
-		t.Fatalf("ValidateToken() = %+v, want root admin user", user)
+	if user, err := store.ValidateToken(ctx, access); err == nil {
+		t.Fatalf("ValidateToken() = %+v, want rejection", user)
 	}
 }
 
