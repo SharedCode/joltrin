@@ -16,7 +16,9 @@ Status words:
 
 | Control | Status | Evidence | Limit |
 | --- | --- | --- | --- |
-| Hash-chained audit log, including event metadata | Implemented, tested | `governance/audit.go`, `governance/audit_test.go`, `governance/audit_security_test.go` | `MemoryAuditRecorder` keeps events in memory. `FileAuditRecorder` (`governance/audit_file.go`) also appends them to a local JSON Lines file and refuses to reopen a file that fails verification. Removing the newest events from the end of the file is detected only if you store `LastHash()` outside the log and reopen with `OpenFileAuditRecorderAnchored`. Events stay in memory for the life of the process. No rotation, encryption or database store. |
+| Hash-chained audit log, including event metadata | Implemented, tested | `governance/audit.go`, `governance/audit_test.go`, `governance/audit_security_test.go` | `MemoryAuditRecorder` keeps events in memory. `FileAuditRecorder` (`governance/audit_file.go`) also appends them to a local JSON Lines file and refuses to reopen a file that fails verification. Removing the newest events from the end of the file is detected only if you store `LastHash()` outside the log and reopen with `OpenFileAuditRecorderAnchored`. Events stay in memory for the life of the process. No rotation or database store. Encryption is opt in, see the next row. |
+| AES-256-GCM encryption of the audit log file, with key IDs for rotation | Library only, tested | `governance/audit_encrypt.go`, `governance/audit_encrypt_test.go` | Off unless you open the log with a keyring. Keys are yours to store. Not a FIPS 140-3 claim. |
+| Signed, expiring runbook evidence with separation of duties | Library only, tested | `compliance/evidence.go`, `compliance/evidence_test.go` | Shows who asserted a step, not that it happened. |
 | Ed25519 signatures on audit events, verified offline | Implemented, tested | `governance/audit_ed25519.go`, `governance/audit_security_test.go` | Key storage, rotation and HSM or KMS signing are Missing. The caller holds the private key. |
 | JSON export of the audit log | Implemented, tested | `MemoryAuditRecorder.ExportJSON`, `governance/audit_test.go` | |
 | Receipt SHA-256 and download, for timestamping with OpenTimestamps | Implemented, tested | `demo-intent/index.html` (`rc-hash`, `rc-save`), `tests/private-intent.spec.ts` ("the timestamp hash matches the downloaded file") | Joltrin shows the hash and offers `receipt.json`. The `ots` client does the stamping, so Joltrin does not submit anything. A stamp shows the receipt existed before a Bitcoin block, not who made it, and it stays pending for a few hours. Checked to the pending state only. |
@@ -128,6 +130,10 @@ From the first OWASP ZAP runs on 2026-12-14. The scans fail on High alerts only,
 | joltrinhq.com | Application error disclosure, Source Code Disclosure - SQL | Not triaged. The SQL alert may be documentation text that contains SQL. |
 | Server container | Content-Security-Policy header not set, anti-clickjacking header missing | Fixed in the server headers change (frame-ancestors, object-src, base-uri, form-action, X-Frame-Options). |
 | Server container | Source Code Disclosure - SQL, Sub Resource Integrity attribute missing | Not triaged. |
+
+## Compliance mapping
+
+[docs/compliance](compliance/README.md) maps these to SOC 2, CMMC Level 2 and NIST requirements. That is readiness work, not a certification.
 
 ## How to correct this page
 

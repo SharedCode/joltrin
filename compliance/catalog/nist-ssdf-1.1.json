@@ -1,0 +1,216 @@
+{
+ "source": "https://csrc.nist.gov/pubs/sp/800/218/final",
+ "version": "1.1",
+ "requirements": [
+  {
+   "id": "PO.1.1",
+   "family": "Define Security Requirements for Software Development (PO.1)",
+   "text": "Identify and document all security requirements for the organization\u2019s software development infrastructures and processes, and maintain the requirements over time."
+  },
+  {
+   "id": "PO.1.2",
+   "family": "Define Security Requirements for Software Development (PO.1)",
+   "text": "Identify and document all security requirements for organization-developed software to meet, and maintain the requirements over time."
+  },
+  {
+   "id": "PO.1.3",
+   "family": "Define Security Requirements for Software Development (PO.1)",
+   "text": "Communicate requirements to all third parties who will provide commercial software components to the organization for reuse by the organization\u2019s own software. [Formerly PW.3.1]"
+  },
+  {
+   "id": "PO.2.1",
+   "family": "Implement Roles and Responsibilities (PO.2)",
+   "text": "Create new roles and alter responsibilities for existing roles as needed to encompass all parts of the SDLC. Periodically review and maintain the defined roles and responsibilities, updating them as needed."
+  },
+  {
+   "id": "PO.2.2",
+   "family": "Implement Roles and Responsibilities (PO.2)",
+   "text": "Provide role-based training for all personnel with responsibilities that contribute to secure development. Periodically review personnel proficiency and role-based training, and update the training as needed."
+  },
+  {
+   "id": "PO.2.3",
+   "family": "Implement Roles and Responsibilities (PO.2)",
+   "text": "Obtain upper management or authorizing official commitment to secure development, and convey that commitment to all with development-related roles and responsibilities."
+  },
+  {
+   "id": "PO.3.1",
+   "family": "Implement Supporting Toolchains (PO.3)",
+   "text": "Specify which tools or tool types must or should be included in each toolchain to mitigate identified risks, as well as how the toolchain components are to be integrated with each other."
+  },
+  {
+   "id": "PO.3.2",
+   "family": "Implement Supporting Toolchains (PO.3)",
+   "text": "Follow recommended security practices to deploy, operate, and maintain tools and toolchains."
+  },
+  {
+   "id": "PO.3.3",
+   "family": "Implement Supporting Toolchains (PO.3)",
+   "text": "Configure tools to generate artifacts of their support of secure software development practices as defined by the organization."
+  },
+  {
+   "id": "PO.4.1",
+   "family": "Define and Use Criteria for Software Security Checks (PO.4)",
+   "text": "Define criteria for software security checks and track throughout the SDLC."
+  },
+  {
+   "id": "PO.4.2",
+   "family": "Define and Use Criteria for Software Security Checks (PO.4)",
+   "text": "Implement processes, mechanisms, etc. to gather and safeguard the necessary information in support of the criteria."
+  },
+  {
+   "id": "PO.5.1",
+   "family": "Implement and Maintain Secure Environments for Software Development (PO.5)",
+   "text": "Separate and protect each environment involved in software development."
+  },
+  {
+   "id": "PO.5.2",
+   "family": "Implement and Maintain Secure Environments for Software Development (PO.5)",
+   "text": "Secure and harden development endpoints (i.e., endpoints for software designers, developers, testers, builders, etc.) to perform development-related tasks using a risk-based approach."
+  },
+  {
+   "id": "PS.1.1",
+   "family": "Protect All Forms of Code from Unauthorized Access and Tampering (PS.1)",
+   "text": "Store all forms of code \u2013 including source code, executable code, and configuration-as-code \u2013 based on the principle of least privilege so that only authorized personnel, tools, services, etc. have access."
+  },
+  {
+   "id": "PS.2.1",
+   "family": "Provide a Mechanism for Verifying Software Release Integrity (PS.2)",
+   "text": "Make software integrity verification information available to software acquirers."
+  },
+  {
+   "id": "PS.3.1",
+   "family": "Archive and Protect Each Software Release (PS.3)",
+   "text": "Securely archive the necessary files and supporting data (e.g., integrity verification information, provenance data) to be retained for each software release."
+  },
+  {
+   "id": "PS.3.2",
+   "family": "Archive and Protect Each Software Release (PS.3)",
+   "text": "Collect, safeguard, maintain, and share provenance data for all components of each software release (e.g., in a software bill of materials [SBOM])."
+  },
+  {
+   "id": "PW.1.1",
+   "family": "Design Software to Meet Security Requirements and Mitigate Security Risks (PW.1)",
+   "text": "Use forms of risk modeling \u2013 such as threat modeling, attack modeling, or attack surface mapping \u2013 to help assess the security risk for the software."
+  },
+  {
+   "id": "PW.1.2",
+   "family": "Design Software to Meet Security Requirements and Mitigate Security Risks (PW.1)",
+   "text": "Track and maintain the software\u2019s security requirements, risks, and design decisions."
+  },
+  {
+   "id": "PW.1.3",
+   "family": "Design Software to Meet Security Requirements and Mitigate Security Risks (PW.1)",
+   "text": "Where appropriate, build in support for using standardized security features and services (e.g., enabling software to integrate with existing log management, identity management, access control, and vulnerability management systems) instead of creating proprietary implementations of security features and services. [Formerly PW.4.3]"
+  },
+  {
+   "id": "PW.2.1",
+   "family": "Review the Software Design to Verify Compliance with Security Requirements and Risk Information (PW.2)",
+   "text": "Have 1) a qualified person (or people) who were not involved with the design and/or 2) automated processes instantiated in the toolchain review the software design to confirm and enforce that it meets all of the security requirements and satisfactorily addresses the identified risk information."
+  },
+  {
+   "id": "PW.4.1",
+   "family": "Reuse Existing, Well-Secured Software When Feasible Instead of Duplicating Functionality (PW.4)",
+   "text": "Acquire and maintain well-secured software components (e.g., software libraries, modules, middleware, frameworks) from commercial, open-source, and other third-party developers for use by the organization\u2019s software."
+  },
+  {
+   "id": "PW.4.2",
+   "family": "Reuse Existing, Well-Secured Software When Feasible Instead of Duplicating Functionality (PW.4)",
+   "text": "Create and maintain well-secured software components in-house following SDLC processes to meet common internal software development needs that cannot be better met by third-party software components."
+  },
+  {
+   "id": "PW.4.4",
+   "family": "Reuse Existing, Well-Secured Software When Feasible Instead of Duplicating Functionality (PW.4)",
+   "text": "Verify that acquired commercial, open-source, and all other third-party software components comply with the requirements, as defined by the organization, throughout their life cycles."
+  },
+  {
+   "id": "PW.5.1",
+   "family": "Create Source Code by Adhering to Secure Coding Practices (PW.5)",
+   "text": "Follow all secure coding practices that are appropriate to the development languages and environment to meet the organization\u2019s requirements."
+  },
+  {
+   "id": "PW.6.1",
+   "family": "Configure the Compilation, Interpreter, and Build Processes to Improve Executable Security (PW.6)",
+   "text": "Use compiler, interpreter, and build tools that offer features to improve executable security."
+  },
+  {
+   "id": "PW.6.2",
+   "family": "Configure the Compilation, Interpreter, and Build Processes to Improve Executable Security (PW.6)",
+   "text": "Determine which compiler, interpreter, and build tool features should be used and how each should be configured, then implement and use the approved configurations."
+  },
+  {
+   "id": "PW.7.1",
+   "family": "Review and/or Analyze Human-Readable Code to Identify Vulnerabilities and Verify Compliance with Security Requirements (PW.7)",
+   "text": "Determine whether code review (a person looks directly at the code to find issues) and/or code analysis (tools are used to find issues in code, either in a fully automated way or in conjunction with a person) should be used, as defined by the organization."
+  },
+  {
+   "id": "PW.7.2",
+   "family": "Review and/or Analyze Human-Readable Code to Identify Vulnerabilities and Verify Compliance with Security Requirements (PW.7)",
+   "text": "Perform the code review and/or code analysis based on the organization\u2019s secure coding standards, and record and triage all discovered issues and recommended remediations in the development team\u2019s workflow or issue tracking system."
+  },
+  {
+   "id": "PW.8.1",
+   "family": "Test Executable Code to Identify Vulnerabilities and Verify Compliance with Security Requirements (PW.8)",
+   "text": "Determine whether executable code testing should be performed to find vulnerabilities not identified by previous reviews, analysis, or testing and, if so, which types of testing should be used."
+  },
+  {
+   "id": "PW.8.2",
+   "family": "Test Executable Code to Identify Vulnerabilities and Verify Compliance with Security Requirements (PW.8)",
+   "text": "Scope the testing, design the tests, perform the testing, and document the results, including recording and triaging all discovered issues and recommended remediations in the development team\u2019s workflow or issue tracking system."
+  },
+  {
+   "id": "PW.9.1",
+   "family": "Configure Software to Have Secure Settings by Default (PW.9)",
+   "text": "Define a secure baseline by determining how to configure each setting that has an effect on security or a security-related setting so that the default settings are secure and do not weaken the security functions provided by the platform, network infrastructure, or services."
+  },
+  {
+   "id": "PW.9.2",
+   "family": "Configure Software to Have Secure Settings by Default (PW.9)",
+   "text": "Implement the default settings (or groups of default settings, if applicable), and document each setting for software administrators."
+  },
+  {
+   "id": "RV.1.1",
+   "family": "Identify and Confirm Vulnerabilities on an Ongoing Basis (RV.1)",
+   "text": "Gather information from software acquirers, users, and public sources on potential vulnerabilities in the software and third-party components that the software uses, and investigate all credible reports."
+  },
+  {
+   "id": "RV.1.2",
+   "family": "Identify and Confirm Vulnerabilities on an Ongoing Basis (RV.1)",
+   "text": "Review, analyze, and/or test the software\u2019s code to identify or confirm the presence of previously undetected vulnerabilities."
+  },
+  {
+   "id": "RV.1.3",
+   "family": "Identify and Confirm Vulnerabilities on an Ongoing Basis (RV.1)",
+   "text": "Have a policy that addresses vulnerability disclosure and remediation, and implement the roles, responsibilities, and processes needed to support that policy."
+  },
+  {
+   "id": "RV.2.1",
+   "family": "Assess, Prioritize, and Remediate Vulnerabilities (RV.2)",
+   "text": "Analyze each vulnerability to gather sufficient information about risk to plan its remediation or other risk response."
+  },
+  {
+   "id": "RV.2.2",
+   "family": "Assess, Prioritize, and Remediate Vulnerabilities (RV.2)",
+   "text": "Plan and implement risk responses for vulnerabilities."
+  },
+  {
+   "id": "RV.3.1",
+   "family": "Analyze Vulnerabilities to Identify Their Root Causes (RV.3)",
+   "text": "Analyze identified vulnerabilities to determine their root causes."
+  },
+  {
+   "id": "RV.3.2",
+   "family": "Analyze Vulnerabilities to Identify Their Root Causes (RV.3)",
+   "text": "Analyze the root causes over time to identify patterns, such as a particular secure coding practice not being followed consistently."
+  },
+  {
+   "id": "RV.3.3",
+   "family": "Analyze Vulnerabilities to Identify Their Root Causes (RV.3)",
+   "text": "Review the software for similar vulnerabilities to eradicate a class of vulnerabilities, and proactively fix them rather than waiting for external reports."
+  },
+  {
+   "id": "RV.3.4",
+   "family": "Analyze Vulnerabilities to Identify Their Root Causes (RV.3)",
+   "text": "Review the SDLC process, and update it if appropriate to prevent (or reduce the likelihood of) the root cause recurring in updates to the software or in new software that is created."
+  }
+ ]
+}
