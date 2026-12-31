@@ -211,6 +211,7 @@ func main() {
 	var logLevelFlag string
 
 	flag.BoolVar(&showVersion, "version", false, "Show version and exit")
+	flag.BoolVar(&trustProxyHeaders, "trust-proxy-headers", false, "Read the client IP for login limits from X-Forwarded-For. Set only behind a proxy that appends it")
 	flag.BoolVar(&openBrowserFlag, "open-browser", true, "Open browser on startup")
 	flag.StringVar(&logLevelFlag, "log-level", "info", "Set log level (debug, info, warn, error). Default is info.")
 	flag.IntVar(&config.Port, "port", 8080, "Port to run the server on")

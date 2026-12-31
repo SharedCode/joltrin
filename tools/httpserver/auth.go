@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -736,8 +737,18 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The attempt is counted before the password check, so a parallel burst
+	// cannot get more guesses than the limit.
+	ip, account := clientIP(r), normalizeUsername(username)
+	if retry := loginLimiter.reserve(ip, account); retry > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
+		writeJSONError(w, http.StatusTooManyRequests, "too many failed logins, try again later")
+		return
+	}
+
 	ok, user, err := config.Authenticate(username, password)
 	if err != nil {
+		loginLimiter.release(ip, account)
 		writeJSONError(w, http.StatusInternalServerError, "authentication failed")
 		return
 	}
@@ -745,6 +756,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusUnauthorized, "invalid credentials")
 		return
 	}
+	loginLimiter.succeed(ip, account)
 
 	if existingToken := authTokenFromRequest(r); existingToken != "" {
 		validatedUser, validateErr := currentTokenFacade().ValidateToken(r.Context(), existingToken)
