@@ -222,8 +222,9 @@ func TestOIDC_CallbackFlow(t *testing.T) {
 	}
 	token := makeSignedTestJWT(ghClaims, signingKey)
 
-	// Browser HTML request
-	req := httptest.NewRequest(http.MethodGet, "/api/auth/oidc/callback?provider=github&token="+token, nil)
+	// Browser HTML request, carrying the state the authorize step issued
+	oidcStates.Store("callback-flow-state", "github")
+	req := httptest.NewRequest(http.MethodGet, "/api/auth/oidc/callback?provider=github&state=callback-flow-state&token="+token, nil)
 	req.Header.Set("Accept", "text/html")
 	w := httptest.NewRecorder()
 

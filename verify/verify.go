@@ -181,8 +181,8 @@ func NewTrace() *Trace {
 }
 
 // ConfirmByPerson records that a person confirmed step, so a ByPerson step can
-// pass. It does not run the step or establish its states, and every other check
-// still applies.
+// pass once. It does not run the step or establish its states, and every other
+// check still applies. Committing the step uses the confirmation up.
 func (t *Trace) ConfirmByPerson(step StepID) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -190,6 +190,13 @@ func (t *Trace) ConfirmByPerson(step StepID) {
 		t.confirmed = make(map[StepID]bool)
 	}
 	t.confirmed[step] = true
+}
+
+// RevokePerson withdraws a confirmation that has not been used yet.
+func (t *Trace) RevokePerson(step StepID) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	delete(t.confirmed, step)
 }
 
 // ExecutedSteps returns a copy of the steps committed to this trace so far.
@@ -403,6 +410,8 @@ func (w *Workflow) commitLocked(trace *Trace, next StepID) error {
 	if !ok {
 		return fmt.Errorf("verify: unknown step %q", next)
 	}
+	// One confirmation is good for one run of the step.
+	delete(trace.confirmed, next)
 	trace.Executed = append(trace.Executed, next)
 	for _, est := range step.Establishes {
 		trace.Holds[est] = true

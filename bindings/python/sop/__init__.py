@@ -1,6 +1,6 @@
 
 
-__version__="5.21.1"
+__version__="5.21.2"
 
 from . import ai
 from .transaction import Transaction, TransactionOptions, TransactionMode

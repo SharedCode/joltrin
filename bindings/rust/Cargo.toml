@@ -1,6 +1,6 @@
 [package]
 name = "sop"
-version = "5.21.1"
+version = "5.21.2"
 edition = "2021"
 description = "Rust bindings for Joltrin (formerly SOP)"
 license = "MIT"

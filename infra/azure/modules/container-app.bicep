@@ -164,6 +164,13 @@ resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
               name: 'AZURE_CLIENT_ID'
               value: userAssignedIdentityClientId
             }
+            {
+              // The ingress appends the client's address to X-Forwarded-For.
+              // Without this every login comes from the proxy's address and
+              // 20 failures would lock everyone out.
+              name: 'JOLTRIN_TRUST_PROXY_HEADERS'
+              value: 'true'
+            }
           ], optionalEnv)
           // 0.5 vCPU / 1.0 GiB: matches the requested cost-containment
           // sizing. Combined GB-CPU pairing is one of ACA's valid

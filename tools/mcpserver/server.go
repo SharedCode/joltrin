@@ -152,7 +152,7 @@ func validateStepHandler(store *runbookstore.Store, cfg *config) server.ToolHand
 			return missingTraceResult(), nil
 		}
 		trace := store.TraceFor(traceID)
-		cfg.confirm.Apply(wf, trace, name, traceID)
+		defer cfg.applyConfirmations(wf, trace, name, traceID)()
 
 		err := wf.CheckSafety(trace, verify.StepID(stepID))
 		if err == nil {
@@ -204,7 +204,7 @@ func executeStepHandler(store *runbookstore.Store, cfg *config) server.ToolHandl
 			return missingTraceResult(), nil
 		}
 		trace := store.TraceFor(traceID)
-		cfg.confirm.Apply(wf, trace, name, traceID)
+		defer cfg.applyConfirmations(wf, trace, name, traceID)()
 		cfg.recordRun(name, traceID, wf)
 
 		// The barrier certificate: verify before acting, never act then
@@ -221,6 +221,10 @@ func executeStepHandler(store *runbookstore.Store, cfg *config) server.ToolHandl
 			return keyReusedResult(reused), nil
 		}
 		if err == nil {
+			if wf.Steps[verify.StepID(stepID)].ByPerson && !replayed {
+				// A missing file means there was nothing to use up.
+				_ = cfg.confirm.Use(name, traceID, stepID)
+			}
 			d.outcome = "allowed"
 			if replayed {
 				d.outcome = "replayed"

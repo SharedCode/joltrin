@@ -398,7 +398,10 @@ func hookDecide(line *hookLine, rules []hookRule, lessons, storeFile, stateDir, 
 	}
 	given := confirm.Default().Apply(wf, trace, workflow, run)
 	for _, id := range given {
-		_ = wf.CheckAndCommit(trace, id)
+		// The step itself is committed below, on the same confirmation.
+		if id != verify.StepID(step) {
+			_ = wf.CheckAndCommit(trace, id)
+		}
 	}
 	cerr := wf.CheckAndCommit(trace, verify.StepID(step))
 	if cerr == nil {
