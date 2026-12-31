@@ -4,6 +4,24 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 
+## v5.21.2
+
+A security release for the HTTP server, OIDC logins and person confirmations. Please update.
+
+Changes in behavior:
+
+- GitHub OIDC logins need `JOLTRIN_OIDC_GITHUB_ALLOWED_OWNERS`, the list of repository owners allowed to sign in.
+- Simulated checkout needs an admin session or `STRIPE_SIMULATE=true`.
+- Admin and setup routes need the Admin role. A user named root has no extra rights without it.
+- OIDC logins need a signing key or the provider JWKS, the `exp` and `aud` claims, and a `state` from authorize.
+- An access token stops working when its session is removed. There is a logout route.
+- Repeated failed logins lock the account and the client IP for 15 minutes. Behind a proxy, start the server with `-trust-proxy-headers` or set `JOLTRIN_TRUST_PROXY_HEADERS=true`. The Azure template sets it.
+- A person confirmation is good for one run of its step.
+- A step stops when its audit record cannot be written.
+- Passwords and keys in request bodies no longer reach the debug log.
+
+Also in this release:
+
 - Everyone who buys Pro on the site gets their own billing record, with email and team name. Before, a second buyer overwrote the first, and one cancellation could cancel another buyer's plan. A checkout that was not paid no longer counts as Pro.
 - Added Gatekeeper, a puzzle game at joltrinhq.com/play/ decided by the `verify` package in WebAssembly, and an opt-in "Control an agent" round on the homepage.
 - The install script no longer exits 1 on a machine with no agent CLI, such as a Dockerfile or CI step. The install worked, so it now succeeds.

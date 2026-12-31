@@ -297,6 +297,13 @@ func runGate(args []string, out, errw io.Writer) int {
 	case cerr == nil:
 		res.Decision = "allowed"
 		res.Trace = append(res.Trace, step)
+		// A confirmation is good for one run of its step.
+		if wf.Steps[verify.StepID(step)].ByPerson {
+			if err := confirm.Default().Use(name, session, step); err != nil {
+				fmt.Fprintln(errw, "gate: could not use up the confirmation:", err)
+				return 1
+			}
+		}
 		if err := saveGateState(dir, path, gateState{Workflow: name, Steps: res.Trace}); err != nil {
 			fmt.Fprintln(errw, "gate: could not save the session:", err)
 			return 1

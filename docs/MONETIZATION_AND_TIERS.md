@@ -101,7 +101,7 @@ The standalone HTTP management server provides integrated plan, billing, and ent
 | `/api/billing/checkout` | POST | `withAuth` | Creates a Stripe Checkout session (or simulation URL in dev mode). |
 | `/api/billing/public-checkout` | POST | Public | Starts a Pro checkout for a buyer on joltrinhq.com (email and team name). Stripe sends them to `/thanks/` after they pay. |
 | `/api/billing/portal` | POST | `withAuth` | Generates a Stripe Customer Portal link to manage cards or subscriptions. |
-| `/api/billing/checkout/simulate` | GET | Public | Simulation-mode callback that completes a fake checkout. Returns 404 when live Stripe keys are configured. |
+| `/api/billing/checkout/simulate` | GET | Admin, or anyone with `STRIPE_SIMULATE=true` | Simulation-mode callback that completes a fake checkout. Returns 404 when live Stripe keys are configured. |
 | `/api/billing/enterprise-contact` | POST | Public | Captures enterprise inquiries (Name, Email, Company, Team Size, Use Cases). |
 | `/api/billing/webhook` | POST | Public | Ingests Stripe webhook events with HMAC-SHA256 signature verification. |
 

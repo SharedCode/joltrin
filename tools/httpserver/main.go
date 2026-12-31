@@ -212,6 +212,7 @@ func main() {
 	var logLevelFlag string
 
 	flag.BoolVar(&showVersion, "version", false, "Show version and exit")
+	flag.BoolVar(&trustProxyHeaders, "trust-proxy-headers", trustProxyHeadersFromEnv(), "Read the client IP for login limits from X-Forwarded-For. Set only behind a proxy that appends it. JOLTRIN_TRUST_PROXY_HEADERS=true does the same")
 	flag.BoolVar(&openBrowserFlag, "open-browser", true, "Open browser on startup")
 	flag.StringVar(&logLevelFlag, "log-level", "info", "Set log level (debug, info, warn, error). Default is info.")
 	flag.IntVar(&config.Port, "port", 8080, "Port to run the server on")
@@ -435,6 +436,7 @@ func main() {
 	http.HandleFunc("/api/config/environments/delete", withAuth(handleDeleteEnvironment))
 	http.HandleFunc("/api/auth/login", handleLogin)
 	http.HandleFunc("/api/auth/refresh", handleRefresh)
+	http.HandleFunc("/api/auth/logout", handleLogout)
 	http.HandleFunc("/api/auth/providers", handleListAuthProviders)
 	http.HandleFunc("/api/auth/oidc/authorize", handleOIDCAuthorize)
 	http.HandleFunc("/api/auth/oidc/callback", handleOIDCCallback)

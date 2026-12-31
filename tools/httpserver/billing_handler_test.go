@@ -178,6 +178,7 @@ func TestHandlePublicCheckout_Requests(t *testing.T) {
 }
 
 func TestHandleSimulateCheckout(t *testing.T) {
+	t.Setenv("STRIPE_SIMULATE", "true")
 	gate := getServerFeatureGate()
 	gate.SetTier(governance.TierCore)
 
@@ -207,6 +208,7 @@ func TestHandleSimulateCheckout(t *testing.T) {
 }
 
 func TestHandleSimulateCheckout_RejectsOpenRedirect(t *testing.T) {
+	t.Setenv("STRIPE_SIMULATE", "true")
 	gate := getServerFeatureGate()
 	gate.SetTier(governance.TierCore)
 
@@ -234,6 +236,7 @@ func TestHandleSimulateCheckout_RejectsOpenRedirect(t *testing.T) {
 // actually matters; isSafeRelativeRedirect's own accept/reject choice for
 // each payload is exercised separately in redirect_safety_test.go.
 func TestHandleSimulateCheckout_BypassAttemptsStaySameOrigin(t *testing.T) {
+	t.Setenv("STRIPE_SIMULATE", "true")
 	gate := getServerFeatureGate()
 	gate.SetTier(governance.TierCore)
 
