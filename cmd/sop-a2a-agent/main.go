@@ -17,6 +17,8 @@ import (
 	"crypto/subtle"
 	"flag"
 	"fmt"
+	"github.com/sharedcode/joltrin/v5/internal/tlsserve"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -68,7 +70,20 @@ func main() {
 	if *token == "" && !isLoopbackAddr(*addr) {
 		fmt.Fprintf(os.Stderr, "sop-a2a-agent: warning: listening on %s with no -token; anyone who can reach this port can execute runbook steps\n", *addr)
 	}
-	if err := srv.ListenAndServe(); err != nil {
+	ln, err := net.Listen("tcp", *addr)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sop-a2a-agent:", err)
+		os.Exit(1)
+	}
+	ln, scheme, err := tlsserve.FromEnv(ln, os.Getenv)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sop-a2a-agent:", err)
+		os.Exit(1)
+	}
+	if scheme == "https" && *baseURL == "" {
+		fmt.Fprintln(os.Stderr, "sop-a2a-agent: TLS is on, set -base-url to the https:// address so the agent card matches")
+	}
+	if err := srv.Serve(ln); err != nil {
 		fmt.Fprintln(os.Stderr, "sop-a2a-agent:", err)
 		os.Exit(1)
 	}

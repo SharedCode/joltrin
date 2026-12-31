@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"github.com/sharedcode/joltrin/v5/internal/tlsserve"
 	"html/template"
 	"io"
 	log "log/slog"
@@ -526,6 +527,11 @@ func main() {
 		log.Error(err.Error())
 		os.Exit(1)
 	}
+	ln, _, err = tlsserve.FromEnv(ln, os.Getenv)
+	if err != nil {
+		log.Error(err.Error())
+		os.Exit(1)
+	}
 	// On SIGTERM, which is how Container Apps stops a revision, drain and
 	// stop instead of dropping requests that are in flight.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -540,7 +546,11 @@ func openBrowser(port int) {
 	if port < 1 || port > 65535 {
 		return
 	}
-	url := fmt.Sprintf("http://localhost:%d", port)
+	scheme := "http"
+	if os.Getenv(tlsserve.CertEnv) != "" {
+		scheme = "https"
+	}
+	url := fmt.Sprintf("%s://localhost:%d", scheme, port)
 	var err error
 	switch runtime.GOOS {
 	case "linux":
