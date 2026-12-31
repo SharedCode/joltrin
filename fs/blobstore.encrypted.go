@@ -150,7 +150,7 @@ func writeEncryptionMarker(folder string, keys *encryption.KeyRing) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(folder, permission); err != nil {
+	if err := os.MkdirAll(folder, 0o750); err != nil {
 		return err
 	}
 	// Others can open the database at the same time, so the file has to appear in one piece.

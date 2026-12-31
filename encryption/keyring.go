@@ -81,10 +81,13 @@ func (r *KeyRing) Seal(data []byte, name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	header := magic + string([]byte{byte(len(r.Active))}) + r.Active
-	sealed := make([]byte, len(header), len(header)+len(data)+aead.Overhead())
-	copy(sealed, header)
-	return aead.Seal(sealed, nil, data, []byte(header+name)), nil
+	n := len(r.Active)
+	if n > 255 {
+		return nil, fmt.Errorf("encryption key id is %d bytes, the limit is 255", n)
+	}
+	header := magic + string([]byte{byte(n)}) + r.Active
+	// The AEAD from NewGCMWithRandomNonce makes its own nonce and takes nil here.
+	return aead.Seal([]byte(header), nil, data, []byte(header+name)), nil // #nosec G407
 }
 
 // IsSealed reports whether data starts like what Seal returns. It does not need a key.

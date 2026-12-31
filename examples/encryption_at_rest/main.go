@@ -11,7 +11,6 @@ import (
 	"log"
 	"log/slog"
 	"os"
-	"path/filepath"
 
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/btree"
@@ -61,12 +60,18 @@ func run(ctx context.Context) error {
 	err = inUsers(ctx, dir, nil, func(btree.BtreeInterface[string, string]) error { return nil })
 	fmt.Println("without keys it does not open:", err != nil)
 
+	// A root keeps every read inside dir.
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
 	count := 0
-	err = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+	err = fs.WalkDir(root.FS(), ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		data, err := os.ReadFile(path)
+		data, err := fs.ReadFile(root.FS(), path)
 		if bytes.Contains(data, []byte(secret)) {
 			count++
 		}
