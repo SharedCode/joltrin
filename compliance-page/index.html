@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compliance Readiness: SOC 2, CMMC Level 2, NIST | Joltrin</title>
+<meta name="description" content="Where Joltrin stands against SOC 2, CMMC Level 2 and NIST 800-171, with the evidence and the gaps. Readiness, not certification.">
+<link rel="canonical" href="https://joltrinhq.com/compliance/">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Joltrin Compliance Readiness">
+<meta property="og:description" content="SOC 2, CMMC Level 2 and NIST 800-171: what is in place, what is missing, and the evidence.">
+<meta property="og:url" content="https://joltrinhq.com/compliance/">
+<meta property="og:image" content="https://joltrinhq.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Joltrin Compliance Readiness","url":"https://joltrinhq.com/compliance/","isPartOf":{"@type":"WebSite","name":"Joltrin","url":"https://joltrinhq.com/"}}</script>
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/jetbrains-mono-latin.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--bg:#07090e;--panel:#0b0f17;--line:#22304e;--fg:#e2e8f0;--mute:#94a3b8;--brand:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--brand)}
+header,main,footer{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+header{display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center;padding-top:1rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+header a{text-decoration:none;padding:.25rem 0}
+header .home{font-weight:700;color:#fff;margin-right:auto}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:2.5rem 0 1rem}
+h2{margin:3rem 0 .75rem;font-size:1.35rem}
+.note{border-left:3px solid var(--brand);padding:.25rem 0 .25rem 1rem;color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem;overflow-x:auto}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:.6rem;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.875rem}
+th,td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td code{overflow-wrap:anywhere}
+.filters{display:flex;gap:.75rem;flex-wrap:wrap;margin:0 0 .75rem}
+.filters label{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;color:var(--mute);flex:1 1 12rem}
+select,input{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:.45rem;padding:.55rem;font:inherit}
+footer{padding-top:2rem;padding-bottom:3rem;color:var(--mute);font-size:.875rem}
+@media (max-width:640px){
+  .stack thead{position:absolute;left:-9999px}
+  .stack tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--line)}
+  .stack td{display:block;border:0;padding:.2rem .75rem}
+  .stack td::before{content:attr(data-h) ": ";color:var(--mute)}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="/">Joltrin</a>
+  <a href="/docs/">Docs</a>
+  <a href="/secure-agents/">Secure agents</a>
+  <a href="https://github.com/SharedCode/joltrin/tree/master/docs/compliance">Evidence on GitHub</a>
+</header>
+<main>
+<h1>Compliance Readiness</h1>
+<p>Where Joltrin, an open source library and set of servers for checking agent actions, stands against SOC 2, CMMC Level 2 and NIST.</p>
+<p class="note">Readiness only. Joltrin is not certified or attested, and no outside assessor has reviewed this. A feature that helps with a requirement does not meet it for your organization. Last assessed: <span id="assessed">see the docs</span>.</p>
+
+<h2>Features and requirements</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Feature</th><th>What it does</th><th>SOC 2</th><th>CMMC L2</th><th>NIST 800-53 r5</th><th>Limit</th></tr></thead><tbody id="features"><tr><td colspan="6">Loading. Without JavaScript, read the <a href="https://github.com/SharedCode/joltrin/tree/master/docs/compliance">tables on GitHub</a>.</td></tr></tbody></table></div>
+
+<h2>Try it</h2>
+<p>From a machine with Go and git:</p>
+<pre>git clone --depth 1 https://github.com/SharedCode/joltrin
+cd joltrin
+go run ./compliance/cmd/joltrin-compliance demo</pre>
+<p>It runs a credential rotation, blocks the revocation with no evidence, refuses an agent approving itself, then allows it once every step is signed.</p>
+
+<h2>Control matrix</h2>
+<p>Generated from the repository. A control is only marked verified when its cited tests pass in the same run.</p>
+<div class="scroll"><table><thead><tr><th>Status</th><th>800-171 r2 / CMMC L2</th><th>800-171 r3</th></tr></thead><tbody id="counts"></tbody></table></div>
+<p></p>
+<div class="filters">
+  <label>Framework<select id="fw"><option value="cmmc">CMMC Level 2</option><option value="NIST SP 800-171 r2">NIST SP 800-171 r2</option><option value="NIST SP 800-171 r3">NIST SP 800-171 r3</option></select></label>
+  <label>Status<select id="st"><option value="">All</option></select></label>
+  <label>Search<input id="q" type="search" placeholder="audit, encryption, 3.13"></label>
+</div>
+<p id="shown" role="status"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence and note</th></tr></thead><tbody id="rows"></tbody></table></div>
+
+<h2>How the parts fit</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Area</th><th>In place</th><th>Yours to do</th></tr></thead><tbody>
+<tr><td data-h="Area">Encryption at rest</td><td data-h="In place">Optional AES-256-GCM for the audit log</td><td data-h="Yours to do">Encrypt volumes and backups. B-tree data is not encrypted by Joltrin</td></tr>
+<tr><td data-h="Area">Encryption in transit</td><td data-h="In place">TLS 1.2+ on the Kubernetes gate and the hosted ingress</td><td data-h="Yours to do">Put TLS in front of the other servers</td></tr>
+<tr><td data-h="Area">Roles and approval</td><td data-h="In place">Operator, verifier and approver keys; agents cannot attest</td><td data-h="Yours to do">Give the keys to different people and review them</td></tr>
+<tr><td data-h="Area">Credential lifecycle</td><td data-h="In place">Rotation and reminder check, no key material read</td><td data-h="Yours to do">Schedule it, send the reminders, rotate</td></tr>
+<tr><td data-h="Area">Audit trail</td><td data-h="In place">Hash chain, signatures, truncation anchor</td><td data-h="Yours to do">Retention, review, key custody</td></tr>
+<tr><td data-h="Area">Supply chain</td><td data-h="In place">CI scanners, SBOM, build provenance</td><td data-h="Yours to do">Verify provenance before install</td></tr>
+</tbody></table></div>
+
+<h2>Not covered</h2>
+<p>No FIPS 140-3 validation. No runtime monitoring. NIST 800-171A, CSF 2.0, SSDF, SLSA level, CIS Kubernetes and OWASP ASVS are not assessed. Training, screening, physical security and management review belong to the organization running the system.</p>
+</main>
+<footer>Found something wrong? <a href="https://github.com/SharedCode/joltrin/blob/master/SECURITY.md">Report security issues privately</a>.</footer>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const cell = (tr, text, label, code) => {
+    const td = document.createElement("td");
+    if (label) td.dataset.h = label;
+    const el = code ? td.appendChild(document.createElement("code")) : td;
+    el.textContent = text;
+    tr.appendChild(td);
+    return td;
+  };
+  let d;
+  try {
+    d = await (await fetch("./matrix.json")).json();
+  } catch {
+    $("features").rows[0].cells[0].textContent = "The matrix did not load. Reload, or read it in docs/compliance on GitHub.";
+    return;
+  }
+  $("assessed").textContent = d.assessed;
+  const list = a => a && a.length ? a.join(", ") : "none directly";
+  $("features").replaceChildren(...d.features.map(f => {
+    const tr = document.createElement("tr");
+    [["Feature", f.feature.replaceAll("`", "")], ["What it does", f.does], ["SOC 2", list(f.soc2)], ["CMMC L2", list(f.cmmc)], ["NIST 800-53", list(f.r53)], ["Limit", f.limit]].forEach(([h, v]) => cell(tr, v, h));
+    return tr;
+  }));
+  for (const s of d.status_order) {
+    const tr = document.createElement("tr");
+    cell(tr, d.status_names[s]);
+    cell(tr, d.counts["NIST SP 800-171 r2"][s] || 0);
+    cell(tr, d.counts["NIST SP 800-171 r3"][s] || 0);
+    $("counts").appendChild(tr);
+    $("st").add(new Option(d.status_names[s], s));
+  }
+  const render = () => {
+    const fw = $("fw").value, st = $("st").value, q = $("q").value.trim().toLowerCase();
+    const cmmc = fw === "cmmc";
+    const rows = d.rows.filter(r => r.framework === (cmmc ? "NIST SP 800-171 r2" : fw) && (!st || r.status === st) &&
+      (!q || [r.id, r.cmmc_l2_id, r.family, r.objective, r.note].join(" ").toLowerCase().includes(q)));
+    $("shown").textContent = rows.length + (rows.length === 1 ? " requirement" : " requirements");
+    $("rows").replaceChildren(...rows.map(r => {
+      const tr = document.createElement("tr");
+      cell(tr, cmmc ? r.cmmc_l2_id : r.id, "ID", true);
+      cell(tr, r.objective, "Requirement");
+      cell(tr, d.status_names[r.status], "Status");
+      const td = cell(tr, r.note, "Evidence and note");
+      for (const e of [...(r.evidence || []), ...(r.tests || [])]) {
+        td.appendChild(document.createElement("br"));
+        td.appendChild(document.createElement("code")).textContent = e;
+      }
+      return tr;
+    }));
+  };
+  ["fw", "st", "q"].forEach(id => $(id).addEventListener("input", render));
+  render();
+})();
+</script>
+</body>
+</html>
