@@ -125,14 +125,20 @@ func (s *Store) Use(workflow, run, step string) error {
 }
 
 // Apply marks on trace every person step of wf that was confirmed for this run,
-// so the next check lets it through. It returns those steps.
+// so the next check lets it through, and unmarks the rest. It returns the
+// marked steps.
 func (s *Store) Apply(wf *verify.Workflow, trace *verify.Trace, workflow, run string) []verify.StepID {
 	var given []verify.StepID
 	for id, step := range wf.Steps {
-		if step.ByPerson && s.Given(workflow, run, string(id)) {
-			trace.ConfirmByPerson(id)
-			given = append(given, id)
+		if !step.ByPerson {
+			continue
 		}
+		if !s.Given(workflow, run, string(id)) {
+			trace.RevokePerson(id)
+			continue
+		}
+		trace.ConfirmByPerson(id)
+		given = append(given, id)
 	}
 	return given
 }

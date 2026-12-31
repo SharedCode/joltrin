@@ -269,13 +269,6 @@ func handleInitDatabase(w http.ResponseWriter, r *http.Request) {
 		} `json:"erasure_configs"`
 	}
 
-	// Debug: Dump raw body
-	bodyBytes, _ := io.ReadAll(r.Body)
-	log.Debug(logsafe.V(fmt.Sprintf("RAW INIT DB PAYLOAD: %s", string(bodyBytes))))
-
-	// Refill body for decoder
-	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, fmt.Sprintf("Invalid request body: %v", err), http.StatusBadRequest)
 		return
@@ -711,13 +704,6 @@ func handleUninstallSystem(w http.ResponseWriter, r *http.Request) {
 		DeleteSystemDB bool `json:"delete_system_db"`
 		DeleteUserDBs  bool `json:"delete_user_dbs"`
 	}
-	// Debug: Dump raw body
-	bodyBytes, _ := io.ReadAll(r.Body)
-	log.Debug(logsafe.V(fmt.Sprintf("RAW UNINSTALL PAYLOAD: %s", string(bodyBytes))))
-
-	// Refill body for decoder
-	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, fmt.Sprintf("Invalid request body: %v", err), http.StatusBadRequest)
 		return

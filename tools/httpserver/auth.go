@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -59,7 +60,7 @@ type TokenFacade interface {
 	CreateSession(ctx context.Context, username, role string) (string, string, error)
 	Refresh(ctx context.Context, refreshToken string) (string, string, error)
 	ValidateToken(ctx context.Context, token string) (*UserRecord, error)
-	RevokeToken(ctx context.Context, token string)
+	RevokeToken(ctx context.Context, token string) error
 }
 
 const (
@@ -335,10 +336,6 @@ func (s *SessionStore) Refresh(ctx context.Context, refreshToken string) (string
 }
 
 func (s *SessionStore) ValidateToken(ctx context.Context, token string) (*UserRecord, error) {
-	if claims, err := parseAndVerifySignedAccessToken(token); err == nil {
-		return &UserRecord{Username: claims.Subject, Role: claims.Role}, nil
-	}
-
 	store, tx, err := s.getStore(ctx)
 	if err != nil {
 		return nil, err
@@ -356,6 +353,10 @@ func (s *SessionStore) ValidateToken(ctx context.Context, token string) (*UserRe
 	if err != nil {
 		return nil, fmt.Errorf("failed to get token value: %v", err)
 	}
+	// Refresh tokens key the same store and must not work as access tokens.
+	if r.Token != token {
+		return nil, fmt.Errorf("invalid session")
+	}
 
 	now := time.Now().UTC()
 	if now.After(r.ExpiresAt) {
@@ -371,6 +372,12 @@ func (s *SessionStore) ValidateToken(ctx context.Context, token string) (*UserRe
 		return nil, fmt.Errorf("expired session")
 	}
 
+	// The record is required, since logout and refresh remove it. The signature
+	// is still checked, so a changed secret ends every session.
+	if _, err := parseAndVerifySignedAccessToken(token); err != nil {
+		return nil, err
+	}
+
 	if err := tx.Commit(ctx); err != nil {
 		log.Warn("failed to commit token validation", "error", err)
 	}
@@ -382,38 +389,27 @@ func (s *SessionStore) ValidateToken(ctx context.Context, token string) (*UserRe
 	return &UserRecord{Username: r.Username, Role: r.Role}, nil
 }
 
-func (s *SessionStore) RevokeToken(ctx context.Context, token string) {
+// RevokeToken ends the session of an access or refresh token. A token with no
+// session is not an error.
+func (s *SessionStore) RevokeToken(ctx context.Context, token string) error {
 	store, tx, err := s.getStore(ctx)
 	if err != nil {
-		log.Warn("failed to get store for token revocation", "error", logsafe.V(err))
-		return
+		return err
 	}
 	defer tx.Rollback(ctx)
 
 	found, err := store.Find(ctx, token, false)
-	if err != nil {
-		log.Warn("failed to get token details for revocation", "error", err)
-		return
-	}
-	if !found {
-		// If the token itself is not found, it might have been a refresh token.
-		// We don't have an index for that, so we can't easily revoke.
-		// This is a limitation of the current design.
-		// A full implementation might require iterating or a secondary index.
-		return
+	if err != nil || !found {
+		return err
 	}
 	r, err := store.GetCurrentValue(ctx)
 	if err != nil {
-		log.Warn("failed to get token value for revocation", "error", err)
-		return
+		return err
 	}
-
-	// Remove both the access and refresh tokens to fully invalidate the session.
-	store.Remove(ctx, r.Token)
-	store.Remove(ctx, r.RefreshToken)
-	if err := tx.Commit(ctx); err != nil {
-		log.Warn("failed to commit token revocation", "error", err)
+	if err := removeSessionRecord(ctx, store, r); err != nil {
+		return err
 	}
+	return tx.Commit(ctx)
 }
 
 var (
@@ -525,12 +521,12 @@ func isAdminRoleInContext(ctx context.Context) bool {
 }
 
 func (c *Config) IsAdminOverride(ctx context.Context, username, password, legacyToken string) bool {
-	if ok, user, err := c.Authenticate(username, password); err == nil && ok && user != nil && (user.Role == sop.RoleAdmin || strings.EqualFold(user.Username, "root")) {
+	if ok, user, err := c.Authenticate(username, password); err == nil && ok && user != nil && user.Role == sop.RoleAdmin {
 		return true
 	}
 
 	if legacyToken != "" {
-		if ok, user, err := c.AuthenticateBearerToken(ctx, legacyToken); err == nil && ok && user != nil && (user.Role == sop.RoleAdmin || strings.EqualFold(user.Username, "root")) {
+		if ok, user, err := c.AuthenticateBearerToken(ctx, legacyToken); err == nil && ok && user != nil && user.Role == sop.RoleAdmin {
 			return true
 		}
 	}
@@ -700,6 +696,37 @@ func handleRefresh(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// handleLogout removes the session behind every token the request carries.
+func handleLogout(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	tokens := []string{extractBearerToken(r.Header.Get("Authorization"))}
+	for _, name := range []string{"sop_access_token", "sop_refresh_token"} {
+		if cookie, err := r.Cookie(name); err == nil {
+			tokens = append(tokens, cookie.Value)
+		}
+	}
+	for _, token := range tokens {
+		if token == "" {
+			continue
+		}
+		if err := currentTokenFacade().RevokeToken(r.Context(), token); err != nil {
+			log.Warn("handleLogout: failed to revoke session", "error", logsafe.V(err))
+			writeJSONError(w, http.StatusInternalServerError, "logout failed")
+			return
+		}
+	}
+
+	for _, name := range []string{"sop_access_token", "sop_refresh_token"} {
+		http.SetCookie(w, &http.Cookie{Name: name, Path: "/", HttpOnly: true, Secure: secureSessionRequest(r), SameSite: http.SameSiteLaxMode, MaxAge: -1})
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"status": "ok"})
+}
+
 func writeJSONError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -736,8 +763,18 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The attempt is counted before the password check, so a parallel burst
+	// cannot get more guesses than the limit.
+	ip, account := clientIP(r), normalizeUsername(username)
+	if retry := loginLimiter.reserve(ip, account); retry > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
+		writeJSONError(w, http.StatusTooManyRequests, "too many failed logins, try again later")
+		return
+	}
+
 	ok, user, err := config.Authenticate(username, password)
 	if err != nil {
+		loginLimiter.release(ip, account)
 		writeJSONError(w, http.StatusInternalServerError, "authentication failed")
 		return
 	}
@@ -745,6 +782,7 @@ func handleLogin(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusUnauthorized, "invalid credentials")
 		return
 	}
+	loginLimiter.succeed(ip, account)
 
 	if existingToken := authTokenFromRequest(r); existingToken != "" {
 		validatedUser, validateErr := currentTokenFacade().ValidateToken(r.Context(), existingToken)

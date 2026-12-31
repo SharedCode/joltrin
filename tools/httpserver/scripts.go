@@ -137,6 +137,18 @@ func isLoopbackRequest(r *http.Request) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+// requiresAdmin reports whether the route changes or exposes server setup.
+// withAuth skips it during first-run setup, which is limited to loopback.
+func requiresAdmin(r *http.Request) bool {
+	switch path := r.URL.Path; {
+	case strings.HasPrefix(path, "/api/config/"), path == "/api/db/init", path == "/api/system/uninstall":
+		return true
+	case path == "/api/databases" || strings.HasPrefix(path, "/api/databases/"):
+		return r.Method != http.MethodGet && r.Method != http.MethodHead
+	}
+	return false
+}
+
 func withAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		log.Debug("withAuth: handler invocation", "handler", handlerName(next), "method", r.Method, "path", logsafe.V(r.URL.Path))
@@ -184,14 +196,16 @@ func withAuth(next http.HandlerFunc) http.HandlerFunc {
 		}
 		log.Debug("withAuth: bearer token accepted", "path", logsafe.V(r.URL.Path), "user", logsafe.V(user.Username), "role", logsafe.V(user.Role))
 
-		if ok, user, err := config.AuthenticateBearerToken(r.Context(), token); err == nil && ok {
-			auth := sop.AuthContext{
-				IsSystem: true,
-				Roles:    []string{user.Role},
-				UserID:   user.Username,
-			}
-			ctx := sop.ContextWithAuth(r.Context(), auth)
-			r = r.WithContext(ctx)
+		isAdmin := strings.EqualFold(user.Role, sop.RoleAdmin)
+		r = r.WithContext(sop.ContextWithAuth(r.Context(), sop.AuthContext{
+			IsSystem: isAdmin,
+			Roles:    []string{user.Role},
+			UserID:   user.Username,
+		}))
+		if !isAdmin && requiresAdmin(r) {
+			log.Warn("withAuth: request denied", "path", logsafe.V(r.URL.Path), "reason", "admin role required", "method", r.Method)
+			http.Error(w, "Forbidden: admin role required", http.StatusForbidden)
+			return
 		}
 		// Let the script execution logic handle final auth decisions.
 		next(w, r)

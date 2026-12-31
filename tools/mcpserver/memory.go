@@ -56,6 +56,22 @@ type config struct {
 	// share one temporary file name, so overlapping writes could leave the
 	// file truncated or mixed.
 	writeMu sync.Mutex
+	// confirmMu keeps one request's confirmations from being seen by another.
+	confirmMu sync.Mutex
+}
+
+// applyConfirmations marks on trace what a person confirmed, for this request
+// only. The trace is shared and outlives the confirmation, so release must run
+// before the request ends.
+func (c *config) applyConfirmations(wf *verify.Workflow, trace *verify.Trace, workflow, run string) (release func()) {
+	c.confirmMu.Lock()
+	given := c.confirm.Apply(wf, trace, workflow, run)
+	return func() {
+		for _, id := range given {
+			trace.RevokePerson(id)
+		}
+		c.confirmMu.Unlock()
+	}
 }
 
 // Option configures New.

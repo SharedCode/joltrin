@@ -18,6 +18,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/governance"
 )
 
@@ -384,6 +385,21 @@ func handleCreatePortalSession(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func maySimulateCheckout(r *http.Request) bool {
+	if v := strings.ToLower(os.Getenv("STRIPE_SIMULATE")); v == "true" || v == "1" {
+		return true
+	}
+	if isAdminRoleInContext(r.Context()) {
+		return true
+	}
+	token := authTokenFromRequest(r)
+	if token == "" {
+		return false
+	}
+	ok, user, err := config.AuthenticateBearerToken(r.Context(), token)
+	return err == nil && ok && strings.EqualFold(user.Role, sop.RoleAdmin)
+}
+
 func handleSimulateCheckout(w http.ResponseWriter, r *http.Request) {
 	sessionID := r.URL.Query().Get("session_id")
 	tenantID := r.URL.Query().Get("tenant_id")
@@ -403,6 +419,11 @@ func handleSimulateCheckout(w http.ResponseWriter, r *http.Request) {
 	cfg := getBillingService().Config()
 	if !cfg.Simulate {
 		http.NotFound(w, r)
+		return
+	}
+	// Simulation is the default with no Stripe key, so it is not consent.
+	if !maySimulateCheckout(r) {
+		writeJSONError(w, http.StatusForbidden, "simulated checkout needs an admin session or STRIPE_SIMULATE=true")
 		return
 	}
 
