@@ -28,7 +28,7 @@ func pair(t *testing.T, notAfter time.Time) (string, string, *x509.CertPool) {
 	}
 	tpl := &x509.Certificate{SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "test"},
 		NotBefore: time.Now().Add(-48 * time.Hour), NotAfter: notAfter, IPAddresses: []net.IP{net.ParseIP("127.0.0.1")},
-		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, IsCA: true, BasicConstraintsValid: true,
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth}, IsCA: true, BasicConstraintsValid: true,
 		KeyUsage: x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature}
 	der, err := x509.CreateCertificate(rand.Reader, tpl, tpl, &k.PublicKey, k)
 	if err != nil {
@@ -112,5 +112,55 @@ func TestNeverFallsBackToPlainHTTP(t *testing.T) {
 	}
 	if _, scheme, err := FromEnv(nil, env("", "")); err != nil || scheme != "http" {
 		t.Errorf("unset: %s %v", scheme, err)
+	}
+}
+
+func TestMutualTLS(t *testing.T) {
+	cert, key, pool := pair(t, time.Now().Add(time.Hour))
+	clientCert, clientKey, _ := pair(t, time.Now().Add(time.Hour))
+	otherCert, otherKey, _ := pair(t, time.Now().Add(time.Hour))
+	raw, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, _, err := FromEnv(raw, func(n string) string {
+		return map[string]string{CertEnv: cert, KeyEnv: key, ClientCAEnv: clientCert}[n]
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := &http.Server{ReadHeaderTimeout: time.Second, Handler: http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})}
+	go srv.Serve(ln)
+	t.Cleanup(func() { srv.Close() })
+
+	call := func(c, k string) error {
+		cfg := &tls.Config{RootCAs: pool}
+		if c != "" {
+			pair, err := tls.LoadX509KeyPair(c, k)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Send it even when the server did not ask for this issuer.
+			cfg.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) { return &pair, nil }
+		}
+		client := http.Client{Transport: &http.Transport{TLSClientConfig: cfg}}
+		res, err := client.Get("https://" + raw.Addr().String())
+		if err == nil {
+			res.Body.Close()
+		}
+		return err
+	}
+	if err := call(clientCert, clientKey); err != nil {
+		t.Fatalf("trusted client: %v", err)
+	}
+	if err := call("", ""); err == nil {
+		t.Fatal("a client with no certificate got in")
+	}
+	if err := call(otherCert, otherKey); err == nil {
+		t.Fatal("a client with an untrusted certificate got in")
+	}
+	only := func(n string) string { return map[string]string{ClientCAEnv: clientCert}[n] }
+	if _, _, err := FromEnv(nil, only); err == nil {
+		t.Fatal("a client CA without a server certificate started in plain HTTP")
 	}
 }

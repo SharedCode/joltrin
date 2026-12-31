@@ -6,10 +6,10 @@ Assessed 2026-12-31.
 
 | Framework | Items | Implemented and verified | Implemented but unverified | Partially implemented | Missing | Not applicable | Inherited from provider | Requires organizational evidence | Not assessed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [NIST SP 800-171 r2](NIST_800_171_REV2.md) | 110 | 0 | 2 | 21 | 4 | 0 | 1 | 75 | 7 |
-| [NIST SP 800-171 r3](NIST_800_171_REV3.md) | 97 | 0 | 2 | 13 | 1 | 0 | 0 | 74 | 7 |
-| [NIST CSF 2.0](NIST_CSF_2.md) | 106 | 0 | 3 | 15 | 4 | 0 | 0 | 79 | 5 |
-| [NIST SP 800-53 r5 Moderate](NIST_800_53_MODERATE.md) | 287 | 0 | 3 | 27 | 5 | 0 | 0 | 223 | 29 |
+| [NIST SP 800-171 r2](NIST_800_171_REV2.md) | 110 | 0 | 2 | 24 | 1 | 0 | 1 | 75 | 7 |
+| [NIST SP 800-171 r3](NIST_800_171_REV3.md) | 97 | 0 | 2 | 14 | 0 | 0 | 0 | 74 | 7 |
+| [NIST CSF 2.0](NIST_CSF_2.md) | 106 | 0 | 3 | 19 | 0 | 0 | 0 | 79 | 5 |
+| [NIST SP 800-53 r5 Moderate](NIST_800_53_MODERATE.md) | 287 | 0 | 3 | 32 | 0 | 0 | 0 | 223 | 29 |
 | [NIST SSDF 1.1](NIST_SSDF.md) | 42 | 0 | 12 | 24 | 1 | 0 | 0 | 5 | 0 |
 | [SOC 2 Trust Services Criteria](SOC2_CRITERIA.md) | 61 | 0 | 1 | 17 | 0 | 0 | 0 | 42 | 1 |
 

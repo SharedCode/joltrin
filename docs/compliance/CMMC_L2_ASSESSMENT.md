@@ -11,8 +11,8 @@ Assessed 2026-12-31. A self-assessment of the software against NIST SP 800-171A.
 | Requirements | 110 |
 | Assessment objectives | 320 |
 | Requirements MET | 0. MET needs a real system and its records |
-| Requirements NOT MET because the software lacks something | 4 |
-| Requirements not determined | 106 |
+| Requirements NOT MET because the software lacks something | 1 |
+| Requirements not determined | 109 |
 
 ## By family
 
@@ -30,8 +30,8 @@ Assessed 2026-12-31. A self-assessment of the software against NIST SP 800-171A.
 | Physical Protection | 6 | 16 | 0 | 0 | 6 |
 | Risk Assessment | 3 | 9 | 2 | 0 | 1 |
 | Security Assessment | 4 | 14 | 1 | 0 | 3 |
-| System and Communications Protection | 16 | 41 | 5 | 1 | 10 |
-| System and Information Integrity | 7 | 20 | 2 | 2 | 3 |
+| System and Communications Protection | 16 | 41 | 6 | 0 | 10 |
+| System and Information Integrity | 7 | 20 | 4 | 0 | 3 |
 
 ## How to use it
 

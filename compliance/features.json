@@ -47,7 +47,7 @@
    "SC-28",
    "AU-9"
   ],
-  "limit": "Audit log only. Not FIPS validated"
+  "limit": "Audit log only. FIPS needs the module build"
  },
  {
   "feature": "Credential lifecycle check",
@@ -91,7 +91,7 @@
  },
  {
   "feature": "TLS on servers",
-  "does": "TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers",
+  "does": "TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers, with optional client certificates",
   "soc2": [
    "CC6.7"
   ],
@@ -101,7 +101,7 @@
   "r53": [
    "SC-8"
   ],
-  "limit": "Off until you set a certificate, except on the gate. No mutual TLS"
+  "limit": "Off until you set a certificate, except on the gate"
  },
  {
   "feature": "CI security scans",
@@ -147,5 +147,34 @@
    "SC-28"
   ],
   "limit": "Template tested with a mocked provider, never applied"
+ },
+ {
+  "feature": "Security alerts (`governance`)",
+  "does": "Flags violations, repeated denials and failed audit writes",
+  "soc2": [
+   "CC7.2"
+  ],
+  "r2": [
+   "3.14.6"
+  ],
+  "r53": [
+   "SI-4",
+   "AU-5"
+  ],
+  "limit": "You wire it in and deliver the alert"
+ },
+ {
+  "feature": "FIPS 140-3 module build",
+  "does": "Builds with the Go Cryptographic Module, CMVP certificate 5247",
+  "soc2": [
+   "CC6.1"
+  ],
+  "r2": [
+   "3.13.11"
+  ],
+  "r53": [
+   "SC-13"
+  ],
+  "limit": "Opt in. Check your operating environment"
  }
 ]

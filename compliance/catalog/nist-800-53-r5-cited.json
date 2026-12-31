@@ -76,6 +76,21 @@
    "id": "SR-4",
    "family": "SR",
    "text": "Provenance"
+  },
+  {
+   "id": "SI-4",
+   "family": "SI",
+   "text": "System Monitoring"
+  },
+  {
+   "id": "AU-5",
+   "family": "AU",
+   "text": "Response to Audit Logging Process Failures"
+  },
+  {
+   "id": "SC-13",
+   "family": "SC",
+   "text": "Cryptographic Protection"
   }
  ]
 }

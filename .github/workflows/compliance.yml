@@ -41,6 +41,24 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
+  fips:
+    name: FIPS 140-3 module build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOFIPS140: v1.0.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Test the encryption, signing and TLS code on the validated module
+        run: go test -count=1 ./governance/... ./compliance/... ./internal/tlsserve
+      - name: Check the server binary records the module
+        run: |
+          go build -o "$RUNNER_TEMP/sop-server" ./tools/httpserver
+          go version -m "$RUNNER_TEMP/sop-server" | grep -F "GOFIPS140=v1.0.0"
+
   terraform:
     name: AWS audit archive policy tests
     runs-on: ubuntu-latest

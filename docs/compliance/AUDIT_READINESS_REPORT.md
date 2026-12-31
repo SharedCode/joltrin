@@ -11,6 +11,7 @@ Assessed 2026-12-31 by the maintainer. Not independent. Not ready for a certific
 | Runbook approvals | Step order and person confirmation | Signed, expiring evidence with separation of duties |
 | Credential rotation | No check | Inventory check with reminder window |
 | TLS | Kubernetes gate only | Also the MCP, A2A and data manager servers |
+| Mutual TLS, alerts, FIPS module build | None | Opt in |
 | AWS audit storage | None | Terraform template with offline tests |
 
 Counts by status are in [CONTROL_MATRIX.md](CONTROL_MATRIX.md). No percentage is given: the statuses are not equal in weight and a number would mislead.
@@ -20,8 +21,7 @@ Counts by status are in [CONTROL_MATRIX.md](CONTROL_MATRIX.md). No percentage is
 | Gap | Why it matters |
 | --- | --- |
 | No encryption of the storage layer | 3.13.16 |
-| No FIPS 140-3 validated configuration | 3.13.11 |
-| No runtime monitoring or alerting | 3.14.6, 3.14.7 |
+| FIPS module and alerting are opt in | 3.13.11, 3.14.6 |
 | No organizational policies or operating records | Most of 800-171 and all of SOC 2 Type II |
 
 ## Next steps

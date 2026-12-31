@@ -214,5 +214,6 @@ Instead of increasing `RegistryHashModValue`, you can also optimize for large da
 | --- | --- |
 | `JOLTRIN_TLS_CERT` | Path to the PEM certificate chain |
 | `JOLTRIN_TLS_KEY` | Path to the PEM private key |
+| `JOLTRIN_TLS_CLIENT_CA` | Optional. PEM CA file. Every client must then present a certificate it signed. Read once at start |
 
-A renewed file is picked up without a restart. The container health check speaks HTTP, so change it if you turn TLS on inside the container. Mutual TLS is not supported.
+A renewed file is picked up without a restart. The container health check speaks HTTP, so change it if you turn TLS on inside the container. With a client CA set, the health check needs a client certificate too.

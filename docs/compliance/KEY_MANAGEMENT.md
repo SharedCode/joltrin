@@ -13,4 +13,15 @@ The rotation period (90 days) and reminder window (3 days) in the credential che
 
 The credential check reads an inventory with no field for key material, and rejects unknown fields. Run it daily from your scheduler; it exits 1 when something needs action. It does not send messages itself.
 
-AES-256 is not the same as FIPS 140-3 validation. No validation is claimed.
+AES-256 is not the same as FIPS 140-3 validation.
+
+## FIPS 140-3 build
+
+| Step | Command or check |
+| --- | --- |
+| Build the image | `docker build --build-arg GOFIPS140=v1.0.0 --target runtime .` |
+| Or a binary | `GOFIPS140=v1.0.0 go build ./tools/httpserver` |
+| Confirm | `go version -m <binary>` shows `GOFIPS140=v1.0.0` |
+| Module | [CMVP certificate 5247](https://csrc.nist.gov/projects/cryptographic-module-validation-program/certificate/5247), overall level 1 |
+
+Check that your operating system and hardware are among the certificate's tested environments. Code outside the Go standard library, such as the OpenPGP package in `pgpkit`, is outside the module. Joltrin itself holds no FIPS certificate.

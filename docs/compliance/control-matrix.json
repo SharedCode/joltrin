@@ -66,7 +66,7 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "Dockerfile:70",
+   "Dockerfile:74",
    "deploy/k8s-gate/deployment.yaml:19",
    "deploy/k8s-gate/networkpolicy.yaml"
   ],
@@ -154,13 +154,14 @@
   "owner": "both",
   "evidence": [
    "tools/k8sgate/serve.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
-   "internal/tlsserve:TestTLS"
+   "internal/tlsserve:TestTLS",
+   "internal/tlsserve:TestMutualTLS"
   ],
-  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
+  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Mutual TLS is available.",
   "remediation": "Set the certificate variables, or terminate TLS in front of each listener."
  },
  {
@@ -294,7 +295,7 @@
   "owner": "both",
   "evidence": [
    "governance/audit.go:112",
-   "governance/audit_file.go:52"
+   "governance/audit_file.go:63"
   ],
   "tests": [
    "governance:TestFileAuditRecorderSurvivesRestart"
@@ -339,13 +340,13 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "compliance/evidence.go:187"
+   "governance/audit_alert.go:24"
   ],
   "tests": [
-   "compliance:TestFailsClosedWithoutAudit"
+   "governance:TestAlertSink"
   ],
-  "note": "The compliance gate and the taint barrier in enforce mode refuse when the audit write fails. Nothing alerts anyone.",
-  "remediation": "Alert on audit write errors."
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-171 r2",
@@ -404,7 +405,7 @@
   "owner": "both",
   "evidence": [
    "governance/audit.go:112",
-   "governance/audit_file.go:52",
+   "governance/audit_file.go:63",
    "governance/audit_encrypt.go:90",
    "governance/audit_ed25519.go:15"
   ],
@@ -507,7 +508,7 @@
   "severity": "low",
   "owner": "both",
   "evidence": [
-   "Dockerfile:39"
+   "Dockerfile:43"
   ],
   "note": "The server image is distroless with two binaries."
  },
@@ -1090,13 +1091,14 @@
   "evidence": [
    "tools/k8sgate/serve.go",
    "infra/azure/modules/container-app.bicep:124",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestCertReloaderServesTheRotatedCertificate",
-   "internal/tlsserve:TestTLS"
+   "internal/tlsserve:TestTLS",
+   "internal/tlsserve:TestMutualTLS"
   ],
-  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
+  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Mutual TLS is available.",
   "remediation": "Set the certificate variables, or terminate TLS in front of each listener."
  },
  {
@@ -1134,11 +1136,15 @@
   "cmmc_l2_id": "SC.L2-3.13.11",
   "family": "System and Communications Protection",
   "objective": "Employ FIPS-validated cryptography when used to protect the confidentiality of CUI.",
-  "status": "missing",
-  "severity": "high",
+  "status": "partial",
+  "severity": "medium",
   "owner": "both",
-  "note": "No FIPS 140-3 claim. The Go cryptographic module version and operating mode have not been checked against CMVP.",
-  "remediation": "Pick a validated module version, build with it, and record the CMVP certificate."
+  "evidence": [
+   "Dockerfile:33",
+   ".github/workflows/compliance.yml:49"
+  ],
+  "note": "Can be built with the Go Cryptographic Module v1.0.0 (CMVP certificate 5247). Not the default build. The validation does not cover your operating environment unless it is on the certificate, or the OpenPGP library.",
+  "remediation": "Build with GOFIPS140=v1.0.0 and check the certificate's tested environments."
  },
  {
   "framework": "NIST SP 800-171 r2",
@@ -1263,11 +1269,17 @@
   "cmmc_l2_id": "SI.L2-3.14.6",
   "family": "System and Information Integrity",
   "objective": "Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks.",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "adopter",
-  "note": "No runtime attack or misuse monitoring.",
-  "remediation": "Send logs to monitoring with alert rules."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-171 r2",
@@ -1275,11 +1287,17 @@
   "cmmc_l2_id": "SI.L2-3.14.7",
   "family": "System and Information Integrity",
   "objective": "Identify unauthorized use of organizational systems.",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "adopter",
-  "note": "No runtime attack or misuse monitoring.",
-  "remediation": "Send logs to monitoring with alert rules."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-171 r3",
@@ -1340,7 +1358,7 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "Dockerfile:70",
+   "Dockerfile:74",
    "deploy/k8s-gate/networkpolicy.yaml"
   ],
   "note": "Non-root image and a gate pod with no egress."
@@ -1519,12 +1537,13 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "compliance/evidence.go:187"
+   "governance/audit_alert.go:24"
   ],
   "tests": [
-   "compliance:TestFailsClosedWithoutAudit"
+   "governance:TestAlertSink"
   ],
-  "note": "Protected operations in the compliance gate fail closed. No alerting."
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-171 r3",
@@ -2055,7 +2074,7 @@
   "evidence": [
    "tools/k8sgate/serve.go",
    "governance/audit_encrypt.go:90",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "governance:TestEncryptedAuditLog",
@@ -2093,10 +2112,15 @@
   "id": "03.13.11",
   "family": "System and Communications Protection",
   "objective": "Cryptographic Protection",
-  "status": "missing",
-  "severity": "high",
+  "status": "partial",
+  "severity": "medium",
   "owner": "both",
-  "note": "No FIPS 140-3 claim."
+  "evidence": [
+   "Dockerfile:33",
+   ".github/workflows/compliance.yml:49"
+  ],
+  "note": "Can be built with the Go Cryptographic Module v1.0.0 (CMVP certificate 5247). Not the default build. The validation does not cover your operating environment unless it is on the certificate, or the OpenPGP library.",
+  "remediation": "Build with GOFIPS140=v1.0.0 and check the certificate's tested environments."
  },
  {
   "framework": "NIST SP 800-171 r3",
@@ -2868,13 +2892,14 @@
   "owner": "maintainer",
   "evidence": [
    "tools/k8sgate/serve.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
-   "internal/tlsserve:TestTLS"
+   "internal/tlsserve:TestTLS",
+   "internal/tlsserve:TestMutualTLS"
   ],
-  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS."
+  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Mutual TLS is available."
  },
  {
   "framework": "NIST CSF 2.0",
@@ -3030,20 +3055,34 @@
   "id": "DE.AE-02",
   "family": "Adverse Event Analysis",
   "objective": "Potentially adverse events are analyzed to better understand associated activities",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring or alerting."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST CSF 2.0",
   "id": "DE.AE-03",
   "family": "Adverse Event Analysis",
   "objective": "Information is correlated from multiple sources",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring or alerting."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST CSF 2.0",
@@ -3086,10 +3125,17 @@
   "id": "DE.CM-01",
   "family": "Continuous Monitoring",
   "objective": "Networks and network services are monitored to find potentially adverse events",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring or alerting."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST CSF 2.0",
@@ -3123,10 +3169,17 @@
   "id": "DE.CM-09",
   "family": "Continuous Monitoring",
   "objective": "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring or alerting."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST CSF 2.0",
@@ -3806,14 +3859,15 @@
   "objective": "Response to Audit Logging Process Failures",
   "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
+  "owner": "both",
   "evidence": [
-   "compliance/evidence.go:187"
+   "governance/audit_alert.go:24"
   ],
   "tests": [
-   "compliance:TestFailsClosedWithoutAudit"
+   "governance:TestAlertSink"
   ],
-  "note": "The compliance gate fails closed on audit errors. No alert."
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
@@ -4146,7 +4200,7 @@
   "severity": "low",
   "owner": "maintainer",
   "evidence": [
-   "Dockerfile:39"
+   "Dockerfile:43"
   ],
   "note": "Distroless server image with two binaries."
  },
@@ -5643,13 +5697,14 @@
   "owner": "maintainer",
   "evidence": [
    "tools/k8sgate/serve.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
-   "internal/tlsserve:TestTLS"
+   "internal/tlsserve:TestTLS",
+   "internal/tlsserve:TestMutualTLS"
   ],
-  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS."
+  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Mutual TLS is available."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
@@ -5661,13 +5716,14 @@
   "owner": "maintainer",
   "evidence": [
    "tools/k8sgate/serve.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
-   "internal/tlsserve:TestTLS"
+   "internal/tlsserve:TestTLS",
+   "internal/tlsserve:TestMutualTLS"
   ],
-  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS."
+  "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Mutual TLS is available."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
@@ -5700,10 +5756,15 @@
   "id": "SC-13",
   "family": "System and Communications Protection",
   "objective": "Cryptographic Protection",
-  "status": "missing",
-  "severity": "high",
-  "owner": "maintainer",
-  "note": "No FIPS 140-3 validated configuration."
+  "status": "partial",
+  "severity": "medium",
+  "owner": "both",
+  "evidence": [
+   "Dockerfile:33",
+   ".github/workflows/compliance.yml:49"
+  ],
+  "note": "Can be built with the Go Cryptographic Module v1.0.0 (CMVP certificate 5247). Not the default build. The validation does not cover your operating environment unless it is on the certificate, or the OpenPGP library.",
+  "remediation": "Build with GOFIPS140=v1.0.0 and check the certificate's tested environments."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
@@ -5855,40 +5916,68 @@
   "id": "SI-4",
   "family": "System and Information Integrity",
   "objective": "System Monitoring",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
   "id": "SI-4(2)",
   "family": "System and Information Integrity",
   "objective": "Automated Tools and Mechanisms for Real-time Analysis",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
   "id": "SI-4(4)",
   "family": "System and Information Integrity",
   "objective": "Inbound and Outbound Communications Traffic",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
   "id": "SI-4(5)",
   "family": "System and Information Integrity",
   "objective": "System-generated Alerts",
-  "status": "missing",
+  "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
-  "note": "No runtime monitoring."
+  "owner": "both",
+  "evidence": [
+   "governance/audit_alert.go:24"
+  ],
+  "tests": [
+   "governance:TestAlertSink"
+  ],
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "NIST SP 800-53 r5 Moderate",
@@ -6426,7 +6515,7 @@
   "severity": "low",
   "owner": "maintainer",
   "evidence": [
-   "Dockerfile:36"
+   "Dockerfile:40"
   ],
   "note": "Release builds use -trimpath and static linking. FIPS and hardening flags are not set."
  },
@@ -6439,7 +6528,7 @@
   "severity": "low",
   "owner": "maintainer",
   "evidence": [
-   "Dockerfile:36"
+   "Dockerfile:40"
   ],
   "note": "Release builds use -trimpath and static linking. FIPS and hardening flags are not set."
  },
@@ -6509,7 +6598,7 @@
   "owner": "maintainer",
   "evidence": [
    "cmd/sop-mcp-server/httpmode.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "internal/tlsserve:TestTLS"
@@ -6526,7 +6615,7 @@
   "owner": "maintainer",
   "evidence": [
    "cmd/sop-mcp-server/httpmode.go",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "internal/tlsserve:TestTLS"
@@ -6911,7 +7000,7 @@
   "evidence": [
    "tools/k8sgate/serve.go",
    "taint/policy.go:28",
-   "internal/tlsserve/tlsserve.go:24"
+   "internal/tlsserve/tlsserve.go:30"
   ],
   "tests": [
    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
@@ -6958,14 +7047,15 @@
   "objective": "Anomaly monitoring",
   "status": "partial",
   "severity": "medium",
-  "owner": "maintainer",
+  "owner": "both",
   "evidence": [
-   "governance/audit.go:112"
+   "governance/audit_alert.go:24"
   ],
   "tests": [
-   "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   "governance:TestAlertSink"
   ],
-  "note": "Audit log. No alerting."
+  "note": "Alerts on violations, repeated denials and failed audit writes, when you wrap the audit recorder with it. Delivery and response are yours.",
+  "remediation": "Wire AlertSink in and send its alerts to someone on call."
  },
  {
   "framework": "SOC 2 Trust Services Criteria",
