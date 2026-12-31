@@ -7,6 +7,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/sharedcode/joltrin/v5/internal/tlsserve"
 	"io"
 	"net"
 	"net/http"
@@ -106,6 +107,14 @@ func newHTTPHandler(mcp *server.MCPServer, token string) (http.Handler, *server.
 	return mux, streamable
 }
 
+// urlPrefix is https for a TLS listener, which FromEnv wraps.
+func urlPrefix(ln net.Listener) string {
+	if _, plain := ln.(*net.TCPListener); plain {
+		return "http://"
+	}
+	return "https://"
+}
+
 // serveHTTP serves until ctx is cancelled, then stops accepting requests and
 // gives the ones in flight a few seconds to finish.
 func serveHTTP(ctx context.Context, ln net.Listener, mcp *server.MCPServer, token string, errw io.Writer) error {
@@ -118,7 +127,7 @@ func serveHTTP(ctx context.Context, ln net.Listener, mcp *server.MCPServer, toke
 	}
 	errc := make(chan error, 1)
 	go func() { errc <- srv.Serve(ln) }()
-	fmt.Fprintf(errw, "sop-mcp-server: MCP over HTTP at http://%s%s\n", ln.Addr(), httpEndpoint)
+	fmt.Fprintf(errw, "sop-mcp-server: MCP over HTTP at %s%s%s\n", urlPrefix(ln), ln.Addr(), httpEndpoint)
 
 	select {
 	case err := <-errc:
@@ -146,6 +155,11 @@ func runHTTP(mcp *server.MCPServer, args []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
 		return 1
+	}
+	ln, _, err = tlsserve.FromEnv(ln, os.Getenv)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "sop-mcp-server:", err)
+		return 2
 	}
 	if cfg.token == "" {
 		fmt.Fprintln(os.Stderr, "sop-mcp-server: no SOP_MCP_TOKEN set, so any process on this machine can call the barrier")

@@ -28,12 +28,16 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go mod download
 
 # Copy full application source tree
+# Build with --build-arg GOFIPS140=v1.0.0 to use the Go Cryptographic Module
+# (CMVP certificate 5247). See docs/compliance/KEY_MANAGEMENT.md.
+ARG GOFIPS140=off
+
 COPY . .
 
 # Compile statically linked binaries with stripped symbols and debug information
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/sop-server ./tools/httpserver && \
+    CGO_ENABLED=0 GOOS=linux GOFIPS140=$GOFIPS140 go build -trimpath -ldflags="-s -w" -o /out/sop-server ./tools/httpserver && \
     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/healthcheck ./tools/healthcheck
 
 # Prepare the runtime data directory here since the distroless runtime

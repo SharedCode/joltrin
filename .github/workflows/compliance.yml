@@ -1,0 +1,83 @@
+name: Compliance readiness
+
+# Re-runs the tests the control matrix cites, fails if the committed matrix no
+# longer matches the code, and keeps the evidence manifest as an artifact.
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+  schedule:
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  matrix:
+    name: Control matrix and evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Test the compliance and audit code
+        run: go test -race ./compliance/... ./governance/...
+      - name: Check the matrix matches the code
+        run: go run ./compliance/cmd/joltrin-compliance report -check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compliance-evidence
+          path: |
+            compliance-out/evidence-manifest.json
+            docs/compliance/control-matrix.json
+          retention-days: 90
+          if-no-files-found: error
+
+  fips:
+    name: FIPS 140-3 module build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GOFIPS140: v1.0.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+      - name: Test the encryption, signing and TLS code on the validated module
+        run: go test -count=1 ./governance/... ./compliance/... ./internal/tlsserve
+      - name: Check the server binary records the module
+        run: |
+          go build -o "$RUNNER_TEMP/sop-server" ./tools/httpserver
+          go version -m "$RUNNER_TEMP/sop-server" | grep -F "GOFIPS140=v1.0.0"
+
+  terraform:
+    name: AWS audit archive policy tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: deploy/terraform-aws
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Terraform
+        working-directory: ${{ runner.temp }}
+        env:
+          VERSION: "1.14.3"
+        run: |
+          base="https://releases.hashicorp.com/terraform/$VERSION"
+          curl -fsSLO "$base/terraform_${VERSION}_linux_amd64.zip"
+          curl -fsSL "$base/terraform_${VERSION}_SHA256SUMS" | grep linux_amd64.zip | sha256sum -c
+          sudo unzip -oq "terraform_${VERSION}_linux_amd64.zip" terraform -d /usr/local/bin
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test

@@ -1,0 +1,1440 @@
+{
+ "source": "https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5",
+ "requirements": [
+  {
+   "id": "AC-1",
+   "family": "Access Control",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "AC-2",
+   "family": "Access Control",
+   "text": "Account Management"
+  },
+  {
+   "id": "AC-2(1)",
+   "family": "Access Control",
+   "text": "Automated System Account Management"
+  },
+  {
+   "id": "AC-2(2)",
+   "family": "Access Control",
+   "text": "Automated Temporary and Emergency Account Management"
+  },
+  {
+   "id": "AC-2(3)",
+   "family": "Access Control",
+   "text": "Disable Accounts"
+  },
+  {
+   "id": "AC-2(4)",
+   "family": "Access Control",
+   "text": "Automated Audit Actions"
+  },
+  {
+   "id": "AC-2(5)",
+   "family": "Access Control",
+   "text": "Inactivity Logout"
+  },
+  {
+   "id": "AC-2(13)",
+   "family": "Access Control",
+   "text": "Disable Accounts for High-risk Individuals"
+  },
+  {
+   "id": "AC-3",
+   "family": "Access Control",
+   "text": "Access Enforcement"
+  },
+  {
+   "id": "AC-4",
+   "family": "Access Control",
+   "text": "Information Flow Enforcement"
+  },
+  {
+   "id": "AC-5",
+   "family": "Access Control",
+   "text": "Separation of Duties"
+  },
+  {
+   "id": "AC-6",
+   "family": "Access Control",
+   "text": "Least Privilege"
+  },
+  {
+   "id": "AC-6(1)",
+   "family": "Access Control",
+   "text": "Authorize Access to Security Functions"
+  },
+  {
+   "id": "AC-6(2)",
+   "family": "Access Control",
+   "text": "Non-privileged Access for Nonsecurity Functions"
+  },
+  {
+   "id": "AC-6(5)",
+   "family": "Access Control",
+   "text": "Privileged Accounts"
+  },
+  {
+   "id": "AC-6(7)",
+   "family": "Access Control",
+   "text": "Review of User Privileges"
+  },
+  {
+   "id": "AC-6(9)",
+   "family": "Access Control",
+   "text": "Log Use of Privileged Functions"
+  },
+  {
+   "id": "AC-6(10)",
+   "family": "Access Control",
+   "text": "Prohibit Non-privileged Users from Executing Privileged Functions"
+  },
+  {
+   "id": "AC-7",
+   "family": "Access Control",
+   "text": "Unsuccessful Logon Attempts"
+  },
+  {
+   "id": "AC-8",
+   "family": "Access Control",
+   "text": "System Use Notification"
+  },
+  {
+   "id": "AC-11",
+   "family": "Access Control",
+   "text": "Device Lock"
+  },
+  {
+   "id": "AC-11(1)",
+   "family": "Access Control",
+   "text": "Pattern-hiding Displays"
+  },
+  {
+   "id": "AC-12",
+   "family": "Access Control",
+   "text": "Session Termination"
+  },
+  {
+   "id": "AC-14",
+   "family": "Access Control",
+   "text": "Permitted Actions Without Identification or Authentication"
+  },
+  {
+   "id": "AC-17",
+   "family": "Access Control",
+   "text": "Remote Access"
+  },
+  {
+   "id": "AC-17(1)",
+   "family": "Access Control",
+   "text": "Monitoring and Control"
+  },
+  {
+   "id": "AC-17(2)",
+   "family": "Access Control",
+   "text": "Protection of Confidentiality and Integrity Using Encryption"
+  },
+  {
+   "id": "AC-17(3)",
+   "family": "Access Control",
+   "text": "Managed Access Control Points"
+  },
+  {
+   "id": "AC-17(4)",
+   "family": "Access Control",
+   "text": "Privileged Commands and Access"
+  },
+  {
+   "id": "AC-18",
+   "family": "Access Control",
+   "text": "Wireless Access"
+  },
+  {
+   "id": "AC-18(1)",
+   "family": "Access Control",
+   "text": "Authentication and Encryption"
+  },
+  {
+   "id": "AC-18(3)",
+   "family": "Access Control",
+   "text": "Disable Wireless Networking"
+  },
+  {
+   "id": "AC-19",
+   "family": "Access Control",
+   "text": "Access Control for Mobile Devices"
+  },
+  {
+   "id": "AC-19(5)",
+   "family": "Access Control",
+   "text": "Full Device or Container-based Encryption"
+  },
+  {
+   "id": "AC-20",
+   "family": "Access Control",
+   "text": "Use of External Systems"
+  },
+  {
+   "id": "AC-20(1)",
+   "family": "Access Control",
+   "text": "Limits on Authorized Use"
+  },
+  {
+   "id": "AC-20(2)",
+   "family": "Access Control",
+   "text": "Portable Storage Devices \u2014 Restricted Use"
+  },
+  {
+   "id": "AC-21",
+   "family": "Access Control",
+   "text": "Information Sharing"
+  },
+  {
+   "id": "AC-22",
+   "family": "Access Control",
+   "text": "Publicly Accessible Content"
+  },
+  {
+   "id": "AT-1",
+   "family": "Awareness and Training",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "AT-2",
+   "family": "Awareness and Training",
+   "text": "Literacy Training and Awareness"
+  },
+  {
+   "id": "AT-2(2)",
+   "family": "Awareness and Training",
+   "text": "Insider Threat"
+  },
+  {
+   "id": "AT-2(3)",
+   "family": "Awareness and Training",
+   "text": "Social Engineering and Mining"
+  },
+  {
+   "id": "AT-3",
+   "family": "Awareness and Training",
+   "text": "Role-based Training"
+  },
+  {
+   "id": "AT-4",
+   "family": "Awareness and Training",
+   "text": "Training Records"
+  },
+  {
+   "id": "AU-1",
+   "family": "Audit and Accountability",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "AU-2",
+   "family": "Audit and Accountability",
+   "text": "Event Logging"
+  },
+  {
+   "id": "AU-3",
+   "family": "Audit and Accountability",
+   "text": "Content of Audit Records"
+  },
+  {
+   "id": "AU-3(1)",
+   "family": "Audit and Accountability",
+   "text": "Additional Audit Information"
+  },
+  {
+   "id": "AU-4",
+   "family": "Audit and Accountability",
+   "text": "Audit Log Storage Capacity"
+  },
+  {
+   "id": "AU-5",
+   "family": "Audit and Accountability",
+   "text": "Response to Audit Logging Process Failures"
+  },
+  {
+   "id": "AU-6",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Review, Analysis, and Reporting"
+  },
+  {
+   "id": "AU-6(1)",
+   "family": "Audit and Accountability",
+   "text": "Automated Process Integration"
+  },
+  {
+   "id": "AU-6(3)",
+   "family": "Audit and Accountability",
+   "text": "Correlate Audit Record Repositories"
+  },
+  {
+   "id": "AU-7",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Reduction and Report Generation"
+  },
+  {
+   "id": "AU-7(1)",
+   "family": "Audit and Accountability",
+   "text": "Automatic Processing"
+  },
+  {
+   "id": "AU-8",
+   "family": "Audit and Accountability",
+   "text": "Time Stamps"
+  },
+  {
+   "id": "AU-9",
+   "family": "Audit and Accountability",
+   "text": "Protection of Audit Information"
+  },
+  {
+   "id": "AU-9(4)",
+   "family": "Audit and Accountability",
+   "text": "Access by Subset of Privileged Users"
+  },
+  {
+   "id": "AU-11",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Retention"
+  },
+  {
+   "id": "AU-12",
+   "family": "Audit and Accountability",
+   "text": "Audit Record Generation"
+  },
+  {
+   "id": "CA-1",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "CA-2",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Control Assessments"
+  },
+  {
+   "id": "CA-2(1)",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Independent Assessors"
+  },
+  {
+   "id": "CA-3",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Information Exchange"
+  },
+  {
+   "id": "CA-5",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Plan of Action and Milestones"
+  },
+  {
+   "id": "CA-6",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Authorization"
+  },
+  {
+   "id": "CA-7",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Continuous Monitoring"
+  },
+  {
+   "id": "CA-7(1)",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Independent Assessment"
+  },
+  {
+   "id": "CA-7(4)",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Risk Monitoring"
+  },
+  {
+   "id": "CA-9",
+   "family": "Assessment, Authorization, and Monitoring",
+   "text": "Internal System Connections"
+  },
+  {
+   "id": "CM-1",
+   "family": "Configuration Management",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "CM-2",
+   "family": "Configuration Management",
+   "text": "Baseline Configuration"
+  },
+  {
+   "id": "CM-2(2)",
+   "family": "Configuration Management",
+   "text": "Automation Support for Accuracy and Currency"
+  },
+  {
+   "id": "CM-2(3)",
+   "family": "Configuration Management",
+   "text": "Retention of Previous Configurations"
+  },
+  {
+   "id": "CM-2(7)",
+   "family": "Configuration Management",
+   "text": "Configure Systems and Components for High-risk Areas"
+  },
+  {
+   "id": "CM-3",
+   "family": "Configuration Management",
+   "text": "Configuration Change Control"
+  },
+  {
+   "id": "CM-3(2)",
+   "family": "Configuration Management",
+   "text": "Testing, Validation, and Documentation of Changes"
+  },
+  {
+   "id": "CM-3(4)",
+   "family": "Configuration Management",
+   "text": "Security and Privacy Representatives"
+  },
+  {
+   "id": "CM-4",
+   "family": "Configuration Management",
+   "text": "Impact Analyses"
+  },
+  {
+   "id": "CM-4(2)",
+   "family": "Configuration Management",
+   "text": "Verification of Controls"
+  },
+  {
+   "id": "CM-5",
+   "family": "Configuration Management",
+   "text": "Access Restrictions for Change"
+  },
+  {
+   "id": "CM-6",
+   "family": "Configuration Management",
+   "text": "Configuration Settings"
+  },
+  {
+   "id": "CM-7",
+   "family": "Configuration Management",
+   "text": "Least Functionality"
+  },
+  {
+   "id": "CM-7(1)",
+   "family": "Configuration Management",
+   "text": "Periodic Review"
+  },
+  {
+   "id": "CM-7(2)",
+   "family": "Configuration Management",
+   "text": "Prevent Program Execution"
+  },
+  {
+   "id": "CM-7(5)",
+   "family": "Configuration Management",
+   "text": "Authorized Software \u2014 Allow-by-exception"
+  },
+  {
+   "id": "CM-8",
+   "family": "Configuration Management",
+   "text": "System Component Inventory"
+  },
+  {
+   "id": "CM-8(1)",
+   "family": "Configuration Management",
+   "text": "Updates During Installation and Removal"
+  },
+  {
+   "id": "CM-8(3)",
+   "family": "Configuration Management",
+   "text": "Automated Unauthorized Component Detection"
+  },
+  {
+   "id": "CM-9",
+   "family": "Configuration Management",
+   "text": "Configuration Management Plan"
+  },
+  {
+   "id": "CM-10",
+   "family": "Configuration Management",
+   "text": "Software Usage Restrictions"
+  },
+  {
+   "id": "CM-11",
+   "family": "Configuration Management",
+   "text": "User-installed Software"
+  },
+  {
+   "id": "CM-12",
+   "family": "Configuration Management",
+   "text": "Information Location"
+  },
+  {
+   "id": "CM-12(1)",
+   "family": "Configuration Management",
+   "text": "Automated Tools to Support Information Location"
+  },
+  {
+   "id": "CP-1",
+   "family": "Contingency Planning",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "CP-2",
+   "family": "Contingency Planning",
+   "text": "Contingency Plan"
+  },
+  {
+   "id": "CP-2(1)",
+   "family": "Contingency Planning",
+   "text": "Coordinate with Related Plans"
+  },
+  {
+   "id": "CP-2(3)",
+   "family": "Contingency Planning",
+   "text": "Resume Mission and Business Functions"
+  },
+  {
+   "id": "CP-2(8)",
+   "family": "Contingency Planning",
+   "text": "Identify Critical Assets"
+  },
+  {
+   "id": "CP-3",
+   "family": "Contingency Planning",
+   "text": "Contingency Training"
+  },
+  {
+   "id": "CP-4",
+   "family": "Contingency Planning",
+   "text": "Contingency Plan Testing"
+  },
+  {
+   "id": "CP-4(1)",
+   "family": "Contingency Planning",
+   "text": "Coordinate with Related Plans"
+  },
+  {
+   "id": "CP-6",
+   "family": "Contingency Planning",
+   "text": "Alternate Storage Site"
+  },
+  {
+   "id": "CP-6(1)",
+   "family": "Contingency Planning",
+   "text": "Separation from Primary Site"
+  },
+  {
+   "id": "CP-6(3)",
+   "family": "Contingency Planning",
+   "text": "Accessibility"
+  },
+  {
+   "id": "CP-7",
+   "family": "Contingency Planning",
+   "text": "Alternate Processing Site"
+  },
+  {
+   "id": "CP-7(1)",
+   "family": "Contingency Planning",
+   "text": "Separation from Primary Site"
+  },
+  {
+   "id": "CP-7(2)",
+   "family": "Contingency Planning",
+   "text": "Accessibility"
+  },
+  {
+   "id": "CP-7(3)",
+   "family": "Contingency Planning",
+   "text": "Priority of Service"
+  },
+  {
+   "id": "CP-8",
+   "family": "Contingency Planning",
+   "text": "Telecommunications Services"
+  },
+  {
+   "id": "CP-8(1)",
+   "family": "Contingency Planning",
+   "text": "Priority of Service Provisions"
+  },
+  {
+   "id": "CP-8(2)",
+   "family": "Contingency Planning",
+   "text": "Single Points of Failure"
+  },
+  {
+   "id": "CP-9",
+   "family": "Contingency Planning",
+   "text": "System Backup"
+  },
+  {
+   "id": "CP-9(1)",
+   "family": "Contingency Planning",
+   "text": "Testing for Reliability and Integrity"
+  },
+  {
+   "id": "CP-9(8)",
+   "family": "Contingency Planning",
+   "text": "Cryptographic Protection"
+  },
+  {
+   "id": "CP-10",
+   "family": "Contingency Planning",
+   "text": "System Recovery and Reconstitution"
+  },
+  {
+   "id": "CP-10(2)",
+   "family": "Contingency Planning",
+   "text": "Transaction Recovery"
+  },
+  {
+   "id": "IA-1",
+   "family": "Identification and Authentication",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "IA-2",
+   "family": "Identification and Authentication",
+   "text": "Identification and Authentication (Organizational Users)"
+  },
+  {
+   "id": "IA-2(1)",
+   "family": "Identification and Authentication",
+   "text": "Multi-factor Authentication to Privileged Accounts"
+  },
+  {
+   "id": "IA-2(2)",
+   "family": "Identification and Authentication",
+   "text": "Multi-factor Authentication to Non-privileged Accounts"
+  },
+  {
+   "id": "IA-2(8)",
+   "family": "Identification and Authentication",
+   "text": "Access to Accounts \u2014 Replay Resistant"
+  },
+  {
+   "id": "IA-2(12)",
+   "family": "Identification and Authentication",
+   "text": "Acceptance of PIV Credentials"
+  },
+  {
+   "id": "IA-3",
+   "family": "Identification and Authentication",
+   "text": "Device Identification and Authentication"
+  },
+  {
+   "id": "IA-4",
+   "family": "Identification and Authentication",
+   "text": "Identifier Management"
+  },
+  {
+   "id": "IA-4(4)",
+   "family": "Identification and Authentication",
+   "text": "Identify User Status"
+  },
+  {
+   "id": "IA-5",
+   "family": "Identification and Authentication",
+   "text": "Authenticator Management"
+  },
+  {
+   "id": "IA-5(1)",
+   "family": "Identification and Authentication",
+   "text": "Password-based Authentication"
+  },
+  {
+   "id": "IA-5(2)",
+   "family": "Identification and Authentication",
+   "text": "Public Key-based Authentication"
+  },
+  {
+   "id": "IA-5(6)",
+   "family": "Identification and Authentication",
+   "text": "Protection of Authenticators"
+  },
+  {
+   "id": "IA-6",
+   "family": "Identification and Authentication",
+   "text": "Authentication Feedback"
+  },
+  {
+   "id": "IA-7",
+   "family": "Identification and Authentication",
+   "text": "Cryptographic Module Authentication"
+  },
+  {
+   "id": "IA-8",
+   "family": "Identification and Authentication",
+   "text": "Identification and Authentication (Non-organizational Users)"
+  },
+  {
+   "id": "IA-8(1)",
+   "family": "Identification and Authentication",
+   "text": "Acceptance of PIV Credentials from Other Agencies"
+  },
+  {
+   "id": "IA-8(2)",
+   "family": "Identification and Authentication",
+   "text": "Acceptance of External Authenticators"
+  },
+  {
+   "id": "IA-8(4)",
+   "family": "Identification and Authentication",
+   "text": "Use of Defined Profiles"
+  },
+  {
+   "id": "IA-11",
+   "family": "Identification and Authentication",
+   "text": "Re-authentication"
+  },
+  {
+   "id": "IA-12",
+   "family": "Identification and Authentication",
+   "text": "Identity Proofing"
+  },
+  {
+   "id": "IA-12(2)",
+   "family": "Identification and Authentication",
+   "text": "Identity Evidence"
+  },
+  {
+   "id": "IA-12(3)",
+   "family": "Identification and Authentication",
+   "text": "Identity Evidence Validation and Verification"
+  },
+  {
+   "id": "IA-12(5)",
+   "family": "Identification and Authentication",
+   "text": "Address Confirmation"
+  },
+  {
+   "id": "IR-1",
+   "family": "Incident Response",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "IR-2",
+   "family": "Incident Response",
+   "text": "Incident Response Training"
+  },
+  {
+   "id": "IR-3",
+   "family": "Incident Response",
+   "text": "Incident Response Testing"
+  },
+  {
+   "id": "IR-3(2)",
+   "family": "Incident Response",
+   "text": "Coordination with Related Plans"
+  },
+  {
+   "id": "IR-4",
+   "family": "Incident Response",
+   "text": "Incident Handling"
+  },
+  {
+   "id": "IR-4(1)",
+   "family": "Incident Response",
+   "text": "Automated Incident Handling Processes"
+  },
+  {
+   "id": "IR-5",
+   "family": "Incident Response",
+   "text": "Incident Monitoring"
+  },
+  {
+   "id": "IR-6",
+   "family": "Incident Response",
+   "text": "Incident Reporting"
+  },
+  {
+   "id": "IR-6(1)",
+   "family": "Incident Response",
+   "text": "Automated Reporting"
+  },
+  {
+   "id": "IR-6(3)",
+   "family": "Incident Response",
+   "text": "Supply Chain Coordination"
+  },
+  {
+   "id": "IR-7",
+   "family": "Incident Response",
+   "text": "Incident Response Assistance"
+  },
+  {
+   "id": "IR-7(1)",
+   "family": "Incident Response",
+   "text": "Automation Support for Availability of Information and Support"
+  },
+  {
+   "id": "IR-8",
+   "family": "Incident Response",
+   "text": "Incident Response Plan"
+  },
+  {
+   "id": "MA-1",
+   "family": "Maintenance",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "MA-2",
+   "family": "Maintenance",
+   "text": "Controlled Maintenance"
+  },
+  {
+   "id": "MA-3",
+   "family": "Maintenance",
+   "text": "Maintenance Tools"
+  },
+  {
+   "id": "MA-3(1)",
+   "family": "Maintenance",
+   "text": "Inspect Tools"
+  },
+  {
+   "id": "MA-3(2)",
+   "family": "Maintenance",
+   "text": "Inspect Media"
+  },
+  {
+   "id": "MA-3(3)",
+   "family": "Maintenance",
+   "text": "Prevent Unauthorized Removal"
+  },
+  {
+   "id": "MA-4",
+   "family": "Maintenance",
+   "text": "Nonlocal Maintenance"
+  },
+  {
+   "id": "MA-5",
+   "family": "Maintenance",
+   "text": "Maintenance Personnel"
+  },
+  {
+   "id": "MA-6",
+   "family": "Maintenance",
+   "text": "Timely Maintenance"
+  },
+  {
+   "id": "MP-1",
+   "family": "Media Protection",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "MP-2",
+   "family": "Media Protection",
+   "text": "Media Access"
+  },
+  {
+   "id": "MP-3",
+   "family": "Media Protection",
+   "text": "Media Marking"
+  },
+  {
+   "id": "MP-4",
+   "family": "Media Protection",
+   "text": "Media Storage"
+  },
+  {
+   "id": "MP-5",
+   "family": "Media Protection",
+   "text": "Media Transport"
+  },
+  {
+   "id": "MP-6",
+   "family": "Media Protection",
+   "text": "Media Sanitization"
+  },
+  {
+   "id": "MP-7",
+   "family": "Media Protection",
+   "text": "Media Use"
+  },
+  {
+   "id": "PE-1",
+   "family": "Physical and Environmental Protection",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "PE-2",
+   "family": "Physical and Environmental Protection",
+   "text": "Physical Access Authorizations"
+  },
+  {
+   "id": "PE-3",
+   "family": "Physical and Environmental Protection",
+   "text": "Physical Access Control"
+  },
+  {
+   "id": "PE-4",
+   "family": "Physical and Environmental Protection",
+   "text": "Access Control for Transmission"
+  },
+  {
+   "id": "PE-5",
+   "family": "Physical and Environmental Protection",
+   "text": "Access Control for Output Devices"
+  },
+  {
+   "id": "PE-6",
+   "family": "Physical and Environmental Protection",
+   "text": "Monitoring Physical Access"
+  },
+  {
+   "id": "PE-6(1)",
+   "family": "Physical and Environmental Protection",
+   "text": "Intrusion Alarms and Surveillance Equipment"
+  },
+  {
+   "id": "PE-8",
+   "family": "Physical and Environmental Protection",
+   "text": "Visitor Access Records"
+  },
+  {
+   "id": "PE-9",
+   "family": "Physical and Environmental Protection",
+   "text": "Power Equipment and Cabling"
+  },
+  {
+   "id": "PE-10",
+   "family": "Physical and Environmental Protection",
+   "text": "Emergency Shutoff"
+  },
+  {
+   "id": "PE-11",
+   "family": "Physical and Environmental Protection",
+   "text": "Emergency Power"
+  },
+  {
+   "id": "PE-12",
+   "family": "Physical and Environmental Protection",
+   "text": "Emergency Lighting"
+  },
+  {
+   "id": "PE-13",
+   "family": "Physical and Environmental Protection",
+   "text": "Fire Protection"
+  },
+  {
+   "id": "PE-13(1)",
+   "family": "Physical and Environmental Protection",
+   "text": "Detection Systems \u2014 Automatic Activation and Notification"
+  },
+  {
+   "id": "PE-14",
+   "family": "Physical and Environmental Protection",
+   "text": "Environmental Controls"
+  },
+  {
+   "id": "PE-15",
+   "family": "Physical and Environmental Protection",
+   "text": "Water Damage Protection"
+  },
+  {
+   "id": "PE-16",
+   "family": "Physical and Environmental Protection",
+   "text": "Delivery and Removal"
+  },
+  {
+   "id": "PE-17",
+   "family": "Physical and Environmental Protection",
+   "text": "Alternate Work Site"
+  },
+  {
+   "id": "PL-1",
+   "family": "Planning",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "PL-2",
+   "family": "Planning",
+   "text": "System Security and Privacy Plans"
+  },
+  {
+   "id": "PL-4",
+   "family": "Planning",
+   "text": "Rules of Behavior"
+  },
+  {
+   "id": "PL-4(1)",
+   "family": "Planning",
+   "text": "Social Media and External Site/Application Usage Restrictions"
+  },
+  {
+   "id": "PL-8",
+   "family": "Planning",
+   "text": "Security and Privacy Architectures"
+  },
+  {
+   "id": "PL-10",
+   "family": "Planning",
+   "text": "Baseline Selection"
+  },
+  {
+   "id": "PL-11",
+   "family": "Planning",
+   "text": "Baseline Tailoring"
+  },
+  {
+   "id": "PS-1",
+   "family": "Personnel Security",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "PS-2",
+   "family": "Personnel Security",
+   "text": "Position Risk Designation"
+  },
+  {
+   "id": "PS-3",
+   "family": "Personnel Security",
+   "text": "Personnel Screening"
+  },
+  {
+   "id": "PS-4",
+   "family": "Personnel Security",
+   "text": "Personnel Termination"
+  },
+  {
+   "id": "PS-5",
+   "family": "Personnel Security",
+   "text": "Personnel Transfer"
+  },
+  {
+   "id": "PS-6",
+   "family": "Personnel Security",
+   "text": "Access Agreements"
+  },
+  {
+   "id": "PS-7",
+   "family": "Personnel Security",
+   "text": "External Personnel Security"
+  },
+  {
+   "id": "PS-8",
+   "family": "Personnel Security",
+   "text": "Personnel Sanctions"
+  },
+  {
+   "id": "PS-9",
+   "family": "Personnel Security",
+   "text": "Position Descriptions"
+  },
+  {
+   "id": "RA-1",
+   "family": "Risk Assessment",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "RA-2",
+   "family": "Risk Assessment",
+   "text": "Security Categorization"
+  },
+  {
+   "id": "RA-3",
+   "family": "Risk Assessment",
+   "text": "Risk Assessment"
+  },
+  {
+   "id": "RA-3(1)",
+   "family": "Risk Assessment",
+   "text": "Supply Chain Risk Assessment"
+  },
+  {
+   "id": "RA-5",
+   "family": "Risk Assessment",
+   "text": "Vulnerability Monitoring and Scanning"
+  },
+  {
+   "id": "RA-5(2)",
+   "family": "Risk Assessment",
+   "text": "Update Vulnerabilities to Be Scanned"
+  },
+  {
+   "id": "RA-5(5)",
+   "family": "Risk Assessment",
+   "text": "Privileged Access"
+  },
+  {
+   "id": "RA-5(11)",
+   "family": "Risk Assessment",
+   "text": "Public Disclosure Program"
+  },
+  {
+   "id": "RA-7",
+   "family": "Risk Assessment",
+   "text": "Risk Response"
+  },
+  {
+   "id": "RA-9",
+   "family": "Risk Assessment",
+   "text": "Criticality Analysis"
+  },
+  {
+   "id": "SA-1",
+   "family": "System and Services Acquisition",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "SA-2",
+   "family": "System and Services Acquisition",
+   "text": "Allocation of Resources"
+  },
+  {
+   "id": "SA-3",
+   "family": "System and Services Acquisition",
+   "text": "System Development Life Cycle"
+  },
+  {
+   "id": "SA-4",
+   "family": "System and Services Acquisition",
+   "text": "Acquisition Process"
+  },
+  {
+   "id": "SA-4(1)",
+   "family": "System and Services Acquisition",
+   "text": "Functional Properties of Controls"
+  },
+  {
+   "id": "SA-4(2)",
+   "family": "System and Services Acquisition",
+   "text": "Design and Implementation Information for Controls"
+  },
+  {
+   "id": "SA-4(9)",
+   "family": "System and Services Acquisition",
+   "text": "Functions, Ports, Protocols, and Services in Use"
+  },
+  {
+   "id": "SA-4(10)",
+   "family": "System and Services Acquisition",
+   "text": "Use of Approved PIV Products"
+  },
+  {
+   "id": "SA-5",
+   "family": "System and Services Acquisition",
+   "text": "System Documentation"
+  },
+  {
+   "id": "SA-8",
+   "family": "System and Services Acquisition",
+   "text": "Security and Privacy Engineering Principles"
+  },
+  {
+   "id": "SA-9",
+   "family": "System and Services Acquisition",
+   "text": "External System Services"
+  },
+  {
+   "id": "SA-9(2)",
+   "family": "System and Services Acquisition",
+   "text": "Identification of Functions, Ports, Protocols, and Services"
+  },
+  {
+   "id": "SA-10",
+   "family": "System and Services Acquisition",
+   "text": "Developer Configuration Management"
+  },
+  {
+   "id": "SA-11",
+   "family": "System and Services Acquisition",
+   "text": "Developer Testing and Evaluation"
+  },
+  {
+   "id": "SA-15",
+   "family": "System and Services Acquisition",
+   "text": "Development Process, Standards, and Tools"
+  },
+  {
+   "id": "SA-15(3)",
+   "family": "System and Services Acquisition",
+   "text": "Criticality Analysis"
+  },
+  {
+   "id": "SA-22",
+   "family": "System and Services Acquisition",
+   "text": "Unsupported System Components"
+  },
+  {
+   "id": "SC-1",
+   "family": "System and Communications Protection",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "SC-2",
+   "family": "System and Communications Protection",
+   "text": "Separation of System and User Functionality"
+  },
+  {
+   "id": "SC-4",
+   "family": "System and Communications Protection",
+   "text": "Information in Shared System Resources"
+  },
+  {
+   "id": "SC-5",
+   "family": "System and Communications Protection",
+   "text": "Denial-of-service Protection"
+  },
+  {
+   "id": "SC-7",
+   "family": "System and Communications Protection",
+   "text": "Boundary Protection"
+  },
+  {
+   "id": "SC-7(3)",
+   "family": "System and Communications Protection",
+   "text": "Access Points"
+  },
+  {
+   "id": "SC-7(4)",
+   "family": "System and Communications Protection",
+   "text": "External Telecommunications Services"
+  },
+  {
+   "id": "SC-7(5)",
+   "family": "System and Communications Protection",
+   "text": "Deny by Default \u2014 Allow by Exception"
+  },
+  {
+   "id": "SC-7(7)",
+   "family": "System and Communications Protection",
+   "text": "Split Tunneling for Remote Devices"
+  },
+  {
+   "id": "SC-7(8)",
+   "family": "System and Communications Protection",
+   "text": "Route Traffic to Authenticated Proxy Servers"
+  },
+  {
+   "id": "SC-8",
+   "family": "System and Communications Protection",
+   "text": "Transmission Confidentiality and Integrity"
+  },
+  {
+   "id": "SC-8(1)",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Protection"
+  },
+  {
+   "id": "SC-10",
+   "family": "System and Communications Protection",
+   "text": "Network Disconnect"
+  },
+  {
+   "id": "SC-12",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Key Establishment and Management"
+  },
+  {
+   "id": "SC-13",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Protection"
+  },
+  {
+   "id": "SC-15",
+   "family": "System and Communications Protection",
+   "text": "Collaborative Computing Devices and Applications"
+  },
+  {
+   "id": "SC-17",
+   "family": "System and Communications Protection",
+   "text": "Public Key Infrastructure Certificates"
+  },
+  {
+   "id": "SC-18",
+   "family": "System and Communications Protection",
+   "text": "Mobile Code"
+  },
+  {
+   "id": "SC-20",
+   "family": "System and Communications Protection",
+   "text": "Secure Name/Address Resolution Service (Authoritative Source)"
+  },
+  {
+   "id": "SC-21",
+   "family": "System and Communications Protection",
+   "text": "Secure Name/Address Resolution Service (Recursive or Caching Resolver)"
+  },
+  {
+   "id": "SC-22",
+   "family": "System and Communications Protection",
+   "text": "Architecture and Provisioning for Name/Address Resolution Service"
+  },
+  {
+   "id": "SC-23",
+   "family": "System and Communications Protection",
+   "text": "Session Authenticity"
+  },
+  {
+   "id": "SC-28",
+   "family": "System and Communications Protection",
+   "text": "Protection of Information at Rest"
+  },
+  {
+   "id": "SC-28(1)",
+   "family": "System and Communications Protection",
+   "text": "Cryptographic Protection"
+  },
+  {
+   "id": "SC-39",
+   "family": "System and Communications Protection",
+   "text": "Process Isolation"
+  },
+  {
+   "id": "SI-1",
+   "family": "System and Information Integrity",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "SI-2",
+   "family": "System and Information Integrity",
+   "text": "Flaw Remediation"
+  },
+  {
+   "id": "SI-2(2)",
+   "family": "System and Information Integrity",
+   "text": "Automated Flaw Remediation Status"
+  },
+  {
+   "id": "SI-3",
+   "family": "System and Information Integrity",
+   "text": "Malicious Code Protection"
+  },
+  {
+   "id": "SI-4",
+   "family": "System and Information Integrity",
+   "text": "System Monitoring"
+  },
+  {
+   "id": "SI-4(2)",
+   "family": "System and Information Integrity",
+   "text": "Automated Tools and Mechanisms for Real-time Analysis"
+  },
+  {
+   "id": "SI-4(4)",
+   "family": "System and Information Integrity",
+   "text": "Inbound and Outbound Communications Traffic"
+  },
+  {
+   "id": "SI-4(5)",
+   "family": "System and Information Integrity",
+   "text": "System-generated Alerts"
+  },
+  {
+   "id": "SI-5",
+   "family": "System and Information Integrity",
+   "text": "Security Alerts, Advisories, and Directives"
+  },
+  {
+   "id": "SI-7",
+   "family": "System and Information Integrity",
+   "text": "Software, Firmware, and Information Integrity"
+  },
+  {
+   "id": "SI-7(1)",
+   "family": "System and Information Integrity",
+   "text": "Integrity Checks"
+  },
+  {
+   "id": "SI-7(7)",
+   "family": "System and Information Integrity",
+   "text": "Integration of Detection and Response"
+  },
+  {
+   "id": "SI-8",
+   "family": "System and Information Integrity",
+   "text": "Spam Protection"
+  },
+  {
+   "id": "SI-8(2)",
+   "family": "System and Information Integrity",
+   "text": "Automatic Updates"
+  },
+  {
+   "id": "SI-10",
+   "family": "System and Information Integrity",
+   "text": "Information Input Validation"
+  },
+  {
+   "id": "SI-11",
+   "family": "System and Information Integrity",
+   "text": "Error Handling"
+  },
+  {
+   "id": "SI-12",
+   "family": "System and Information Integrity",
+   "text": "Information Management and Retention"
+  },
+  {
+   "id": "SI-16",
+   "family": "System and Information Integrity",
+   "text": "Memory Protection"
+  },
+  {
+   "id": "SR-1",
+   "family": "Supply Chain Risk Management",
+   "text": "Policy and Procedures"
+  },
+  {
+   "id": "SR-2",
+   "family": "Supply Chain Risk Management",
+   "text": "Supply Chain Risk Management Plan"
+  },
+  {
+   "id": "SR-2(1)",
+   "family": "Supply Chain Risk Management",
+   "text": "Establish SCRM Team"
+  },
+  {
+   "id": "SR-3",
+   "family": "Supply Chain Risk Management",
+   "text": "Supply Chain Controls and Processes"
+  },
+  {
+   "id": "SR-5",
+   "family": "Supply Chain Risk Management",
+   "text": "Acquisition Strategies, Tools, and Methods"
+  },
+  {
+   "id": "SR-6",
+   "family": "Supply Chain Risk Management",
+   "text": "Supplier Assessments and Reviews"
+  },
+  {
+   "id": "SR-8",
+   "family": "Supply Chain Risk Management",
+   "text": "Notification Agreements"
+  },
+  {
+   "id": "SR-10",
+   "family": "Supply Chain Risk Management",
+   "text": "Inspection of Systems or Components"
+  },
+  {
+   "id": "SR-11",
+   "family": "Supply Chain Risk Management",
+   "text": "Component Authenticity"
+  },
+  {
+   "id": "SR-11(1)",
+   "family": "Supply Chain Risk Management",
+   "text": "Anti-counterfeit Training"
+  },
+  {
+   "id": "SR-11(2)",
+   "family": "Supply Chain Risk Management",
+   "text": "Configuration Control for Component Service and Repair"
+  },
+  {
+   "id": "SR-12",
+   "family": "Supply Chain Risk Management",
+   "text": "Component Disposal"
+  }
+ ]
+}

@@ -206,3 +206,14 @@ Instead of increasing `RegistryHashModValue`, you can also optimize for large da
 
 **Note**: Changing `RegistryHashModValue` after a store has been created is **not supported** and will result in data inaccessibility. This value must be set once during the initial creation of the repository.
 
+## TLS for the servers
+
+`sop-mcp-server http`, `sop-a2a-agent` and the data manager (`tools/httpserver`) serve TLS 1.2 or later when both variables are set. With neither they serve plain HTTP. With only one, or a pair that does not load, they refuse to start.
+
+| Variable | Value |
+| --- | --- |
+| `JOLTRIN_TLS_CERT` | Path to the PEM certificate chain |
+| `JOLTRIN_TLS_KEY` | Path to the PEM private key |
+| `JOLTRIN_TLS_CLIENT_CA` | Optional. PEM CA file. Every client must then present a certificate it signed. Read once at start |
+
+A renewed file is picked up without a restart. The container health check speaks HTTP, so change it if you turn TLS on inside the container. With a client CA set, the health check needs a client certificate too.

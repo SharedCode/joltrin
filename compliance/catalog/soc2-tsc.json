@@ -1,0 +1,310 @@
+{
+ "source": "AICPA Trust Services Criteria. Identifiers only; topic wording is ours",
+ "requirements": [
+  {
+   "id": "CC1.1",
+   "family": "Control environment",
+   "text": "Integrity and ethics"
+  },
+  {
+   "id": "CC1.2",
+   "family": "Control environment",
+   "text": "Board oversight"
+  },
+  {
+   "id": "CC1.3",
+   "family": "Control environment",
+   "text": "Structure and authority"
+  },
+  {
+   "id": "CC1.4",
+   "family": "Control environment",
+   "text": "Competence"
+  },
+  {
+   "id": "CC1.5",
+   "family": "Control environment",
+   "text": "Accountability"
+  },
+  {
+   "id": "CC2.1",
+   "family": "Communication",
+   "text": "Quality information"
+  },
+  {
+   "id": "CC2.2",
+   "family": "Communication",
+   "text": "Internal communication"
+  },
+  {
+   "id": "CC2.3",
+   "family": "Communication",
+   "text": "External communication"
+  },
+  {
+   "id": "CC3.1",
+   "family": "Risk assessment",
+   "text": "Clear objectives"
+  },
+  {
+   "id": "CC3.2",
+   "family": "Risk assessment",
+   "text": "Risk identification"
+  },
+  {
+   "id": "CC3.3",
+   "family": "Risk assessment",
+   "text": "Fraud risk"
+  },
+  {
+   "id": "CC3.4",
+   "family": "Risk assessment",
+   "text": "Significant change"
+  },
+  {
+   "id": "CC4.1",
+   "family": "Monitoring",
+   "text": "Ongoing evaluations"
+  },
+  {
+   "id": "CC4.2",
+   "family": "Monitoring",
+   "text": "Communicating deficiencies"
+  },
+  {
+   "id": "CC5.1",
+   "family": "Control activities",
+   "text": "Selecting controls"
+  },
+  {
+   "id": "CC5.2",
+   "family": "Control activities",
+   "text": "Technology controls"
+  },
+  {
+   "id": "CC5.3",
+   "family": "Control activities",
+   "text": "Policies and procedures"
+  },
+  {
+   "id": "CC6.1",
+   "family": "Logical and physical access",
+   "text": "Logical access protection"
+  },
+  {
+   "id": "CC6.2",
+   "family": "Logical and physical access",
+   "text": "User registration and removal"
+  },
+  {
+   "id": "CC6.3",
+   "family": "Logical and physical access",
+   "text": "Role-based access and least privilege"
+  },
+  {
+   "id": "CC6.4",
+   "family": "Logical and physical access",
+   "text": "Physical access"
+  },
+  {
+   "id": "CC6.5",
+   "family": "Logical and physical access",
+   "text": "Asset disposal"
+  },
+  {
+   "id": "CC6.6",
+   "family": "Logical and physical access",
+   "text": "External threats and boundaries"
+  },
+  {
+   "id": "CC6.7",
+   "family": "Logical and physical access",
+   "text": "Data in transit and movement"
+  },
+  {
+   "id": "CC6.8",
+   "family": "Logical and physical access",
+   "text": "Unauthorized or malicious software"
+  },
+  {
+   "id": "CC7.1",
+   "family": "System operations",
+   "text": "Configuration and vulnerability detection"
+  },
+  {
+   "id": "CC7.2",
+   "family": "System operations",
+   "text": "Anomaly monitoring"
+  },
+  {
+   "id": "CC7.3",
+   "family": "System operations",
+   "text": "Event evaluation"
+  },
+  {
+   "id": "CC7.4",
+   "family": "System operations",
+   "text": "Incident response"
+  },
+  {
+   "id": "CC7.5",
+   "family": "System operations",
+   "text": "Incident recovery"
+  },
+  {
+   "id": "CC8.1",
+   "family": "Change management",
+   "text": "Authorizing, testing and approving changes"
+  },
+  {
+   "id": "CC9.1",
+   "family": "Risk mitigation",
+   "text": "Business disruption risk"
+  },
+  {
+   "id": "CC9.2",
+   "family": "Risk mitigation",
+   "text": "Vendor and partner risk"
+  },
+  {
+   "id": "A1.1",
+   "family": "Availability",
+   "text": "Capacity management"
+  },
+  {
+   "id": "A1.2",
+   "family": "Availability",
+   "text": "Backup and recovery infrastructure"
+  },
+  {
+   "id": "A1.3",
+   "family": "Availability",
+   "text": "Recovery testing"
+  },
+  {
+   "id": "C1.1",
+   "family": "Confidentiality",
+   "text": "Identifying and protecting confidential information"
+  },
+  {
+   "id": "C1.2",
+   "family": "Confidentiality",
+   "text": "Disposing of confidential information"
+  },
+  {
+   "id": "PI1.1",
+   "family": "Processing integrity",
+   "text": "Processing definitions"
+  },
+  {
+   "id": "PI1.2",
+   "family": "Processing integrity",
+   "text": "Inputs"
+  },
+  {
+   "id": "PI1.3",
+   "family": "Processing integrity",
+   "text": "Processing"
+  },
+  {
+   "id": "PI1.4",
+   "family": "Processing integrity",
+   "text": "Outputs"
+  },
+  {
+   "id": "PI1.5",
+   "family": "Processing integrity",
+   "text": "Stored items"
+  },
+  {
+   "id": "P1.1",
+   "family": "Privacy",
+   "text": "Notice"
+  },
+  {
+   "id": "P2.1",
+   "family": "Privacy",
+   "text": "Choice and consent"
+  },
+  {
+   "id": "P3.1",
+   "family": "Privacy",
+   "text": "Collection"
+  },
+  {
+   "id": "P3.2",
+   "family": "Privacy",
+   "text": "Explicit consent"
+  },
+  {
+   "id": "P4.1",
+   "family": "Privacy",
+   "text": "Use"
+  },
+  {
+   "id": "P4.2",
+   "family": "Privacy",
+   "text": "Retention"
+  },
+  {
+   "id": "P4.3",
+   "family": "Privacy",
+   "text": "Disposal"
+  },
+  {
+   "id": "P5.1",
+   "family": "Privacy",
+   "text": "Access"
+  },
+  {
+   "id": "P5.2",
+   "family": "Privacy",
+   "text": "Correction"
+  },
+  {
+   "id": "P6.1",
+   "family": "Privacy",
+   "text": "Third-party disclosure"
+  },
+  {
+   "id": "P6.2",
+   "family": "Privacy",
+   "text": "Authorized disclosure records"
+  },
+  {
+   "id": "P6.3",
+   "family": "Privacy",
+   "text": "Unauthorized disclosure records"
+  },
+  {
+   "id": "P6.4",
+   "family": "Privacy",
+   "text": "Vendor commitments"
+  },
+  {
+   "id": "P6.5",
+   "family": "Privacy",
+   "text": "Vendor breach notification"
+  },
+  {
+   "id": "P6.6",
+   "family": "Privacy",
+   "text": "Breach notification"
+  },
+  {
+   "id": "P6.7",
+   "family": "Privacy",
+   "text": "Accounting of disclosures"
+  },
+  {
+   "id": "P7.1",
+   "family": "Privacy",
+   "text": "Data quality"
+  },
+  {
+   "id": "P8.1",
+   "family": "Privacy",
+   "text": "Inquiries and complaints"
+  }
+ ]
+}

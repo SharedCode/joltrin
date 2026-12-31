@@ -1,6 +1,12 @@
 # Create the commit token before applying:
 #   kubectl -n joltrin-system create secret generic joltrin-gate-commit \
 #     --from-literal=token="$(openssl rand -hex 32)"
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: joltrin-gate
+automountServiceAccountToken: false
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,6 +21,8 @@ spec:
       labels:
         app.kubernetes.io/name: joltrin-gate
     spec:
+      serviceAccountName: joltrin-gate
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532

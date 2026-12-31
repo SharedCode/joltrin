@@ -693,7 +693,7 @@ test('the desktop header is one row, and everything it used to link to is still 
     expect(Math.max(...middles) - Math.min(...middles), `${width}px`).toBeLessThan(6);
   }
   const links = await page.locator('header nav[aria-label="Main"] a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
-  expect([...links].sort()).toEqual(['./about/', './agents/', './arena/', './btree/', './compare/', './demos/', './demos/#verification-barrier',
+  expect([...links].sort()).toEqual(['./about/', './agents/', './arena/', './btree/', './compare/', './compliance/', './demos/', './demos/#verification-barrier',
     './docs/', './engine/', './engine/#durable-memory', './pricing/', './pricing/#enterprise', './private-intent/', './secure-agents/']);
 });
 
@@ -703,7 +703,7 @@ test('More opens from the keyboard, names its two groups, and Escape closes it',
   await page.locator('#nav-more summary').focus();
   await page.keyboard.press('Enter');
   const menu = page.locator('#nav-more');
-  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(8);
+  await expect(menu.getByRole('group', { name: 'Product' }).getByRole('link')).toHaveCount(9);
   await expect(menu.getByRole('group', { name: 'Playground' }).getByRole('link')).toHaveCount(3);
   await page.keyboard.press('Escape');
   await expect(menu.getByRole('group', { name: 'Product' })).toBeHidden();

@@ -1,0 +1,8 @@
+{
+  "rotation_days": 90,
+  "remind_days": 3,
+  "credentials": [
+    {"id": "example/payments-sa", "kind": "service_account", "owner": "platform", "created": "2026-01-01T00:00:00Z"},
+    {"id": "example/ingress-tls", "kind": "certificate", "owner": "platform", "created": "2026-01-01T00:00:00Z", "expires": "2026-04-30T00:00:00Z"}
+  ]
+}

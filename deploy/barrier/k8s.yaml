@@ -6,6 +6,12 @@
 #
 # Create the token first, with at least 16 characters:
 #   kubectl create secret generic joltrin-barrier --from-literal=token="$(openssl rand -hex 24)"
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: joltrin-barrier
+automountServiceAccountToken: false
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,6 +28,8 @@ spec:
       labels:
         app: joltrin-barrier
     spec:
+      serviceAccountName: joltrin-barrier
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
