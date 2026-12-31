@@ -1,12 +1,10 @@
 package main
 
 import (
-	"bytes"
 	"cmp" // needed for cmp.Compare
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	log "log/slog"
 	"net/http"
 	"os"
@@ -174,10 +172,6 @@ func handleSaveConfig(w http.ResponseWriter, r *http.Request) {
 
 func parseSaveConfigRequest(r *http.Request) (*SaveConfigRequest, error) {
 	var req SaveConfigRequest
-	bodyBytes, _ := io.ReadAll(r.Body)
-	log.Debug(logsafe.V(fmt.Sprintf("RAW CONFIG PAYLOAD: %s", string(bodyBytes))))
-	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
-
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, fmt.Errorf("decode error: %v", err)
 	}
