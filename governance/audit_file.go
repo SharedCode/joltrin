@@ -26,9 +26,20 @@ var ErrAuditTruncated = errors.New("governance: audit log is shorter than the an
 type FileAuditRecorder struct {
 	*MemoryAuditRecorder
 	fmu  sync.Mutex
-	file *os.File
+	file auditFile
+	// broken is set when a failed write could not be undone.
+	broken error
 	// keys, when set, encrypts every line. See OpenEncryptedFileAuditRecorder.
 	keys *AuditKeyring
+}
+
+// auditFile is what Record needs from the log file.
+type auditFile interface {
+	Write([]byte) (int, error)
+	Sync() error
+	Stat() (os.FileInfo, error)
+	Truncate(int64) error
+	Close() error
 }
 
 // OpenFileAuditRecorder opens or creates the log at path with mode 0600 (ignored on Windows, which has no POSIX mode bits) and
@@ -132,15 +143,9 @@ func (r *FileAuditRecorder) Record(ctx context.Context, ev *AuditEvent) error {
 	stored := r.events[len(r.events)-1]
 	r.mu.RUnlock()
 
-	line, err := json.Marshal(stored)
-	if err == nil && r.keys != nil {
-		line, err = r.keys.seal(line)
-	}
+	err := r.broken
 	if err == nil {
-		_, err = r.file.Write(append(line, '\n'))
-	}
-	if err == nil {
-		err = r.file.Sync()
+		err = r.appendLine(stored)
 	}
 	if err != nil {
 		r.mu.Lock()
@@ -150,6 +155,32 @@ func (r *FileAuditRecorder) Record(ctx context.Context, ev *AuditEvent) error {
 		return fmt.Errorf("governance: write audit log: %w", err)
 	}
 	return nil
+}
+
+// appendLine writes one event and syncs it. On failure it cuts the file back,
+// because a line left behind would break the chain for the next event.
+func (r *FileAuditRecorder) appendLine(ev *AuditEvent) error {
+	line, err := json.Marshal(ev)
+	if err == nil && r.keys != nil {
+		line, err = r.keys.seal(line)
+	}
+	if err != nil {
+		return err
+	}
+	before, err := r.file.Stat()
+	if err != nil {
+		return err
+	}
+	_, err = r.file.Write(append(line, '\n'))
+	if err == nil {
+		err = r.file.Sync()
+	}
+	if err != nil {
+		if terr := r.file.Truncate(before.Size()); terr != nil {
+			r.broken = fmt.Errorf("audit log is closed to writes after a failed write: %w", errors.Join(err, terr))
+		}
+	}
+	return err
 }
 
 // LastHash returns the hash of the newest event, or "" for an empty log. Store
