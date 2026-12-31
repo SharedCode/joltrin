@@ -48,6 +48,9 @@ func getOIDCRegistry() (*governance.IdentityProviderRegistry, *governance.Featur
 				ClientID:    ghClientID,
 				RedirectURL: firstNonEmpty(os.Getenv("JOLTRIN_OIDC_GITHUB_REDIRECT_URL"), "/api/auth/oidc/callback"),
 				DefaultRole: "User",
+				AllowedRepositoryOwners: strings.FieldsFunc(
+					firstNonEmpty(os.Getenv("JOLTRIN_OIDC_GITHUB_ALLOWED_OWNERS"), os.Getenv("SOP_OIDC_GITHUB_ALLOWED_OWNERS")),
+					func(r rune) bool { return r == ',' || r == ' ' }),
 			}))
 		}
 

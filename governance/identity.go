@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -85,6 +86,12 @@ type OIDCConfig struct {
 	RoleMapping      map[string]string    `json:"role_mapping,omitempty"` // IdP Group/Role -> Joltrin Role ("Admin", "User", "Guest")
 	SkipIssuerCheck  bool                 `json:"skip_issuer_check,omitempty"`
 	SigningKeySecret []byte               `json:"-"`
+	// JWKSURL is where RS256 keys are published. It is used when there is no
+	// SigningKeySecret, and each provider has its own default.
+	JWKSURL string `json:"jwks_url,omitempty"`
+	// AllowedRepositoryOwners limits GitHub logins. Any repository on GitHub can
+	// get an Actions token with any audience, so JWKS logins need this.
+	AllowedRepositoryOwners []string `json:"allowed_repository_owners,omitempty"`
 }
 
 // IdentityProvider is the extensible interface for identity providers.
@@ -118,6 +125,7 @@ type BaseOIDCProvider struct {
 	tokenURL   string
 	reqTier    Tier
 	signingKey []byte
+	jwks       *jwksCache
 }
 
 func (b *BaseOIDCProvider) Type() IdentityProviderType {
@@ -181,14 +189,21 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 	}
 
 	// An unverified token proves nothing, so no key means no login.
-	if len(b.signingKey) == 0 {
-		return nil, fmt.Errorf("%w: no signing key is configured", ErrInvalidToken)
-	}
-	mac := hmac.New(sha256.New, b.signingKey)
-	mac.Write([]byte(parts[0] + "." + parts[1]))
-	expectedSig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
-	if !hmac.Equal([]byte(parts[2]), []byte(expectedSig)) {
-		return nil, fmt.Errorf("%w: signature mismatch", ErrInvalidToken)
+	useJWKS := len(b.signingKey) == 0
+	switch {
+	case !useJWKS:
+		mac := hmac.New(sha256.New, b.signingKey)
+		mac.Write([]byte(parts[0] + "." + parts[1]))
+		expectedSig := base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+		if !hmac.Equal([]byte(parts[2]), []byte(expectedSig)) {
+			return nil, fmt.Errorf("%w: signature mismatch", ErrInvalidToken)
+		}
+	case b.jwks == nil || b.cfg.ClientID == "" || b.cfg.IssuerURL == "":
+		return nil, fmt.Errorf("%w: no signing key, or no JWKS with client_id and issuer, is configured", ErrInvalidToken)
+	default:
+		if err := b.jwks.verifyRS256(ctx, parts); err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
+		}
 	}
 
 	// Decode payload
@@ -287,7 +302,8 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 		return nil, ErrTokenExpired
 	}
 
-	if !b.cfg.SkipIssuerCheck && b.cfg.IssuerURL != "" {
+	// JWKS keys are shared by every client of a provider, so iss is not optional there.
+	if (useJWKS || !b.cfg.SkipIssuerCheck) && b.cfg.IssuerURL != "" {
 		expectedIss := strings.TrimSuffix(b.cfg.IssuerURL, "/")
 		actualIss := strings.TrimSuffix(claims.Issuer, "/")
 		if actualIss != expectedIss {
@@ -300,6 +316,12 @@ func (b *BaseOIDCProvider) ValidateToken(ctx context.Context, rawToken string) (
 	}
 	if b.cfg.ClientID != "" && claims.Audience != b.cfg.ClientID {
 		return nil, fmt.Errorf("%w: expected %q got %q", ErrInvalidAudience, b.cfg.ClientID, claims.Audience)
+	}
+
+	if useJWKS && b.cfg.Type == IdPTypeGitHub && !slices.ContainsFunc(b.cfg.AllowedRepositoryOwners, func(owner string) bool {
+		return strings.EqualFold(owner, claims.RepositoryOwner)
+	}) {
+		return nil, fmt.Errorf("%w: repository owner %q is not in allowed_repository_owners", ErrInvalidToken, claims.RepositoryOwner)
 	}
 
 	return claims, nil
@@ -361,6 +383,9 @@ func NewGitHubOIDCProvider(cfg OIDCConfig) *GitHubOIDCProvider {
 		cfg.DisplayName = "GitHub"
 	}
 	cfg.Type = IdPTypeGitHub
+	if cfg.JWKSURL == "" {
+		cfg.JWKSURL = strings.TrimSuffix(cfg.IssuerURL, "/") + "/.well-known/jwks"
+	}
 
 	p := &GitHubOIDCProvider{
 		BaseOIDCProvider: BaseOIDCProvider{
@@ -369,6 +394,7 @@ func NewGitHubOIDCProvider(cfg OIDCConfig) *GitHubOIDCProvider {
 			tokenURL:   "https://github.com/login/oauth/access_token",
 			reqTier:    TierCore,
 			signingKey: cfg.SigningKeySecret,
+			jwks:       newJWKSCache(cfg.JWKSURL),
 		},
 	}
 	return p
@@ -413,6 +439,14 @@ func NewOktaProvider(cfg OIDCConfig) *OktaProvider {
 		cfg.DisplayName = "Okta"
 	}
 	cfg.Type = IdPTypeOkta
+	if cfg.JWKSURL == "" {
+		// A custom authorization server has /oauth2/<id> in its issuer already.
+		base := strings.TrimSuffix(cfg.IssuerURL, "/")
+		if !strings.Contains(base, "/oauth2/") {
+			base += "/oauth2"
+		}
+		cfg.JWKSURL = base + "/v1/keys"
+	}
 
 	authURL := fmt.Sprintf("https://%s/oauth2/v1/authorize", domain)
 
@@ -423,6 +457,7 @@ func NewOktaProvider(cfg OIDCConfig) *OktaProvider {
 			tokenURL:   fmt.Sprintf("https://%s/oauth2/v1/token", domain),
 			reqTier:    TierEnterprise,
 			signingKey: cfg.SigningKeySecret,
+			jwks:       newJWKSCache(cfg.JWKSURL),
 		},
 	}
 	return p
@@ -450,6 +485,9 @@ func NewEntraIDProvider(cfg OIDCConfig) *EntraIDProvider {
 		cfg.DisplayName = "Microsoft Entra ID"
 	}
 	cfg.Type = IdPTypeEntraID
+	if cfg.JWKSURL == "" {
+		cfg.JWKSURL = fmt.Sprintf("https://login.microsoftonline.com/%s/discovery/v2.0/keys", tenantID)
+	}
 
 	authURL := fmt.Sprintf("https://login.microsoftonline.com/%s/oauth2/v2.0/authorize", tenantID)
 	tokenURL := fmt.Sprintf("https://login.microsoftonline.com/%s/oauth2/v2.0/token", tenantID)
@@ -461,6 +499,7 @@ func NewEntraIDProvider(cfg OIDCConfig) *EntraIDProvider {
 			tokenURL:   tokenURL,
 			reqTier:    TierEnterprise,
 			signingKey: cfg.SigningKeySecret,
+			jwks:       newJWKSCache(cfg.JWKSURL),
 		},
 	}
 	return p
