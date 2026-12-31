@@ -109,6 +109,8 @@ func Setup(ctx context.Context, opts sop.DatabaseOptions) (DatabaseOptions, erro
 		if err := json.Unmarshal(b, &loadedOpts); err != nil {
 			return opts, err
 		}
+		// The keys are never in the file.
+		loadedOpts.Encryption = opts.Encryption
 		setOptionToLookup(fileName, &loadedOpts)
 		return loadedOpts, nil
 	}
@@ -269,6 +271,13 @@ func BeginTransaction(ctx context.Context, config sop.DatabaseOptions, mode sop.
 	}
 	if err != nil {
 		return nil, err
+	}
+
+	if opts.Encryption != nil {
+		// infs is a module of its own, and an older version of it does not know this option.
+		if ct, ok := t.GetPhasedTransaction().(*common.Transaction); !ok || !ct.EncryptsAtRest() {
+			return nil, fmt.Errorf("this version of the infs module can't encrypt, update github.com/sharedcode/joltrin/infs")
+		}
 	}
 
 	if err := t.Begin(ctx); err != nil {

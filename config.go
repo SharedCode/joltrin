@@ -2,6 +2,8 @@ package sop
 
 import (
 	"time"
+
+	"github.com/sharedcode/joltrin/v5/encryption"
 )
 
 type DatabaseType int
@@ -60,6 +62,10 @@ type DatabaseOptions struct {
 	// EnableObfuscation specifies if this database should be obfuscated when accessed by AI tools.
 	// This is a runtime-only field and is not persisted to JSON.
 	EnableObfuscation bool `json:"-"`
+
+	// Encryption turns on encryption at rest with these keys, for a new database in stores folders (infs).
+	// It is never saved, so set it each time the database is opened. Nil is off.
+	Encryption *encryption.KeyRing `json:"-"`
 }
 
 type TransactionOptions struct {
@@ -80,6 +86,10 @@ type TransactionOptions struct {
 	Mode TransactionMode `json:"mode"`
 	// Transaction maximum "commit" time. Acts as the commit window cap and lock TTL.
 	MaxTime time.Duration `json:"max_time"`
+
+	// Encryption turns on encryption at rest with these keys, for a new database in stores folders (infs).
+	// It is never saved, so set it each time the database is opened. Nil is off.
+	Encryption *encryption.KeyRing `json:"-"`
 }
 
 // Copy Database Options to Transaction Options.
@@ -90,6 +100,7 @@ func (do DatabaseOptions) CopyTo(transOptions *TransactionOptions) {
 	transOptions.CacheType = do.CacheType
 	transOptions.RedisConfig = do.RedisConfig
 	transOptions.RegistryHashModValue = do.RegistryHashModValue
+	transOptions.Encryption = do.Encryption
 }
 
 // IsEmpty returns true if database config is considered empty, i.e. - missing folder is primary.
@@ -107,6 +118,7 @@ func (to TransactionOptions) GetDatabaseOptions() DatabaseOptions {
 		CacheType:            to.CacheType,
 		RedisConfig:          to.RedisConfig,
 		RegistryHashModValue: to.RegistryHashModValue,
+		Encryption:           to.Encryption,
 	}
 }
 

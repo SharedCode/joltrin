@@ -95,6 +95,9 @@ func GetGlobalL1Cache(l2c sop.L2Cache) *L1Cache {
 	if l2c == nil {
 		return nil
 	}
+	if encrypted, ok := l2c.(*l2EncryptedCache); ok {
+		return encrypted.l1
+	}
 
 	gc := func() *L1Cache {
 		globalL1Locker.RLock()
