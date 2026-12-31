@@ -1,5 +1,3505 @@
 {
  "assessed": "2026-12-31",
+ "asvs": {
+  "V1.1.1": {
+   "evidence": [
+    "netguard/redirect.go#func IsSafeRelativeRedirect"
+   ],
+   "note": "Query and JSON values are decoded once by the Go library. This was not traced through every handler.",
+   "owner": "maintainer",
+   "remediation": "Trace each handler that decodes a value a second time and add a test.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "netguard:TestIsSafeRelativeRedirect_RejectedBypassAttempts"
+   ]
+  },
+  "V1.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.2.10": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.2.4": {
+   "evidence": [
+    "adapters/cassandra/registry.go#VALUES(?,?,?,?,?,?,?)"
+   ],
+   "note": "The servers store data in the embedded B-tree engine and send no SQL. The optional Cassandra adapter binds values.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V1.2.5": {
+   "evidence": [
+    "cmd/sop-daemon/main.go#exec.CommandContext(ctx, trustedProgram.path, args...)"
+   ],
+   "note": "The daemon runs only listed programs, with an argument list and no shell.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "cmd/sop-daemon:Test_AllowlistBlocksOtherExecutables",
+    "cmd/sop-daemon:Test_MissingExecutableAllowlistFailsClosed"
+   ]
+  },
+  "V1.2.6": {
+   "evidence": [],
+   "note": "No LDAP client is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.2.7": {
+   "evidence": [],
+   "note": "No XPath or XML query is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.2.8": {
+   "evidence": [],
+   "note": "No LaTeX processor is used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.2.9": {
+   "evidence": [
+    "cmd/sop-mcp-server/hook.go#regexp.Compile(r.Match)"
+   ],
+   "note": "Patterns in the servers are constants, except hook rules, which are regular expressions written by the operator.",
+   "owner": "maintainer",
+   "remediation": "Document that hook rule text is a regular expression and must be escaped by its author.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V1.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.3.10": {
+   "evidence": [
+    ".github/workflows/ci.yml#go vet"
+   ],
+   "note": "Go format strings cannot write memory, and go vet checks them in CI.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V1.3.11": {
+   "evidence": [],
+   "note": "The servers send no mail over SMTP or IMAP.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.3.12": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.3.2": {
+   "evidence": [
+    "cel/cel.go#cel.NewEnv"
+   ],
+   "note": "There is no eval. Scripts, CEL filters and step templates are evaluated by design.",
+   "owner": "maintainer",
+   "remediation": "Document which script features a user can reach and bound their cost.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V1.3.3": {
+   "evidence": [
+    "tools/runbookstore/store.go#func CheckID",
+    "logsafe/logsafe.go"
+   ],
+   "note": "Trace IDs and log values are bounded and cleaned. Coverage of other fields was not checked.",
+   "owner": "maintainer",
+   "remediation": "List the other free text fields and give each a length and character rule.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/runbookstore:TestCheckIDBoundsWhatACallerCanMakeTheStoreKeep"
+   ]
+  },
+  "V1.3.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.3.5": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.3.6": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V1.3.7": {
+   "evidence": [
+    "ai/agent/service.runner.go#template.New(\"tmpl\").Parse(tmplStr)"
+   ],
+   "note": "Script steps are Go text templates written by the script author and run over the script variables.",
+   "owner": "maintainer",
+   "remediation": "Pass templates plain data only, never objects with methods.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V1.3.8": {
+   "evidence": [],
+   "note": "Go code. JNDI does not exist here.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.3.9": {
+   "evidence": [],
+   "note": "No memcache client is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.4.1": {
+   "evidence": [
+    "go.mod#go 1.26"
+   ],
+   "note": "Memory safety comes from Go. No non-test Go file imports unsafe.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "V1.4.2": {
+   "evidence": [
+    "tools/httpserver/body_limit.go#maxRequestBodySize",
+    ".github/workflows/sast.yml#gosec"
+   ],
+   "note": "Sizes read from requests are capped. gosec reports are not all triaged.",
+   "owner": "maintainer",
+   "remediation": "Triage the integer conversion findings from gosec.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestBodySizeLimitMiddleware_RejectsOversizedBody"
+   ]
+  },
+  "V1.4.3": {
+   "evidence": [
+    "go.mod#go 1.26"
+   ],
+   "note": "The Go garbage collector frees memory.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "V1.5.1": {
+   "evidence": [],
+   "note": "No XML parser is imported.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V1.5.2": {
+   "evidence": [
+    "tools/k8sgate/gate.go#json.NewDecoder(r.Body).Decode(&in)",
+    "compliance/credentials.go#ReadInventory"
+   ],
+   "note": "Input is JSON, which cannot name a type to create. The servers do not use gob.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "compliance:TestReadInventoryRejects"
+   ]
+  },
+  "V1.5.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.1.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.2.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.3.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.3.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.1": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.10": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.11": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.12": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.13": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.14": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.15": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.16": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.4.2": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.3": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.4": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.5": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.6": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.7": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.8": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.4.9": {
+   "evidence": [],
+   "note": "Joltrin is not an OAuth authorization server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.5.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.5.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.5.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.5.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V10.5.5": {
+   "evidence": [],
+   "note": "OIDC back-channel logout is not offered.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.6.1": {
+   "evidence": [],
+   "note": "Joltrin is not an OpenID Provider.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.6.2": {
+   "evidence": [],
+   "note": "Joltrin is not an OpenID Provider.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.7.1": {
+   "evidence": [],
+   "note": "Joltrin is not an authorization server and shows no consent page.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.7.2": {
+   "evidence": [],
+   "note": "Joltrin is not an authorization server and shows no consent page.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V10.7.3": {
+   "evidence": [],
+   "note": "Joltrin is not an authorization server and shows no consent page.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V11.1.1": {
+   "evidence": [
+    "docs/compliance/KEY_MANAGEMENT.md#Rotate by"
+   ],
+   "note": "Key types, who rotates them and how are documented. There is no full lifecycle or sharing rule.",
+   "owner": "both",
+   "remediation": "Add creation, storage, access, retirement and destruction for each key.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V11.1.2": {
+   "evidence": [
+    "docs/compliance/KEY_MANAGEMENT.md#Audit signing key"
+   ],
+   "note": "Keys are listed. Algorithms and certificates are not all in one inventory.",
+   "owner": "maintainer",
+   "remediation": "Add algorithm, size, location and allowed use for every key and certificate.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V11.1.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.2.1": {
+   "evidence": [
+    "governance/audit_encrypt.go#crypto/aes",
+    "pgpkit/pgpkit.go#ProtonMail/go-crypto"
+   ],
+   "note": "Encryption uses the Go standard library, golang.org/x/crypto and ProtonMail go-crypto.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "governance:TestEncryptedAuditLog",
+    "pgpkit:TestEncryptDecryptRoundTripUsesArmor"
+   ]
+  },
+  "V11.2.2": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Audit records name their key, so keys can change. Algorithms are fixed in code.",
+   "owner": "maintainer",
+   "remediation": "Store an algorithm name next to the key ID.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "V11.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.2.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.3.1": {
+   "evidence": [
+    "governance/audit_encrypt.go#cipher.NewGCM"
+   ],
+   "note": "No ECB mode or PKCS#1 v1.5 encryption is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "V11.3.2": {
+   "evidence": [
+    "governance/audit_encrypt.go#cipher.NewGCM",
+    "intent/vault.go#cipher.NewGCM",
+    "pgpkit/pgpkit.go#CipherAES256"
+   ],
+   "note": "Audit records and private intent payloads use AES-GCM. PGP keys are created with an AES-256 preference.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "governance:TestEncryptedAuditLogRefusesShortKey"
+   ]
+  },
+  "V11.3.3": {
+   "evidence": [
+    "governance/audit_encrypt.go#cipher.NewGCM",
+    "pgpkit/pgpkit.go"
+   ],
+   "note": "AES-GCM rejects changed data, and a changed PGP message returns no plaintext.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "pgpkit:TestTamperedCiphertextNeverReturnsPlaintext"
+   ]
+  },
+  "V11.3.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.4.1": {
+   "evidence": [
+    "governance/audit.go#sha256",
+    "fs/erasure/decoder.go#crypto/md5"
+   ],
+   "note": "Signatures, HMAC and hash chains use SHA-256 or Ed25519. MD5 appears once, to read the damage checksum of shards from older versions. It protects nothing.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "V11.4.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.4.3": {
+   "evidence": [
+    "governance/audit.go#sha256"
+   ],
+   "note": "The audit chain and webhook signature check use SHA-256.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "V11.4.4": {
+   "evidence": [
+    "pgpkit/pgpkit.go#func Protect"
+   ],
+   "note": "Private PGP keys are protected with a passphrase through go-crypto, with its default parameters.",
+   "owner": "maintainer",
+   "remediation": "Set the key stretching parameters in code and record why.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "pgpkit:TestProtectUnprotect"
+   ]
+  },
+  "V11.5.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.5.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.6.1": {
+   "evidence": [
+    "pgpkit/pgpkit.go#packet.Curve25519",
+    "governance/audit_ed25519.go#crypto/ed25519"
+   ],
+   "note": "Keys are generated with Curve25519 through go-crypto. Audit events are signed with Ed25519.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "pgpkit:TestEncryptDecryptRoundTripUsesArmor"
+   ]
+  },
+  "V11.6.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.7.1": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V11.7.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V12.1.1": {
+   "evidence": [
+    "internal/tlsserve/tlsserve.go#tls.VersionTLS12",
+    "tools/k8sgate/serve.go#tls.VersionTLS12"
+   ],
+   "note": "TLS 1.2 is the minimum and TLS 1.3 is preferred.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "internal/tlsserve:TestTLS",
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled"
+   ]
+  },
+  "V12.1.2": {
+   "evidence": [
+    "internal/tlsserve/tlsserve.go#tls.Config"
+   ],
+   "note": "Cipher suites and their order come from the Go TLS library. The code does not override them.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "V12.1.3": {
+   "evidence": [
+    "internal/tlsserve/tlsserve.go#tls.RequireAndVerifyClientCert"
+   ],
+   "note": "With a client CA set, a client without a certificate from that CA is refused.",
+   "owner": "both",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "internal/tlsserve:TestMutualTLS"
+   ]
+  },
+  "V12.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V12.1.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V12.2.1": {
+   "evidence": [
+    "internal/tlsserve/tlsserve.go#func FromEnv",
+    "tools/k8sgate/serve.go"
+   ],
+   "note": "TLS is off until you set a certificate. The Kubernetes gate always uses TLS.",
+   "owner": "both",
+   "remediation": "Set JOLTRIN_TLS_CERT and JOLTRIN_TLS_KEY, or put a TLS proxy in front.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "internal/tlsserve:TestTLS",
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled"
+   ]
+  },
+  "V12.2.2": {
+   "evidence": [],
+   "note": "Depends on the certificate the operator installs.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "V12.3.1": {
+   "evidence": [
+    "tools/mcpserver/vault.go#https://",
+    "adapters/redis/connection.go#TLSConfig"
+   ],
+   "note": "Vault actions need https. The Redis adapter supports TLS but the data manager has no setting for it. gate-serve and the daemon speak plain HTTP.",
+   "owner": "both",
+   "remediation": "Add the TLS option to gate-serve and the daemon, and a Redis TLS setting to the data manager.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/mcpserver:Test_Vault_Validate"
+   ]
+  },
+  "V12.3.2": {
+   "evidence": [
+    "tools/mcpserver/vault.go#https://"
+   ],
+   "note": "Go clients check certificates by default. No non-test code turns that off.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/mcpserver:Test_Vault_Validate"
+   ]
+  },
+  "V12.3.3": {
+   "evidence": [
+    "deploy/k8s-gate/webhook.yaml#inject-ca-from",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "The Kubernetes webhook call is always TLS. The MCP, A2A and data manager services are plain HTTP until configured.",
+   "owner": "both",
+   "remediation": "Set certificates in the AKS and barrier manifests.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "V12.3.4": {
+   "evidence": [
+    "deploy/k8s-gate/webhook.yaml#inject-ca-from",
+    "internal/tlsserve/tlsserve.go#ClientCAs"
+   ],
+   "note": "The API server trusts only the CA of the gate. Mutual TLS trusts only the CA you give it. Other services have no such setup in the manifests.",
+   "owner": "both",
+   "remediation": "Document an internal CA for the other services.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "internal/tlsserve:TestMutualTLS"
+   ]
+  },
+  "V12.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.1.1": {
+   "evidence": [
+    "docs/compliance/SCOPE.md#Server to outside"
+   ],
+   "note": "Trust boundaries list model providers, Stripe and vault actions. Ports and every outside address are not listed.",
+   "owner": "maintainer",
+   "remediation": "List each outbound address, port and the setting that controls it.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V13.1.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.1.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.2.1": {
+   "evidence": [
+    "cmd/sop-mcp-server/httpmode.go#minRemoteToken",
+    "internal/tlsserve/tlsserve.go#RequireAndVerifyClientCert"
+   ],
+   "note": "MCP over HTTP needs a token and can need client certificates. The tokens are shared secrets with no expiry.",
+   "owner": "both",
+   "remediation": "Use client certificates between services, or tokens that expire.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "cmd/sop-mcp-server:TestHTTPModeRequiresTheToken",
+    "cmd/sop-mcp-server:TestHTTPModeRefusesToListenOpenOnTheNetwork",
+    "internal/tlsserve:TestMutualTLS"
+   ]
+  },
+  "V13.2.2": {
+   "evidence": [
+    "Dockerfile#USER nonroot",
+    "deploy/aks/k8s/base/statefulset.yaml#runAsNonRoot"
+   ],
+   "note": "The containers run as a user without root. Database and cloud account rights are set by the operator.",
+   "owner": "both",
+   "remediation": "Document the least rights each account needs.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V13.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.2.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.2.5": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.2.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.3.1": {
+   "evidence": [
+    "infra/azure/modules/container-app.bicep#keyVaultUrl"
+   ],
+   "note": "The Azure template reads secrets from Key Vault. Other installs use environment variables and files.",
+   "owner": "both",
+   "remediation": "Use a secret manager on other platforms too.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V13.3.2": {
+   "evidence": [
+    "infra/azure/modules/key-vault.bicep#secretsUserRoleId"
+   ],
+   "note": "The app identity has only the Key Vault Secrets User role in the Azure template.",
+   "owner": "both",
+   "remediation": "Give each secret its own access rule.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V13.3.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.3.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.4.1": {
+   "evidence": [
+    "Dockerfile#COPY --from=builder /out/sop-server",
+    ".dockerignore#.git"
+   ],
+   "note": "The runtime image holds two binaries and a data folder. .git is left out of the build.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V13.4.2": {
+   "evidence": [
+    "tools/httpserver/main.go#Default is info"
+   ],
+   "note": "The log level is info by default and there is no profiling endpoint.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V13.4.3": {
+   "evidence": [
+    "tools/httpserver/main.go#http.HandleFunc(\"/\", handleRoot)"
+   ],
+   "note": "No handler serves a directory.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V13.4.4": {
+   "evidence": [
+    "go.mod#go 1.26"
+   ],
+   "note": "The Go HTTP server does not echo TRACE requests.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "V13.4.5": {
+   "evidence": [
+    "tools/httpserver/metrics.go#JOLTRIN_METRICS_TOKEN"
+   ],
+   "note": "/metrics is open unless a token is set.",
+   "owner": "both",
+   "remediation": "Set JOLTRIN_METRICS_TOKEN or block the path at the proxy.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestMetricsTokenIsOptionalAndEnforcedWhenSet"
+   ]
+  },
+  "V13.4.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V13.4.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.1.1": {
+   "evidence": [
+    "docs/compliance/SCOPE.md#Encrypted by Joltrin"
+   ],
+   "note": "Data types and where they live are listed. They have no protection level.",
+   "owner": "both",
+   "remediation": "Give each data type a level.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V14.1.2": {
+   "evidence": [
+    "docs/compliance/SCOPE.md#Encrypted by Joltrin"
+   ],
+   "note": "The scope document says what is encrypted. Retention, logging and access rules per level are not written.",
+   "owner": "both",
+   "remediation": "Write the rules for each level.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V14.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.2.2": {
+   "evidence": [
+    "tools/httpserver/STORE_EDITING_RULES.md#Cache Duration"
+   ],
+   "note": "Store data can sit in the cache for a set time. There is no purge step for sensitive data.",
+   "owner": "both",
+   "remediation": "Turn off caching for stores that hold sensitive data.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V14.2.3": {
+   "evidence": [
+    "tools/httpserver/templates/index.html#cdn.jsdelivr.net"
+   ],
+   "note": "The pages have no tracker. One script comes from a public CDN, and chat text goes to the model provider you set up.",
+   "owner": "both",
+   "remediation": "Serve the script from the server.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V14.2.4": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "The audit log can be encrypted and masked. Stores are not encrypted by Joltrin.",
+   "owner": "both",
+   "remediation": "Encrypt the volume, and define controls per data level.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog",
+    "governance:TestRedactMasksKnownValues"
+   ]
+  },
+  "V14.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.2.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.2.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.2.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V14.3.2": {
+   "evidence": [
+    "tools/httpserver/main.go#no-store"
+   ],
+   "note": "Store and space handlers send no-store. The rest of the API does not.",
+   "owner": "maintainer",
+   "remediation": "Set no-store in one place for every signed-in route.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V14.3.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.1.1": {
+   "evidence": [],
+   "note": "SECURITY.md promises a reply in 48 hours. No document sets a time to fix a vulnerable dependency.",
+   "owner": "maintainer",
+   "remediation": "Publish fix times by severity.",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "V15.1.2": {
+   "evidence": [
+    ".github/workflows/release.yml#sbom.spdx.json",
+    ".github/dependabot.yml#gomod"
+   ],
+   "note": "Releases carry an SBOM and Dependabot tracks packages. A release still ships if the SBOM step fails.",
+   "owner": "maintainer",
+   "remediation": "Remove continue-on-error from the SBOM step.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V15.1.3": {
+   "evidence": [],
+   "note": "No document lists the slow or costly functions.",
+   "owner": "maintainer",
+   "remediation": "List chat, vectorize, import and script execution, with their limits.",
+   "severity": "low",
+   "status": "missing"
+  },
+  "V15.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.1.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.2.1": {
+   "evidence": [
+    ".github/workflows/sca.yml",
+    ".github/workflows/security.yml#govulncheck"
+   ],
+   "note": "Scanners block fixable critical and high findings. There is no published time frame to measure against.",
+   "owner": "maintainer",
+   "remediation": "Publish the time frames from V15.1.1 and report against them.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V15.2.2": {
+   "evidence": [
+    "tools/httpserver/body_limit.go#maxRequestBodySize",
+    "tools/httpserver/main.go#ReadHeaderTimeout",
+    "docs/DAEMON.md#-command-timeout"
+   ],
+   "note": "Body size, connection time and daemon command time are capped. Model calls and vector jobs have no documented budget.",
+   "owner": "maintainer",
+   "remediation": "Document and enforce a budget for costly work.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestBodySizeLimitMiddleware_RejectsOversizedBody",
+    "cmd/sop-daemon:Test_TimeoutReturnsEvenIfAChildHoldsTheOutputOpen"
+   ]
+  },
+  "V15.2.3": {
+   "evidence": [
+    "Dockerfile#distroless",
+    "tools/httpserver/demo_data.go"
+   ],
+   "note": "The image has no shell or test code. Demo data code is part of the server binary.",
+   "owner": "maintainer",
+   "remediation": "Put demo data behind a build tag.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V15.2.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.3.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.3.4": {
+   "evidence": [
+    "tools/httpserver/billing_handler.go#X-Forwarded-For"
+   ],
+   "note": "The billing limiter uses the address added by the proxy. Request logs do not record a client address.",
+   "owner": "maintainer",
+   "remediation": "Log the same trusted address for each request.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestRateLimitCannotBeEvadedByRotatingTheFirstForwardedAddress",
+    "tools/httpserver:TestClientIPKeyIgnoresWhatTheClientSendsInXForwardedFor"
+   ]
+  },
+  "V15.3.5": {
+   "evidence": [
+    "tools/httpserver/billing_handler.go#json.NewDecoder(http.MaxBytesReader"
+   ],
+   "note": "Go checks types at compile time. The page scripts are plain JavaScript with no type check.",
+   "owner": "maintainer",
+   "remediation": "Lint the page scripts for strict equality.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V15.3.6": {
+   "evidence": [
+    "tools/httpserver/templates/scripts_part06.html#Object.assign(flat, val)"
+   ],
+   "note": "Page scripts use Set in many places, but also merge record fields into plain objects.",
+   "owner": "maintainer",
+   "remediation": "Merge into Object.create(null) or a Map.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V15.3.7": {
+   "evidence": [
+    "tools/httpserver/space_export_import_handler.go#r.FormValue(\"database\")"
+   ],
+   "note": "Most handlers read one source, JSON or query. Import reads form values, which mix body and query.",
+   "owner": "maintainer",
+   "remediation": "Read PostFormValue in the import handler.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V15.4.1": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.4.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.4.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V15.4.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V16.1.1": {
+   "evidence": [
+    "docs/OPERATIONS.md#SOP_DECISION_LOG",
+    "docs/KUBERNETES_GATE.md#Metrics and audit log"
+   ],
+   "note": "The decision log, gate log and metrics are documented. There is no inventory of server logs, storage and retention.",
+   "owner": "both",
+   "remediation": "Write one table of logs with format, place, access and retention.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V16.2.1": {
+   "evidence": [
+    "governance/audit.go#ActorID",
+    "tools/k8sgate/gate.go#TraceAnnotation"
+   ],
+   "note": "Audit events and gate decisions record time, actor or trace, action and result. Data manager request logs have no actor.",
+   "owner": "maintainer",
+   "remediation": "Add user and client address to data manager logs.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestAdmissionDecisionsAreLoggedAsStructuredAuditRecords"
+   ]
+  },
+  "V16.2.2": {
+   "evidence": [
+    "tools/httpserver/main.go#NewJSONHandler"
+   ],
+   "note": "JSON logs carry a time zone offset. Clock sync is up to the host.",
+   "owner": "both",
+   "remediation": "Run time sync on the host and log in UTC.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V16.2.3": {
+   "evidence": [
+    "docs/OPERATIONS.md#SOP_DECISION_LOG"
+   ],
+   "note": "Logs go to standard output, or to the file you name. Without an inventory this cannot be checked in full.",
+   "owner": "maintainer",
+   "remediation": "Add the inventory from V16.1.1.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V16.2.4": {
+   "evidence": [
+    "tools/httpserver/main.go#NewJSONHandler",
+    "docs/KUBERNETES_GATE.md#one JSON line"
+   ],
+   "note": "The data manager, the gate and the decision log write one JSON object per line.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/k8sgate:TestAdmissionDecisionsAreLoggedAsStructuredAuditRecords"
+   ]
+  },
+  "V16.2.5": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V16.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V16.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V16.3.3": {
+   "evidence": [
+    "docs/OPERATIONS.md#SOP_DECISION_LOG",
+    "governance/audit_alert.go#repeated_denials"
+   ],
+   "note": "Blocked steps and denied admissions are logged. Rejected input in the data manager is not always logged.",
+   "owner": "maintainer",
+   "remediation": "Log each rejected request with its reason.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestAdmissionDecisionsAreLoggedAsStructuredAuditRecords",
+    "tools/mcpserver:TestMetricsAndDecisionLogCountEachOutcome",
+    "governance:TestAlertSink"
+   ]
+  },
+  "V16.3.4": {
+   "evidence": [
+    "governance/audit_alert.go#audit_write_failed",
+    "tools/k8sgate/gate.go#could not save the commit"
+   ],
+   "note": "A failed audit write or state save is logged as an error. Not every error path was checked.",
+   "owner": "maintainer",
+   "remediation": "Log every 5xx answer in one middleware.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "governance:TestAlertSink"
+   ]
+  },
+  "V16.4.1": {
+   "evidence": [
+    "logsafe/logsafe.go",
+    "tools/httpserver/main.go#NewJSONHandler"
+   ],
+   "note": "Logs are JSON, and values from callers are cleaned first.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/k8sgate:TestAuditRecordsNeutraliseControlCharactersAndBoundLength"
+   ]
+  },
+  "V16.4.2": {
+   "evidence": [
+    "governance/audit_file.go#0o600",
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "The audit file is readable by its owner only, and a hash chain shows changes. Server logs go to standard output, which the operator protects.",
+   "owner": "both",
+   "remediation": "Limit who can read and delete the collected logs.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestFileAuditRecorderFilePermissions",
+    "governance:TestFileAuditRecorderDeletedLineBreaksChain",
+    "governance:TestFileAuditRecorderAnchorDetectsTruncatedTail"
+   ]
+  },
+  "V16.4.3": {
+   "evidence": [],
+   "note": "Depends on the log collector the operator runs.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "V16.5.1": {
+   "evidence": [
+    "tools/httpserver/scripts.go#Unauthorized: Invalid token"
+   ],
+   "note": "Some answers are generic. Many handlers add the Go error text to the message.",
+   "owner": "maintainer",
+   "remediation": "Log the error and return a fixed message with a request ID.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "V16.5.2": {
+   "evidence": [
+    "docs/OPERATIONS.md#Failover Logic"
+   ],
+   "note": "Failed audit writes stop the action, and storage has failover. There is no circuit breaker for model providers.",
+   "owner": "maintainer",
+   "remediation": "Add a timeout and a breaker for provider calls.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "compliance:TestFailsClosedWithoutAudit",
+    "taint:TestAuditFailureBlocksInEnforce"
+   ]
+  },
+  "V16.5.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V16.5.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.1.1": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.1.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.2.1": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.2.2": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.2.3": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.2.4": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.2.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.2.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.2.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V17.3.1": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V17.3.2": {
+   "evidence": [],
+   "note": "No WebRTC, TURN, media or signaling server is in the code.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V2.1.1": {
+   "evidence": [
+    "tools/httpserver/STORE_EDITING_RULES.md#Allowed Changes"
+   ],
+   "note": "Store editing and runbook formats are documented. There are no rules for every API field.",
+   "owner": "maintainer",
+   "remediation": "Document the accepted format and length of each API field.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V2.1.2": {
+   "evidence": [
+    "tools/httpserver/STORE_EDITING_RULES.md#Non-Empty Store"
+   ],
+   "note": "Only the store editing rules describe fields that depend on each other.",
+   "owner": "maintainer",
+   "remediation": "Document combined checks for spaces, environments and imports.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V2.1.3": {
+   "evidence": [
+    "docs/RBAC_ENTITLEMENTS.md#Time-Bound Quotas"
+   ],
+   "note": "Time-bound quotas are described. Limits per user and for the whole server are not listed.",
+   "owner": "maintainer",
+   "remediation": "List each limit with its value and scope.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V2.2.1": {
+   "evidence": [
+    "tools/httpserver/config_handler.go#validateEnvironmentFilename",
+    "tools/httpserver/billing_handler.go#maxInquiryBody",
+    "tools/runbookstore/store.go#func CheckID"
+   ],
+   "note": "Inquiries, environment names and trace IDs are checked against rules. Other handlers check only that a value is present.",
+   "owner": "maintainer",
+   "remediation": "Add length and character rules for store, space and database names.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestValidateEnvironmentFilename",
+    "tools/httpserver:TestInquiryRejectsBadInput",
+    "tools/runbookstore:TestCheckIDBoundsWhatACallerCanMakeTheStoreKeep"
+   ]
+  },
+  "V2.2.2": {
+   "evidence": [
+    "tools/httpserver/config_handler.go#validateEnvironmentFilename"
+   ],
+   "note": "The checks that exist run on the server. Not every field has one.",
+   "owner": "maintainer",
+   "remediation": "Same as V2.2.1.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestValidateEnvironmentFilename",
+    "tools/httpserver:TestInquiryRejectsBadInput"
+   ]
+  },
+  "V2.2.3": {
+   "evidence": [
+    "tools/runbookstore/file.go",
+    "tools/httpserver/STORE_EDITING_RULES.md#Locked Fields"
+   ],
+   "note": "Store updates and runbooks are checked as a whole. Other requests are not.",
+   "owner": "maintainer",
+   "remediation": "Add combined checks for imports and environment settings.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/runbookstore:TestLoad_RefusesBadRunbooks",
+    "tools/httpserver:TestHandleUpdateStoreInfo_IgnoresStaleStructuralDefaultsOnNonEmptyStore"
+   ]
+  },
+  "V2.3.1": {
+   "evidence": [
+    "tools/mcpserver/server.go#CheckAndCommitIdempotent"
+   ],
+   "note": "A runbook step runs only after the steps it requires, per trace.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/mcpserver:Test_MCP_ExecuteStep_BlockedWithoutValidatedBackup",
+    "tools/mcpserver:Test_MCP_ExecuteStep_FullSequence",
+    "tools/mcpserver:Test_MCP_ExecuteStep_TraceIsolation"
+   ]
+  },
+  "V2.3.2": {
+   "evidence": [
+    "governance/gateway.go#TierRateLimiter",
+    "tools/httpserver/billing_handler.go#checkBillingRateLimit"
+   ],
+   "note": "Tier rate limits, inquiry caps and trace caps exist. The documented quotas are not all enforced by the server.",
+   "owner": "maintainer",
+   "remediation": "Match each documented quota to a check and a test.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "governance:TestGatewayAuthenticatorAndRateLimiter"
+   ]
+  },
+  "V2.3.3": {
+   "evidence": [
+    "tools/httpserver/main.go#defer trans.Rollback(ctx)"
+   ],
+   "note": "Store writes run in a transaction that rolls back unless it commits.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V2.3.4": {
+   "evidence": [
+    "tools/k8sgate/gate.go#g.mu.Lock()",
+    "tools/mcpserver/server.go#CheckAndCommitIdempotent"
+   ],
+   "note": "Steps commit under a lock, and an idempotency key makes a retry count once.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "cmd/sop-mcp-server:TestGateServeRecordsAStepOnceUnderConcurrency",
+    "tools/k8sgate:TestConcurrentValidateAndCommitAreSafe",
+    "tools/mcpserver:Test_MCP_ExecuteStep_IdempotencyKey_RetryDoesNotDuplicate"
+   ]
+  },
+  "V2.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V2.4.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V2.4.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.1.1": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.2.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.3.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.3.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.4.1": {
+   "evidence": [],
+   "note": "The servers do not send Strict-Transport-Security.",
+   "owner": "maintainer",
+   "remediation": "Send max-age=31536000; includeSubDomains when the request came over TLS.",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "V3.4.2": {
+   "evidence": [
+    "tools/httpserver/billing_handler.go#publicCheckoutOrigins",
+    "cmd/sop-daemon/main.go#allowedOrigins"
+   ],
+   "note": "Browser origins are checked against a fixed list.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestHandlePublicCheckout_CORS",
+    "tools/httpserver:TestInquiryCORSAllowsOnlyTheMarketingSite",
+    "cmd/sop-daemon:Test_NoWildcardCORS",
+    "cmd/sop-daemon:Test_DriveByOriginIsRejected"
+   ]
+  },
+  "V3.4.3": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#Content-Security-Policy"
+   ],
+   "note": "object-src is 'none'. base-uri is 'self' and there is no script-src yet, because the pages use inline scripts.",
+   "owner": "maintainer",
+   "remediation": "Move the inline scripts out, then add script-src with nonces and set base-uri to 'none'.",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestSecurityHeadersBlockFramingAndPlugins"
+   ]
+  },
+  "V3.4.4": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#nosniff",
+    "cmd/sop-mcp-server/gate_serve.go#nosniff"
+   ],
+   "note": "The data manager and the HTTP gate send nosniff.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestSecurityHeaders"
+   ]
+  },
+  "V3.4.5": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#Referrer-Policy"
+   ],
+   "note": "Referrer-Policy is strict-origin-when-cross-origin.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestSecurityHeaders"
+   ]
+  },
+  "V3.4.6": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#frame-ancestors 'none'"
+   ],
+   "note": "frame-ancestors is 'none' on every data manager response.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestSecurityHeadersBlockFramingAndPlugins"
+   ]
+  },
+  "V3.4.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.4.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.5": {
+   "evidence": [],
+   "note": "The pages do not listen for postMessage.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V3.5.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.5.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.6.1": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.7.1": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#object-src 'none'"
+   ],
+   "note": "Plain HTML and JavaScript. Plugins are blocked by policy.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestSecurityHeadersBlockFramingAndPlugins"
+   ]
+  },
+  "V3.7.2": {
+   "evidence": [
+    "tools/httpserver/redirect_safety.go",
+    "netguard/redirect.go#func IsSafeRelativeRedirect"
+   ],
+   "note": "Redirect targets from a request must be paths on the same host. An outside document link shows a page first.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestHandleSimulateCheckout_RejectsOpenRedirect",
+    "tools/httpserver:TestRelativeRedirectOrDefault",
+    "tools/httpserver:TestHandleViewer_ExternalDocIDShowsInterstitialNotDirectRedirect"
+   ]
+  },
+  "V3.7.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.7.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V3.7.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.1.1": {
+   "evidence": [
+    "tools/httpserver/lifecycle.go#application/json"
+   ],
+   "note": "JSON handlers set application/json and plain errors carry a charset. Not every handler has a test for it.",
+   "owner": "maintainer",
+   "remediation": "Set the type in one JSON helper and test each route.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "V4.1.2": {
+   "evidence": [
+    "internal/tlsserve/tlsserve.go#tls.NewListener"
+   ],
+   "note": "The servers never redirect HTTP to HTTPS. A listener with a certificate serves TLS only. A proxy in front has its own setting.",
+   "owner": "both",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V4.1.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.1.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.2.1": {
+   "evidence": [
+    "go.mod#go 1.26"
+   ],
+   "note": "Message boundaries are parsed by the Go net/http server.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "V4.2.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.2.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.2.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V4.3.1": {
+   "evidence": [],
+   "note": "There is no GraphQL endpoint.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V4.3.2": {
+   "evidence": [],
+   "note": "There is no GraphQL endpoint.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V4.4.1": {
+   "evidence": [],
+   "note": "No server or page opens a WebSocket.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V4.4.2": {
+   "evidence": [],
+   "note": "No server or page opens a WebSocket.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V4.4.3": {
+   "evidence": [],
+   "note": "No server or page opens a WebSocket.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V4.4.4": {
+   "evidence": [],
+   "note": "No server or page opens a WebSocket.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V5.1.1": {
+   "evidence": [],
+   "note": "No document lists the accepted import types and sizes.",
+   "owner": "maintainer",
+   "remediation": "Document the space import format, the 10 MiB cap and what happens to a bad file.",
+   "severity": "low",
+   "status": "missing"
+  },
+  "V5.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.2.2": {
+   "evidence": [
+    "tools/httpserver/space_export_import_handler.go#ImportJSON"
+   ],
+   "note": "An import must decode as the expected JSON. The file extension is not checked.",
+   "owner": "maintainer",
+   "remediation": "Reject files that do not end in .json.",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "tools/httpserver:TestRunIngestSpace_PropagatesDecodeError"
+   ]
+  },
+  "V5.2.3": {
+   "evidence": [],
+   "note": "Uploads are JSON. The server does not unpack archives.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V5.2.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.2.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.2.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.3.1": {
+   "evidence": [
+    "tools/httpserver/space_export_import_handler.go#ImportJSON"
+   ],
+   "note": "An import becomes store records. The server is one Go binary and does not run uploaded files.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "V5.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.3.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V5.4.1": {
+   "evidence": [
+    "tools/httpserver/space_export_import_handler.go#exportContentDisposition"
+   ],
+   "note": "Export builds the file name on the server and sets Content-Disposition.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestHandleExportSpace_ContentDisposition_SafeFilename"
+   ]
+  },
+  "V5.4.2": {
+   "evidence": [
+    "tools/httpserver/space_export_import_handler.go#exportContentDisposition"
+   ],
+   "note": "Control characters and quotes are removed from the file name.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented",
+   "tests": [
+    "tools/httpserver:TestHandleExportSpace_ContentDisposition_NoHeaderInjectionCRLF",
+    "tools/httpserver:TestHandleExportSpace_ContentDisposition_NoQuoteEscape",
+    "tools/httpserver:TestHandleExportSpace_ContentDisposition_SanitizesControlCharacters"
+   ]
+  },
+  "V5.4.3": {
+   "evidence": [],
+   "note": "Imported files are not scanned for malware.",
+   "owner": "adopter",
+   "remediation": "Scan files before import, or document that the adopter must.",
+   "severity": "low",
+   "status": "missing"
+  },
+  "V6.1.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.1.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.10": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.11": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.12": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.5": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.6": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.7": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.8": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.2.9": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.3.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.5": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.4.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.5.1": {
+   "evidence": [],
+   "note": "No lookup secrets, one-time passwords or out-of-band codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.5.2": {
+   "evidence": [],
+   "note": "No lookup secrets, one-time passwords or out-of-band codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.5.3": {
+   "evidence": [],
+   "note": "No lookup secrets, one-time passwords or out-of-band codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.5.4": {
+   "evidence": [],
+   "note": "No lookup secrets, one-time passwords or out-of-band codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.5.5": {
+   "evidence": [],
+   "note": "No lookup secrets, one-time passwords or out-of-band codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.5.6": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.5.7": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.5.8": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.6.1": {
+   "evidence": [],
+   "note": "No phone, SMS or push codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.6.2": {
+   "evidence": [],
+   "note": "No phone, SMS or push codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.6.3": {
+   "evidence": [],
+   "note": "No phone, SMS or push codes are used.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.6.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.7.1": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.7.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.8.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.8.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V6.8.3": {
+   "evidence": [],
+   "note": "SAML is not supported.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "V6.8.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.1.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.1.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.2.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.3.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.4.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.4.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.4.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.4.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.4.5": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.5.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.5.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.5.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.6.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V7.6.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.1.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.1.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.1.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.2.4": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.3.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.3.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.3.3": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.4.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V8.4.2": {
+   "evidence": [],
+   "note": "Level 3 was not reviewed.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.1.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.1.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.1.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.2.1": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.2.2": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.2.3": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  },
+  "V9.2.4": {
+   "evidence": [],
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_assessed"
+  }
+ },
+ "cis": {
+  "5.1.1": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.10": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.11": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.12": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.13": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.2": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.3": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.4": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.5": {
+   "evidence": [
+    "deploy/k8s-gate/deployment.yaml#automountServiceAccountToken: false",
+    "deploy/barrier/k8s.yaml#automountServiceAccountToken: false"
+   ],
+   "note": "The gate and barrier use their own service account with no token mounted. The other manifests are not changed.",
+   "owner": "maintainer",
+   "remediation": "Add a service account to the gate and the barrier.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "5.1.6": {
+   "evidence": [
+    "deploy/k8s-gate/deployment.yaml#automountServiceAccountToken: false",
+    "deploy/barrier/k8s.yaml#automountServiceAccountToken: false"
+   ],
+   "note": "The gate and barrier use their own service account with no token mounted. The other manifests are not changed.",
+   "owner": "maintainer",
+   "remediation": "Set automountServiceAccountToken: false in both pod specs.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "5.1.7": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.8": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.1.9": {
+   "evidence": [],
+   "note": "The manifests define no Role, ClusterRole or binding. Cluster access is set by whoever runs the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.2.1": {
+   "evidence": [
+    "deploy/aks/argocd/kyverno.yaml#chart: kyverno",
+    "deploy/aks/policies/verify-joltrin-image.yaml#validationFailureAction: Enforce"
+   ],
+   "note": "The AKS setup installs Kyverno for image signatures. No manifest turns on Pod Security admission.",
+   "owner": "both",
+   "remediation": "Label each namespace with pod-security.kubernetes.io/enforce: restricted.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "5.2.10": {
+   "evidence": [],
+   "note": "The images are Linux only, and no manifest sets hostProcess.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "not_applicable"
+  },
+  "5.2.11": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#volumeClaimTemplates",
+    "deploy/k8s-gate/deployment.yaml#volumes:",
+    "deploy/barrier/k8s.yaml"
+   ],
+   "note": "No pod in the manifests mounts a host path. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.12": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#containerPort: 8080",
+    "deploy/k8s-gate/deployment.yaml#containerPort: 8443",
+    "deploy/barrier/k8s.yaml#containerPort: 8088"
+   ],
+   "note": "No container in the manifests asks for a host port. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.2": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#securityContext",
+    "deploy/k8s-gate/deployment.yaml#securityContext",
+    "deploy/barrier/k8s.yaml#securityContext"
+   ],
+   "note": "No pod in the manifests is privileged. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.3": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml",
+    "deploy/k8s-gate/deployment.yaml",
+    "deploy/barrier/k8s.yaml"
+   ],
+   "note": "No pod in the manifests uses the host process namespace. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.4": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml",
+    "deploy/k8s-gate/deployment.yaml",
+    "deploy/barrier/k8s.yaml"
+   ],
+   "note": "No pod in the manifests uses the host IPC namespace. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.5": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml",
+    "deploy/k8s-gate/deployment.yaml",
+    "deploy/barrier/k8s.yaml"
+   ],
+   "note": "No pod in the manifests uses the host network. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.6": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#allowPrivilegeEscalation: false",
+    "deploy/k8s-gate/deployment.yaml#allowPrivilegeEscalation: false",
+    "deploy/barrier/k8s.yaml#allowPrivilegeEscalation: false"
+   ],
+   "note": "Every container turns privilege escalation off. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.7": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#runAsNonRoot: true",
+    "deploy/k8s-gate/deployment.yaml#runAsNonRoot: true",
+    "deploy/barrier/k8s.yaml#runAsNonRoot: true"
+   ],
+   "note": "Every pod runs as user 65532. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.8": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#drop: [ALL]",
+    "deploy/k8s-gate/deployment.yaml#drop: [ALL]",
+    "deploy/barrier/k8s.yaml#drop: [\"ALL\"]"
+   ],
+   "note": "Every container drops all capabilities, NET_RAW included. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.2.9": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#drop: [ALL]",
+    "deploy/k8s-gate/deployment.yaml#drop: [ALL]",
+    "deploy/barrier/k8s.yaml#drop: [\"ALL\"]"
+   ],
+   "note": "Every container drops all capabilities and adds none. Nothing in the namespace stops another pod from asking for it.",
+   "owner": "both",
+   "remediation": "Enforce the restricted Pod Security level on the namespaces.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.3.1": {
+   "evidence": [],
+   "note": "Depends on the network plugin of the cluster.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.3.2": {
+   "evidence": [
+    "deploy/k8s-gate/networkpolicy.yaml#podSelector"
+   ],
+   "note": "The gate pod has a policy that allows port 8443 in and nothing out. The AKS and barrier manifests have none.",
+   "owner": "maintainer",
+   "remediation": "Add a default deny policy and one allow policy per workload.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "5.4.1": {
+   "evidence": [
+    "deploy/k8s-gate/deployment.yaml#secretName: joltrin-gate-commit",
+    "deploy/barrier/k8s.yaml#secretKeyRef"
+   ],
+   "note": "The gate mounts its secrets as files. The barrier reads its token from an environment variable.",
+   "owner": "maintainer",
+   "remediation": "Add a token file option to sop-mcp-server http and mount the secret.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.4.2": {
+   "evidence": [],
+   "note": "The manifests use Kubernetes Secrets. An external store is the choice of the adopter.",
+   "owner": "adopter",
+   "remediation": "",
+   "severity": "",
+   "status": "organizational"
+  },
+  "5.5.1": {
+   "evidence": [
+    "deploy/aks/policies/verify-joltrin-image.yaml#verifyImages",
+    "deploy/aks/policies/verify-joltrin-image.yaml#required: true"
+   ],
+   "note": "On AKS, Kyverno admits only images signed by the publish workflow. The gate and barrier manifests have no such policy.",
+   "owner": "maintainer",
+   "remediation": "Add a signature policy for the gate image in joltrin-system.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "5.6.1": {
+   "evidence": [
+    "deploy/k8s-gate/namespace.yaml#joltrin-system",
+    "deploy/aks/k8s/overlays/demo/kustomization.yaml#namespace: joltrin-demo"
+   ],
+   "note": "The gate and the AKS server have their own namespaces. The barrier sets none.",
+   "owner": "maintainer",
+   "remediation": "Give the barrier a namespace.",
+   "severity": "low",
+   "status": "partial"
+  },
+  "5.6.2": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#type: RuntimeDefault",
+    "deploy/k8s-gate/deployment.yaml#type: RuntimeDefault",
+    "deploy/barrier/k8s.yaml#type: RuntimeDefault"
+   ],
+   "note": "Every pod uses the RuntimeDefault seccomp profile.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "5.6.3": {
+   "evidence": [
+    "deploy/aks/k8s/base/statefulset.yaml#readOnlyRootFilesystem: true",
+    "deploy/k8s-gate/deployment.yaml#readOnlyRootFilesystem: true",
+    "deploy/barrier/k8s.yaml#readOnlyRootFilesystem: true"
+   ],
+   "note": "Every pod and container sets a security context: no root, read-only root file system, no capabilities.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "5.6.4": {
+   "evidence": [
+    "deploy/k8s-gate/kustomization.yaml#namespace: joltrin-system",
+    "deploy/aks/k8s/overlays/demo/kustomization.yaml#namespace: joltrin-demo"
+   ],
+   "note": "The barrier manifest sets no namespace, so it lands in the current one, often default.",
+   "owner": "maintainer",
+   "remediation": "Give the barrier a namespace.",
+   "severity": "low",
+   "status": "partial"
+  }
+ },
  "csf": {
   "DE.AE-02": {
    "evidence": [
@@ -3691,6 +7191,101 @@
    "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
    "owner": "adopter",
    "status": "organizational"
+  }
+ },
+ "slsa": {
+  "choose-an-appropriate-build-platform": {
+   "evidence": [
+    ".github/workflows/release.yml#runs-on: ubuntu-latest",
+    ".github/workflows/release-mcp-binaries.yml#runs-on: ubuntu-latest",
+    ".github/workflows/publish-image.yml#runs-on: ubuntu-latest"
+   ],
+   "note": "Releases are built on GitHub Actions, which can produce signed provenance.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "distribute-provenance": {
+   "evidence": [
+    ".github/workflows/release-mcp-binaries.yml#actions/attest-build-provenance",
+    "scripts/install.sh#gh attestation verify",
+    ".github/workflows/release.yml#actions/attest-build-provenance"
+   ],
+   "note": "Attestations are published through GitHub and the installer can check them. In the main release a failed attestation does not stop the release.",
+   "owner": "maintainer",
+   "remediation": "Remove continue-on-error from the attestation step in release.yml.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "follow-a-consistent-build-process": {
+   "evidence": [
+    ".github/workflows/release.yml",
+    ".github/workflows/release-mcp-binaries.yml",
+    ".github/workflows/publish-image.yml",
+    ".github/workflows/publish-k8s-gate-image.yml"
+   ],
+   "note": "Each artifact is built by a workflow file in the repository.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "implemented"
+  },
+  "hosted": {
+   "evidence": [
+    ".github/workflows/release.yml#runs-on: ubuntu-latest",
+    ".github/workflows/release-mcp-binaries.yml#runs-on: ubuntu-latest",
+    ".github/workflows/publish-image.yml#runs-on: ubuntu-latest",
+    ".github/workflows/publish-k8s-gate-image.yml#runs-on: ubuntu-latest"
+   ],
+   "note": "All release builds run on GitHub-hosted runners.",
+   "owner": "maintainer",
+   "remediation": "",
+   "severity": "",
+   "status": "inherited"
+  },
+  "isolated": {
+   "evidence": [
+    ".github/workflows/publish-image.yml#cache-from: type=gha",
+    ".github/workflows/publish-k8s-gate-image.yml#cache-from: type=gha"
+   ],
+   "note": "Each job gets a new hosted machine. Image builds read a build cache shared between runs.",
+   "owner": "maintainer",
+   "remediation": "Build release images without the shared cache.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "provenance-authentic": {
+   "evidence": [
+    ".github/workflows/release-mcp-binaries.yml#actions/attest-build-provenance",
+    ".github/workflows/publish-image.yml#cosign sign"
+   ],
+   "note": "Binary provenance is signed through GitHub attestations. For images the digest is signed, not the provenance itself.",
+   "owner": "maintainer",
+   "remediation": "Attest each image digest with actions/attest-build-provenance and push it to the registry.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "provenance-exists": {
+   "evidence": [
+    ".github/workflows/release-mcp-binaries.yml#actions/attest-build-provenance",
+    ".github/workflows/release.yml#actions/attest-build-provenance",
+    ".github/workflows/publish-image.yml#provenance: true",
+    ".github/workflows/publish-k8s-gate-image.yml#provenance: true"
+   ],
+   "note": "The MCP binaries, the release files and the images get provenance. The main release can ship without it if the step fails.",
+   "owner": "maintainer",
+   "remediation": "Remove continue-on-error from the attestation step in release.yml.",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "provenance-unforgeable": {
+   "evidence": [],
+   "note": "The job that builds can also ask for the signing identity. No Level 3 claim is made, although a step name in release.yml says Level 3.",
+   "owner": "maintainer",
+   "remediation": "Build in a separate reusable workflow that holds the signing permission, and rename the step.",
+   "severity": "medium",
+   "status": "missing"
   }
  },
  "soc2": {

@@ -34,7 +34,10 @@ Where Joltrin stands against SOC 2, CMMC Level 2 and NIST, with the evidence for
 | NIST SSDF 1.1 (42) | Status for every task | [NIST_SSDF.md](NIST_SSDF.md) |
 | SOC 2 (61 criteria) | Status for every criterion, and what to collect | [SOC2_CRITERIA.md](SOC2_CRITERIA.md), [SOC2_READINESS.md](SOC2_READINESS.md) |
 | OWASP Top 10 for LLM Applications | Taint Barrier mapping | [Security controls](../SECURITY_CONTROLS.md#threat-model-note) |
-| SLSA level, CIS Kubernetes, OWASP ASVS and Top 10, FIPS 140-3 | Not assessed | |
+| [OWASP ASVS 5.0.0](OWASP_ASVS.md) | Assessed. Level 3 and some items are not judged in this revision | 345 |
+| [SLSA 1.2 build track](SLSA_BUILD.md) | Assessed. Level 3 is not met | 8 |
+| [CIS Kubernetes section 5](CIS_KUBERNETES.md) | Assessed from the manifests, not a cluster | 34 |
+| OWASP Top 10, FIPS 140-3 validation of Joltrin | Not assessed | |
 
 ## Documents
 

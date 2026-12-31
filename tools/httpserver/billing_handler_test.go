@@ -672,6 +672,9 @@ func TestClientIPKeyIgnoresWhatTheClientSendsInXForwardedFor(t *testing.T) {
 }
 
 func TestRateLimitCannotBeEvadedByRotatingTheFirstForwardedAddress(t *testing.T) {
+	// Other tests leave a higher tier behind, which raises the limit.
+	getServerFeatureGate().SetTier(governance.TierCore)
+
 	send := func(fake string) int {
 		r := httptest.NewRequest(http.MethodPost, "/api/billing/enterprise-contact", strings.NewReader(`{"email":"a@example.com"}`))
 		r.Header.Set("X-Forwarded-For", fake+", 203.0.113.250")

@@ -47,7 +47,7 @@ func TestBuildRefusesUnsupportedClaims(t *testing.T) {
 	}
 	today := time.Date(2026, 12, 30, 0, 0, 0, 0, time.UTC)
 	rows, _, err := build(root, a, passed, today)
-	if err != nil || len(rows) != 703 {
+	if err != nil || len(rows) != 1090 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
 	original := a.R2["3.3.8"]

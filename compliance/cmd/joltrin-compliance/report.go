@@ -47,6 +47,9 @@ type assessment struct {
 	R53        map[string]control `json:"r53"`
 	SSDF       map[string]control `json:"ssdf"`
 	SOC2       map[string]control `json:"soc2"`
+	ASVS       map[string]control `json:"asvs"`
+	SLSA       map[string]control `json:"slsa"`
+	CIS        map[string]control `json:"cis"`
 }
 
 // framework is one catalog and the page its rows are written to.
@@ -68,6 +71,9 @@ func (a assessment) frameworks() []framework {
 		{"NIST SP 800-53 r5 Moderate", "nist-800-53-r5-moderate", "NIST_800_53_MODERATE.md", a.R53},
 		{"NIST SSDF 1.1", "nist-ssdf-1.1", "NIST_SSDF.md", a.SSDF},
 		{"SOC 2 Trust Services Criteria", "soc2-tsc", "SOC2_CRITERIA.md", a.SOC2},
+		{"OWASP ASVS 5.0.0", "owasp-asvs-5.0", "OWASP_ASVS.md", a.ASVS},
+		{"SLSA 1.2 build track", "slsa-build-1.2", "SLSA_BUILD.md", a.SLSA},
+		{"CIS Kubernetes section 5", "cis-kubernetes-s5", "CIS_KUBERNETES.md", a.CIS},
 	}
 }
 
