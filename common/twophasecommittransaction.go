@@ -125,6 +125,14 @@ func NewTwoPhaseCommitTransaction(mode sop.TransactionMode, commitMaxDuration ti
 	return t, nil
 }
 
+// EncryptsAtRest reports whether the blob store and the L2 cache of the transaction encrypt what they are given.
+func (t *Transaction) EncryptsAtRest() bool {
+	type encrypted interface{ EncryptsAtRest() }
+	_, blobs := t.blobStore.(encrypted)
+	_, cached := t.l2Cache.(encrypted)
+	return blobs && cached
+}
+
 func (t *Transaction) Begin(ctx context.Context) error {
 	if t.HasBegun() {
 		return fmt.Errorf("transaction is ongoing, 'can't begin again")

@@ -2,6 +2,7 @@ package incfs
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	cas "github.com/sharedcode/joltrin/adapters/cassandra"
@@ -10,8 +11,14 @@ import (
 	"github.com/sharedcode/joltrin/v5/inredck"
 )
 
+// Nothing here has been tested with encryption, so refuse it instead of writing data that is not encrypted.
+var errNoEncryption = errors.New("encryption at rest is not supported with Cassandra, use infs")
+
 // NewTransaction is a convenience function to create an end-user facing transaction object that wraps the two-phase commit transaction.
 func NewTransaction(ctx context.Context, config sop.TransactionOptions) (sop.Transaction, error) {
+	if config.Encryption != nil {
+		return nil, errNoEncryption
+	}
 	fio := fs.NewFileIO()
 	var folder string
 	if len(config.StoresFolders) > 0 {
@@ -51,6 +58,9 @@ func NewTransaction(ctx context.Context, config sop.TransactionOptions) (sop.Tra
 
 // NewTransactionWithReplication creates a transaction that supports Erasure Coding file IO.
 func NewTransactionWithReplication(ctx context.Context, config sop.TransactionOptions) (sop.Transaction, error) {
+	if config.Encryption != nil {
+		return nil, errNoEncryption
+	}
 	if config.ErasureConfig == nil {
 		config.ErasureConfig = fs.GetGlobalErasureConfig()
 		if config.ErasureConfig == nil {

@@ -6,7 +6,9 @@ import (
 	log "log/slog"
 
 	"github.com/sharedcode/joltrin/v5"
+	"github.com/sharedcode/joltrin/v5/cache"
 	"github.com/sharedcode/joltrin/v5/common"
+	"github.com/sharedcode/joltrin/v5/encryption"
 	"github.com/sharedcode/joltrin/v5/fs"
 )
 
@@ -32,6 +34,9 @@ func NewTwoPhaseCommitTransaction(ctx context.Context, config sop.TransactionOpt
 	if cache == nil {
 		return nil, fmt.Errorf("can't create L2 Cache, please ensure that an L2 Cache Factory for type %v is registered", config.CacheType)
 	}
+	if err := fs.CheckEncryption(config.StoresFolders, config.Encryption); err != nil {
+		return nil, err
+	}
 	fio := fs.NewFileIO()
 	var folder string
 	if len(config.StoresFolders) > 0 {
@@ -55,13 +60,22 @@ func NewTwoPhaseCommitTransaction(ctx context.Context, config sop.TransactionOpt
 	}
 
 	tl := fs.NewTransactionLog(cache, replicationTracker)
+	bs, dataCache := encrypted(fs.NewBlobStore(folder, nil, nil), cache, config.Encryption)
 	t, err := common.NewTwoPhaseCommitTransaction(config.Mode, config.MaxTime,
-		fs.NewBlobStore(folder, nil, nil), sr, fs.NewRegistry(config.Mode == sop.ForWriting,
-			config.RegistryHashModValue, replicationTracker, cache), cache, tl)
+		bs, sr, fs.NewRegistry(config.Mode == sop.ForWriting,
+			config.RegistryHashModValue, replicationTracker, cache), dataCache, tl)
 
 	// Tell Replication Tracker to use transaction ID as ID when locking registry handle record's file sector during writes.
 	replicationTracker.SetTransactionID(t.GetID())
 	return t, err
+}
+
+// encrypted wraps what gets nodes and values. Registry, store info and logs hold IDs and settings, no items.
+func encrypted(bs sop.BlobStore, l2c sop.L2Cache, keys *encryption.KeyRing) (sop.BlobStore, sop.L2Cache) {
+	if keys == nil {
+		return bs, l2c
+	}
+	return fs.NewEncryptedBlobStore(bs, keys), cache.NewL2EncryptedCache(l2c, keys)
 }
 
 // NewTransactionWithReplication creates a transaction that supports replication via SOP's replication on StoreRepository & Registry,
@@ -89,6 +103,10 @@ func NewTwoPhaseCommitTransactionWithReplication(ctx context.Context, config sop
 	cache := sop.GetL2Cache(config)
 	if cache == nil {
 		return nil, fmt.Errorf("can't create L2 Cache, please ensure that an L2 Cache Factory for type %v is registered", config.CacheType)
+	}
+
+	if err := fs.CheckEncryption(config.StoresFolders, config.Encryption); err != nil {
+		return nil, err
 	}
 
 	// We support having no replication on Registry based on StoresFolders specified paths.
@@ -119,8 +137,9 @@ func NewTwoPhaseCommitTransactionWithReplication(ctx context.Context, config sop
 		return nil, err
 	}
 
+	bs, dataCache := encrypted(bs, cache, config.Encryption)
 	t, err := common.NewTwoPhaseCommitTransaction(config.Mode, config.MaxTime, bs, sr,
-		fs.NewRegistry(config.Mode == sop.ForWriting, config.RegistryHashModValue, replicationTracker, cache), cache, tl)
+		fs.NewRegistry(config.Mode == sop.ForWriting, config.RegistryHashModValue, replicationTracker, cache), dataCache, tl)
 	t.HandleReplicationRelatedError = replicationTracker.HandleReplicationRelatedError
 
 	// Tell Replication Tracker to use transaction ID as ID when locking registry handle record's file sector during writes.

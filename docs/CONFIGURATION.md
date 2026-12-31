@@ -75,6 +75,42 @@ For the actual B-Trees and BLOB data (User Data), SOP uses Erasure Coding.
     *   **Production**: Use at least 2 Data + 1 Parity Shard across 3 physical drives.
     *   **Benefits**: Survived single-drive failure; reads/writes are parallelized across drives for speed.
 
+## Encryption at Rest
+
+Off by default. Set `Encryption` in `sop.DatabaseOptions` (or `sop.TransactionOptions`) and the engine encrypts items with AES-256-GCM before they go to disk or to Redis. It needs a new database in stores folders (`infs`): it can't be turned on for a database that has stores already. It is a Go option. The other languages can't set it.
+
+```go
+keys := &encryption.KeyRing{
+    Active: "key-1",
+    Keys:   map[string][]byte{"key-1": key}, // 32 random bytes from your secret manager
+}
+options := sop.DatabaseOptions{StoresFolders: []string{dir}, CacheType: sop.InMemory, Encryption: keys}
+```
+
+The keys are never saved, so set them each time you open the database. If you lose a key, the data written with it is lost. `examples/encryption_at_rest` is a program you can run.
+
+| Data | Encrypted |
+| :--- | :--- |
+| Keys and values of items, in node files and value files | Yes |
+| Erasure coding shards of those files | Yes |
+| Nodes and values cached in Redis | Yes |
+| Store names, descriptions, item counts, times and settings such as CEL expressions (`storeinfo.txt`, `storelist.txt`) | No |
+| Schema: field names and types of keys and values, and relations | No |
+| Custom data of a store (`CustomData`) | No |
+| Registry: IDs and versions of nodes | No |
+| Transaction logs: IDs, store names and what a commit does | No |
+| Program logs and error messages, which can have item keys in them | No |
+| Database options, encryption key IDs, file names and sizes | No |
+| Store info, registry entries and locks cached in Redis | No |
+| Memory of your program | No |
+| Databases with Cassandra (`incfs`) | Refused: a transaction with `Encryption` set returns an error |
+
+Do not put secrets in a store name, a description, a field name or custom data.
+
+- **Wrong or missing key**: opening the database returns an error. The file `encryption.check` in each stores folder is there for this check.
+- **Changed files**: a node or value file that was changed, or swapped with another one, returns an error when it is read. An old copy of the same file put back is not detected, and neither is a change to the files that are not encrypted. A value that was added and not updated since is read from its node, so a change to its own file has no effect.
+- **Rotation**: first give every process the new key next to the old one, then make the new one `Active`. Old data is not rewritten, so keep the old keys. Rotate before a key has done about 4 billion writes, the limit for AES-GCM with random nonces.
+
 ## Batch Size
 
 When performing bulk operations (e.g., `UpdateMany`, `RemoveMany`), SOP processes items in batches.

@@ -14,6 +14,7 @@ import (
 	"github.com/sharedcode/joltrin/infs"
 	"github.com/sharedcode/joltrin/v5"
 	"github.com/sharedcode/joltrin/v5/btree"
+	l2 "github.com/sharedcode/joltrin/v5/cache"
 	"github.com/sharedcode/joltrin/v5/common"
 	"github.com/sharedcode/joltrin/v5/fs"
 )
@@ -50,10 +51,14 @@ func (c crashPriorityLog) Remove(ctx context.Context, tid sop.UUID) error {
 }
 
 func crashOptions(dir string) sop.TransactionOptions {
-	return sop.TransactionOptions{
+	options := sop.TransactionOptions{
 		Mode: sop.ForWriting, MaxTime: time.Minute, RegistryHashModValue: 250,
 		StoresFolders: []string{dir}, CacheType: sop.InMemory,
 	}
+	if _, err := os.Stat(filepath.Join(dir, fs.EncryptionMarkerFilename)); err == nil {
+		options.Encryption = testKeys("a")
+	}
+	return options
 }
 
 func openCrashItems(ctx context.Context, tx sop.Transaction, dir string, size sop.ValueDataSize) (btree.BtreeInterface[int, string], error) {
@@ -71,8 +76,12 @@ func write(t *testing.T, dir string, size sop.ValueDataSize, step func(string), 
 	if err != nil {
 		t.Fatal(err)
 	}
-	two, err := common.NewTwoPhaseCommitTransaction(sop.ForWriting, time.Minute, fs.NewBlobStore(dir, nil, nil), sr,
-		fs.NewRegistry(true, 250, rt, cache), cache, crashLog{fs.NewTransactionLog(cache, rt), step})
+	blobs, dataCache := fs.NewBlobStore(dir, nil, nil), cache
+	if keys := crashOptions(dir).Encryption; keys != nil {
+		blobs, dataCache = fs.NewEncryptedBlobStore(blobs, keys), l2.NewL2EncryptedCache(cache, keys)
+	}
+	two, err := common.NewTwoPhaseCommitTransaction(sop.ForWriting, time.Minute, blobs, sr,
+		fs.NewRegistry(true, 250, rt, cache), dataCache, crashLog{fs.NewTransactionLog(cache, rt), step})
 	if err != nil {
 		t.Fatal(err)
 	}

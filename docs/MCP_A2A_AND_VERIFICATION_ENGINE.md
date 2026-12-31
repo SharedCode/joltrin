@@ -14,7 +14,7 @@ Real, built, tested code, not a proposal. This document is the audit that preced
 | OPFS sync handles / Worker bridge | Partially Implemented (async only) | `demo/persistence.go` and `demo/index.html` implement OPFS persistence via the **async** File System Access API (`createWritable`/`getFile`) on the main thread. The only mentions of `createSyncAccessHandle` in the repo are in comments explaining why it was *not* used (requires a dedicated Worker; see `demo/persistence.go:27` and `demo/index.html:61`). Confirmed by grep before writing this table, not from memory. |
 | `tools/httpserver` REST surface | Already Implemented | Real, substantial: auth, sessions, space/config management, an LLM connection handler, an embedder factory, a summarizer (`tools/httpserver/*.go`, 29 files). No MCP or A2A endpoint among them. |
 | `ai/vector` ANN index | Already Implemented | Real IVF-style approximate nearest-neighbor index, centroid clustering + cosine similarity (`ai/vector/store.go`). CPU-only, no GPU path. |
-| Client-side encryption | Missing / Green-field | No `crypto/aes`, Web Crypto usage, or any encryption-at-rest anywhere in the repo. |
+| Client-side encryption | Missing / Green-field | No Web Crypto usage or OPFS encryption. The Go storage engine has opt-in encryption at rest (CONFIGURATION.md). |
 
 This matches, and was cross-checked against, the same audit already done for [Strategic Architecture & Investor Moat](STRATEGIC_ARCHITECTURE_AND_MOAT.md) §0, written in the same session just before this document.
 

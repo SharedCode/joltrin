@@ -9,6 +9,7 @@ import (
 	"github.com/sharedcode/joltrin/v5/btree"
 	"github.com/sharedcode/joltrin/v5/cache"
 	"github.com/sharedcode/joltrin/v5/encoding"
+	"github.com/sharedcode/joltrin/v5/encryption"
 )
 
 // Backend facing Node Repository. Part of where the magic happens.
@@ -156,6 +157,10 @@ func (nr *nodeRepositoryBackend) get(ctx context.Context, logicalID sop.UUID, ta
 	var ba []byte
 	if ba, err = nr.transaction.blobStore.GetOne(ctx, nr.storeInfo.BlobTable, nodeID); err != nil {
 		return nil, err
+	}
+	if encryption.IsSealed(ba) {
+		// Opened without keys. Going on with an empty node would make the next commit drop its items.
+		return nil, fmt.Errorf("node %s is encrypted, set Encryption in the options", nodeID)
 	}
 	encoding.BlobMarshaler.Unmarshal(ba, target)
 	target.(btree.MetaDataType).SetVersion(h[0].IDs[0].Version)
