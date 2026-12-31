@@ -29,7 +29,7 @@ h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:2.5rem 0 1rem}
 h2{margin:3rem 0 .75rem;font-size:1.35rem}
 .note{border-left:3px solid var(--brand);padding:.25rem 0 .25rem 1rem;color:var(--mute)}
 code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85rem}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem;overflow-x:auto}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:.6rem;background:var(--panel)}
 table{border-collapse:collapse;width:100%;font-size:.875rem}
 th,td{text-align:left;vertical-align:top;padding:.6rem .75rem;border-bottom:1px solid var(--line)}
@@ -60,7 +60,7 @@ footer{padding-top:2rem;padding-bottom:3rem;color:var(--mute);font-size:.875rem}
 <p class="note">Readiness only. Joltrin is not certified or attested, and no outside assessor has reviewed this. A feature that helps with a requirement does not meet it for your organization. Last assessed: <span id="assessed">see the docs</span>.</p>
 
 <h2>Features and requirements</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Feature</th><th>What it does</th><th>SOC 2</th><th>CMMC L2</th><th>NIST 800-53 r5</th><th>Limit</th></tr></thead><tbody id="features"><tr><td colspan="6">Loading. Without JavaScript, read the <a href="https://github.com/SharedCode/joltrin/tree/master/docs/compliance">tables on GitHub</a>.</td></tr></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Features and requirements table"><table class="stack"><thead><tr><th>Feature</th><th>What it does</th><th>SOC 2</th><th>CMMC L2</th><th>NIST 800-53 r5</th><th>Limit</th></tr></thead><tbody id="features"><tr><td colspan="6">Loading. Without JavaScript, read the <a href="https://github.com/SharedCode/joltrin/tree/master/docs/compliance">tables on GitHub</a>.</td></tr></tbody></table></div>
 
 <h2>Try it</h2>
 <p>From a machine with Go and git:</p>
@@ -71,7 +71,7 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
 
 <h2>Control matrix</h2>
 <p>Generated from the repository. A control is only marked verified when its cited tests pass in the same run.</p>
-<div class="scroll"><table><thead><tr><th>Status</th><th>800-171 r2 / CMMC L2</th><th>800-171 r3</th></tr></thead><tbody id="counts"></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Status counts table"><table><thead><tr><th>Status</th><th>800-171 r2 / CMMC L2</th><th>800-171 r3</th></tr></thead><tbody id="counts"></tbody></table></div>
 <p></p>
 <div class="filters">
   <label>Framework<select id="fw"><option value="cmmc">CMMC Level 2</option><option value="NIST SP 800-171 r2">NIST SP 800-171 r2</option><option value="NIST SP 800-171 r3">NIST SP 800-171 r3</option></select></label>
@@ -79,10 +79,10 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
   <label>Search<input id="q" type="search" placeholder="audit, encryption, 3.13"></label>
 </div>
 <p id="shown" role="status"></p>
-<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence and note</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Requirements table"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence and note</th></tr></thead><tbody id="rows"></tbody></table></div>
 
 <h2>How the parts fit</h2>
-<div class="scroll"><table class="stack"><thead><tr><th>Area</th><th>In place</th><th>Yours to do</th></tr></thead><tbody>
+<div class="scroll" tabindex="0" role="region" aria-label="Areas table"><table class="stack"><thead><tr><th>Area</th><th>In place</th><th>Yours to do</th></tr></thead><tbody>
 <tr><td data-h="Area">Encryption at rest</td><td data-h="In place">Optional AES-256-GCM for the audit log</td><td data-h="Yours to do">Encrypt volumes and backups. B-tree data is not encrypted by Joltrin</td></tr>
 <tr><td data-h="Area">Encryption in transit</td><td data-h="In place">TLS 1.2+ on the Kubernetes gate and the hosted ingress</td><td data-h="Yours to do">Put TLS in front of the other servers</td></tr>
 <tr><td data-h="Area">Roles and approval</td><td data-h="In place">Operator, verifier and approver keys; agents cannot attest</td><td data-h="Yours to do">Give the keys to different people and review them</td></tr>

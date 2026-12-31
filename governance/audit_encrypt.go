@@ -57,6 +57,7 @@ func (k *AuditKeyring) seal(plain []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	// #nosec G407 -- the nonce argument must be nil: NewGCMWithRandomNonce draws it.
 	return json.Marshal(sealedAuditLine{sealedAuditVersion, k.Active, a.Seal(nil, nil, plain, sealedAuditAAD(k.Active))})
 }
 

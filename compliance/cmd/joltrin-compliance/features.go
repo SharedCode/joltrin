@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 )
@@ -88,7 +87,7 @@ func featureTable(feats []feature) string {
 
 // spliceFeatures returns the file with the table between its two markers replaced.
 func spliceFeatures(path, table string) ([]byte, error) {
-	b, err := os.ReadFile(path)
+	b, err := readFile(path)
 	if err != nil {
 		return nil, err
 	}

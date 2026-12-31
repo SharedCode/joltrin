@@ -17,6 +17,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 type control struct {
@@ -76,8 +78,17 @@ const (
 	pageData = "compliance-page/matrix.json"
 )
 
+func readFile(path string) ([]byte, error) {
+	f, err := pathsafety.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return io.ReadAll(f)
+}
+
 func readJSON(path string, v any) error {
-	b, err := os.ReadFile(path)
+	b, err := readFile(path)
 	if err != nil {
 		return err
 	}
@@ -95,7 +106,7 @@ func resolve(root, ref string) (string, error) {
 	if !filepath.IsLocal(file) {
 		return "", fmt.Errorf("evidence %q is outside the repository", ref)
 	}
-	f, err := os.Open(filepath.Join(root, file))
+	f, err := pathsafety.Open(filepath.Join(root, file))
 	if err != nil {
 		return "", fmt.Errorf("evidence %q: %w", ref, err)
 	}
@@ -124,12 +135,15 @@ func resolve(root, ref string) (string, error) {
 	return fmt.Sprintf("%s:%d", file, first), sc.Err()
 }
 
+// Only a plain Go test name may reach the -run argument.
+var testName = regexp.MustCompile(`^Test[A-Za-z0-9_]*$`)
+
 // runTests runs the cited tests once and returns those that passed, as "dir:Name".
 func runTests(root string, cited []string) (map[string]bool, error) {
 	byDir := map[string][]string{}
 	for _, c := range cited {
 		dir, name, ok := strings.Cut(c, ":")
-		if !ok || !filepath.IsLocal(dir) {
+		if !ok || !filepath.IsLocal(dir) || !testName.MatchString(name) {
 			return nil, fmt.Errorf("test %q must be dir:TestName", c)
 		}
 		if !slices.Contains(byDir[dir], name) {
@@ -138,6 +152,7 @@ func runTests(root string, cited []string) (map[string]bool, error) {
 	}
 	passed := map[string]bool{}
 	for dir, names := range byDir {
+		// #nosec G204 -- no shell; dir is a local path and names match testName.
 		cmd := exec.Command("go", "test", "-count=1", "-json", "-run", "^("+strings.Join(names, "|")+")$", "./"+dir)
 		cmd.Dir = root
 		out, err := cmd.Output()
@@ -218,7 +233,7 @@ func build(root string, a assessment, passed map[string]bool, today time.Time) (
 				}
 				resolved[i] = at
 				file, _, _ := strings.Cut(ref, "#")
-				b, err := os.ReadFile(filepath.Join(root, file))
+				b, err := readFile(filepath.Join(root, file))
 				if err != nil {
 					return nil, nil, err
 				}
@@ -387,7 +402,7 @@ func report(root string, check bool, out io.Writer) error {
 	if check {
 		var stale []string
 		for path, want := range files {
-			got, err := os.ReadFile(filepath.Join(root, path))
+			got, err := readFile(filepath.Join(root, path))
 			// A line shift in a cited file is not drift; the next report refreshes it.
 			if err != nil || !bytes.Equal(lineNumber.ReplaceAll(got, []byte("$1")), lineNumber.ReplaceAll(want, []byte("$1"))) {
 				stale = append(stale, path)
@@ -400,16 +415,17 @@ func report(root string, check bool, out io.Writer) error {
 	} else {
 		for path, b := range files {
 			p := filepath.Join(root, path)
-			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 				return err
 			}
-			if err := os.WriteFile(p, b, 0o644); err != nil {
+			if err := os.WriteFile(p, b, 0o600); err != nil {
 				return err
 			}
 		}
 	}
 
 	// The manifest records this run, so it is not committed.
+	// #nosec G204 -- no shell; root is the fixed repository root.
 	commit, err := exec.Command("git", "-C", root, "rev-parse", "HEAD").Output()
 	if err != nil {
 		return errors.New("evidence manifest needs a git checkout")
@@ -419,10 +435,10 @@ func report(root string, check bool, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Join(root, "compliance-out"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "compliance-out"), 0o750); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(root, "compliance-out/evidence-manifest.json"), manifest, 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "compliance-out/evidence-manifest.json"), manifest, 0o600); err != nil {
 		return err
 	}
 	n2 := counts(rows, "NIST SP 800-171 r2")

@@ -403,7 +403,7 @@
   "evidence": [
    "governance/audit.go:112",
    "governance/audit_file.go:52",
-   "governance/audit_encrypt.go:89",
+   "governance/audit_encrypt.go:90",
    "governance/audit_ed25519.go:15"
   ],
   "tests": [
@@ -1115,7 +1115,7 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "governance/audit_encrypt.go:89",
+   "governance/audit_encrypt.go:90",
    "deploy/terraform-aws/main.tf:29"
   ],
   "tests": [
@@ -1186,7 +1186,7 @@
   "severity": "high",
   "owner": "both",
   "evidence": [
-   "governance/audit_encrypt.go:89"
+   "governance/audit_encrypt.go:90"
   ],
   "tests": [
    "governance:TestEncryptedAuditLog"
@@ -1559,7 +1559,7 @@
   "owner": "both",
   "evidence": [
    "governance/audit.go:112",
-   "governance/audit_encrypt.go:89"
+   "governance/audit_encrypt.go:90"
   ],
   "tests": [
    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
@@ -2050,7 +2050,7 @@
   "owner": "both",
   "evidence": [
    "tools/k8sgate/serve.go",
-   "governance/audit_encrypt.go:89"
+   "governance/audit_encrypt.go:90"
   ],
   "tests": [
    "governance:TestEncryptedAuditLog"
@@ -2075,7 +2075,7 @@
   "severity": "medium",
   "owner": "both",
   "evidence": [
-   "governance/audit_encrypt.go:89"
+   "governance/audit_encrypt.go:90"
   ],
   "tests": [
    "governance:TestEncryptedAuditLog"

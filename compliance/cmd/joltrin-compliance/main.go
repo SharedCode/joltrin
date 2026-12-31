@@ -21,6 +21,7 @@ import (
 
 	"github.com/sharedcode/joltrin/v5/compliance"
 	"github.com/sharedcode/joltrin/v5/governance"
+	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
 const usage = `usage: joltrin-compliance <command>
@@ -62,7 +63,7 @@ func run(args []string, out io.Writer) error {
 }
 
 func credentials(path string, now time.Time, out io.Writer) error {
-	f, err := os.Open(path)
+	f, err := pathsafety.Open(path)
 	if err != nil {
 		return err
 	}
