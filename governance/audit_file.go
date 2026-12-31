@@ -21,12 +21,14 @@ var ErrAuditTruncated = errors.New("governance: audit log is shorter than the an
 // FileAuditRecorder is a MemoryAuditRecorder that also appends every event to a
 // JSON Lines file, so the chain survives a restart. Open verifies the chain it
 // reads back and refuses to start on a log that fails verification, including a
-// half-written last line. It does not rotate, encrypt or ship the file; see
-// docs/SECURITY_CONTROLS.md.
+// half-written last line. It does not rotate or ship the file, and encrypts it only when
+// opened with OpenEncryptedFileAuditRecorder; see docs/SECURITY_CONTROLS.md.
 type FileAuditRecorder struct {
 	*MemoryAuditRecorder
 	fmu  sync.Mutex
 	file *os.File
+	// keys, when set, encrypts every line. See OpenEncryptedFileAuditRecorder.
+	keys *AuditKeyring
 }
 
 // OpenFileAuditRecorder opens or creates the log at path with mode 0600 (ignored on Windows, which has no POSIX mode bits) and
@@ -48,6 +50,10 @@ func OpenFileAuditRecorder(path string, signer AuditSigner) (*FileAuditRecorder,
 // before it is opened for writing, so a file that is not a valid audit chain,
 // such as a system log, fails to open and is left untouched.
 func OpenFileAuditRecorderAnchored(path string, signer AuditSigner, anchorHash string) (*FileAuditRecorder, error) {
+	return openFileAuditRecorder(path, signer, anchorHash, nil)
+}
+
+func openFileAuditRecorder(path string, signer AuditSigner, anchorHash string, keys *AuditKeyring) (*FileAuditRecorder, error) {
 	for _, part := range strings.Split(filepath.ToSlash(path), "/") {
 		if part == ".." {
 			return nil, fmt.Errorf("governance: audit log path %q must not contain \"..\"", path)
@@ -61,15 +67,22 @@ func OpenFileAuditRecorderAnchored(path string, signer AuditSigner, anchorHash s
 	if rf, err := pathsafety.Open(path); err == nil {
 		defer rf.Close()
 		sc := bufio.NewScanner(rf)
-		sc.Buffer(make([]byte, 0, 64*1024), 8*1024*1024)
+		sc.Buffer(make([]byte, 0, 64*1024), 16*1024*1024) // room for base64 of an encrypted line
 		line := 0
 		for sc.Scan() {
 			line++
 			if len(bytes.TrimSpace(sc.Bytes())) == 0 {
 				continue
 			}
+			data := sc.Bytes()
+			if keys != nil {
+				var err error
+				if data, err = keys.open(data); err != nil {
+					return nil, fmt.Errorf("governance: audit log %s line %d: %w", path, line, err)
+				}
+			}
 			var ev AuditEvent
-			if err := json.Unmarshal(sc.Bytes(), &ev); err != nil {
+			if err := json.Unmarshal(data, &ev); err != nil {
 				return nil, fmt.Errorf("governance: audit log %s line %d: %w", path, line, err)
 			}
 			mem.events = append(mem.events, &ev)
@@ -95,7 +108,7 @@ func OpenFileAuditRecorderAnchored(path string, signer AuditSigner, anchorHash s
 	if err != nil {
 		return nil, err
 	}
-	return &FileAuditRecorder{MemoryAuditRecorder: mem, file: f}, nil
+	return &FileAuditRecorder{MemoryAuditRecorder: mem, file: f, keys: keys}, nil
 }
 
 // Record adds the event to the chain and writes it to disk before returning.
@@ -120,6 +133,9 @@ func (r *FileAuditRecorder) Record(ctx context.Context, ev *AuditEvent) error {
 	r.mu.RUnlock()
 
 	line, err := json.Marshal(stored)
+	if err == nil && r.keys != nil {
+		line, err = r.keys.seal(line)
+	}
 	if err == nil {
 		_, err = r.file.Write(append(line, '\n'))
 	}
