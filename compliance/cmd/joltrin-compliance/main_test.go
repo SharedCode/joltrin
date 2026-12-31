@@ -38,8 +38,8 @@ func TestBuildRefusesUnsupportedClaims(t *testing.T) {
 		t.Fatal(err)
 	}
 	passed := map[string]bool{}
-	for _, m := range []map[string]control{a.R2, a.R3} {
-		for _, c := range m {
+	for _, fw := range a.frameworks() {
+		for _, c := range fw.controls {
 			for _, name := range c.Tests {
 				passed[name] = true
 			}
@@ -47,7 +47,7 @@ func TestBuildRefusesUnsupportedClaims(t *testing.T) {
 	}
 	today := time.Date(2026, 12, 30, 0, 0, 0, 0, time.UTC)
 	rows, _, err := build(root, a, passed, today)
-	if err != nil || len(rows) != 207 {
+	if err != nil || len(rows) != 703 {
 		t.Fatalf("%d rows, %v", len(rows), err)
 	}
 	original := a.R2["3.3.8"]

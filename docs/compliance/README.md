@@ -13,7 +13,7 @@ Where Joltrin stands against SOC 2, CMMC Level 2 and NIST, with the evidence for
 | Credential lifecycle check | Rotation dates with a reminder window, no key material read | CC6.1 | none directly | IA-5 | Reports only, does not rotate |
 | Taint barrier (`taint`) | Blocks labeled secrets and PII in tool calls | CC6.7 | AC.L2-3.1.3 | AC-4 | Only calls you route through it |
 | Outbound guard (`netguard`) | Refuses internal and cloud metadata addresses | CC6.6 | SC.L2-3.13.1 | SC-7 | Does not limit public hosts |
-| Kubernetes gate TLS | TLS 1.2+ admission webhook with certificate reload | CC6.7 | SC.L2-3.13.8 | SC-8 | Other servers need a TLS proxy |
+| TLS on servers | TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers | CC6.7 | SC.L2-3.13.8 | SC-8 | Off until you set a certificate, except on the gate. No mutual TLS |
 | CI security scans | CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy, Gitleaks, ZAP | CC7.1 | RA.L2-3.11.2, SI.L2-3.14.1 | RA-5, SI-2 | Covers this repository, not yours |
 | SBOM and build provenance | Release SBOM and signed attestations | CC8.1 | none directly | SR-4, SI-7 | You verify them at install |
 | AWS audit archive (Terraform) | KMS rotation, private Object Lock bucket, separate write and read policies | CC6.1 | SC.L2-3.13.10, SC.L2-3.13.16 | SC-12, SC-28 | Template tested with a mocked provider, never applied |
@@ -23,13 +23,16 @@ Where Joltrin stands against SOC 2, CMMC Level 2 and NIST, with the evidence for
 
 | Framework | What is here | Where |
 | --- | --- | --- |
-| NIST SP 800-171 r2 (110 requirements) | Status for every requirement | [NIST_800_171_REV2.md](NIST_800_171_REV2.md) |
-| CMMC Level 2 | The same 110, under CMMC practice IDs | [CMMC_LEVEL_2.md](CMMC_LEVEL_2.md) |
-| NIST SP 800-171 r3 (97 requirements) | Status for every requirement, kept apart from r2 | [NIST_800_171_REV3.md](NIST_800_171_REV3.md) |
-| SOC 2 Type I and II | Criteria the features touch and the evidence to collect | [SOC2_READINESS.md](SOC2_READINESS.md) |
-| NIST SP 800-53 r5 | Only the controls in the feature table | This page |
+| CMMC Level 2 workbook | All 320 NIST SP 800-171A objectives, with columns for your evidence | [CMMC_L2_ASSESSMENT.md](CMMC_L2_ASSESSMENT.md) |
+| CMMC Level 2 | 110 practices with status | [CMMC_LEVEL_2.md](CMMC_LEVEL_2.md) |
+| NIST SP 800-171 r2 (110) | Status for every requirement | [NIST_800_171_REV2.md](NIST_800_171_REV2.md) |
+| NIST SP 800-171 r3 (97) | Status for every requirement, kept apart from r2 | [NIST_800_171_REV3.md](NIST_800_171_REV3.md) |
+| NIST CSF 2.0 (106) | Status for every subcategory | [NIST_CSF_2.md](NIST_CSF_2.md) |
+| NIST SP 800-53 r5 Moderate (287) | Status for every control in the baseline | [NIST_800_53_MODERATE.md](NIST_800_53_MODERATE.md) |
+| NIST SSDF 1.1 (42) | Status for every task | [NIST_SSDF.md](NIST_SSDF.md) |
+| SOC 2 (61 criteria) | Status for every criterion, and what to collect | [SOC2_CRITERIA.md](SOC2_CRITERIA.md), [SOC2_READINESS.md](SOC2_READINESS.md) |
 | OWASP Top 10 for LLM Applications | Taint Barrier mapping | [Security controls](../SECURITY_CONTROLS.md#threat-model-note) |
-| NIST SP 800-171A, CSF 2.0, SSDF, SLSA level, CIS Kubernetes, OWASP ASVS and Top 10, FIPS 140-3 | Not assessed | |
+| SLSA level, CIS Kubernetes, OWASP ASVS and Top 10, FIPS 140-3 | Not assessed | |
 
 ## Documents
 

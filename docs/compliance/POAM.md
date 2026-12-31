@@ -12,7 +12,7 @@ Open gaps in NIST SP 800-171 r2, highest severity first. Target dates are set by
 | 3.1.3 | medium | Partially implemented | both | The taint barrier blocks labeled values from leaving in tool calls it is asked to check. Nothing intercepts tool calls by default. | Route every tool call through the check from a hook or proxy. |
 | 3.1.4 | medium | Partially implemented | both | Runbook approvals refuse the requester and anyone who signed another step. The organization assigns the roles and keys. | Assign operator, verifier and approver keys to different people. |
 | 3.1.5 | medium | Partially implemented | both | Server image runs as non-root; the gate pod is read-only and has no egress. Roles for people are the organization's. | Review cloud and Kubernetes role bindings on a schedule. |
-| 3.1.13 | medium | Partially implemented | both | The Kubernetes gate serves TLS 1.2 or later. Other servers speak plain HTTP and need a TLS proxy. | Terminate TLS in front of every network listener, or add certificate flags to the servers. |
+| 3.1.13 | medium | Partially implemented | both | The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. | Set the certificate variables, or terminate TLS in front of each listener. |
 | 3.3.1 | medium | Partially implemented | both | Audit events are recorded and can be written to disk. There is no retention setting. | Set retention and archive the log. |
 | 3.3.2 | medium | Partially implemented | both | Events carry an actor ID. Tying an actor to a person is the adopter's identity system. | Not planned yet. |
 | 3.3.4 | medium | Partially implemented | both | The compliance gate and the taint barrier in enforce mode refuse when the audit write fails. Nothing alerts anyone. | Alert on audit write errors. |
@@ -22,7 +22,7 @@ Open gaps in NIST SP 800-171 r2, highest severity first. Target dates are set by
 | 3.12.4 | medium | Partially implemented | adopter | A system security plan template exists. It is not a plan for a running organization. | The adopter completes it. |
 | 3.13.1 | medium | Partially implemented | both | Outbound fetches refuse internal and metadata addresses; the gate has an ingress-only NetworkPolicy. | Add network policy for the other deployments. |
 | 3.13.6 | medium | Partially implemented | both | The taint sink policy and the gate egress policy deny by default. | Not planned yet. |
-| 3.13.8 | medium | Partially implemented | both | TLS is enforced by the gate and the hosted ingress. Library and local servers leave it to the operator. | Terminate TLS in front of every network listener. |
+| 3.13.8 | medium | Partially implemented | both | The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. | Set the certificate variables, or terminate TLS in front of each listener. |
 | 3.13.10 | medium | Partially implemented | both | The audit keyring supports key IDs and rotation. Keys are not stored, wrapped or rotated by Joltrin. | Wrap data keys with a KMS key. |
 | 3.14.6 | medium | Missing | adopter | No runtime attack or misuse monitoring. | Send logs to monitoring with alert rules. |
 | 3.14.7 | medium | Missing | adopter | No runtime attack or misuse monitoring. | Send logs to monitoring with alert rules. |

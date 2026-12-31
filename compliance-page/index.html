@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compliance Readiness: SOC 2, CMMC Level 2, NIST | Joltrin</title>
-<meta name="description" content="Where Joltrin stands against SOC 2, CMMC Level 2 and NIST 800-171, with the evidence and the gaps. Readiness, not certification.">
+<meta name="description" content="Where Joltrin stands against SOC 2, CMMC Level 2 and NIST, with the evidence and the gaps. Readiness, not certification.">
 <link rel="canonical" href="https://joltrinhq.com/compliance/">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Joltrin Compliance Readiness">
-<meta property="og:description" content="SOC 2, CMMC Level 2 and NIST 800-171: what is in place, what is missing, and the evidence.">
+<meta property="og:description" content="SOC 2, CMMC Level 2 and NIST: what is in place, what is missing, and the evidence.">
 <meta property="og:url" content="https://joltrinhq.com/compliance/">
 <meta property="og:image" content="https://joltrinhq.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -71,12 +71,13 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
 
 <h2>Control matrix</h2>
 <p>Generated from the repository. A control is only marked verified when its cited tests pass in the same run.</p>
-<div class="scroll" tabindex="0" role="region" aria-label="Status counts table"><table><thead><tr><th>Status</th><th>800-171 r2 / CMMC L2</th><th>800-171 r3</th></tr></thead><tbody id="counts"></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Status counts table"><table class="stack"><thead id="counts-head"></thead><tbody id="counts"></tbody></table></div>
+<p><a href="https://github.com/SharedCode/joltrin/blob/master/docs/compliance/CMMC_L2_ASSESSMENT.md">CMMC Level 2 assessment workbook</a>: all 320 NIST SP 800-171A objectives with columns for your evidence.</p>
 <p></p>
 <div class="filters">
-  <label>Framework<select id="fw"><option value="cmmc">CMMC Level 2</option><option value="NIST SP 800-171 r2">NIST SP 800-171 r2</option><option value="NIST SP 800-171 r3">NIST SP 800-171 r3</option></select></label>
+  <label>Framework<select id="fw"><option value="cmmc">CMMC Level 2</option></select></label>
   <label>Status<select id="st"><option value="">All</option></select></label>
-  <label>Search<input id="q" type="search" placeholder="audit, encryption, 3.13"></label>
+  <label>Search<input id="q" type="search" placeholder="audit, encryption, incident"></label>
 </div>
 <p id="shown" role="status"></p>
 <div class="scroll" tabindex="0" role="region" aria-label="Requirements table"><table class="stack"><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence and note</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -84,7 +85,7 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
 <h2>How the parts fit</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Areas table"><table class="stack"><thead><tr><th>Area</th><th>In place</th><th>Yours to do</th></tr></thead><tbody>
 <tr><td data-h="Area">Encryption at rest</td><td data-h="In place">Optional AES-256-GCM for the audit log</td><td data-h="Yours to do">Encrypt volumes and backups. B-tree data is not encrypted by Joltrin</td></tr>
-<tr><td data-h="Area">Encryption in transit</td><td data-h="In place">TLS 1.2+ on the Kubernetes gate and the hosted ingress</td><td data-h="Yours to do">Put TLS in front of the other servers</td></tr>
+<tr><td data-h="Area">Encryption in transit</td><td data-h="In place">TLS 1.2+ on the servers when given a certificate, always on the Kubernetes gate</td><td data-h="Yours to do">Provide certificates</td></tr>
 <tr><td data-h="Area">Roles and approval</td><td data-h="In place">Operator, verifier and approver keys; agents cannot attest</td><td data-h="Yours to do">Give the keys to different people and review them</td></tr>
 <tr><td data-h="Area">Credential lifecycle</td><td data-h="In place">Rotation and reminder check, no key material read</td><td data-h="Yours to do">Schedule it, send the reminders, rotate</td></tr>
 <tr><td data-h="Area">Audit trail</td><td data-h="In place">Hash chain, signatures, truncation anchor</td><td data-h="Yours to do">Retention, review, key custody</td></tr>
@@ -92,7 +93,7 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
 </tbody></table></div>
 
 <h2>Not covered</h2>
-<p>No FIPS 140-3 validation. No runtime monitoring. NIST 800-171A, CSF 2.0, SSDF, SLSA level, CIS Kubernetes and OWASP ASVS are not assessed. Training, screening, physical security and management review belong to the organization running the system.</p>
+<p>No FIPS 140-3 validation. No runtime monitoring. SLSA level, CIS Kubernetes and OWASP ASVS are not assessed. Training, screening, physical security and management review belong to the organization running the system.</p>
 </main>
 <footer>Found something wrong? <a href="https://github.com/SharedCode/joltrin/blob/master/SECURITY.md">Report security issues privately</a>.</footer>
 <script>
@@ -120,14 +121,16 @@ go run ./compliance/cmd/joltrin-compliance demo</pre>
     [["Feature", f.feature.replaceAll("`", "")], ["What it does", f.does], ["SOC 2", list(f.soc2)], ["CMMC L2", list(f.cmmc)], ["NIST 800-53", list(f.r53)], ["Limit", f.limit]].forEach(([h, v]) => cell(tr, v, h));
     return tr;
   }));
-  for (const s of d.status_order) {
-    const tr = document.createElement("tr");
-    cell(tr, d.status_names[s]);
-    cell(tr, d.counts["NIST SP 800-171 r2"][s] || 0);
-    cell(tr, d.counts["NIST SP 800-171 r3"][s] || 0);
+  const headings = ["Framework", "Items", ...d.status_order.map(s => d.status_names[s])];
+  const head = $("counts-head").insertRow();
+  for (const h of headings) head.appendChild(document.createElement("th")).textContent = h;
+  for (const fw of d.frameworks) {
+    const n = d.counts[fw], tr = document.createElement("tr");
+    [fw, d.rows.filter(r => r.framework === fw).length, ...d.status_order.map(s => n[s] || 0)].forEach((v, i) => cell(tr, v, headings[i]));
     $("counts").appendChild(tr);
-    $("st").add(new Option(d.status_names[s], s));
+    $("fw").add(new Option(fw, fw));
   }
+  for (const s of d.status_order) $("st").add(new Option(d.status_names[s], s));
   const render = () => {
     const fw = $("fw").value, st = $("st").value, q = $("q").value.trim().toLowerCase();
     const cmmc = fw === "cmmc";

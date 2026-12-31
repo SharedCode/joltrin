@@ -90,8 +90,8 @@
   "limit": "Does not limit public hosts"
  },
  {
-  "feature": "Kubernetes gate TLS",
-  "does": "TLS 1.2+ admission webhook with certificate reload",
+  "feature": "TLS on servers",
+  "does": "TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers",
   "soc2": [
    "CC6.7"
   ],
@@ -101,7 +101,7 @@
   "r53": [
    "SC-8"
   ],
-  "limit": "Other servers need a TLS proxy"
+  "limit": "Off until you set a certificate, except on the gate. No mutual TLS"
  },
  {
   "feature": "CI security scans",

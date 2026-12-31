@@ -1,5 +1,644 @@
 {
- "assessed": "2026-12-30",
+ "assessed": "2026-12-31",
+ "csf": {
+  "DE.AE-02": {
+   "note": "No runtime monitoring or alerting.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "DE.AE-03": {
+   "note": "No runtime monitoring or alerting.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "DE.AE-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.AE-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.AE-07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.AE-08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.CM-01": {
+   "note": "No runtime monitoring or alerting.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "DE.CM-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.CM-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.CM-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "DE.CM-09": {
+   "note": "No runtime monitoring or alerting.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "GV.OC-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OC-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OC-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OC-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OC-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OV-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OV-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.OV-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.PO-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.PO-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RM-07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RR-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RR-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RR-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.RR-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-05": {
+   "evidence": [
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Dependency and license review on pull requests; no supplier assessments.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "GV.SC-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-07": {
+   "evidence": [
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Dependency and license review on pull requests; no supplier assessments.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "GV.SC-08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-09": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "GV.SC-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.AM-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.AM-02": {
+   "evidence": [
+    "go.mod",
+    ".github/workflows/release.yml#sbom"
+   ],
+   "note": "Software components are listed in go.mod and release SBOMs.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "ID.AM-03": {
+   "evidence": [
+    "docs/compliance/SCOPE.md"
+   ],
+   "note": "Trust boundaries and data locations are listed.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "ID.AM-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.AM-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.AM-07": {
+   "evidence": [
+    "docs/compliance/SCOPE.md"
+   ],
+   "note": "Trust boundaries and data locations are listed.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "ID.AM-08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.IM-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.IM-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.IM-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.IM-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-01": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml",
+    "SECURITY.md"
+   ],
+   "note": "Vulnerabilities are found by scanners in CI and private reports.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "ID.RA-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-03": {
+   "evidence": [
+    "docs/compliance/THREAT_MODEL.md",
+    "docs/compliance/RISK_REGISTER.md"
+   ],
+   "note": "Threats and ratings are recorded, without a formal method.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "ID.RA-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-05": {
+   "evidence": [
+    "docs/compliance/THREAT_MODEL.md",
+    "docs/compliance/RISK_REGISTER.md"
+   ],
+   "note": "Threats and ratings are recorded, without a formal method.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "ID.RA-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-08": {
+   "evidence": [
+    "SECURITY.md"
+   ],
+   "note": "Private vulnerability disclosure is set up.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "ID.RA-09": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "ID.RA-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.AA-01": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "PR.AA-02": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "PR.AA-03": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "PR.AA-04": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "PR.AA-05": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "PR.AA-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.AT-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.AT-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.DS-01": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Only the audit log can be encrypted by Joltrin.",
+   "owner": "maintainer",
+   "severity": "high",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "PR.DS-02": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "PR.DS-10": {
+   "evidence": [
+    "taint/policy.go#Policy"
+   ],
+   "note": "Taint barrier for tool calls routed through it.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy"
+   ]
+  },
+  "PR.DS-11": {
+   "evidence": [
+    "compliance/runbooks.go#backup-verification"
+   ],
+   "note": "Backup runbook records a restore; it does not back up.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestEveryRunbookAuthorizesOnlyWhenComplete"
+   ]
+  },
+  "PR.IR-01": {
+   "evidence": [
+    "netguard/netguard.go",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Address guard and network policy where they exist.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets"
+   ]
+  },
+  "PR.IR-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.IR-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.IR-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.PS-01": {
+   "evidence": [
+    "infra/azure/main.bicep",
+    "deploy/k8s-gate/deployment.yaml"
+   ],
+   "note": "Infrastructure and Kubernetes settings are declared in code.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PR.PS-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.PS-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.PS-04": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Audit events are generated; nothing ships them.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "PR.PS-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PR.PS-06": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Secure development checks run in CI.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RC.CO-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.CO-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RC.RP-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.AN-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.AN-06": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.AN-07": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.AN-08": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.CO-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.CO-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MA-01": {
+   "evidence": [
+    "docs/compliance/INCIDENT_RESPONSE.md"
+   ],
+   "note": "An incident outline exists and has not been exercised.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "RS.MA-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MA-03": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MA-04": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MA-05": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MI-01": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RS.MI-02": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  }
+ },
  "exceptions": [],
  "r2": {
   "3.1.1": {
@@ -24,15 +663,17 @@
   },
   "3.1.13": {
    "evidence": [
-    "tools/k8sgate/serve.go"
+    "tools/k8sgate/serve.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
    ],
-   "note": "The Kubernetes gate serves TLS 1.2 or later. Other servers speak plain HTTP and need a TLS proxy.",
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
    "owner": "both",
-   "remediation": "Terminate TLS in front of every network listener, or add certificate flags to the servers.",
+   "remediation": "Set the certificate variables, or terminate TLS in front of each listener.",
    "severity": "medium",
    "status": "partial",
    "tests": [
-    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled"
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
+    "internal/tlsserve:TestTLS"
    ]
   },
   "3.1.14": {
@@ -336,15 +977,17 @@
   "3.13.8": {
    "evidence": [
     "tools/k8sgate/serve.go",
-    "infra/azure/modules/container-app.bicep#allowInsecure: false"
+    "infra/azure/modules/container-app.bicep#allowInsecure: false",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
    ],
-   "note": "TLS is enforced by the gate and the hosted ingress. Library and local servers leave it to the operator.",
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
    "owner": "both",
-   "remediation": "Terminate TLS in front of every network listener.",
+   "remediation": "Set the certificate variables, or terminate TLS in front of each listener.",
    "severity": "medium",
    "status": "partial",
    "tests": [
-    "tools/k8sgate:TestCertReloaderServesTheRotatedCertificate"
+    "tools/k8sgate:TestCertReloaderServesTheRotatedCertificate",
+    "internal/tlsserve:TestTLS"
    ]
   },
   "3.13.9": {
@@ -1194,14 +1837,16 @@
   "03.13.08": {
    "evidence": [
     "tools/k8sgate/serve.go",
-    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
    ],
-   "note": "TLS in the gate and hosted ingress. Encryption at rest only for the audit log.",
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS. Encryption at rest only for the audit log.",
    "owner": "both",
    "severity": "high",
    "status": "partial",
    "tests": [
-    "governance:TestEncryptedAuditLog"
+    "governance:TestEncryptedAuditLog",
+    "internal/tlsserve:TestTLS"
    ]
   },
   "03.13.09": {
@@ -1320,6 +1965,2452 @@
    "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
    "owner": "adopter",
    "status": "organizational"
+  }
+ },
+ "r53": {
+  "AC-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-11(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-12": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-14": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-17": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-17(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-17(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-17(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-17(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-18": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-18(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-18(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-19": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-19(5)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-2": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(1)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(13)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(2)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(3)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(4)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-2(5)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-20": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-20(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-20(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-21": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-22": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AC-3": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-4": {
+   "evidence": [
+    "taint/policy.go#Policy"
+   ],
+   "note": "Taint barrier for tool calls routed through it.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy"
+   ]
+  },
+  "AC-5": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Runbook approvals separate requester, executor and approver.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestSeparationOfDuties"
+   ]
+  },
+  "AC-6": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(1)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(10)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(2)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(5)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(7)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-6(9)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-7": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "AC-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-2(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-2(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AT-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-11": {
+   "evidence": [
+    "deploy/terraform-aws/main.tf#aws_s3_bucket_object_lock_configuration"
+   ],
+   "note": "An archive template sets retention; nothing is applied.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "AU-12": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Events carry actor, action, resource, decision and time.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "AU-2": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Events carry actor, action, resource, decision and time.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "AU-3": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Events carry actor, action, resource, decision and time.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "AU-3(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-5": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "The compliance gate fails closed on audit errors. No alert.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestFailsClosedWithoutAudit"
+   ]
+  },
+  "AU-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-6(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-6(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "AU-9": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Hash chain, signatures, anchor and optional encryption.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity",
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "AU-9(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-2(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-7(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CA-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-12(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-2": {
+   "evidence": [
+    "infra/azure/main.bicep",
+    "deploy/k8s-gate/deployment.yaml"
+   ],
+   "note": "Settings are declared in code.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CM-2(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-2(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-2(7)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-3": {
+   "evidence": [
+    ".github/workflows/go-quality.yml"
+   ],
+   "note": "Changes go through pull requests and required checks.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CM-3(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-3(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-4(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-6": {
+   "evidence": [
+    "infra/azure/main.bicep",
+    "deploy/k8s-gate/deployment.yaml"
+   ],
+   "note": "Settings are declared in code.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CM-7": {
+   "evidence": [
+    "Dockerfile#distroless"
+   ],
+   "note": "Distroless server image with two binaries.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "CM-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-7(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-7(5)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-8": {
+   "evidence": [
+    ".github/workflows/release.yml#sbom"
+   ],
+   "note": "SBOM per release; no inventory of running systems.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CM-8(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-8(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CM-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-10(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-2(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-2(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-2(8)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-4(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-6(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-6(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-7(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-7(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-8(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-8(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-9(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CP-9(8)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-11": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-12(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-12(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-12(5)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-2": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-2(1)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-2(12)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-2(2)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-2(8)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-4": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-4(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-5": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-5(1)": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-5(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-5(6)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-8": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "IA-8(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-8(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IA-8(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-3(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-4(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-6(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-6(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "IR-8": {
+   "evidence": [
+    "docs/compliance/INCIDENT_RESPONSE.md"
+   ],
+   "note": "Incident outline only.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "MA-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-3(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-3(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-3(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MA-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "MP-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-13": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-13(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-14": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-15": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-16": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-17": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-6(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PE-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-2": {
+   "evidence": [
+    "docs/compliance/SYSTEM_SECURITY_PLAN.md"
+   ],
+   "note": "A security plan template.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PL-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-4(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PL-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PS-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-3(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-5": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml",
+    "SECURITY.md"
+   ],
+   "note": "Scanners run on changes and on a schedule; disclosure policy is published.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RA-5(11)": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml",
+    "SECURITY.md"
+   ],
+   "note": "Scanners run on changes and on a schedule; disclosure policy is published.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RA-5(2)": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml",
+    "SECURITY.md"
+   ],
+   "note": "Scanners run on changes and on a schedule; disclosure policy is published.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RA-5(5)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "RA-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-11": {
+   "evidence": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/go.yml"
+   ],
+   "note": "Static analysis and tests in CI.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "SA-15": {
+   "evidence": [
+    "AGENTS.md"
+   ],
+   "note": "Tools and pipeline are in the repository; no written process.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "SA-15(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-22": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-4(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-4(10)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-4(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-4(9)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-9": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SA-9(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-12": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder",
+    "deploy/terraform-aws/main.tf#aws_s3_bucket_object_lock_configuration"
+   ],
+   "note": "Key IDs and rotation for the audit keyring; external key storage.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "SC-13": {
+   "note": "No FIPS 140-3 validated configuration.",
+   "owner": "maintainer",
+   "severity": "high",
+   "status": "missing"
+  },
+  "SC-15": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-17": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-18": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-20": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-21": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-22": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-23": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "SC-28": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Audit log only.",
+   "owner": "maintainer",
+   "severity": "high",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "SC-28(1)": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Audit log only.",
+   "owner": "maintainer",
+   "severity": "high",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "SC-39": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-7": {
+   "evidence": [
+    "netguard/netguard.go",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Address guard and network policy where they exist.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets"
+   ]
+  },
+  "SC-7(3)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-7(4)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-7(5)": {
+   "evidence": [
+    "taint/policy.go#Policy",
+    "deploy/k8s-gate/networkpolicy.yaml"
+   ],
+   "note": "Deny-by-default in the sink policy and gate egress.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy"
+   ]
+  },
+  "SC-7(7)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-7(8)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SC-8": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "SC-8(1)": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "The servers use TLS 1.2 or later when given a certificate; it is off until you set it. The Kubernetes gate always uses TLS.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "SI-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-10": {
+   "evidence": [
+    "compliance/credentials.go#ReadInventory"
+   ],
+   "note": "Credential inventory and policy files reject unknown fields.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial",
+   "tests": [
+    "compliance:TestReadInventoryRejects"
+   ]
+  },
+  "SI-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-16": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-2": {
+   "evidence": [
+    ".github/dependabot.yml",
+    "SECURITY.md"
+   ],
+   "note": "Automated dependency updates and private reports.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "SI-2(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-4": {
+   "note": "No runtime monitoring.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "SI-4(2)": {
+   "note": "No runtime monitoring.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "SI-4(4)": {
+   "note": "No runtime monitoring.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "SI-4(5)": {
+   "note": "No runtime monitoring.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "missing"
+  },
+  "SI-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-7": {
+   "evidence": [
+    ".github/workflows/release.yml#attest",
+    "scripts/install.sh#JOLTRIN_VERIFY",
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Release provenance and audit chain integrity.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "SI-7(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-7(7)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SI-8(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-10": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-11": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-11(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-11(2)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-12": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-2(1)": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "SR-8": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  }
+ },
+ "soc2": {
+  "A1.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "A1.2": {
+   "evidence": [
+    "docs/compliance/DISASTER_RECOVERY.md"
+   ],
+   "note": "Recovery outline and a runbook that records a restore.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "A1.3": {
+   "evidence": [
+    "docs/compliance/DISASTER_RECOVERY.md"
+   ],
+   "note": "Recovery outline and a runbook that records a restore.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "C1.1": {
+   "evidence": [
+    "taint/policy.go#Policy",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Labeled values are blocked from leaving; audit log can be encrypted.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "taint:TestSinkPolicy",
+    "governance:TestEncryptedAuditLog"
+   ]
+  },
+  "C1.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC1.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC1.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC1.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC1.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC1.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC2.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC2.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC2.3": {
+   "evidence": [
+    "SECURITY.md"
+   ],
+   "note": "Security contact and disclosure policy are public.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "CC3.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC3.2": {
+   "evidence": [
+    "docs/compliance/RISK_REGISTER.md",
+    "docs/compliance/THREAT_MODEL.md"
+   ],
+   "note": "Threats and risks are recorded, without a formal assessment.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CC3.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC3.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC4.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC4.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC5.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC5.2": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Technology controls run in CI.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CC5.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC6.1": {
+   "evidence": [
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder",
+    "compliance/credentials.go#Check"
+   ],
+   "note": "Encrypted audit log and credential rotation check.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestEncryptedAuditLog",
+    "compliance:TestCredentialStatuses"
+   ]
+  },
+  "CC6.2": {
+   "note": "No claim made in this revision.",
+   "owner": "maintainer",
+   "status": "not_assessed"
+  },
+  "CC6.3": {
+   "evidence": [
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Runbook roles with separation of duties.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestSeparationOfDuties"
+   ]
+  },
+  "CC6.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC6.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC6.6": {
+   "evidence": [
+    "netguard/netguard.go"
+   ],
+   "note": "Outbound address guard and network policy.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "netguard:TestValidateFetchURL_RejectsInternalTargets"
+   ]
+  },
+  "CC6.7": {
+   "evidence": [
+    "tools/k8sgate/serve.go",
+    "taint/policy.go#Policy",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "TLS on the servers when configured; taint barrier for tool calls.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "tools/k8sgate:TestServeAnswersOverTLSAndStopsWhenCancelled",
+    "taint:TestSinkPolicy",
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "CC6.8": {
+   "evidence": [
+    ".github/workflows/release.yml#attest",
+    "scripts/install.sh#JOLTRIN_VERIFY",
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Release provenance and dependency scanning.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CC7.1": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Vulnerability scanning on changes and on a schedule.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "CC7.2": {
+   "evidence": [
+    "governance/audit.go#MemoryAuditRecorder"
+   ],
+   "note": "Audit log. No alerting.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestMemoryAuditRecorder_HashChainAndIntegrity"
+   ]
+  },
+  "CC7.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC7.4": {
+   "evidence": [
+    "docs/compliance/INCIDENT_RESPONSE.md"
+   ],
+   "note": "Incident outline, not exercised.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "CC7.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC8.1": {
+   "evidence": [
+    ".github/workflows/go-quality.yml",
+    "compliance/evidence.go#Submit"
+   ],
+   "note": "Pull requests, required checks and the evidence gate.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "compliance:TestSeparationOfDuties"
+   ]
+  },
+  "CC9.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "CC9.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P1.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P2.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P3.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P3.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P4.1": {
+   "evidence": [
+    "governance/pii.go#PIIRedactor"
+   ],
+   "note": "PII can be masked before it reaches the audit log.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "governance:TestRedactMasksKnownValues"
+   ]
+  },
+  "P4.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P4.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P5.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P5.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.3": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.5": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.6": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P6.7": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P7.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "P8.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PI1.1": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PI1.2": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PI1.3": {
+   "evidence": [
+    "verify/verify.go#CheckAndCommit"
+   ],
+   "note": "Steps run only in the order a runbook allows.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "verify:Test_ConcurrentSameTrace"
+   ]
+  },
+  "PI1.4": {
+   "note": "Depends on the organization that runs the system. Nothing in this repository shows it.",
+   "owner": "adopter",
+   "status": "organizational"
+  },
+  "PI1.5": {
+   "evidence": [
+    "transaction.go",
+    "common/twophasecommittransaction.go"
+   ],
+   "note": "B-tree transactions protect stored items; no encryption.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  }
+ },
+ "ssdf": {
+  "PO.1.1": {
+   "evidence": [
+    "docs/SECURITY_CONTROLS.md",
+    "AGENTS.md#When a test fails"
+   ],
+   "note": "Security behavior is written down as controls and agent instructions, not as a formal requirements set.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PO.1.2": {
+   "evidence": [
+    "docs/SECURITY_CONTROLS.md",
+    "AGENTS.md#When a test fails"
+   ],
+   "note": "Security behavior is written down as controls and agent instructions, not as a formal requirements set.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PO.1.3": {
+   "note": "No security requirements are passed to third-party component suppliers.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "missing"
+  },
+  "PO.2.1": {
+   "evidence": [
+    "CONTRIBUTING.md"
+   ],
+   "note": "Roles are one maintainer plus automated review.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PO.2.2": {
+   "note": "Needs a written process or records that are not in this repository.",
+   "owner": "maintainer",
+   "status": "organizational"
+  },
+  "PO.2.3": {
+   "note": "Needs a written process or records that are not in this repository.",
+   "owner": "maintainer",
+   "status": "organizational"
+  },
+  "PO.3.1": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Scanners and build tools are declared in workflows; actions are pinned to commits.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PO.3.2": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Scanners and build tools are declared in workflows; actions are pinned to commits.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PO.3.3": {
+   "evidence": [
+    ".github/workflows/compliance.yml#evidence-manifest.json"
+   ],
+   "note": "CI keeps scan results, and the compliance run keeps an evidence manifest.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PO.4.1": {
+   "evidence": [
+    ".github/workflows/go-quality.yml",
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Required checks gate merges. Criteria are not written as a policy.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PO.4.2": {
+   "evidence": [
+    ".github/workflows/go-quality.yml",
+    ".github/workflows/sca.yml"
+   ],
+   "note": "Required checks gate merges. Criteria are not written as a policy.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PO.5.1": {
+   "evidence": [
+    ".github/workflows/deploy-azure.yml#environment: production"
+   ],
+   "note": "Release and deploy run in separate jobs; the deploy environment needs a reviewer.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PO.5.2": {
+   "note": "Needs a written process or records that are not in this repository.",
+   "owner": "maintainer",
+   "status": "organizational"
+  },
+  "PS.1.1": {
+   "evidence": [
+    ".github/workflows/dco.yml"
+   ],
+   "note": "Commits must be signed and signed off; review by a second person is not required.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PS.2.1": {
+   "evidence": [
+    ".github/workflows/release.yml#attest",
+    "scripts/install.sh#JOLTRIN_VERIFY"
+   ],
+   "note": "Releases ship checksums and signed build provenance the installer can verify.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PS.3.1": {
+   "evidence": [
+    ".github/workflows/release.yml"
+   ],
+   "note": "Releases and their assets stay on GitHub. No separate archive.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PS.3.2": {
+   "evidence": [
+    ".github/workflows/release.yml#sbom"
+   ],
+   "note": "An SBOM is published with each release.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.1.1": {
+   "evidence": [
+    "docs/compliance/THREAT_MODEL.md"
+   ],
+   "note": "Threats are listed, without a formal model per component.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PW.1.2": {
+   "evidence": [
+    "docs/compliance/RISK_REGISTER.md"
+   ],
+   "note": "Risks are recorded by the maintainer.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PW.1.3": {
+   "note": "Needs a written process or records that are not in this repository.",
+   "owner": "maintainer",
+   "status": "organizational"
+  },
+  "PW.2.1": {
+   "evidence": [
+    ".github/workflows/gemini-pr-review.yml"
+   ],
+   "note": "Design review is automated and self-review; no independent reviewer.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "PW.4.1": {
+   "evidence": [
+    "go.mod",
+    "governance/audit_encrypt.go#OpenEncryptedFileAuditRecorder"
+   ],
+   "note": "Well-known libraries and the Go standard library are used for cryptography and protocols.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.4.2": {
+   "note": "Needs a written process or records that are not in this repository.",
+   "owner": "maintainer",
+   "status": "organizational"
+  },
+  "PW.4.4": {
+   "evidence": [
+    ".github/workflows/sca.yml",
+    ".github/workflows/security.yml"
+   ],
+   "note": "Dependencies are scanned for known vulnerabilities and licenses in CI.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.5.1": {
+   "evidence": [
+    "AGENTS.md",
+    ".github/workflows/go-quality.yml"
+   ],
+   "note": "Guidance for contributors and agents, plus linters. No secure coding standard.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PW.6.1": {
+   "evidence": [
+    "Dockerfile#-trimpath"
+   ],
+   "note": "Release builds use -trimpath and static linking. FIPS and hardening flags are not set.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PW.6.2": {
+   "evidence": [
+    "Dockerfile#-trimpath"
+   ],
+   "note": "Release builds use -trimpath and static linking. FIPS and hardening flags are not set.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "PW.7.1": {
+   "evidence": [
+    ".github/workflows/codeql.yml",
+    ".github/workflows/sast.yml"
+   ],
+   "note": "Static analysis runs on pull requests.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.7.2": {
+   "evidence": [
+    ".github/workflows/sast.yml",
+    ".github/workflows/codeql.yml"
+   ],
+   "note": "CodeQL and Semgrep run and block on their thresholds; gosec reports to the Security tab.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.8.1": {
+   "evidence": [
+    "taint/normalize.go",
+    ".github/workflows/go.yml",
+    ".github/workflows/e2e.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Unit, race, fuzz, browser and passive or container web scans run in CI.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.8.2": {
+   "evidence": [
+    "taint/normalize.go",
+    ".github/workflows/go.yml",
+    ".github/workflows/e2e.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Unit, race, fuzz, browser and passive or container web scans run in CI.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "PW.9.1": {
+   "evidence": [
+    "cmd/sop-mcp-server/httpmode.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "Servers default to loopback where possible; TLS needs a certificate.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "PW.9.2": {
+   "evidence": [
+    "cmd/sop-mcp-server/httpmode.go",
+    "internal/tlsserve/tlsserve.go#func FromEnv"
+   ],
+   "note": "Servers default to loopback where possible; TLS needs a certificate.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial",
+   "tests": [
+    "internal/tlsserve:TestTLS"
+   ]
+  },
+  "RV.1.1": {
+   "evidence": [
+    ".github/dependabot.yml",
+    "SECURITY.md"
+   ],
+   "note": "Dependabot, scheduled scans and private reports.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RV.1.2": {
+   "evidence": [
+    ".github/workflows/security.yml",
+    ".github/workflows/sast.yml",
+    ".github/workflows/sca.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/dast.yml"
+   ],
+   "note": "Scheduled and per-change scanning of code and dependencies.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RV.1.3": {
+   "evidence": [
+    "SECURITY.md",
+    "demo/.well-known/security.txt"
+   ],
+   "note": "A private disclosure policy with a stated response time.",
+   "owner": "maintainer",
+   "status": "implemented"
+  },
+  "RV.2.1": {
+   "evidence": [
+    "docs/SECURITY_CONTROLS.md#Open DAST findings"
+   ],
+   "note": "Findings are triaged by hand; no written severity or deadline policy.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "RV.2.2": {
+   "evidence": [
+    "docs/SECURITY_CONTROLS.md#Open DAST findings"
+   ],
+   "note": "Findings are triaged by hand; no written severity or deadline policy.",
+   "owner": "maintainer",
+   "severity": "medium",
+   "status": "partial"
+  },
+  "RV.3.1": {
+   "evidence": [
+    "AGENTS.md#regression test"
+   ],
+   "note": "Fixes add regression tests. Root cause review is informal.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "RV.3.2": {
+   "evidence": [
+    "AGENTS.md#regression test"
+   ],
+   "note": "Fixes add regression tests. Root cause review is informal.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "RV.3.3": {
+   "evidence": [
+    "AGENTS.md#regression test"
+   ],
+   "note": "Fixes add regression tests. Root cause review is informal.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
+  },
+  "RV.3.4": {
+   "evidence": [
+    "AGENTS.md#regression test"
+   ],
+   "note": "Fixes add regression tests. Root cause review is informal.",
+   "owner": "maintainer",
+   "severity": "low",
+   "status": "partial"
   }
  }
 }

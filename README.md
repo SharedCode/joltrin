@@ -289,7 +289,7 @@ What Joltrin gives you toward SOC 2, CMMC Level 2 and NIST work. A row means the
 | Credential lifecycle check | Rotation dates with a reminder window, no key material read | CC6.1 | none directly | IA-5 | Reports only, does not rotate |
 | Taint barrier (`taint`) | Blocks labeled secrets and PII in tool calls | CC6.7 | AC.L2-3.1.3 | AC-4 | Only calls you route through it |
 | Outbound guard (`netguard`) | Refuses internal and cloud metadata addresses | CC6.6 | SC.L2-3.13.1 | SC-7 | Does not limit public hosts |
-| Kubernetes gate TLS | TLS 1.2+ admission webhook with certificate reload | CC6.7 | SC.L2-3.13.8 | SC-8 | Other servers need a TLS proxy |
+| TLS on servers | TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers | CC6.7 | SC.L2-3.13.8 | SC-8 | Off until you set a certificate, except on the gate. No mutual TLS |
 | CI security scans | CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy, Gitleaks, ZAP | CC7.1 | RA.L2-3.11.2, SI.L2-3.14.1 | RA-5, SI-2 | Covers this repository, not yours |
 | SBOM and build provenance | Release SBOM and signed attestations | CC8.1 | none directly | SR-4, SI-7 | You verify them at install |
 | AWS audit archive (Terraform) | KMS rotation, private Object Lock bucket, separate write and read policies | CC6.1 | SC.L2-3.13.10, SC.L2-3.13.16 | SC-12, SC-28 | Template tested with a mocked provider, never applied |
@@ -301,7 +301,7 @@ See it block, from a clone:
 go run ./compliance/cmd/joltrin-compliance demo
 ```
 
-All 110 NIST SP 800-171 r2 requirements with status and evidence: [docs/compliance](docs/compliance/README.md) and [joltrinhq.com/compliance](https://joltrinhq.com/compliance/).
+Status and evidence for CMMC Level 2 (with all 800-171A objectives), SOC 2, NIST 800-171, 800-53 Moderate, CSF 2.0 and SSDF: [docs/compliance](docs/compliance/README.md) and [joltrinhq.com/compliance](https://joltrinhq.com/compliance/).
 
 ## The engine underneath
 

@@ -21,6 +21,6 @@ No Controlled Unclassified Information is known to be processed by the project. 
 | Trust boundary | Crossing |
 | --- | --- |
 | Agent to Joltrin | MCP or A2A calls. The agent's reports are claims, not proof |
-| Client to server | Bearer tokens over HTTP. TLS is the proxy's job except on the Kubernetes gate |
+| Client to server | Bearer tokens. TLS when you set a certificate, always on the Kubernetes gate |
 | Server to outside | Model providers, Stripe, vault actions |
 | CI to cloud | Azure login by OIDC; some long-lived tokens remain for other services |
