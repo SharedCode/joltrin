@@ -285,14 +285,16 @@ What Joltrin gives you toward SOC 2, CMMC Level 2 and NIST work. A row means the
 | --- | --- | --- | --- | --- | --- |
 | Runbook evidence gate (`compliance`) | Blocks an action until signed evidence and a separate approver are on record | CC6.3, CC8.1 | AC.L2-3.1.4, CM.L2-3.4.3 | AC-5, CM-3 | Shows who asserted a step, not that it happened |
 | Audit log (`governance`) | Hash-chained events, optional Ed25519 signatures and truncation anchor | CC7.2 | AU.L2-3.3.1, AU.L2-3.3.8 | AU-2, AU-9, AU-10 | You set retention, keys and review |
-| Encrypted audit log | AES-256-GCM with key IDs for rotation | CC6.1 | AU.L2-3.3.8, SC.L2-3.13.16 | SC-28, AU-9 | Audit log only. Not FIPS validated |
+| Encrypted audit log | AES-256-GCM with key IDs for rotation | CC6.1 | AU.L2-3.3.8, SC.L2-3.13.16 | SC-28, AU-9 | Audit log only. FIPS needs the module build |
 | Credential lifecycle check | Rotation dates with a reminder window, no key material read | CC6.1 | none directly | IA-5 | Reports only, does not rotate |
 | Taint barrier (`taint`) | Blocks labeled secrets and PII in tool calls | CC6.7 | AC.L2-3.1.3 | AC-4 | Only calls you route through it |
 | Outbound guard (`netguard`) | Refuses internal and cloud metadata addresses | CC6.6 | SC.L2-3.13.1 | SC-7 | Does not limit public hosts |
-| TLS on servers | TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers | CC6.7 | SC.L2-3.13.8 | SC-8 | Off until you set a certificate, except on the gate. No mutual TLS |
+| TLS on servers | TLS 1.2+ with certificate reload for the MCP, A2A, data manager and Kubernetes gate servers, with optional client certificates | CC6.7 | SC.L2-3.13.8 | SC-8 | Off until you set a certificate, except on the gate |
 | CI security scans | CodeQL, Semgrep, gosec, govulncheck, OSV, Trivy, Gitleaks, ZAP | CC7.1 | RA.L2-3.11.2, SI.L2-3.14.1 | RA-5, SI-2 | Covers this repository, not yours |
 | SBOM and build provenance | Release SBOM and signed attestations | CC8.1 | none directly | SR-4, SI-7 | You verify them at install |
 | AWS audit archive (Terraform) | KMS rotation, private Object Lock bucket, separate write and read policies | CC6.1 | SC.L2-3.13.10, SC.L2-3.13.16 | SC-12, SC-28 | Template tested with a mocked provider, never applied |
+| Security alerts (`governance`) | Flags violations, repeated denials and failed audit writes | CC7.2 | SI.L2-3.14.6 | SI-4, AU-5 | You wire it in and deliver the alert |
+| FIPS 140-3 module build | Builds with the Go Cryptographic Module, CMVP certificate 5247 | CC6.1 | SC.L2-3.13.11 | SC-13 | Opt in. Check your operating environment |
 <!-- compliance-features:end -->
 
 See it block, from a clone:
