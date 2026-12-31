@@ -39,6 +39,7 @@ type auditFile interface {
 	Sync() error
 	Stat() (os.FileInfo, error)
 	Truncate(int64) error
+	Name() string
 	Close() error
 }
 
@@ -176,7 +177,12 @@ func (r *FileAuditRecorder) appendLine(ev *AuditEvent) error {
 		err = r.file.Sync()
 	}
 	if err != nil {
-		if terr := r.file.Truncate(before.Size()); terr != nil {
+		terr := r.file.Truncate(before.Size())
+		if terr != nil {
+			// Windows refuses to truncate through an append-only handle.
+			terr = os.Truncate(r.file.Name(), before.Size())
+		}
+		if terr != nil {
 			r.broken = fmt.Errorf("audit log is closed to writes after a failed write: %w", errors.Join(err, terr))
 		}
 	}
