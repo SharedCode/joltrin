@@ -525,12 +525,12 @@ func isAdminRoleInContext(ctx context.Context) bool {
 }
 
 func (c *Config) IsAdminOverride(ctx context.Context, username, password, legacyToken string) bool {
-	if ok, user, err := c.Authenticate(username, password); err == nil && ok && user != nil && (user.Role == sop.RoleAdmin || strings.EqualFold(user.Username, "root")) {
+	if ok, user, err := c.Authenticate(username, password); err == nil && ok && user != nil && user.Role == sop.RoleAdmin {
 		return true
 	}
 
 	if legacyToken != "" {
-		if ok, user, err := c.AuthenticateBearerToken(ctx, legacyToken); err == nil && ok && user != nil && (user.Role == sop.RoleAdmin || strings.EqualFold(user.Username, "root")) {
+		if ok, user, err := c.AuthenticateBearerToken(ctx, legacyToken); err == nil && ok && user != nil && user.Role == sop.RoleAdmin {
 			return true
 		}
 	}

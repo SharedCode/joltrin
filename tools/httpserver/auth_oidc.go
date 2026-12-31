@@ -151,14 +151,12 @@ func handleOIDCCallback(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	providerID := r.URL.Query().Get("provider")
 
-	if providerID == "" && state != "" {
-		if val, ok := oidcStates.LoadAndDelete(state); ok {
-			providerID = val.(string)
-		}
+	val, ok := oidcStates.LoadAndDelete(state)
+	if !ok || (providerID != "" && providerID != val.(string)) {
+		writeJSONError(w, http.StatusBadRequest, "invalid or missing state")
+		return
 	}
-	if providerID == "" {
-		providerID = "github"
-	}
+	providerID = val.(string)
 
 	reg, gate := getOIDCRegistry()
 	provider, err := reg.Get(providerID, gate)
