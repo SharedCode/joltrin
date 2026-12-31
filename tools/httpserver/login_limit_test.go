@@ -48,3 +48,19 @@ func TestLoginLocksOutIPAndIgnoresForwardedFor(t *testing.T) {
 		t.Fatalf("got %d, want 429", code)
 	}
 }
+
+func TestClientIPTakesTheEntryTheProxyAppended(t *testing.T) {
+	saved := trustProxyHeaders
+	t.Cleanup(func() { trustProxyHeaders = saved })
+	t.Setenv("JOLTRIN_TRUST_PROXY_HEADERS", "true")
+	trustProxyHeaders = trustProxyHeadersFromEnv()
+
+	req := httptest.NewRequest(http.MethodPost, "/api/auth/login", nil)
+	req.RemoteAddr = "100.100.0.1:1234"
+	// The caller sent the first two, the proxy appended the last one.
+	req.Header.Add("X-Forwarded-For", "10.0.0.1")
+	req.Header.Add("X-Forwarded-For", "10.0.0.2, 198.51.100.9")
+	if got := clientIP(req); got != "198.51.100.9" {
+		t.Fatalf("clientIP = %q, want the appended 198.51.100.9", got)
+	}
+}

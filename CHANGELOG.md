@@ -15,7 +15,7 @@ Changes in behavior:
 - Admin and setup routes need the Admin role. A user named root has no extra rights without it.
 - OIDC logins need a signing key or the provider JWKS, the `exp` and `aud` claims, and a `state` from authorize.
 - An access token stops working when its session is removed. There is a logout route.
-- Repeated failed logins lock the account and the client IP for 15 minutes. Behind a proxy, start the server with `-trust-proxy-headers`.
+- Repeated failed logins lock the account and the client IP for 15 minutes. Behind a proxy, start the server with `-trust-proxy-headers` or set `JOLTRIN_TRUST_PROXY_HEADERS=true`. The Azure template sets it.
 - A person confirmation is good for one run of its step.
 - A step stops when its audit record cannot be written.
 - Passwords and keys in request bodies no longer reach the debug log.

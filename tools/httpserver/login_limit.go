@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"net"
 	"net/http"
+	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -19,6 +21,13 @@ const (
 // trustProxyHeaders is set by -trust-proxy-headers. Without it any caller could
 // pick its own address with X-Forwarded-For.
 var trustProxyHeaders bool
+
+// trustProxyHeadersFromEnv is the flag's default. A deploy can set it before
+// the running image knows about it, which an unknown flag would not survive.
+func trustProxyHeadersFromEnv() bool {
+	v, _ := strconv.ParseBool(os.Getenv("JOLTRIN_TRUST_PROXY_HEADERS"))
+	return v
+}
 
 type loginCount struct {
 	n       int
