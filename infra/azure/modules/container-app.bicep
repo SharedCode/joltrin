@@ -74,7 +74,8 @@ var minReplicas = 1
 var maxReplicas = 1
 
 // First segment of the image reference. Only an ACR host needs a registry entry.
-var registryHost = split(containerImage, '/')[0]
+// A name with no slash, such as joltrin:latest, has no host in it.
+var registryHost = contains(containerImage, '/') ? split(containerImage, '/')[0] : ''
 
 resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
   name: name
