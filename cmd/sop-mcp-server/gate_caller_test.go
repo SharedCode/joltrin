@@ -114,3 +114,28 @@ func TestGateServeReadsFlagEqualsValue(t *testing.T) {
 		t.Fatalf("the rule was not read: exit %d %s", code, errb.String())
 	}
 }
+
+// Whatever an agent sends first, Envoy adds the agent's own element at the end, and that one counts.
+// This tries every header an agent could build from up to six of the pieces that could move it.
+func TestNoForgedHeaderHidesTheRealCaller(t *testing.T) {
+	pieces := []string{`"`, `,`, `;`, `\`, `Subject=`, `URI=` + approverID}
+	tried := 0
+	var try func(forged string, left int)
+	try = func(forged string, left int) {
+		for _, real := range []string{xfcc(agentID), `By=x;Hash=1;Subject="";URI=` + agentID, `Subject="a,b;c";URI="` + agentID + `"`} {
+			tried++
+			got := callerFromXFCC(http.Header{"X-Forwarded-Client-Cert": {forged + "," + real}})
+			if got != "" && got != agentID {
+				t.Fatalf("%q passed as %s", forged+","+real, got)
+			}
+		}
+		if left == 0 {
+			return
+		}
+		for _, p := range pieces {
+			try(forged+p, left-1)
+		}
+	}
+	try("", 6)
+	t.Logf("%d headers tried", tried)
+}
