@@ -24,7 +24,7 @@ To use another workflow, pass it as the command: `joltrin-gate:dev --token-file 
 
 ## Put it behind Istio and Envoy
 
-`istio-demo.sh` builds a throwaway kind cluster, installs Istio with the gate as an external authorizer, and checks ten requests through the real proxy. It takes about a minute:
+`istio-demo.sh` builds a throwaway kind cluster, installs Istio with the gate as an external authorizer, and checks eleven requests through the real proxy. It takes about a minute:
 
 ```bash
 export PATH=/path/to/istio/bin:$PATH      # istioctl

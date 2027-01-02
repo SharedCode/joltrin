@@ -54,21 +54,28 @@ func TestGateServeCallerRule(t *testing.T) {
 	}
 }
 
+// Envoy sends one line. With two, nothing says which one the proxy wrote, so neither order may pass.
 func TestGateServeCallerRuleTwoHeaderLines(t *testing.T) {
-	srv, g := newServeTest(t, "")
-	g.callers = map[string]map[string]bool{"plan": {approverID: true}}
-	req, _ := http.NewRequest(http.MethodGet, srv.URL+"/ext-authz/", nil)
-	req.Header.Set("x-joltrin-session", "s1")
-	req.Header.Set("x-joltrin-step", "plan")
-	req.Header.Add("x-forwarded-client-cert", xfcc(approverID))
-	req.Header.Add("x-forwarded-client-cert", xfcc(agentID))
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer res.Body.Close()
-	if res.StatusCode != 403 {
-		t.Fatalf("the last header line names the real caller: want 403, got %d", res.StatusCode)
+	for _, lines := range [][2]string{
+		{xfcc(approverID), xfcc(agentID)},
+		{xfcc(agentID), xfcc(approverID)},
+		{xfcc(approverID), xfcc(approverID)},
+	} {
+		srv, g := newServeTest(t, "")
+		g.callers = map[string]map[string]bool{"plan": {approverID: true}}
+		req, _ := http.NewRequest(http.MethodGet, srv.URL+"/ext-authz/", nil)
+		req.Header.Set("x-joltrin-session", "s1")
+		req.Header.Set("x-joltrin-step", "plan")
+		req.Header.Add("x-forwarded-client-cert", lines[0])
+		req.Header.Add("x-forwarded-client-cert", lines[1])
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if res.StatusCode != 403 {
+			t.Errorf("%v: want 403, got %d", lines, res.StatusCode)
+		}
 	}
 }
 

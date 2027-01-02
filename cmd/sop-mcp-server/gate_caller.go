@@ -10,9 +10,14 @@ import (
 //
 // Envoy appends one element per hop to x-forwarded-client-cert, so only the last one comes from the
 // proxy in front of the gate. Everything before it can be text the caller sent. Anything that could
-// move where the last element starts (an escape, an open quote) is refused instead of guessed at.
+// move where the last element starts (an escape, an open quote) is refused instead of guessed at. So is
+// a second header line: Envoy merges them into one, so two lines mean the order cannot be trusted.
 func callerFromXFCC(h http.Header) string {
-	v := strings.Join(h.Values("X-Forwarded-Client-Cert"), ",")
+	lines := h.Values("X-Forwarded-Client-Cert")
+	if len(lines) != 1 {
+		return ""
+	}
+	v := lines[0]
 	if strings.Contains(v, `\`) || strings.Count(v, `"`)%2 != 0 {
 		return ""
 	}
