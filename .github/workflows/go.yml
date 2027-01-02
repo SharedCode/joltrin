@@ -122,24 +122,10 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Wait for Redis
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Waiting for Redis..."
-          for i in {1..60}; do
-            (echo > /dev/tcp/127.0.0.1/6379) && break || sleep 2
-          done
-          echo "Redis reachable."
-
-      - name: Prepare datapath
-        shell: bash
-        env:
+      - name: Wait for Redis and create the data folder
+        uses: ./.github/actions/redis-test-setup
+        with:
           datapath: ${{ github.workspace }}/.sop_data
-        run: |
-          set -euo pipefail
-          mkdir -p "$datapath"
-          echo "datapath prepared at: $datapath"
 
       - name: Run stress test suite
         env:
@@ -168,24 +154,10 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Wait for Redis
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Waiting for Redis..."
-          for i in {1..60}; do
-            (echo > /dev/tcp/127.0.0.1/6379) && break || sleep 2
-          done
-          echo "Redis reachable."
-
-      - name: Prepare datapath
-        shell: bash
-        env:
+      - name: Wait for Redis and create the data folder
+        uses: ./.github/actions/redis-test-setup
+        with:
           datapath: ${{ github.workspace }}/.sop_data
-        run: |
-          set -euo pipefail
-          mkdir -p "$datapath"
-          echo "datapath prepared at: $datapath"
 
       - name: Run replication stress only
         env:
