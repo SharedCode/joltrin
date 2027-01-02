@@ -4,6 +4,8 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 
+- `gate-serve --step-caller STEP=SPIFFE_ID` limits who may run a step, so an agent behind Istio cannot approve its own work. The caller comes from the mutual TLS certificate Istio checked. `examples/gate-sidecar/istio-demo.sh` shows it on kind, and CI now runs that demo. `gate-serve` also accepts `--flag=value`.
+
 ## v5.21.2
 
 A security release for the HTTP server, OIDC logins and person confirmations. Please update.

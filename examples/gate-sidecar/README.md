@@ -24,7 +24,7 @@ To use another workflow, pass it as the command: `joltrin-gate:dev --token-file 
 
 ## Put it behind Istio and Envoy
 
-`istio-demo.sh` builds a throwaway kind cluster, installs Istio with the gate as an external authorizer, and checks five requests through the real proxy:
+`istio-demo.sh` builds a throwaway kind cluster, installs Istio with the gate as an external authorizer, and checks eleven requests through the real proxy. It takes about a minute:
 
 ```bash
 export PATH=/path/to/istio/bin:$PATH      # istioctl
@@ -32,13 +32,30 @@ docker build -f deploy/gate-sidecar/Dockerfile -t joltrin-gate:dev .
 bash examples/gate-sidecar/istio-demo.sh  # ends with: PASS
 ```
 
-An `AuthorizationPolicy` with `action: CUSTOM` sends every request to `web` through the gate first. The caller names its session and step in two headers. `apply` before `plan` gets a 403 from the proxy and never reaches the app. After `plan`, it is a 200. A different session is still blocked, and a request with no headers is denied.
+An `AuthorizationPolicy` with `action: CUSTOM` sends every request to `web` through the gate first. The caller names its session and step in two headers. `apply` before the steps it needs gets a 403 from the proxy and never reaches the app.
+
+## Stop the agent approving itself
+
+```
+--step-caller approve=spiffe://cluster.local/ns/demo/sa/approver
+```
+
+Only that service account can run `approve`. The gate reads the caller from the certificate Istio checked with mutual TLS, not from anything the caller says about itself. In the demo the agent plans, tries to approve, tries again with a forged identity header, and gets a 403 each time. The approver approves, and then the agent can apply. Repeat the flag to allow more callers. `/v1/check` has no verified caller, so it refuses any step that has this rule.
+
+An Istio `DENY` policy on the `approve` step does not do this. Istio asks the external authorizer before it looks at `DENY`, so the gate has already recorded the approval when the 403 goes out. I tried it: the agent got a 403 on `approve`, and its next `apply` went through.
+
+Three parts of the setup matter:
+
+- `x-forwarded-client-cert` is in `includeRequestHeadersInCheck`. Without it every step with a caller rule is refused.
+- The gate's port is named `tcp-gate`. Named `http`, the gate's own proxy adds the identity of `web` after the caller's, and the approver is refused too.
+- Mutual TLS is `STRICT`, and only `web` may connect to the gate. The agent cannot reach it even with the token.
 
 ## What was run
 
 - Go tests for every route, the token, bad input, concurrency and the loopback rule.
 - The container with a mounted runbook and token: 401 without a token, 403 then 200 then 200 for apply, plan, apply.
-- `istio-demo.sh` on kind with Istio 1.24.2: PASS.
+- `istio-demo.sh` on kind with Istio 1.32.1: PASS. CI runs it with 1.32.2 when the gate changes, and weekly.
+- A pod outside the mesh, by hand: refused by both `web` and the gate.
 
 ## What was not
 
@@ -48,7 +65,9 @@ An `AuthorizationPolicy` with `action: CUSTOM` sends every request to `web` thro
 
 ## Limits
 
-- It checks order only. It cannot tell who approved a step. If a caller can send the approval step itself, it can approve itself, so keep approval steps behind something the agent cannot call.
+- Without `--step-caller` it checks order only, and an agent that can send the approval step can approve itself. With it, the gate knows which service account approved, not which person. Anyone who can run a pod as that account, or exec into one, can approve.
+- The session name is not tied to a caller. An agent can use another agent's session if it knows the name.
+- Caller rules trust the proxy in front of the gate. Do not use them where something other than Istio can reach `/ext-authz/`.
 - The gate records a step when it allows it, before the request runs. A request that is allowed and then fails still counts as done in that session.
 - The token sits in the Istio mesh config in this example. Treat that config as a secret, and keep the gate's Service reachable only from the mesh.
 - A retry of an allowed request records the step again, which the runbook accepts. Steps that must run once need a rule in the runbook.
