@@ -1,6 +1,6 @@
 apiVersion: v1
 kind: Namespace
-metadata: {name: joltrin-system}
+metadata: {name: joltrin-system, labels: {istio-injection: enabled}}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -10,8 +10,9 @@ data:
     {"workflows":{"default":{
      "steps":[
       {"id":"plan","establishes":["planned"]},
-      {"id":"apply","requires":["planned"],"establishes":["applied"]}],
-     "safety":[{"name":"no-apply-without-plan","forbidden":"applied","requires":"planned"}]}}}
+      {"id":"approve","requires":["planned"],"establishes":["approved"]},
+      {"id":"apply","requires":["approved"],"establishes":["applied"]}],
+     "safety":[{"name":"no-apply-without-approval","forbidden":"applied","requires":"approved"}]}}}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -27,6 +28,11 @@ spec:
         - name: gate
           image: joltrin-gate:dev
           imagePullPolicy: IfNotPresent
+          args:
+            - --token-file=/etc/joltrin/token
+            - --step-caller=approve=spiffe://cluster.local/ns/demo/sa/approver
+            - /etc/joltrin/runbooks.json
+            - default
           ports: [{containerPort: 8787}]
           readinessProbe: {httpGet: {path: /healthz, port: 8787}}
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
@@ -47,4 +53,23 @@ kind: Service
 metadata: {name: joltrin-gate, namespace: joltrin-system}
 spec:
   selector: {app: joltrin-gate}
-  ports: [{name: http, port: 8787, targetPort: 8787}]
+  # tcp, not http: Istio still encrypts it and checks who connects, but leaves the headers alone. As http,
+  # the gate's own proxy would add web's identity after the caller's.
+  ports: [{name: tcp-gate, port: 8787, targetPort: 8787}]
+---
+# Only mutual TLS reaches the gate, and only from web, whose proxy asks it. The token alone is not enough.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: {name: joltrin-gate, namespace: joltrin-system}
+spec:
+  selector: {matchLabels: {app: joltrin-gate}}
+  mtls: {mode: STRICT}
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: {name: joltrin-gate-callers, namespace: joltrin-system}
+spec:
+  selector: {matchLabels: {app: joltrin-gate}}
+  action: ALLOW
+  rules:
+    - from: [{source: {principals: ["cluster.local/ns/demo/sa/web"]}}]

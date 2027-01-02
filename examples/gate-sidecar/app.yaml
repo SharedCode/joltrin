@@ -2,6 +2,25 @@ apiVersion: v1
 kind: Namespace
 metadata: {name: demo, labels: {istio-injection: enabled}}
 ---
+# Callers without a mesh certificate cannot reach anything in demo.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: {name: default, namespace: demo}
+spec: {mtls: {mode: STRICT}}
+---
+# One account per workload, so each has its own identity. client is the agent, approver is the person's tool.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: web, namespace: demo}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: client, namespace: demo}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: approver, namespace: demo}
+---
 apiVersion: v1
 kind: Service
 metadata: {name: web, namespace: demo}
@@ -16,6 +35,8 @@ spec:
   template:
     metadata: {labels: {app: web}}
     spec:
+      serviceAccountName: web
+      automountServiceAccountToken: false
       securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: echo
@@ -34,6 +55,27 @@ spec:
   template:
     metadata: {labels: {app: client}}
     spec:
+      serviceAccountName: client
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["sleep", "infinity"]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 20m, memory: 24Mi}, limits: {memory: 64Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: approver, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: approver}}
+  template:
+    metadata: {labels: {app: approver}}
+    spec:
+      serviceAccountName: approver
+      automountServiceAccountToken: false
       securityContext: {runAsNonRoot: true, runAsUser: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: curl

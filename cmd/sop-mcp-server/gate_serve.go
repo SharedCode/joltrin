@@ -19,7 +19,8 @@ import (
 	"github.com/sharedcode/joltrin/v5/internal/pathsafety"
 )
 
-const gateServeUsage = `usage: sop-mcp-server gate-serve [--addr HOST:PORT] [--state-dir DIR] [--token-file FILE] <runbooks.json> <workflow>
+const gateServeUsage = `usage: sop-mcp-server gate-serve [--addr HOST:PORT] [--state-dir DIR] [--token-file FILE]
+                                 [--step-caller STEP=SPIFFE_ID]... <runbooks.json> <workflow>
 
 Runs the gate as a small HTTP service, for a sidecar container or a local
 agent. It answers the same question as "gate", and keeps the steps it allowed
@@ -34,16 +35,23 @@ for each session.
 The default address is 127.0.0.1:8787. Any other address needs --token-file, and
 callers send "Authorization: Bearer TOKEN". Requests are handled one at a time,
 so two callers cannot record the same step twice.
+
+--step-caller limits who may run a step, such as an approval the agent must not
+give itself. The caller is the SPIFFE ID Istio verified with mutual TLS, read
+from x-forwarded-client-cert on /ext-authz/. Repeat it to allow more callers.
+/v1/check has no verified caller, so it refuses a step that has this rule.
 `
 
 type gateServer struct {
 	file, workflow, dir, token string
 	stepNames                  map[string]string
+	callers                    map[string]map[string]bool // step -> SPIFFE IDs allowed to run it
 	mu                         sync.Mutex
 }
 
 // check asks the same code path as the gate command. It returns the HTTP status and the JSON body.
-func (g *gateServer) check(session, step string) (int, []byte) {
+// caller is the verified SPIFFE ID, or "" when the route has none.
+func (g *gateServer) check(session, step, caller string) (int, []byte) {
 	if !gateSessionRE.MatchString(session) {
 		return http.StatusBadRequest, jsonError("session must be 1 to 128 letters, digits, dots, dashes or underscores, and start with a letter or digit")
 	}
@@ -52,6 +60,10 @@ func (g *gateServer) check(session, step string) (int, []byte) {
 	known, ok := g.stepNames[step]
 	if !ok {
 		return http.StatusBadRequest, jsonError(fmt.Sprintf("unknown step %q in %q", step, g.workflow))
+	}
+	// Before runGate, which records the step: a refused caller must leave nothing behind.
+	if !g.callerAllowed(known, caller) {
+		return http.StatusForbidden, jsonError(fmt.Sprintf("step %q is limited to named callers, and %q is not one of them", known, caller))
 	}
 	sum := sha256.Sum256([]byte(session))
 	key := "s" + hex.EncodeToString(sum[:16])
@@ -119,7 +131,7 @@ func (g *gateServer) handler() http.Handler {
 			writeGateJSON(w, http.StatusBadRequest, jsonError(`body must be {"session":"...","step":"..."}`))
 			return
 		}
-		status, body := g.check(req.Session, req.Step)
+		status, body := g.check(req.Session, req.Step, "")
 		writeGateJSON(w, status, body)
 	})
 	mux.HandleFunc("/ext-authz/", func(w http.ResponseWriter, r *http.Request) {
@@ -133,7 +145,7 @@ func (g *gateServer) handler() http.Handler {
 			writeGateJSON(w, http.StatusForbidden, jsonError("x-joltrin-session and x-joltrin-step headers are required"))
 			return
 		}
-		status, body := g.check(session, step)
+		status, body := g.check(session, step, callerFromXFCC(r.Header))
 		writeGateJSON(w, status, body)
 	})
 	return mux
@@ -158,6 +170,19 @@ func isLoopback(addr string) bool {
 	return ip != nil && ip.IsLoopback()
 }
 
+// splitFlagValues turns --flag=value into --flag value, the form Kubernetes args usually take.
+func splitFlagValues(args []string) []string {
+	var out []string
+	for _, a := range args {
+		if name, val, ok := strings.Cut(a, "="); ok && strings.HasPrefix(name, "--") {
+			out = append(out, name, val)
+			continue
+		}
+		out = append(out, a)
+	}
+	return out
+}
+
 // runGateServe implements "sop-mcp-server gate-serve".
 func runGateServe(args []string, out, errw io.Writer) int {
 	if isHelp(args) {
@@ -165,10 +190,11 @@ func runGateServe(args []string, out, errw io.Writer) int {
 		return 0
 	}
 	addr, dir, tokenFile := "127.0.0.1:8787", "", ""
-	var rest []string
+	var rest, callerRules []string
+	args = splitFlagValues(args)
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
-		case "--addr", "--state-dir", "--token-file":
+		case "--addr", "--state-dir", "--token-file", "--step-caller":
 			if i+1 >= len(args) {
 				fmt.Fprint(errw, gateServeUsage)
 				return 2
@@ -178,6 +204,8 @@ func runGateServe(args []string, out, errw io.Writer) int {
 				addr = args[i+1]
 			case "--state-dir":
 				dir = args[i+1]
+			case "--step-caller":
+				callerRules = append(callerRules, args[i+1])
 			default:
 				tokenFile = args[i+1]
 			}
@@ -225,6 +253,10 @@ func runGateServe(args []string, out, errw io.Writer) int {
 	g.stepNames = make(map[string]string, len(wf.Steps))
 	for id := range wf.Steps {
 		g.stepNames[string(id)] = string(id)
+	}
+	if g.callers, err = parseStepCallers(callerRules, g.stepNames); err != nil {
+		fmt.Fprintln(errw, "gate-serve:", err)
+		return 2
 	}
 	srv := &http.Server{
 		Addr:              addr,

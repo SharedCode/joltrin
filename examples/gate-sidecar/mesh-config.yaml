@@ -1,4 +1,5 @@
 # Passed to istioctl install -f. Registers the gate as an external authorizer called "joltrin-gate".
+# x-forwarded-client-cert carries the caller's identity, which Istio takes from its mutual TLS certificate.
 # TOKEN is replaced by istio-demo.sh. The token sits in the mesh config, so treat that config as a secret.
 apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
@@ -13,6 +14,6 @@ spec:
           pathPrefix: /ext-authz
           timeout: 3s
           failOpen: false
-          includeRequestHeadersInCheck: ["x-joltrin-session", "x-joltrin-step"]
+          includeRequestHeadersInCheck: ["x-joltrin-session", "x-joltrin-step", "x-forwarded-client-cert"]
           includeAdditionalHeadersInCheck:
             Authorization: "Bearer TOKEN"

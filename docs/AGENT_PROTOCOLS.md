@@ -292,7 +292,7 @@ The barrier is one Go binary. You do not need Go, or a binding for your language
 | A service in any language | `sop-mcp-server http`, which speaks MCP over HTTP | The binary and an HTTP client |
 | A Rust program | The `joltrin-gate` crate in `bindings/rust-gate`, which wraps `gate` | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Swift app on macOS | The `JoltrinSwift` package in `bindings/swift-gate`, which wraps `gate` and adds confirmation, single-use requests and signed receipts | The binary on `PATH` or `JOLTRIN_BIN` |
-| A container next to your agent, or Envoy and Istio | `sop-mcp-server gate-serve`, an HTTP service with a `/v1/check` route and an external-authorization route. See `examples/gate-sidecar` | The image from `deploy/gate-sidecar` |
+| A container next to your agent, or Envoy and Istio | `sop-mcp-server gate-serve`, an HTTP service with a `/v1/check` route and an external-authorization route. Behind Istio, `--step-caller` keeps an agent from approving its own step. See `examples/gate-sidecar` | The image from `deploy/gate-sidecar` |
 | A Python agent or NeMo Guardrails | The `joltrin-nemo` package in `bindings/nemo`, which wraps `gate` for any Python tool and as NeMo Guardrails actions | The binary on `PATH` or `JOLTRIN_BIN` |
 | A Go program | The `verify` package directly | Go |
 

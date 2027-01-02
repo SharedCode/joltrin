@@ -1,0 +1,48 @@
+name: Istio gate demo
+
+# Runs the gate behind a real Istio proxy on kind. Only when the gate or the demo changes, and weekly,
+# so a new runner image or base image cannot break it unnoticed. Not a required check.
+on:
+  pull_request:
+    paths: &paths
+      - 'cmd/sop-mcp-server/gate*.go'
+      - 'deploy/gate-sidecar/**'
+      - 'examples/gate-sidecar/**'
+      - '.github/workflows/istio-gate.yml'
+  push:
+    branches: [master]
+    paths: *paths
+  schedule:
+    - cron: '41 9 * * 3'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    name: Gate behind Istio on kind
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ISTIO_VERSION: 1.32.2
+      ISTIO_SHA256: c227513cc33f90c84c303d50642eee987c3a9081a1a07ed8a989625503abc9e1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install istioctl
+        run: |
+          set -euo pipefail
+          f="istioctl-${ISTIO_VERSION}-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$f" "https://github.com/istio/istio/releases/download/${ISTIO_VERSION}/$f"
+          echo "$ISTIO_SHA256  $RUNNER_TEMP/$f" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/$f" -C "$RUNNER_TEMP/bin" istioctl
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Build the gate image
+        run: docker build -f deploy/gate-sidecar/Dockerfile -t joltrin-gate:dev .
+      - name: Run the demo
+        run: bash examples/gate-sidecar/istio-demo.sh
