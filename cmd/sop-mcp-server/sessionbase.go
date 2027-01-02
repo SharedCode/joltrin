@@ -36,6 +36,24 @@ func gitIn(dir string, args ...string) (string, error) {
 	return strings.TrimSpace(string(b)), err
 }
 
+// inRepository says whether git would find a repository from dir, without
+// starting git. A worktree and a submodule have a .git file, not a folder.
+func inRepository(dir string) bool {
+	if os.Getenv("GIT_DIR") != "" {
+		return true
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, ".git")); err == nil {
+			return true
+		}
+		up := filepath.Dir(dir)
+		if up == dir {
+			return false
+		}
+		dir = up
+	}
+}
+
 // rememberBase saves the commit a session starts from, once per folder. A
 // failure only means the finish check falls back to uncommitted changes.
 func rememberBase(stateDir, session, cwd string) {
@@ -44,6 +62,12 @@ func rememberBase(stateDir, session, cwd string) {
 	}
 	file := sessionBaseFile(stateDir, session, cwd)
 	if _, err := os.Stat(file); err == nil {
+		return
+	}
+	// This runs before every command, and starting git takes longer than the rest
+	// of the check. Outside a repository nothing is saved, so it would start git
+	// every time.
+	if !inRepository(cwd) {
 		return
 	}
 	head, err := gitIn(cwd, "rev-parse", "--verify", "HEAD")
