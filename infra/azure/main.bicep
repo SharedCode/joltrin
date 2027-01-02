@@ -25,7 +25,7 @@ param location string = resourceGroup().location
 @description('Short environment/app name used as a resource-name prefix.')
 param appName string = 'joltrin'
 
-@description('Container image reference, e.g. <acr-login-server>/joltrin:<tag>. Defaults to a public placeholder so the infra can be deployed before the ACR has a real image in it (first-run bootstrap); CI updates the running revision separately via `az containerapp update` once the real image is pushed.')
+@description('Container image reference, e.g. ghcr.io/sharedcode/joltrin:<tag>. Defaults to a public placeholder so the infra can be deployed before a real image exists (first-run bootstrap); CI updates the running revision separately via `az containerapp update` once the real image is pushed.')
 param containerImage string = 'mcr.microsoft.com/k8se/quickstart:latest'
 
 @description('Email address that receives budget and health alerts.')
@@ -66,7 +66,6 @@ param stripeManagedPayments bool = false
 
 var resourceToken = uniqueString(resourceGroup().id, appName)
 var logAnalyticsName = '${appName}-logs-${resourceToken}'
-var acrName = replace('${appName}acr${resourceToken}', '-', '')
 var kvName = take('${appName}-kv-${resourceToken}', 24)
 var envName = '${appName}-env-${resourceToken}'
 var containerAppName = '${appName}-app'
@@ -83,20 +82,11 @@ module logAnalytics 'modules/log-analytics.bicep' = {
   }
 }
 
-module acr 'modules/container-registry.bicep' = {
-  name: 'containerRegistry'
-  params: {
-    name: acrName
-    location: location
-  }
-}
-
 module identity 'modules/identity.bicep' = {
   name: 'acrPullIdentity'
   params: {
     name: uamiName
     location: location
-    acrName: acr.outputs.name
   }
 }
 
@@ -141,7 +131,6 @@ module containerApp 'modules/container-app.bicep' = {
     environmentId: containerAppsEnv.outputs.id
     dataStorageName: containerAppsEnv.outputs.dataStorageName
     containerImage: containerImage
-    acrLoginServer: acr.outputs.loginServer
     userAssignedIdentityId: identity.outputs.id
     userAssignedIdentityClientId: identity.outputs.clientId
     keyVaultUri: keyVault.outputs.uri
@@ -176,5 +165,4 @@ module alerts 'modules/monitor-alerts.bicep' = {
 }
 
 output containerAppFqdn string = containerApp.outputs.fqdn
-output acrLoginServer string = acr.outputs.loginServer
 output keyVaultUri string = keyVault.outputs.uri

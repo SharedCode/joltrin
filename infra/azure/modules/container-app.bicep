@@ -5,10 +5,8 @@ param location string
 
 param environmentId string
 
-@description('Full image reference: <acr-login-server>/joltrin:<tag>.')
+@description('Full image reference: ghcr.io/sharedcode/joltrin:<tag>.')
 param containerImage string
-
-param acrLoginServer string
 
 param userAssignedIdentityId string
 param userAssignedIdentityClientId string
@@ -75,6 +73,10 @@ param dataStorageName string
 var minReplicas = 1
 var maxReplicas = 1
 
+// First segment of the image reference. Only an ACR host needs a registry entry.
+// A name with no slash, such as joltrin:latest, has no host in it.
+var registryHost = contains(containerImage, '/') ? split(containerImage, '/')[0] : ''
+
 resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
   name: name
   location: location
@@ -88,12 +90,14 @@ resource containerApp 'Microsoft.App/containerApps@2023-11-02-preview' = {
     managedEnvironmentId: environmentId
     configuration: {
       activeRevisionsMode: 'Single'
-      registries: [
+      // GHCR is public, so no credential. An app still running an older ACR
+      // image keeps its registry entry until it has rolled to GHCR.
+      registries: endsWith(registryHost, '.azurecr.io') ? [
         {
-          server: acrLoginServer
+          server: registryHost
           identity: userAssignedIdentityId
         }
-      ]
+      ] : []
       secrets: concat(stripeEnabled ? [
         {
           name: 'stripe-secret-key'

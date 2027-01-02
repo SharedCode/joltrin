@@ -23,11 +23,10 @@
 #   enrolled in Managed Payments)
 #
 # Flow: deploy the Bicep stack first (it has a public placeholder default for
-# containerImage, so it stands up the ACR/Key Vault/environment/Container App
-# before a real image exists), then build+scan+push the real image to the
-# now-existing ACR, then point the running Container App at it with
-# `az containerapp update`. This avoids guessing the ACR's Bicep-computed
-# name from bash and creating a second, orphaned registry.
+# containerImage, so it stands up the Key Vault/environment/Container App
+# before a real image exists), then build+scan+push the real image to GHCR,
+# then point the running Container App at it with `az containerapp update`.
+# The GHCR package is public, so the app pulls it with no registry credential.
 
 name: Deploy to Azure Container Apps
 
@@ -49,7 +48,7 @@ env:
   RESOURCE_GROUP: joltrin-prod-rg
   LOCATION: eastus
   CONTAINER_APP_NAME: joltrin-app
-  ACR_IMAGE_NAME: joltrin
+  IMAGE: ghcr.io/sharedcode/joltrin
 
 jobs:
   deploy-infra:
@@ -57,8 +56,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    outputs:
-      acr-login-server: ${{ steps.deploy.outputs.acrLoginServer }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -73,7 +70,6 @@ jobs:
         run: az group create -n "$RESOURCE_GROUP" -l "$LOCATION" -o none
 
       - name: Deploy Bicep stack (infra only; image stays whatever it already is)
-        id: deploy
         run: |
           # Azure rejects a changed start date on an existing budget, so reuse the one it already has.
           start=$(az consumption budget list -g "$RESOURCE_GROUP" --query "[?name=='joltrin-monthly-budget'].timePeriod.startDate | [0]" -o tsv)
@@ -98,15 +94,14 @@ jobs:
             -p stripeEnterprisePriceId="${{ vars.STRIPE_ENTERPRISE_PRICE_ID }}" \
             -p publicBaseUrl="${{ vars.JOLTRIN_PUBLIC_URL }}" \
             -p stripeManagedPayments="${{ vars.STRIPE_MANAGED_PAYMENTS || 'false' }}" \
-            -o json > deploy-output.json
-          acr_login_server=$(jq -r '.properties.outputs.acrLoginServer.value' deploy-output.json)
-          echo "acrLoginServer=${acr_login_server}" >> "$GITHUB_OUTPUT"
+            -o none
 
   build-scan-push:
     needs: deploy-infra
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      packages: write
       id-token: write
     outputs:
       image-tag: ${{ steps.tag.outputs.image-tag }}
@@ -134,20 +129,20 @@ jobs:
           ignore-unfixed: true
           format: table
 
-      - name: Azure login (OIDC, no stored secret)
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push image to ACR
+      - name: Push image to GHCR
         id: push
         run: |
-          az acr login --name "$(echo '${{ needs.deploy-infra.outputs.acr-login-server }}' | cut -d. -f1)"
-          docker tag joltrin:scan "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}:${{ steps.tag.outputs.image-tag }}"
-          docker push "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}:${{ steps.tag.outputs.image-tag }}"
-          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}:${{ steps.tag.outputs.image-tag }}" | cut -d@ -f2)
+          ref="${IMAGE}:${{ steps.tag.outputs.image-tag }}"
+          docker tag joltrin:scan "$ref"
+          docker push "$ref"
+          digest=$(docker inspect --format='{{index .RepoDigests 0}}' "$ref" | cut -d@ -f2)
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 
       - name: Install cosign
@@ -160,18 +155,18 @@ jobs:
       # this is the actual enforcement point here: nothing after this step
       # points the Container App at an image that wasn't just signed by
       # this exact pipeline.
-      - name: Sign the image we just pushed to ACR
-        run: cosign sign --yes "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}@${{ steps.push.outputs.digest }}"
+      - name: Sign the image we just pushed
+        run: cosign sign --yes "${IMAGE}@${{ steps.push.outputs.digest }}"
 
       - name: Verify the signature before letting the rollout proceed
         run: |
           cosign verify \
             --certificate-identity-regexp "^https://github.com/${{ github.repository }}/.github/workflows/deploy-azure.yml@.*" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
-            "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}@${{ steps.push.outputs.digest }}"
+            "${IMAGE}@${{ steps.push.outputs.digest }}"
 
   roll-revision:
-    needs: [ deploy-infra, build-scan-push ]
+    needs: build-scan-push
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -197,4 +192,4 @@ jobs:
           az containerapp update \
             -n "$CONTAINER_APP_NAME" \
             -g "$RESOURCE_GROUP" \
-            --image "${{ needs.deploy-infra.outputs.acr-login-server }}/${ACR_IMAGE_NAME}:${{ needs.build-scan-push.outputs.image-tag }}"
+            --image "${IMAGE}:${{ needs.build-scan-push.outputs.image-tag }}"

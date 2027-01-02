@@ -7,8 +7,8 @@ on push to `master`; this doc covers what it provisions and how to run it by han
 ## What this provisions
 
 - **Resource Group** (created by the workflow before the Bicep deployment)
-- **Azure Container Registry** (Basic SKU, admin user disabled - pulls only via managed identity)
-- **User-assigned managed identity** with `AcrPull` on the registry and `Key Vault Secrets User` on the vault
+- No container registry: the image is public on `ghcr.io/sharedcode/joltrin`, so the app pulls it with no credential
+- **User-assigned managed identity** with `Key Vault Secrets User` on the vault
 - **Key Vault** (RBAC-authorized) holding the Stripe secret key, webhook secret, and publishable key
 - **Log Analytics workspace** (30-day retention, caps ingestion cost)
 - **Container Apps environment** wired to that workspace
@@ -66,7 +66,7 @@ This describes the code on `master`, so a reviewer can check each statement agai
 
 ```bash
 az containerapp revision list -n joltrin-app -g joltrin-prod-rg -o table
-az containerapp update -n joltrin-app -g joltrin-prod-rg --image <registry>.azurecr.io/joltrin:<earlier-tag>
+az containerapp update -n joltrin-app -g joltrin-prod-rg --image ghcr.io/sharedcode/joltrin:<earlier-tag>
 ```
 
 **Troubleshooting.** Not ready: check that the file share is mounted (`/api/ready` says `data_unavailable`). 429 responses on billing routes: the per-client limit is working. Restart loop: `az containerapp logs show -n joltrin-app -g joltrin-prod-rg --tail 100`.
@@ -89,7 +89,7 @@ az deployment group create \
   -g joltrin-prod-rg \
   -f infra/azure/main.bicep \
   -p infra/azure/main.parameters.json \
-  -p containerImage=<acr-login-server>/joltrin:<tag> \
+  -p containerImage=ghcr.io/sharedcode/joltrin:<tag> \
   -p alertEmail=<your-email> \
   -p stripeSecretKey=<from a secret manager, never a shell history file> \
   -p stripeWebhookSecret=<same>
@@ -127,9 +127,18 @@ uses `nobrl` because Azure Files does not honor SMB byte-range locks for this
 access pattern. Standard LRS files bill on used capacity, so an empty share is
 close to free.
 
-The first deploy provisions the ACR before an image exists in it; build and
-push the image, then re-run `az deployment group create` with the resulting
-`containerImage` value (this is exactly what `deploy-azure.yml` automates).
+The `<tag>` comes from `deploy-azure.yml`, which builds, scans, signs and pushes it.
+Do not delete `ghcr.io/sharedcode/joltrin` versions the app is running, and keep the
+package public: the app has no registry credential.
+
+A deployment that started on Azure Container Registry keeps that registry until you
+delete it (the template no longer manages it). Delete it only after the app runs a
+`ghcr.io` image and you no longer need to roll back to an old tag:
+
+```bash
+az containerapp show -n joltrin-app -g joltrin-prod-rg --query 'properties.template.containers[0].image'
+az acr delete -n <registry-name> -g joltrin-prod-rg
+```
 
 ## Before the first real deploy
 
