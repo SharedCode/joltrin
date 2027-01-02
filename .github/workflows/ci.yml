@@ -285,15 +285,10 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Wait for Redis
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Waiting for Redis..."
-          for i in {1..60}; do
-            (echo > /dev/tcp/127.0.0.1/6379) && break || sleep 2
-          done
-          echo "Redis reachable."
+      - name: Wait for Redis and create the data folder
+        uses: ./.github/actions/redis-test-setup
+        with:
+          datapath: ${{ github.workspace }}/.sop_data
 
       - name: Wait for Cassandra
         shell: bash
@@ -313,15 +308,6 @@ jobs:
           done
           echo "Cassandra did not become query-ready in time" >&2
           exit 1
-
-      - name: Prepare datapath
-        shell: bash
-        env:
-          datapath: ${{ github.workspace }}/.sop_data
-        run: |
-          set -euo pipefail
-          mkdir -p "$datapath"
-          echo "datapath prepared at: $datapath"
 
       - name: Run unit tests
         shell: bash

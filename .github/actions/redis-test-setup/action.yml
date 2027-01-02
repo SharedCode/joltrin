@@ -1,0 +1,17 @@
+name: Redis test setup
+description: Waits until Redis answers PING, fails if it never does, and creates the data folder the tests write to.
+inputs:
+  datapath:
+    description: Folder to create. Pass the same path to the test steps as the datapath variable.
+    required: true
+  wait-seconds:
+    description: How long to wait for Redis.
+    default: '120'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        DATAPATH: ${{ inputs.datapath }}
+        WAIT_SECONDS: ${{ inputs.wait-seconds }}
+      run: '"$GITHUB_ACTION_PATH/setup.sh"'
