@@ -4,6 +4,8 @@
 
 <!-- Add your line between two older ones, not at the top. Two PRs that add a line in the same spot conflict, and the second cannot auto-merge. -->
 
+- The command hook no longer starts `git` before every command in a folder that is not a git repository. On a Mac the whole check went from 36 to 12 ms there, and 9 ms of that is starting any program. Inside a repository it was already 12 ms.
+
 ## v5.21.2
 
 A security release for the HTTP server, OIDC logins and person confirmations. Please update.
